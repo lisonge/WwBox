@@ -40,6 +40,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "ahooks": "^3.11.0",
+    "browser-fs-access": "^0.39.0",
     "fflate": "~0.8.4",
     "i18next": "^27.1.1",
     "immer": "^11.2.10",

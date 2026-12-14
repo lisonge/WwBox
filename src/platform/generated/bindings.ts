@@ -29,6 +29,7 @@ export const commands = {
 	exportCancel: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("export_cancel")),
 	archivesRead: () => typedError<string, HostError_Serialize>(__TAURI_INVOKE("archives_read")),
 	archiveWrite: (data: string) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("archive_write", { data })),
+	archiveExport: (request: ArchiveExportRequest) => typedError<boolean, HostError_Serialize>(__TAURI_INVOKE("archive_export", { request })),
 	archiveDelete: (key: string) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("archive_delete", { key })),
 	folderOpen: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("folder_open")),
 	collectionOpenDiagnostics: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("collection_open_diagnostics")),
@@ -51,6 +52,11 @@ export const events = {
 export const PROTOCOL_MAJOR = 3 as const;
 
 /* Types */
+export type ArchiveExportRequest = {
+	fileName: string,
+	data: string,
+};
+
 export type CaptureResult = "sd" | "hd" | "uhd" | "qualityRequired";
 
 export type CollectionDiagnostic = CollectionDiagnostic_Serialize | CollectionDiagnostic_Deserialize;

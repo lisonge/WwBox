@@ -1,7 +1,7 @@
 import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
 import { serializeCatalog } from '#root/build/public-catalog.ts'
 import { parseCatalog, createAchievementView } from '#src/features/achievements/lib/model.ts'
-import { accountFixture } from './catalog-helpers.ts'
+import { accountFixture, disableFilePickers } from './catalog-helpers.ts'
 import { expect, test, type Page } from '@playwright/test'
 
 import { revealArchiveActions } from './select-helpers.ts'
@@ -266,10 +266,10 @@ test('card stars and progress text match standalone and linked achievements', as
 })
 
 test('JSON import is validated and errors preserve the previous snapshot', async ({ page }) => {
+  await page.addInitScript(disableFilePickers)
   await page.goto('/achievements')
   await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1303')
   const input = page.getByTestId('导入成就 JSON 文件')
-  await revealArchiveActions(page)
   const fileChooser = page.waitForEvent('filechooser')
   await page.getByTestId('import-achievement-file').click()
   await page.getByTestId('import-select-local-file').click()
@@ -292,14 +292,18 @@ test('JSON import is validated and errors preserve the previous snapshot', async
     ),
   })
   await expect(page.locator('.w-message[data-type="error"]')).toHaveCount(0)
-  await page.getByTestId('export-achievement-file').hover()
-  if (page.viewportSize()!.width < 768) {
-    await expect(page.getByTestId('export-achievement-file')).toHaveText('导出成就文件')
-    await expect(page.locator('.w-tooltip')).toHaveCount(0)
-  } else await expect(page.locator('.w-tooltip')).toHaveText('导出成就文件')
-  const download = page.waitForEvent('download')
   await revealArchiveActions(page)
-  await page.getByTestId('export-achievement-file').click()
+  const exportButton = page.getByTestId('export-achievement-file')
+  await expect(exportButton.locator('svg')).toHaveAttribute('data-icon', 'arrow-down-to-line')
+  const download = page.waitForEvent('download')
+  if (page.viewportSize()!.width < 768) {
+    await exportButton.tap()
+    await expect(page.locator('.w-tooltip')).toHaveCount(0)
+  } else {
+    await exportButton.hover()
+    await expect(page.locator('.w-tooltip')).toHaveText('导出成就文件')
+    await exportButton.click()
+  }
   expect((await download).suggestedFilename()).toMatch(
     /^Wuthering-Waves-Achievements-unknown-\d{8}-\d{6}Z\.json$/,
   )

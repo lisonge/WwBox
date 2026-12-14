@@ -1,3 +1,4 @@
+import { fileSave } from 'browser-fs-access'
 import { tr } from '#src/i18n/index.ts'
 import { exportPayload, parseAccountView, type AchievementView } from './data.ts'
 import type { AchievementCatalog } from './model.ts'
@@ -216,6 +217,32 @@ export async function saveArchive(data: AchievementView, approvedTime?: string) 
     meta.put(key, 'active')
     return { conflict: null } as const
   })
+}
+
+export async function exportArchive(
+  data: AchievementView,
+): Promise<'saved' | 'downloadStarted' | 'cancelled'> {
+  const timestamp = new Date(data.capturedAt).toISOString().slice(0, 19)
+  const fileName = `Wuthering-Waves-Achievements-${data.uid ?? 'unknown'}-${timestamp.replace(/[-:]/g, '').replace('T', '-')}Z.json`
+  const json = JSON.stringify(exportPayload(data), null, 2)
+  if (isTauri) {
+    const { host } = await import('#src/platform/bridge.ts')
+    const saved = await host.archiveExport({ fileName, data: json })
+    return saved ? 'saved' : 'cancelled'
+  }
+
+  try {
+    const handle = await fileSave(new Blob([json], { type: 'application/json' }), {
+      fileName,
+      extensions: ['.json'],
+      description: tr('native.jsonFilter').split('|')[0],
+    })
+    // The download fallback cannot confirm that the file was saved.
+    return handle === null ? 'downloadStarted' : 'saved'
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled'
+    throw error
+  }
 }
 
 export async function deleteArchive(key: string) {

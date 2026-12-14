@@ -39,12 +39,15 @@ impl Host {
             protocol_major: updates::PROTOCOL,
             capabilities: updates::capabilities(),
             frontend_version: self.frontend.version(),
-            updates_configured: true,
+            updates_configured: updates::ENABLED,
             native_install_allowed: !cfg!(debug_assertions),
             system_language: storage::resolved_language(Language::Auto),
         }
     }
     pub fn check_frontend(self: &Arc<Self>) {
+        if !updates::ENABLED {
+            return;
+        }
         if ["checking", "downloading"]
             .contains(&self.frontend.status()["status"].as_str().unwrap_or(""))
         {
@@ -1145,6 +1148,39 @@ pub async fn archive_write(
 
 #[tauri::command]
 #[specta::specta]
+pub async fn archive_export(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+    request: ArchiveExportRequest,
+) -> std::result::Result<bool, HostError> {
+    let host = app.state::<Arc<Host>>().inner().clone();
+    let operation: Result<bool> = async {
+        ensure!(
+            window.label() == "main",
+            HostError::new(ErrorCode::InvalidRequest)
+        );
+        let dialog = rfd::AsyncFileDialog::new()
+            .set_parent(&window)
+            .set_file_name(request.file_name)
+            .add_filter(
+                host.text("native", "jsonFilter")
+                    .split('|')
+                    .next()
+                    .unwrap_or(""),
+                &["json"],
+            );
+        let Some(file) = dialog.save_file().await else {
+            return Ok(false);
+        };
+        file.write(request.data.as_bytes()).await?;
+        Ok(true)
+    }
+    .await;
+    wire_result(operation)
+}
+
+#[tauri::command]
+#[specta::specta]
 pub async fn archive_delete(
     app: tauri::AppHandle,
     window: tauri::WebviewWindow,
@@ -1211,6 +1247,7 @@ pub fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             export_cancel,
             archives_read,
             archive_write,
+            archive_export,
             archive_delete,
             folder_open,
             collection_open_diagnostics,

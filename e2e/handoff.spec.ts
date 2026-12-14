@@ -1,7 +1,7 @@
 import { revealArchiveActions } from './select-helpers.ts'
 import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
 import { createAchievementView, parseCatalog } from '#src/features/achievements/lib/model.ts'
-import { readPreviewResponse, accountFixture } from './catalog-helpers.ts'
+import { readPreviewResponse, accountFixture, disableFilePickers } from './catalog-helpers.ts'
 import { serializeCatalog } from '#root/build/public-catalog.ts'
 import { selectValue, expectOptions } from './select-helpers.ts'
 import { expect, test } from '@playwright/test'
@@ -165,6 +165,7 @@ test('sequential v3 desktop handoffs select the new UID and download its data', 
     readAccount(firstFixture, '10001'),
     readAccount(secondFixture, '10002'),
   ])
+  await page.addInitScript(disableFilePickers)
   await page.goto('/achievements')
   for (const [index, payload] of [accountA, accountB, accountB].entries()) {
     const file = info.outputPath('account-' + index + '.json')

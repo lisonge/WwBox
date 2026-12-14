@@ -1,7 +1,6 @@
 import { revealArchiveActions } from './select-helpers.ts'
 import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
-import { accountFixture } from './catalog-helpers.ts'
-import { readPreviewResponse } from './catalog-helpers.ts'
+import { accountFixture, disableFilePickers, readPreviewResponse } from './catalog-helpers.ts'
 import { selectValue, expectOptions } from './select-helpers.ts'
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
@@ -196,9 +195,69 @@ test('WwBox creates a fresh default account independently of old anonymous archi
   await expectOptions(page, '账号档案', 1)
 })
 
+test('web export handles picker cancellation, write failure and a successful retry', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let attempts = 0
+    Object.assign(window, {
+      async showSaveFilePicker({ suggestedName }: { suggestedName: string }) {
+        attempts++
+        if (attempts === 1) throw new DOMException('Cancelled', 'AbortError')
+        if (attempts === 2)
+          return {
+            async createWritable() {
+              throw new DOMException('Write denied', 'NotAllowedError')
+            },
+          }
+        const directory = await navigator.storage.getDirectory()
+        return directory.getFileHandle(suggestedName, { create: true })
+      },
+    })
+  })
+  const downloads: string[] = []
+  page.on('download', (download) => downloads.push(download.suggestedFilename()))
+  async function exportFile() {
+    await revealArchiveActions(page)
+    await page.getByTestId('export-achievement-file').click()
+    await expect(page.getByTestId('档案更多操作')).toBeEnabled()
+  }
+
+  await page.goto('/achievements')
+  await exportFile()
+  await expect(page.locator('.w-message')).toHaveCount(0)
+  await exportFile()
+  await expect(page.locator('.w-message[data-type="error"]')).toHaveText('无法保存成就文件')
+
+  const catalog = await readPreviewResponse(await page.request.get(catalogMetadata.url))
+  const snapshot = accountFixture({
+    ...catalog,
+    uid: '10001',
+    capturedAt: '2026-01-02T12:34:56+08:00',
+  })
+  await page.getByTestId('导入成就 JSON 文件').setInputFiles({
+    name: 'account.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(snapshot)),
+  })
+  await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:10001')
+  await exportFile()
+  await expect(page.locator('.w-message[data-type="success"]')).toHaveText('成就文件已保存')
+  const saved = await page.evaluate(async () => {
+    const directory = await navigator.storage.getDirectory()
+    const file = await directory.getFileHandle(
+      'Wuthering-Waves-Achievements-10001-20260102-043456Z.json',
+    )
+    return (await file.getFile()).text()
+  })
+  expect(JSON.parse(saved)).toEqual(snapshot)
+  expect(downloads).toEqual([])
+})
+
 test('edits advance the archive timestamp, older imports need approval, and deletion returns to default', async ({
   page,
 }) => {
+  await page.addInitScript(disableFilePickers)
   await page.goto('/achievements')
   const catalog = await readPreviewResponse(await page.request.get(catalogMetadata.url))
   const capturedAt = '2020-01-02T00:00:00.000Z'
@@ -232,7 +291,10 @@ test('edits advance the archive timestamp, older imports need approval, and dele
   await editFirstAchievement('0/1')
   await upload()
   await expect(account).toHaveAttribute('data-value', 'uid:10001')
+  const archiveTime = account.locator('.archive-account-time')
+  const importedTime = await archiveTime.innerText()
   await editFirstAchievement('—/—')
+  await expect(archiveTime).not.toHaveText(importedTime)
   await page.reload()
   await expect(account).toHaveAttribute('data-value', 'uid:10001')
   await expect(page.locator('.nav-overview .nav-count')).toHaveText('1/1296')
@@ -241,7 +303,9 @@ test('edits advance the archive timestamp, older imports need approval, and dele
   await revealArchiveActions(page)
   await page.getByTestId('export-achievement-file').click()
   const download = await downloaded
+  await expect(page.locator('.w-message[data-type="info"]')).toHaveText('已开始下载')
   const payload = JSON.parse(await readFile((await download.path())!, 'utf8'))
+  await expect(page.getByText('成就文件已保存')).toHaveCount(0)
   expect(Date.parse(payload.capturedAt)).toBeGreaterThan(Date.parse(capturedAt))
   const timestamp = /^Wuthering-Waves-Achievements-10001-(\d{8})-(\d{6})Z\.json$/.exec(
     download.suggestedFilename(),

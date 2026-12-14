@@ -1,4 +1,6 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+import type { ArchiveExportRequest } from '#src/platform/generated/bindings.ts'
+import { revealArchiveActions, selectValue } from './select-helpers.ts'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -174,7 +176,7 @@ test('completed capture replaces the matching archive while preserving default a
   await expect(page.getByTestId('capture-open')).toHaveAttribute('data-running', 'false')
 })
 
-test('native capture selects the committed archive without writing it back', async ({ page }) => {
+async function mockNativeArchives(page: Page) {
   await page.addInitScript(() => {
     window.__WUWA_TAURI__ = true
     window.__WUWA_SETTINGS__ = { gamePath: '', language: 'zh-CN', theme: 'auto' }
@@ -210,11 +212,16 @@ test('native capture selects the committed archive without writing it back', asy
             return JSON.stringify(records);
           },
           archiveWrite: async () => { throw new Error('Native capture must not write the archive again'); },
+          archiveExport: request => window.exportArchive(request),
         };
       }
     `,
     }),
   )
+}
+
+test('native capture selects the committed archive without writing it back', async ({ page }) => {
+  await mockNativeArchives(page)
   await page.goto('/achievements')
   await expect(page.getByTestId('账号档案')).toBeEnabled()
   await page.getByTestId('app-nav-home').click()
@@ -229,6 +236,46 @@ test('native capture selects the committed archive without writing it back', asy
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:12345')
   await page.reload()
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:12345')
+})
+
+test('native archive export reports only confirmed saves and allows retry', async ({ page }) => {
+  await mockNativeArchives(page)
+  const snapshot = account('12345', true, '2026-01-02T12:34:56+08:00')
+  await page.addInitScript((record) => {
+    localStorage.setItem('native-records', JSON.stringify({ ['uid:' + record.uid]: record }))
+  }, snapshot)
+  const requests: ArchiveExportRequest[] = []
+  let result = 'cancel'
+  await page.exposeFunction('exportArchive', (request: ArchiveExportRequest) => {
+    requests.push(request)
+    if (result === 'error') throw new Error('Write failed')
+    return result === 'saved'
+  })
+  const downloads: string[] = []
+  page.on('download', (download) => downloads.push(download.suggestedFilename()))
+  async function exportFile() {
+    await revealArchiveActions(page)
+    await page.getByTestId('export-achievement-file').click()
+    await expect(page.getByTestId('档案更多操作')).toBeEnabled()
+  }
+
+  await page.goto('/achievements')
+  await exportFile()
+  expect(requests[0].fileName).toMatch(/^Wuthering-Waves-Achievements-unknown-.*\.json$/)
+  expect(JSON.parse(requests[0].data).uid).toBeNull()
+  await expect(page.locator('.w-message')).toHaveCount(0)
+
+  await selectValue(page, page.getByTestId('账号档案'), 'uid:12345')
+  result = 'error'
+  await exportFile()
+  await expect(page.locator('.w-message[data-type="error"]')).toHaveText('无法保存成就文件')
+  result = 'saved'
+  await exportFile()
+  await expect(page.locator('.w-message[data-type="success"]')).toHaveText('成就文件已保存')
+  expect(requests).toHaveLength(3)
+  expect(requests[2].fileName).toBe('Wuthering-Waves-Achievements-12345-20260102-043456Z.json')
+  expect(JSON.parse(requests[2].data)).toEqual(snapshot)
+  expect(downloads).toEqual([])
 })
 
 test('capture layout stays stable through stages and failure', async ({ page }) => {

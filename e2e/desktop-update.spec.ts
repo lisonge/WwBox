@@ -68,9 +68,7 @@ test('desktop automatic language uses the native system language', async ({ page
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
 })
 
-test('Debug permits downloads but blocks installer actions in the UI and store', async ({
-  page,
-}) => {
+test('UI and store respect the host restriction on launching installers', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, '__WUWA_HOST__', { value: { nativeInstallAllowed: false } })
   })

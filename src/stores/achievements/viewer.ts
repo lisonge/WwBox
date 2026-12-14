@@ -14,6 +14,7 @@ import {
   defaultArchiveKey,
   deleteArchive,
   editArchive,
+  exportArchive,
   readArchives,
   saveArchive,
   selectCapturedArchive,
@@ -26,7 +27,6 @@ import {
 } from '#src/features/achievements/lib/catalog.ts'
 import {
   editAchievement,
-  exportPayload,
   isFinished,
   type AchievementView,
 } from '#src/features/achievements/lib/data.ts'
@@ -99,7 +99,7 @@ interface ViewerStore {
   switchAccount(id: string): Promise<void>
   deleteAccount(key: string): Promise<void>
   setAchievementCompleted(id: number, completed: boolean): Promise<void>
-  download(): void
+  download(): Promise<void>
   connect(): () => void
 }
 type ArchiveImport =
@@ -372,18 +372,19 @@ export const useViewerStore = create<ViewerStore>()(
         }
       }
     },
-    download() {
-      const { data } = get()
-      if (!data) return
-      const url = URL.createObjectURL(
-        new Blob([JSON.stringify(exportPayload(data), null, 2)], { type: 'application/json' }),
-      )
-      const link = document.createElement('a')
-      link.href = url
-      const timestamp = new Date(data.capturedAt).toISOString().slice(0, 19)
-      link.download = `Wuthering-Waves-Achievements-${data.uid ?? 'unknown'}-${timestamp.replace(/[-:]/g, '').replace('T', '-')}Z.json`
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    async download() {
+      const { data, busy, receiving, pendingImport } = get()
+      if (!data || busy || receiving || pendingImport || useCaptureStore.getState().running) return
+      set({ busy: true })
+      try {
+        const result = await exportArchive(data)
+        if (result === 'saved') wMessage.success(tr('desktop.achievementFileSaved'))
+        else if (result === 'downloadStarted') wMessage.info(tr('ui.downloadStarted'))
+      } catch {
+        wMessage.error(tr('desktop.captureDiagnostics.reason.saveFailed'))
+      } finally {
+        set({ busy: false })
+      }
     },
     connect() {
       function acceptTicket() {

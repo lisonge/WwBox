@@ -25,6 +25,7 @@ export function createMockHost(emit: (message: HostMessage) => void, demo = fals
   }
   const handlers: Handlers = {
     archivesRead: () => JSON.stringify(records),
+    archiveExport: unsupported,
     archiveWrite: (raw) => {
       const data = JSON.parse(raw)
       records[data.uid ? 'uid:' + data.uid : 'default'] = data

@@ -93,6 +93,12 @@ pub struct GamePathRequest {
     pub game_path: String,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ArchiveExportRequest {
+    pub file_name: String,
+    pub data: String,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
 pub struct VersionRequest {
     pub version: String,
 }

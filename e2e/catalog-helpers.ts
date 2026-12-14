@@ -2,6 +2,11 @@ import type { APIResponse } from '@playwright/test'
 import { createAchievementView, parseCatalog } from '#src/features/achievements/lib/model.ts'
 import { exportPayload, type AchievementView } from '#src/features/achievements/lib/data.ts'
 
+export function disableFilePickers() {
+  Reflect.deleteProperty(window, 'showOpenFilePicker')
+  Reflect.deleteProperty(window, 'showSaveFilePicker')
+}
+
 export function accountFixture(data: AchievementView) {
   return exportPayload({
     ...data,

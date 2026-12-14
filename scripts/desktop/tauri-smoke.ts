@@ -147,6 +147,13 @@ try {
     await page.getByTestId('app-navigation').locator('a[href="/"]').click()
     await page.getByTestId('app-navigation').locator('a[href="/settings"]').click()
     await expect(page.locator('#game-path')).toBeEditable()
+    for (const button of ['desktop-check-update', 'frontend-check-update']) {
+      await page.getByTestId(button).click()
+      const message = page.getByText('此构建不支持此更新操作')
+      await expect(message).toBeVisible()
+      await page.locator('.w-message-close').click()
+      await expect(message).toBeHidden()
+    }
     await page.getByTestId('app-navigation').locator('a[href="/"]').click()
     await page.getByTestId('app-nav-achievements').click()
     await page.getByTestId('capture-open').click()
@@ -161,7 +168,12 @@ try {
       capabilities: Record<string, number>
     }>('host.info')
     assert.equal(info.protocolMajor, 3)
-    assert.equal(info.updatesConfigured, true)
+    assert.equal(info.updatesConfigured, false)
+    const frontendStatus = () => invoke<{ status: string }>('frontend.status')
+    assert.equal((await frontendStatus()).status, 'idle')
+    await invoke('frontend.check')
+    assert.equal((await frontendStatus()).status, 'idle')
+    assert.deepEqual(await invoke('update.check'), { status: 'updateNotConfigured' })
     await assert.rejects(invoke('zoom.adjust', { direction: 'larger' }))
     await assert.rejects(invoke('game.quality'))
     await assert.rejects(invoke('game.quality', { gamePath: 123 }))
@@ -173,7 +185,8 @@ try {
         String(error).includes('invalidGamePath'),
     )
     assert.equal(info.capabilities.wegame, 1)
-    assert.equal(info.frontendVersion, process.env.WUWA_SMOKE_EXPECT_UI ?? '0.1.0')
+    const bundledVersion = (await readFile(`${root}dist/version.txt`, 'utf8')).trim()
+    assert.equal(info.frontendVersion, process.env.WUWA_SMOKE_EXPECT_UI ?? bundledVersion)
     const state = await invoke<{ history: { id: string; uid: string }[] }>('state.get')
     assert(state.history.some((entry) => entry.uid === payload.uid))
     assert.equal(await invoke('zoom.get'), 100)
@@ -260,6 +273,7 @@ try {
             'toolbox feature navigation',
             'bundled achievement catalog and route reload',
             'frontend bridge',
+            'debug update checks disabled',
             'unified native archives',
             'zoom compatibility',
             'preference reload',

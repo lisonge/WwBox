@@ -20,7 +20,7 @@ mise exec -- pnpm dev:desktop
 mise exec -- pnpm build:desktop:debug
 ```
 
-本地桌面开发使用已安装的 WebView2，数据位于 `%LOCALAPPDATA%/WwBoxData-dev/`，窗口状态也保存在此目录。Debug 启动时使用本地构建的前端，不恢复已下载的界面；支持检查和下载更新，无需签名公钥，但禁止执行正式安装包。前端修改后重新运行上述命令；网页开发仍使用 `pnpm dev` 的热更新。
+本地桌面开发使用已安装的 WebView2，数据位于 `%LOCALAPPDATA%/WwBoxData-dev/`，窗口状态也保存在此目录。Debug 启动时只使用本地构建的前端，不检查或下载前端资源和桌面安装包更新。前端修改后重新运行上述命令；网页开发仍使用 `pnpm dev` 的热更新。
 
 ## 独立构建
 

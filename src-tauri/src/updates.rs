@@ -12,6 +12,8 @@ use std::{
 };
 
 pub const PROTOCOL: u32 = wuwa_protocol::PROTOCOL_MAJOR;
+pub const ENABLED: bool = !cfg!(debug_assertions);
+
 pub fn registry(language: &str) -> &'static str {
     if language == "zh-CN" {
         "https://registry.npmmirror.com"
@@ -23,6 +25,7 @@ pub fn capabilities() -> BTreeMap<String, u32> {
     [
         "achievement.capture",
         "achievement.archives",
+        "achievement.export",
         "wegame",
         "frontend.update",
         "native.update",
@@ -135,6 +138,7 @@ pub fn check(package_name: &str, current: &str, language: &str) -> Result<Option
         matches!(package_name, "wwbox-ui" | "wwbox-setup"),
         "unknown update package"
     );
+    ensure!(ENABLED, "updateNotConfigured");
     let url = format!("{}/{package_name}/latest", registry(language));
     let bytes = net::bytes(&url, 4 * 1024 * 1024)?;
     metadata_offer(&bytes, package_name, current).map_err(|error| {
@@ -884,6 +888,18 @@ mod lifecycle_tests {
         assert!(!local.uses_downloaded());
         assert_ne!(local.version(), "9.0.0");
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    #[cfg(debug_assertions)]
+    fn debug_disables_both_update_checks() {
+        for package in ["wwbox-ui", "wwbox-setup"] {
+            let error = check(package, "0.1.0", "en").err().unwrap();
+            assert!(matches!(
+                check_error(&error),
+                wuwa_protocol::UpdateCheck::UpdateNotConfigured
+            ));
+        }
     }
 
     #[test]

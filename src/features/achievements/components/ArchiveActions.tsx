@@ -46,7 +46,7 @@ export function ArchiveActions() {
                   disabled={disabled}
                   onClick={() => {
                     close()
-                    download()
+                    void download()
                   }}
                 >
                   <WSvg name="arrow-down-to-line" size={20} />
