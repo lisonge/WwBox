@@ -142,7 +142,15 @@ test('failed saves retain drafts and capture events continue while another page 
               result = { selected: 'hd', localTiers: ['hd'], wegame: false }
             if (message.method === 'settings.save') {
               if (!sessionStorage.getItem('allow-save')) error = 'Save rejected'
-              else result = settings = { ...settings, ...message.params }
+              else {
+                const { gamePath } = message.params
+                result = settings = {
+                  ...settings,
+                  ...message.params,
+                  gamePath:
+                    gamePath === 'D:/Kuro/launcher.exe' ? 'F:/Games/Wuthering Waves.exe' : gamePath,
+                }
+              }
             }
             if (message.method === 'export.cancel') {
               state = { ...state, stage: 'cancelled', busy: false }
@@ -176,6 +184,9 @@ test('failed saves retain drafts and capture events continue while another page 
       ),
     )
     .toBe(await page.locator('#game-path').inputValue())
+  await page.locator('#game-path').fill('"D:/Kuro/launcher.exe"')
+  await page.locator('#game-path').blur()
+  await expect(page.locator('#game-path')).toHaveValue('F:/Games/Wuthering Waves.exe')
   await page.getByTestId('app-nav-home').click()
   await page.evaluate(() => window.dispatchEvent(new Event('test-capture')))
   await openCapture(page)

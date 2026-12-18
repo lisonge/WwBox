@@ -195,18 +195,18 @@ export const useDesktopStore = create<DesktopStore>()(
         if (!hasGameSettingsDraft(get())) return true
         if (get().state.busy || get().sdkPreparing) return false
         const inputPath = get().settings.gamePath
-        const gamePath = inputPath.trim()
+        const gamePath = inputPath.trim().replace(/^"(.+)"$/, '$1')
         if (gamePath && !/\.exe$/i.test(gamePath)) {
           wMessage.error(tr('settings.invalidPath'))
           return false
         }
         const settings = { ...get().settings, gamePath }
         try {
-          await host.settingsSave(settings)
+          const saved = await host.settingsSave(settings)
           set((state) => {
-            state.savedGamePath = gamePath
+            state.savedGamePath = saved.gamePath
             state.savedQuality = settings.quality ?? 'auto'
-            if (state.settings.gamePath === inputPath) state.settings.gamePath = gamePath
+            if (state.settings.gamePath === inputPath) state.settings.gamePath = saved.gamePath
           })
           await get().refreshQuality()
           await get().refreshSdk()

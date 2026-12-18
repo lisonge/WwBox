@@ -2,7 +2,7 @@
 
 Windows x64 采集库及独立 CLI，已作为同进程库接入 Tauri 客户端。通过游戏诊断命名管道采集 NetTrace v4/v5，关联 BulkType / BulkNode 找到 `AchievementModel`，再读取 Mono 对象布局并生成 v3 成就档案。采集链路由 Rust 实现，不依赖外部诊断工具。
 
-支持的游戏运行时 SHA-256 定义在 `src/game.rs` 的 `RUNTIME_HASH` 中。不会生成完整引用图；原始 `.nettrace` 和内存读取记录保存在指定输出目录，包含账号数据，勿提交或上传。
+支持的游戏运行时 SHA-256 定义在 `src/game.rs` 的 `RUNTIME_HASHES` 中。不会生成完整引用图；原始 `.nettrace` 和内存读取记录保存在指定输出目录，包含账号数据，勿提交或上传。
 
 ## 构建与运行
 

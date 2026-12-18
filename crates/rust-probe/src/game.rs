@@ -5,7 +5,11 @@ use std::{
     os::windows::fs::MetadataExt,
     path::{Path, PathBuf},
 };
-pub const RUNTIME_HASH: &str = "A70D006791E65CD2A1235C966090AA7CB14C7845405C18ED688B14A6A3F662C0";
+// 3.8.0 CN and Global have identical PE sections, signed by different publishers.
+pub const RUNTIME_HASHES: &[&str] = &[
+    "A70D006791E65CD2A1235C966090AA7CB14C7845405C18ED688B14A6A3F662C0",
+    "FA76B8742C9A4B0CEE4E8BA90978CDC2459495DD5C8FC46AD4DBC8E2D666DA4E",
+];
 pub fn ensure_not_running() -> Result<()> {
     use windows_sys::Win32::{
         Foundation::{CloseHandle, INVALID_HANDLE_VALUE},
@@ -58,7 +62,10 @@ pub fn verify(root: &Path) -> Result<()> {
         "{:X}",
         Sha256::digest(fs::read(root.join("Client/Binaries/Win64/coreclr.dll"))?)
     );
-    ensure!(hash == RUNTIME_HASH, "unsupported game runtime: {hash}");
+    ensure!(
+        RUNTIME_HASHES.contains(&hash.as_str()),
+        "unsupported game runtime: {hash}"
+    );
     Ok(())
 }
 pub fn log(root: &Path) -> Result<String> {

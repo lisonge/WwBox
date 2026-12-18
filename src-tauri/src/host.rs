@@ -81,7 +81,8 @@ impl Host {
     }
     pub fn new(app: tauri::AppHandle) -> Result<Self> {
         let dir = storage::data_dir()?;
-        let settings = serde_json::from_value(storage::settings(&dir)?)?;
+        let mut settings: Settings = serde_json::from_value(storage::settings(&dir)?)?;
+        settings.desktop.game_path = launcher::normalize(settings.desktop.game_path);
         let frontend = updates::Frontend::new(&dir)?;
         Ok(Self {
             app,
@@ -484,8 +485,9 @@ pub async fn settings_save(
             HostError::new(ErrorCode::InvalidRequest)
         );
         ensure!(!host.is_busy(), HostError::new(ErrorCode::Busy));
+        let game_path = launcher::normalize(request.game_path);
         host.save_settings(|settings| {
-            settings.game_path = request.game_path;
+            settings.game_path = game_path;
             settings.quality = Some(request.quality);
         })
     }
@@ -621,7 +623,7 @@ pub async fn game_detect(
             HostError::new(ErrorCode::InvalidRequest)
         );
         let saved = host.settings.lock().unwrap().desktop.game_path.clone();
-        Ok(launcher::detect(&saved))
+        Ok(tauri::async_runtime::spawn_blocking(move || launcher::detect(&saved)).await?)
     }
     .await;
     wire_result(operation)
@@ -652,11 +654,9 @@ pub async fn game_choose(
             .pick_file()
             .await;
         if let Some(file) = path {
-            ensure!(
-                launcher::valid(file.path()),
-                HostError::new(ErrorCode::InvalidGamePath)
-            );
-            Ok(Some(file.path().to_string_lossy().into_owned()))
+            let game = launcher::resolve(file.path())
+                .ok_or_else(|| HostError::new(ErrorCode::InvalidGamePath))?;
+            Ok(Some(game.to_string_lossy().into_owned()))
         } else {
             Ok(None)
         }
