@@ -10,6 +10,8 @@
 
 双击程序、选择游戏路径并开始采集，登录游戏后等待同步。程序保留原始启动句柄，通过 GC 诊断定位对象，再读取两次成就快照；保存成功后关闭自己启动的游戏。失败或取消会保留游戏。官方启动器记录的 `-krpkg=min|max` 会和资源档位一起传入，支持 SD 精简包；没有包类型记录时不猜测参数。
 
+库洛游戏启动器可选择根目录的 `launcher.exe` 或版本目录中的 `launcher_main.exe`、`launcher.exe`。自动档位优先采用已安装资源中启动器选中的档位。运行 `mise exec -- cargo test --manifest-path src-tauri/Cargo.toml installed_game_preflight -- --ignored --nocapture` 可只读检查本机游戏路径、运行时哈希、自动档位和包体类型，无需启动游戏。
+
 ## WeGame
 
 识别 WeGame 安装标记，检查游戏版本与官方资源清单是否匹配，下载并验证官方 SDK，准备独立可复用环境。原始安装不被改写；Content 和 Saved/Resources 使用目录联接共享大型资源，Saved 和 SDK 登录数据独立保留。准备过程支持取消和复用已验证文件，采集前也会检查准备状态。

@@ -24,7 +24,7 @@ test('exclusive achievements stay together and switching a completion is immedia
   await expect(dialog).toBeInViewport()
   await expect(statistics).toHaveAttribute('data-expanded', 'true')
   await expect(dialog.getByText('图鉴统计', { exact: true })).toBeVisible()
-  for (const value of ['1307 条', '1303 条', '4 条', '7 组，14 条', '1296 项', '8755']) {
+  for (const value of ['1418 条', '1414 条', '4 条', '8 组，16 条', '1406 项', '9355']) {
     await expect(dialog.getByText(value, { exact: true })).toBeVisible()
   }
   await expect(
@@ -46,7 +46,8 @@ test('exclusive achievements stay together and switching a completion is immedia
     await expect(excluded.getByText(reason, { exact: true })).toBeVisible()
   }
   const exclusiveGroups = scroll.getByTestId('catalog-exclusive-group')
-  await expect(exclusiveGroups).toHaveCount(7)
+  await expect(exclusiveGroups).toHaveCount(8)
+  await expect(exclusiveGroups.filter({ hasText: 'Now or Never' })).toContainText('冰狗')
   const starSeaGroup = exclusiveGroups.filter({ hasText: '独自凝望的星海' })
   await expect(starSeaGroup.getByText('恒定不变的星海', { exact: true })).toBeVisible()
   await expect(starSeaGroup.getByText('在纪闻任务「星海如故」中，选择告知真相。')).toBeVisible()
@@ -55,7 +56,7 @@ test('exclusive achievements stay together and switching a completion is immedia
     element.scrollTop = element.scrollHeight
   })
   await expect(exclusiveGroups.last()).toBeInViewport()
-  await expect(dialog.getByText('1307 条', { exact: true })).toBeInViewport()
+  await expect(dialog.getByText('1418 条', { exact: true })).toBeInViewport()
   await expect(dialog.getByTestId('close-catalog-statistics')).toBeInViewport()
   if (testInfo.project.name === 'desktop') await page.keyboard.press('Escape')
   else {
@@ -66,7 +67,11 @@ test('exclusive achievements stay together and switching a completion is immedia
     await page.touchscreen.tap(10, 10)
   }
   await expect(dialog).toBeHidden()
-  if (testInfo.project.name === 'mobile') await page.getByTestId('打开导航').click()
+  if (testInfo.project.name === 'mobile') {
+    const scrim = page.getByTestId('收起导航')
+    const { width } = (await scrim.boundingBox())!
+    await scrim.tap({ position: { x: width - 10, y: 20 } })
+  }
 
   await search.fill('200704')
   await expect(list).toHaveAttribute('data-count', '0')
@@ -76,14 +81,14 @@ test('exclusive achievements stay together and switching a completion is immedia
   await expect(list).toHaveAttribute('data-count', '2')
   await expect(first).toHaveAttribute('data-completed', 'false')
   await expect(second).toHaveAttribute('data-completed', 'false')
-  await expect(overviewCount).toHaveText('0/1296')
+  await expect(overviewCount).toHaveText('0/1406')
   await page.getByTestId('只看隐藏成就').check()
   await expect(group.locator('.achievement-row')).toHaveCount(2)
 
   await first.click({ position: { x: 40, y: 40 } })
   await expect(first).toHaveAttribute('data-completed', 'true')
   await expect(second).toHaveAttribute('data-exclusive-alternative', 'true')
-  await expect(overviewCount).toHaveText('1/1296')
+  await expect(overviewCount).toHaveText('1/1406')
   await expect(page.getByTestId('completed-astrite')).toHaveText('5')
 
   await group.getByTestId('查看成就详情 200711').click()
@@ -100,7 +105,7 @@ test('exclusive achievements stay together and switching a completion is immedia
   await expect(page.getByTestId('confirm-exclusive-achievement')).toHaveCount(0)
   await expect(first).toHaveAttribute('data-completed', 'false')
   await expect(second).toHaveAttribute('data-completed', 'true')
-  await expect(overviewCount).toHaveText('1/1296')
+  await expect(overviewCount).toHaveText('1/1406')
   await page.getByTestId('隐藏已完成').check()
   await expect(list).toHaveAttribute('data-count', '0')
   await expect(group).toHaveCount(0)

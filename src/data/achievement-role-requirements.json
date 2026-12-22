@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "gameDataVersion": "3.8.11",
+  "gameDataVersion": "4.0.8",
   "achievements": {
     "200331": {
       "roleIds": [1207],
@@ -289,6 +289,14 @@
     "302124": {
       "roleIds": [1512],
       "requirement": "interactWithDreamingCharacter"
+    },
+    "302125": {
+      "roleIds": [1513],
+      "requirement": "outroSkill"
+    },
+    "302126": {
+      "roleIds": [1213],
+      "requirement": "outroSkill"
     }
   },
   "modeAchievements": {

@@ -20,7 +20,7 @@ mise exec -- cargo clippy --manifest-path "crates/rust-probe/Cargo.toml" --all-t
 & "./crates/rust-probe/target/release/wuwa-rust-probe.exe" launch "C:/Program Files/Wuthering Waves/Wuthering Waves Game/Wuthering Waves.exe" sd "artifacts/rust-capture"
 ```
 
-资源档位为显式参数；包体类型从游戏的 `Client/Saved/LauncherBridge/PackageState.json` 读取。例如 SD 精简包使用 `-krqlv=sd -krpkg=min`，不能省略 `krpkg`，否则当前游戏会关闭分包并要求全量下载。缺少包体设置时该 CLI 报错，请先通过官方启动器完成配置。
+资源档位为显式参数。包体类型优先从游戏的 `Client/Saved/LauncherBridge/PackageState.json` 读取。该文件不存在时，根据安装清单的 `appId` 和指定档位读取上级目录中库洛启动器的 `packageTypePrefs`。例如 SD 精简包使用 `-krqlv=sd -krpkg=min`，省略 `krpkg` 可能触发全量下载。缺少包体设置时该 CLI 报错，请先通过官方启动器完成配置。
 
 CLI 等待当前游戏会话的成就同步和 UID，触发 GC 定位模型，间隔 1.5 秒读取两次快照，验证字段、字典版本、进度一致性、账号和资源指纹后写入 `achievements.json`。成功或失败均保留游戏运行。Ctrl+C 请求取消。直接 `capture PID OUT GAME_EXE` 依赖重新打开进程后的读取权限；实测游戏会拒绝这种读取，应使用 `launch` 保留启动句柄。
 

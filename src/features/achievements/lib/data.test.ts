@@ -108,8 +108,8 @@ test('catalog and view have distinct fields and preserve the main hierarchy', ()
   assert.equal('complete' in data, false)
   assert.equal(data.account, null)
   assert.equal(data.categories.length, 4)
-  assert.equal(data.categories.flatMap((category) => category.groups).length, 36)
-  assert.equal(data.count, 1303)
+  assert.equal(data.categories.flatMap((category) => category.groups).length, 41)
+  assert.equal(data.count, 1414)
   assert.ok(data.achievements.every((item) => item.inMainMenu && item.status === 'unknown'))
   assert.deepEqual(
     new Set(
@@ -119,7 +119,7 @@ test('catalog and view have distinct fields and preserve the main hierarchy', ()
     ),
     new Set(data.achievements.map((item) => item.id)),
   )
-  assert.equal(summarize(data.achievements).astrite, 8790)
+  assert.equal(summarize(data.achievements).astrite, 9395)
 })
 
 test('catalog validation rejects duplicate IDs, broken hierarchy and archive fields', () => {

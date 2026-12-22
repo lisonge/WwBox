@@ -5362,6 +5362,7 @@ name = "wuwa-rust-probe"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "base64 0.22.1",
  "chrono",
  "ctrlc",
  "libloading 0.8.9",
@@ -5374,7 +5375,7 @@ dependencies = [
 
 [[package]]
 name = "wwbox"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "anyhow",
  "arboard",

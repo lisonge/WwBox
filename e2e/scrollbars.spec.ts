@@ -53,7 +53,7 @@ test('custom scrollbar supports wheel, drag and dialog dismissal', async ({ page
   const scrollbar = list.locator(':scope > .os-scrollbar-vertical')
   await expect(scrollbar).toHaveCount(1)
   const content = list.locator('.achievement-list-content')
-  await expect(list).toHaveAttribute('data-count', '1303')
+  await expect(list).toHaveAttribute('data-count', '1414')
   expect(await content.locator('.achievement-card').count()).toBeLessThan(30)
   const longCard = content.locator('.achievement-card', {
     has: page.getByTestId('成就卡片 100101'),
@@ -103,7 +103,7 @@ test('custom scrollbar supports wheel, drag and dialog dismissal', async ({ page
   await page.mouse.down()
   await page.mouse.move(thumbX, trackBox.y + trackBox.height - 1, { steps: 3 })
   await page.mouse.up()
-  await expect(content.locator('[data-card-index="1302"] .achievement-card')).toBeInViewport()
+  await expect(content.locator('[data-card-index="1413"] .achievement-card')).toBeInViewport()
   await list.evaluate((element) => {
     element.scrollTop = 0
   })

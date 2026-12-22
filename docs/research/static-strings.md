@@ -49,6 +49,8 @@ mise exec -- node research/tools/compare-static-strings.ts
 | 200732 / 200733 | 升起的烟花，该从哪边看？ | 协助隐瞒或揭穿谎言，分支变量为 `1` 或 `2` |
 | 200734 / 200735 | 钴蓝雪线的订单 | 任务节点 `176800029_80` 按是否及时调查遗留物分别设置 `1` 或 `2` |
 
+4.0.8 新增一组互斥成就。根据[成就条件](https://github.com/Arikatsu/WutheringWaves_Data/blob/fb2fb23e26d5b6ccbae1c5a871e5262ce4704344/BinData/condition/condition.json)和[任务节点](https://github.com/Arikatsu/WutheringWaves_Data/blob/fb2fb23e26d5b6ccbae1c5a871e5262ce4704344/BinData/QuestNodeData/questnodedata.json)，`200812` 和 `200813` 分别要求变量 `4_0主线成就热狗摊` 为 1 和 2。任务 `263750006` 的节点 5 领取热狗后将变量设为 1，节点 12 检测到 1 就跳过节点 2 的冷热狗分支。两条成就合计只计一次 5 星声。
+
 核验分组时，用同版本的 `db_achievement.db` 核对成就 ID，再读 `db_condition.db` 的 `conditiongroup` 与 `condition`。上表可用「成就 ID + 101000000」定位条件组。用 `db_flowState.db` 的对话选项和 `db_QuestNodeData.db` 的任务节点确认分支。共用变量的不同取值也可能代表可依次达成的进度，互斥分支也可能使用不同的变量。
 
 核验后的分组直接写入 `src/data/achievement-exclusive-groups.json`。重新生成成就目录时可以单独替换 `data/achievement-catalog.json`。更新任一文件后，运行 `mise exec -- pnpm build:ui`。网页构建要求每组至少有两个正整数 ID，所有 ID 都存在于成就目录，同一 ID 只能出现一次。

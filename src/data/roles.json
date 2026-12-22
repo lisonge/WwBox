@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "gameDataVersion": "3.8.11",
+  "gameDataVersion": "4.0.8",
   "roles": {
     "1102": {
       "id": 1102,
@@ -381,6 +381,25 @@
         "zh-Hant": "景燃"
       },
       "avatarUrl": "https://prod-alicdn-community.kurobbs.com/forum/f890dcb5eb654862a6d35f2b099f87a120261121.png"
+    },
+    "1213": {
+      "id": 1213,
+      "names": {
+        "de": "Anna",
+        "en": "Anna",
+        "es": "Anna",
+        "fr": "Anna",
+        "id": null,
+        "ja": "アンナ",
+        "ko": "안나",
+        "pt": "Anna",
+        "ru": null,
+        "th": "Anna",
+        "vi": null,
+        "zh-Hans": "安娜",
+        "zh-Hant": "安娜"
+      },
+      "avatarUrl": "/achievement-icons/role-1213.webp"
     },
     "1301": {
       "id": 1301,
@@ -1065,6 +1084,25 @@
         "zh-Hant": "莉莉"
       },
       "avatarUrl": "https://prod-alicdn-community.kurobbs.com/forum/48c68ea85c1a4450b4edd0eaf492ffe420261121.png"
+    },
+    "1513": {
+      "id": 1513,
+      "names": {
+        "de": "Lucielle",
+        "en": "Lucielle",
+        "es": "Lucielle",
+        "fr": "Lucielle",
+        "id": null,
+        "ja": "ルシェル",
+        "ko": "루시엘",
+        "pt": "Lucielle",
+        "ru": null,
+        "th": "Lucielle",
+        "vi": null,
+        "zh-Hans": "露希尔",
+        "zh-Hant": "露希爾"
+      },
+      "avatarUrl": "/achievement-icons/role-1513.webp"
     },
     "1601": {
       "id": 1601,

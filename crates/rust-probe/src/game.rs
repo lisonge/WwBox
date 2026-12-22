@@ -1,12 +1,18 @@
 use anyhow::{Context, Result, ensure};
+use base64::Engine;
+use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{
     fs,
     os::windows::fs::MetadataExt,
     path::{Path, PathBuf},
 };
-// 3.8.0 CN and Global have identical PE sections, signed by different publishers.
+// Within each release CN and Global have identical PE sections but different signatures.
 pub const RUNTIME_HASHES: &[&str] = &[
+    // 4.0.0 CN, Global
+    "B66199E7CF02C83F6414E00D7B52AF4E4A4A062A312FC947B1D4D680130872AA",
+    "85431DB5DBFDBD199AEA4884654910C339FD2B4982B01BC8B5F9BB215401BA50",
+    // 3.8.0 CN, Global
     "A70D006791E65CD2A1235C966090AA7CB14C7845405C18ED688B14A6A3F662C0",
     "FA76B8742C9A4B0CEE4E8BA90978CDC2459495DD5C8FC46AD4DBC8E2D666DA4E",
 ];
@@ -44,18 +50,46 @@ pub fn ensure_not_running() -> Result<()> {
     }
     Ok(())
 }
-pub fn package_type(root: &Path, quality: &str) -> Result<String> {
-    let state: serde_json::Value = serde_json::from_slice(&fs::read(
-        root.join("Client/Saved/LauncherBridge/PackageState.json"),
-    )?)?;
-    let value = state["tiers"][quality.to_uppercase()]["packageType"]
+pub fn launcher_cache(launcher: &Path, name: &str) -> Option<Value> {
+    let text = fs::read_to_string(launcher.join("kr_game_cache").join(name)).ok()?;
+    let mut bytes = base64::engine::general_purpose::STANDARD
+        .decode(text.trim())
+        .ok()?;
+    bytes.iter_mut().for_each(|v| *v ^= 0x63);
+    serde_json::from_slice(bytes.strip_prefix(&[239, 187, 191]).unwrap_or(&bytes)).ok()
+}
+
+fn package_preference(root: &Path, tier: &str) -> Option<String> {
+    let manifest: Value =
+        serde_json::from_slice(&fs::read(root.join("launcherDownloadConfig.json")).ok()?).ok()?;
+    let app_id = manifest["appId"].as_str()?;
+    let config = launcher_cache(root.parent()?, "kr_game_temp.bin")?;
+    let prefs: Value = serde_json::from_str(config["packageTypePrefs"].as_str()?).ok()?;
+    prefs[format!("{app_id}#{tier}")]["packageType"]
         .as_str()
-        .context("missing package type; launch once using the official launcher")?;
+        .map(str::to_owned)
+}
+
+pub fn package_type(root: &Path, quality: &str) -> Result<Option<String>> {
+    let tier = quality.to_ascii_uppercase();
+    let path = root.join("Client/Saved/LauncherBridge/PackageState.json");
+    let value = if path.try_exists()? {
+        let state: Value = serde_json::from_slice(&fs::read(path)?)?;
+        state["tiers"][&tier]["packageType"]
+            .as_str()
+            .context("missing package type; launch once using the official launcher")?
+            .to_owned()
+    } else if let Some(package) = package_preference(root, &tier) {
+        package
+    } else {
+        // WeGame and other standalone installations may have no launcher record.
+        return Ok(None);
+    };
     ensure!(
         value == "min" || value == "max",
         "unknown package type {value}"
     );
-    Ok(value.to_owned())
+    Ok(Some(value))
 }
 pub fn verify(root: &Path) -> Result<()> {
     let hash = format!(
@@ -199,6 +233,47 @@ mod regression_tests {
         fs::create_dir_all(&path).unwrap();
         path
     }
+    #[test]
+    fn package_state_overrides_launcher_preferences_for_the_same_app_and_tier() {
+        let launcher = root("package");
+        let game = launcher.join("Wuthering Waves Game");
+        let bridge = game.join("Client/Saved/LauncherBridge");
+        fs::create_dir_all(&bridge).unwrap();
+        assert_eq!(package_type(&game, "sd").unwrap(), None);
+        fs::write(
+            game.join("launcherDownloadConfig.json"),
+            br#"{"appId":"10003"}"#,
+        )
+        .unwrap();
+        let cache = launcher.join("kr_game_cache");
+        fs::create_dir_all(&cache).unwrap();
+        let prefs = serde_json::json!({
+            "10012#SD":{"packageType":"max"},
+            "10003#SD":{"packageType":"min"},
+            "10003#HD":{"packageType":"invalid"}
+        });
+        let config = serde_json::json!({"packageTypePrefs":prefs.to_string()});
+        let bytes: Vec<_> = config.to_string().bytes().map(|b| b ^ 0x63).collect();
+        fs::write(
+            cache.join("kr_game_temp.bin"),
+            base64::engine::general_purpose::STANDARD.encode(bytes),
+        )
+        .unwrap();
+        assert_eq!(package_type(&game, "sd").unwrap().as_deref(), Some("min"));
+        assert_eq!(package_type(&game, "uhd").unwrap(), None);
+        assert!(package_type(&game, "hd").is_err());
+        let state = bridge.join("PackageState.json");
+        fs::write(
+            &state,
+            br#"{"schemaVersion":1,"tiers":{"SD":{"packageType":"max"}}}"#,
+        )
+        .unwrap();
+        assert_eq!(package_type(&game, "sd").unwrap().as_deref(), Some("max"));
+        fs::write(state, br#"{"tiers":{"SD":{"packageType":"invalid"}}}"#).unwrap();
+        assert!(package_type(&game, "sd").is_err());
+        fs::remove_dir_all(launcher).unwrap();
+    }
+
     #[test]
     fn fingerprint_matches_fixed_golden_and_ignores_video() {
         let root = root("fingerprint");

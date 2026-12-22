@@ -1,5 +1,28 @@
 import { expect, test } from '@playwright/test'
 
+test('4.0 includes the New Federation groups and both new outro skill achievements', async ({
+  page,
+}) => {
+  await page.goto('/achievements')
+  await page.getByTestId('版本筛选').click()
+  await page.locator('[data-version="4.0"]').check()
+  const list = page.getByTestId('成就列表')
+  await expect(list).toHaveAttribute('data-count', '111')
+  const search = page.getByTestId('搜索成就')
+  await search.click()
+  await search.fill('201704')
+  await expect(list.getByText('Ⅳ -曾存在的战区-', { exact: true })).toBeVisible()
+  for (const [id, role] of [
+    ['302125', '1513'],
+    ['302126', '1213'],
+  ]) {
+    await search.fill(id)
+    const avatar = list.getByTestId(`成就卡片 ${id}`).locator('.achievement-role-avatars img')
+    await expect(avatar).toHaveAttribute('data-role-id', role)
+    await avatar.evaluate((img: HTMLImageElement) => img.decode())
+  }
+})
+
 test('version filter closes on repeated trigger clicks without changing selection', async ({
   page,
   isMobile,

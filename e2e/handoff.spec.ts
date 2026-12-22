@@ -46,7 +46,7 @@ test('real HTTP handoff persists before acknowledgement and survives refresh', a
       .toBe(true)
     await page.goto('/achievements')
     await expect(page.getByTestId('completed-astrite')).toHaveText('0')
-    await expect(page.locator('.nav-overview .nav-count')).toHaveText('0/1296')
+    await expect(page.locator('.nav-overview .nav-count')).toHaveText('0/1406')
     // Desktop can reuse an existing tab: a fragment-only navigation must be handled.
     await page.goto(url)
     const dialog = page.getByTestId('desktop-import-dialog')
@@ -54,7 +54,7 @@ test('real HTTP handoff persists before acknowledgement and survives refresh', a
     expect(new URL(page.url()).hash).toBe('')
     await dialog.getByTestId('cancel-desktop-import').click()
     await expect(dialog).toHaveCount(0)
-    await expect(page.locator('.nav-overview .nav-count')).toHaveText('0/1296')
+    await expect(page.locator('.nav-overview .nav-count')).toHaveText('0/1406')
     expect(output).not.toContain('Received')
     await page.goto(url)
     // Lost acknowledgement must preserve the saved data and permit retry without refetching.
@@ -72,12 +72,12 @@ test('real HTTP handoff persists before acknowledgement and survives refresh', a
     await expect.poll(() => output).toContain('Received')
     await expect(retry).toHaveCount(0)
     await expect(page.getByTestId('completed-astrite')).toHaveText('5')
-    await expect(page.locator('.nav-overview .nav-count')).toHaveText('1/1296')
+    await expect(page.locator('.nav-overview .nav-count')).toHaveText('1/1406')
     await page.reload()
     await expect(page.getByTestId('completed-astrite')).toHaveText('5')
-    await expect(page.locator('.nav-overview .nav-count')).toHaveText('1/1296')
+    await expect(page.locator('.nav-overview .nav-count')).toHaveText('1/1406')
     await page.getByTestId('隐藏已完成').click()
-    await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1302')
+    await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1413')
     await page.screenshot({ path: info.outputPath('received.png'), fullPage: false })
   } finally {
     child.kill()
@@ -88,7 +88,7 @@ test('public preview has no account progress and malformed ticket is cleared', a
   const response = await page.request.get(catalogMetadata.url)
   const data = await readPreviewResponse(response)
   expect(data.account).toBeNull()
-  expect(data.achievements).toHaveLength(1303)
+  expect(data.achievements).toHaveLength(1414)
   expect(
     data.achievements
       .filter((item) => item.texts['zh-Hans']?.title === '行于未明')
@@ -196,7 +196,7 @@ test('sequential v3 desktop handoffs select the new UID and download its data', 
       await expect.poll(() => output).toContain('Received')
       await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:' + payload.uid)
       await expect(page.locator('.nav-overview .nav-count')).toHaveText(
-        `${payload.completedCount}/1296`,
+        `${payload.completedCount}/1406`,
       )
       await expectOptions(page, '账号档案', index === 0 ? 2 : 3)
     } finally {
@@ -205,7 +205,7 @@ test('sequential v3 desktop handoffs select the new UID and download its data', 
   }
   await page.reload()
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:10002')
-  await expect(page.locator('.nav-overview .nav-count')).toHaveText('2/1296')
+  await expect(page.locator('.nav-overview .nav-count')).toHaveText('2/1406')
   const downloaded = page.waitForEvent('download')
   await revealArchiveActions(page)
   await page.getByTestId('export-achievement-file').click()
@@ -214,6 +214,6 @@ test('sequential v3 desktop handoffs select the new UID and download its data', 
   expect(payload).toEqual(accountB)
   await selectValue(page, page.getByTestId('账号档案'), 'uid:10001')
   await expect(page.locator('.nav-overview .nav-count')).toHaveText(
-    `${accountA.completedCount}/1296`,
+    `${accountA.completedCount}/1406`,
   )
 })

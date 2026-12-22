@@ -119,7 +119,8 @@ fn run() -> Result<()> {
             );
             let out = PathBuf::from(&args[3]);
             fs::create_dir_all(&out)?;
-            let package_type = game::package_type(root, &args[2])?;
+            let package_type = game::package_type(root, &args[2])?
+                .context("missing package type; launch once using the official launcher")?;
             println!("Launching with -krqlv={} -krpkg={package_type}", args[2]);
             let mut child = Command::new(bin.join("Client-Win64-Shipping.exe"))
                 .arg(format!("-krqlv={}", args[2]))

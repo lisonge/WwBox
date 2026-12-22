@@ -43,7 +43,7 @@ test('WSvg loads bundled icons once and keeps cloned nodes independent', async (
     )
   }
   const groupIcons = sidebar.locator('.sub-navigation .group-icon')
-  await expect(groupIcons).toHaveCount(36)
+  await expect(groupIcons).toHaveCount(41)
   const masks = await groupIcons.evaluateAll((elements) =>
     elements.map((element) => getComputedStyle(element).maskImage),
   )

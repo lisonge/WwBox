@@ -32,16 +32,7 @@ pub fn collect(
     let root = executable.parent().context("game directory")?;
     game::verify(root)?;
     ensure!(["sd", "hd", "uhd"].contains(&quality), "invalid quality");
-    // WeGame installations may not have the official launcher's package-state file.
-    // Preserve an explicit min/max selection whenever it is present.
-    let package = if root
-        .join("Client/Saved/LauncherBridge/PackageState.json")
-        .is_file()
-    {
-        Some(game::package_type(root, quality)?)
-    } else {
-        None
-    };
+    let package = game::package_type(root, quality)?;
     fs::create_dir_all(output)?;
     ensure!(!cancelled.load(Ordering::Relaxed), "cancelled");
     progress(Stage::Starting);

@@ -11,6 +11,7 @@ const groupIcon016 = imageLinks['achievement-group-016.png']
 const groupIcon017 = imageLinks['achievement-group-017.png']
 const groupIcon020 = imageLinks['achievement-group-020.png']
 const groupIcon022 = imageLinks['achievement-group-022.png']
+const groupIcon023 = imageLinks['achievement-group-023.webp']
 const groupIcon007 = imageLinks['achievement-group-007.png']
 const groupIcon012 = imageLinks['achievement-group-012.png']
 const groupIcon010 = imageLinks['achievement-group-010.png']
@@ -49,12 +50,16 @@ export const achievementGroupIcons: Partial<Record<number, string>> = {
   1014: groupIcon020,
   1015: groupIcon022,
   1016: groupIcon022,
+  1017: groupIcon023,
+  1018: groupIcon023,
   2001: groupIcon007,
   2003: groupIcon012,
   2004: groupIcon010,
   2005: groupIcon007,
   2006: groupIcon007,
   2007: groupIcon010,
+  2008: groupIcon007,
+  2009: groupIcon010,
   3001: groupIcon014,
   3002: groupIcon015,
   3003: groupIcon015,
@@ -66,6 +71,7 @@ export const achievementGroupIcons: Partial<Record<number, string>> = {
   3009: groupIcon019,
   3010: groupIcon015,
   3011: groupIcon006,
+  3012: groupIcon015,
   4001: groupIcon002,
   4002: groupIcon009,
   4003: groupIcon021,

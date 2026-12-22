@@ -1,9 +1,9 @@
-use base64::Engine;
 use serde_json::{Value, json};
 use std::{
     fs,
     path::{Path, PathBuf},
 };
+use wuwa_rust_probe::game::launcher_cache;
 
 const GAME_EXE: &str = "Wuthering Waves.exe";
 const SHIPPING: &str = "Client/Binaries/Win64/Client-Win64-Shipping.exe";
@@ -15,17 +15,8 @@ pub fn valid(path: &Path) -> bool {
         && path.parent().is_some_and(|r| r.join(SHIPPING).is_file())
 }
 
-fn cache(root: &Path, name: &str) -> Option<Value> {
-    let text = fs::read_to_string(root.join("kr_game_cache").join(name)).ok()?;
-    let mut bytes = base64::engine::general_purpose::STANDARD
-        .decode(text.trim())
-        .ok()?;
-    bytes.iter_mut().for_each(|v| *v ^= 0x63);
-    serde_json::from_slice(bytes.strip_prefix(&[239, 187, 191]).unwrap_or(&bytes)).ok()
-}
-
 fn selected_tier(launcher: &Path) -> Option<String> {
-    let state = cache(launcher, "platform_ui_state.bin")?;
+    let state = launcher_cache(launcher, "platform_ui_state.bin")?;
     let active = &state["activeGameScope"];
     let recent = &state["recentGames"]["Aki"];
     let scopes = [
@@ -40,7 +31,7 @@ fn selected_tier(launcher: &Path) -> Option<String> {
 }
 
 fn cached_game(launcher: &Path) -> Option<PathBuf> {
-    let config = cache(launcher, "kr_game_temp.bin")?;
+    let config = launcher_cache(launcher, "kr_game_temp.bin")?;
     // The launcher stores the per-tier locations as a JSON string inside the cache.
     let mut resources: Vec<Value> = serde_json::from_str(config["resources"].as_str()?).ok()?;
     if let Some(tier) = selected_tier(launcher) {
@@ -68,6 +59,16 @@ fn installed_game(root: &Path) -> Option<PathBuf> {
     })
 }
 
+fn launcher_game(root: &Path) -> Option<PathBuf> {
+    // The versioned launcher binaries live one level below the shared cache.
+    installed_game(root).or_else(|| {
+        if root.join("Assets/KRApp.conf").is_file() {
+            return installed_game(root.parent()?);
+        }
+        None
+    })
+}
+
 pub fn resolve(path: &Path) -> Option<PathBuf> {
     if valid(path) {
         return Some(path.to_owned());
@@ -81,8 +82,11 @@ pub fn resolve(path: &Path) -> Option<PathBuf> {
         let game = root.ancestors().nth(3)?.join(GAME_EXE);
         return valid(&game).then_some(game);
     }
-    if name.eq_ignore_ascii_case("launcher.exe") || name.eq_ignore_ascii_case("KRLauncher.exe") {
-        return installed_game(root);
+    if ["launcher.exe", "launcher_main.exe", "KRLauncher.exe"]
+        .iter()
+        .any(|exe| name.eq_ignore_ascii_case(exe))
+    {
+        return launcher_game(root);
     }
     None
 }
@@ -116,6 +120,20 @@ fn registry_root(value: &str) -> Option<PathBuf> {
     Some(path.to_owned())
 }
 
+fn is_launcher_name(name: &str) -> bool {
+    let name = name.to_ascii_lowercase();
+    [
+        "wuthering",
+        "鸣潮",
+        "鳴潮",
+        "库洛游戏",
+        "庫洛遊戲",
+        "kuro games",
+    ]
+    .iter()
+    .any(|part| name.contains(part))
+}
+
 fn detect_path(saved: &str) -> Option<PathBuf> {
     if let Some(game) = resolve(Path::new(saved)) {
         return Some(game);
@@ -136,11 +154,7 @@ fn detect_path(saved: &str) -> Option<PathBuf> {
                     continue;
                 };
                 let name: String = key.get_value("DisplayName").unwrap_or_default();
-                if ![&name, &sub].iter().any(|s| {
-                    s.to_ascii_lowercase().contains("wuthering")
-                        || s.contains("鸣潮")
-                        || s.contains("鳴潮")
-                }) {
+                if !is_launcher_name(&name) && !is_launcher_name(&sub) {
                     continue;
                 }
                 for field in [
@@ -152,7 +166,7 @@ fn detect_path(saved: &str) -> Option<PathBuf> {
                 ] {
                     if let Ok(value) = key.get_value::<String, _>(field)
                         && let Some(dir) = registry_root(&value)
-                        && let Some(game) = installed_game(&dir)
+                        && let Some(game) = launcher_game(&dir)
                     {
                         return Some(game);
                     }
@@ -168,6 +182,8 @@ fn detect_path(saved: &str) -> Option<PathBuf> {
         for suffix in [
             "Program Files/Wuthering Waves",
             "Program Files (x86)/Wuthering Waves",
+            "Program Files/Kuro Games",
+            "Program Files (x86)/Kuro Games",
             "Wuthering Waves",
             "Wuthering Waves Game",
             "Games/Wuthering Waves",
@@ -190,6 +206,17 @@ pub fn detect(saved: &str) -> Option<String> {
     detect_path(saved).map(|p| p.to_string_lossy().into_owned())
 }
 
+fn manifest_tier(root: &Path) -> Option<String> {
+    let manifest = crate::storage::read(&root.join("launcherDownloadConfig.json")).ok()?;
+    let mut tiers = manifest["bundles"]
+        .as_object()?
+        .keys()
+        .map(|s| s.to_ascii_lowercase())
+        .filter(|s| ["sd", "hd", "uhd"].contains(&s.as_str()));
+    let tier = tiers.next()?;
+    tiers.next().is_none().then_some(tier)
+}
+
 pub fn quality(path: &Path) -> Option<Value> {
     if !valid(path) {
         return None;
@@ -207,29 +234,21 @@ pub fn quality(path: &Path) -> Option<Value> {
             })
         })
         .collect();
-    let mut selected = root
-        .parent()
-        .and_then(selected_tier)
-        .or_else(|| tiers.first().map(|s| s.to_string()));
-    if selected.is_none()
-        && let Ok(manifest) = crate::storage::read(&root.join("launcherDownloadConfig.json"))
-        && let Some(bundles) = manifest["bundles"].as_object()
-    {
-        let choices: Vec<_> = bundles
-            .keys()
-            .map(|s| s.to_lowercase())
-            .filter(|s| ["sd", "hd", "uhd"].contains(&s.as_str()))
-            .collect();
-        if choices.len() == 1 {
-            selected = choices.into_iter().next();
-        }
-    }
+    let preferred = root.parent().and_then(selected_tier);
+    let selected = if let Some(first) = tiers.first() {
+        preferred
+            .filter(|s| tiers.contains(&s.as_str()))
+            .or_else(|| Some(first.to_string()))
+    } else {
+        manifest_tier(root).or(preferred)
+    };
     Some(json!({"selected":selected,"localTiers":tiers,"wegame":crate::wegame::is_wegame(path)}))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use base64::Engine;
 
     fn install(dir: &Path) -> PathBuf {
         let game = dir.join(GAME_EXE);
@@ -275,6 +294,15 @@ mod tests {
 
     #[test]
     fn registry_locations_support_directories_icons_and_uninstall_commands() {
+        for name in [
+            "KRInstall Wuthering Waves",
+            "库洛游戏",
+            "庫洛遊戲",
+            "Kuro Games",
+        ] {
+            assert!(is_launcher_name(name));
+        }
+        assert!(!is_launcher_name("Unrelated Launcher"));
         let dir = Path::new(r"D:\Games\Wuthering Waves");
         for value in [
             r"D:\Games\Wuthering Waves",
@@ -285,6 +313,44 @@ mod tests {
             assert_eq!(registry_root(value).as_deref(), Some(dir));
         }
         assert!(registry_root("").is_none());
+    }
+
+    #[test]
+    fn platform_launcher_uses_recent_aki_when_another_game_is_active() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        let version = root.join("3.2.0.2");
+        fs::create_dir_all(version.join("Assets")).unwrap();
+        fs::write(version.join("Assets/KRApp.conf"), b"fixture").unwrap();
+        let hd = install(&root.join("Games/HD"));
+        let sd = install(&root.join("Games/SD"));
+        write_cache(
+            &root,
+            "kr_game_temp.bin",
+            json!({
+                "resources":json!([
+                    {"resId":"10012","bundleName":"SD","installDirPath":root.join("Haru")},
+                    {"resId":"10003","bundleName":"HD","installDirPath":hd.parent()},
+                    {"resId":"10003","bundleName":"SD","installDirPath":sd.parent()}
+                ]).to_string()
+            }),
+        );
+        write_cache(
+            &root,
+            "platform_ui_state.bin",
+            json!({
+                "activeGameScope":{"gameIdentity":"Haru","gameId":"G148","bundleName":"HD"},
+                "recentGames":{"Aki":{"gameId":"G152","bundleName":"SD"}}
+            }),
+        );
+        for exe in [
+            root.join("launcher.exe"),
+            version.join("launcher_main.exe"),
+            version.join("launcher.exe"),
+        ] {
+            fs::write(&exe, b"fixture").unwrap();
+            assert_eq!(resolve(&exe).as_ref(), Some(&sd));
+        }
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
@@ -329,7 +395,12 @@ mod tests {
             }),
         );
         assert_eq!(quality(&game).unwrap()["selected"], "uhd");
-        fs::remove_file(root.join("kr_game_cache/platform_ui_state.bin")).unwrap();
+        fs::write(
+            root.join("game/launcherDownloadConfig.json"),
+            br#"{"appId":"10003","bundles":{"SD":{"version":"4.0.0"}}}"#,
+        )
+        .unwrap();
+        assert_eq!(quality(&game).unwrap()["selected"], "sd");
         fs::create_dir_all(root.join("game/Client/Content/SD")).unwrap();
         fs::write(root.join("game/Client/Content/SD/data.pak"), b"data").unwrap();
         fs::write(root.join("game/Client/Content/SD/data.sig"), b"sig").unwrap();
@@ -337,5 +408,21 @@ mod tests {
         assert_eq!(detected["selected"], "sd");
         assert_eq!(detected["localTiers"], json!(["sd"]));
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    #[ignore = "requires a local game installation"]
+    fn installed_game_preflight() {
+        use wuwa_rust_probe::game;
+        let path = detect_path("").expect("installed game");
+        let root = path.parent().unwrap();
+        game::verify(root).unwrap();
+        let quality = quality(&path).unwrap();
+        let tier = quality["selected"].as_str().expect("automatic quality");
+        let package = game::package_type(root, tier).unwrap();
+        println!(
+            "Game: {} | quality: {quality} | package: {package:?}",
+            path.display()
+        );
     }
 }

@@ -72,15 +72,18 @@ test('desktop sidebar resizes within the workspace limits and restores only at t
   await expect(handle).toHaveCSS('cursor', 'ew-resize')
   await expect(marker).toHaveCSS('opacity', '0')
 
-  await page.mouse.move(389, 1)
+  const bounds = (await handle.boundingBox())!
+  const centerX = bounds.x + bounds.width / 2
+  const height = (await workspace.boundingBox())!.height
+  await page.mouse.move(centerX, bounds.y + 1)
   await expect(marker).toHaveCSS('opacity', '0.68')
-  await page.mouse.move(389, 1049)
+  await page.mouse.move(centerX, bounds.y + height - 1)
   await expect(marker).toHaveCSS('opacity', '0.68')
-  await expect(marker).toHaveCSS('height', '1050px')
+  await expect(marker).toHaveCSS('height', `${height}px`)
   await page.mouse.down()
   await expect(marker).toHaveCSS('opacity', '1')
-  await expect(marker).toHaveCSS('height', '1050px')
-  await page.mouse.move(449, 100)
+  await expect(marker).toHaveCSS('height', `${height}px`)
+  await page.mouse.move(centerX + 60, 100)
   await expect(sidebar).toHaveCSS('width', '380px')
   await expect(workspace).toHaveCSS('margin-left', '380px')
   await page.mouse.move(20, 100)
@@ -108,7 +111,7 @@ test('desktop sidebar resizes within the workspace limits and restores only at t
   await expect(sidebar).toHaveCSS('width', '320px')
   await handle.hover()
   await page.mouse.down()
-  await page.mouse.move(469, 100)
+  await page.mouse.move(centerX + 80, 100)
   await page.mouse.up()
   await expect(sidebar).toHaveCSS('width', '400px')
 
@@ -154,7 +157,7 @@ test('current account, category browsing, filters and detail', async ({ page }, 
   await page.goto('/achievements')
   await importSampleAccount(page, 'filters')
   const list = page.getByTestId('成就列表')
-  await expect(list).toHaveAttribute('data-count', '1303')
+  await expect(list).toHaveAttribute('data-count', '1414')
   await expect(page.locator('.achievement-row').first()).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('overview.png'), fullPage: false })
   expect(
@@ -163,7 +166,7 @@ test('current account, category browsing, filters and detail', async ({ page }, 
   const hideCompleted = page.getByTestId('隐藏已完成')
   await page.locator('.hide-completed .w-checkbox-label').click()
   await expect(hideCompleted).toBeChecked()
-  await expect(list).toHaveAttribute('data-count', '1248')
+  await expect(list).toHaveAttribute('data-count', '1359')
   await hideCompleted.press('Space')
   await expect(hideCompleted).not.toBeChecked()
   const search = page.getByTestId('搜索成就')
@@ -216,7 +219,7 @@ test('current account, category browsing, filters and detail', async ({ page }, 
   if (testInfo.project.name === 'mobile') await page.getByTestId('打开导航').click()
   await group.click()
   await expect(group).toHaveAttribute('data-selected', 'false')
-  await expect(list).toHaveAttribute('data-count', '1303')
+  await expect(list).toHaveAttribute('data-count', '1414')
   await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBe(0)
   await page.getByTestId('搜索成就').fill('no-such-achievement-99999')
   await expect(page.getByText('没有找到匹配的成就', { exact: true })).toBeVisible()
@@ -268,7 +271,7 @@ test('card stars and progress text match standalone and linked achievements', as
 test('JSON import is validated and errors preserve the previous snapshot', async ({ page }) => {
   await page.addInitScript(disableFilePickers)
   await page.goto('/achievements')
-  await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1303')
+  await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1414')
   const input = page.getByTestId('导入成就 JSON 文件')
   const fileChooser = page.waitForEvent('filechooser')
   await page.getByTestId('import-achievement-file').click()
@@ -281,7 +284,7 @@ test('JSON import is validated and errors preserve the previous snapshot', async
     buffer: Buffer.from('{bad'),
   })
   await expect(page.locator('.w-message[data-type="error"]')).toContainText('JSON 格式错误')
-  await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1303')
+  await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1414')
   await input.setInputFiles({
     name: 'account.json',
     mimeType: 'application/json',
@@ -372,11 +375,11 @@ test('hidden achievements can be filtered with completion and search', async ({ 
 
   await expect(hiddenOnly).not.toBeChecked()
   await hiddenOnly.check()
-  await expect(list).toHaveAttribute('data-count', '266')
+  await expect(list).toHaveAttribute('data-count', '300')
   await hideCompleted.check()
-  await expect(list).toHaveAttribute('data-count', '262')
+  await expect(list).toHaveAttribute('data-count', '296')
   await hiddenOnly.uncheck()
-  await expect(list).toHaveAttribute('data-count', '1248')
+  await expect(list).toHaveAttribute('data-count', '1359')
 
   await hiddenOnly.check()
   await search.fill('100101')
@@ -385,7 +388,7 @@ test('hidden achievements can be filtered with completion and search', async ({ 
   await expect(hiddenOnly).not.toBeChecked()
   await expect(hideCompleted).not.toBeChecked()
   await expect(search).toHaveValue('')
-  await expect(list).toHaveAttribute('data-count', '1303')
+  await expect(list).toHaveAttribute('data-count', '1414')
 })
 
 test('hide completed keeps the current results until a filter is reapplied', async ({
@@ -623,6 +626,6 @@ test('catalog loading can recover before importing current account data', async 
       ),
     ),
   })
-  await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1303')
+  await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1414')
   await expect(page.locator('.w-message[data-type="error"]')).toHaveCount(0)
 })
