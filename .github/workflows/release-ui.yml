@@ -28,3 +28,7 @@ jobs:
         run: mise exec -- node scripts/desktop/package-release.ts frontend
       - name: Publish npm UI package
         run: mise exec -- pnpm exec node scripts/desktop/release.ts publish frontend
+      - name: Trigger npmmirror sync for wwbox-ui
+        continue-on-error: true
+        timeout-minutes: 6
+        run: mise exec -- node scripts/desktop/release.ts sync frontend

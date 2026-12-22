@@ -45,6 +45,8 @@ Debug 使用 `%LOCALAPPDATA%/WwBoxData-dev/`，每次启动只加载本次编译
 
 两个 npm 包独立发布：`wwbox-ui` 手动触发并生成 `0.1.<Unix 毫秒时间戳>`，`wwbox-setup` 对应 `vX.Y.Z`；客户端按 SemVer 比较版本，不使用整数更新编号。
 
+发布成功后，两个工作流分别为 `wwbox-setup` 和 `wwbox-ui` 触发一次 npmmirror 同步。如果 npm 官方源暂时返回 404，工作流会每 15 秒检查一次，最多等待约 5 分钟。新版本可见后，工作流提交同步请求并输出任务日志链接。同步步骤失败不会改变发布结果。
+
 仅应用语言为简体中文（`zh-CN`）时使用 `https://registry.npmmirror.com`，繁体中文及其他语言使用 `https://registry.npmjs.org`。每次检查按当前持久化语言选择源，从 `/<包名>/latest` 获取完整元数据；下载使用该元数据的 `dist.tarball`，不发起 HEAD 请求；从 GET 响应读取下载总大小，有 Content-Length 时显示百分比，没有时仅显示已下载大小。镜像尚未同步时可能暂时看不到新版。
 
 产物在 `artifacts/release/<frontend|native>/package/` 生成，不修改根 package.json。包根仅放包元数据，发布文件全部放在 `dist/`：UI 的 index.html/assets 等或安装包 setup.exe，以及 manifest.json。pnpm 打包后路径为 `package/dist/...`。更新清单为可读 JSON，使用 schemaVersion 2，同时写入 package.json 的 `updateManifest` 和 dist/manifest.json；清单直接包含版本、能力要求、安装器类型和原生十语言日志，不包含 kind、files、size、payload 或 signature。客户端按 npm 包名区分 UI 和 setup，读取元数据并展示日志，用户确认后才下载安装包；下载完成后校验整个 tgz 的 npm integrity，再解包使用。

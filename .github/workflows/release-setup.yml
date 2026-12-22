@@ -37,3 +37,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: mise exec -- pnpm exec node scripts/desktop/release.ts publish native
+      - name: Trigger npmmirror sync for wwbox-setup
+        continue-on-error: true
+        timeout-minutes: 6
+        run: mise exec -- node scripts/desktop/release.ts sync native

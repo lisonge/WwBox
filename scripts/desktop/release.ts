@@ -2,6 +2,7 @@ import { uiVersion } from './ui-version.ts'
 import { spawnSync } from 'node:child_process'
 import { appendFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 
 export function releaseConfig(kind: string | undefined, env = process.env, now = Date.now()) {
   if (kind !== 'native' && kind !== 'frontend') throw new Error('Expected frontend or native')
@@ -67,6 +68,38 @@ export function publishRelease(config: ReturnType<typeof releaseConfig>, run = r
   }
 }
 
+export async function triggerMirrorSync(
+  { packageName, version }: ReturnType<typeof releaseConfig>,
+  request = fetch,
+  wait = () => delay(15_000),
+) {
+  // npm can report a successful publish before the new version is publicly visible.
+  const registry = `https://registry.npmjs.org/${packageName}/${version}`
+  const deadline = Date.now() + 5 * 60_000
+  while (true) {
+    const response = await request(`${registry}?t=${Date.now()}`, {
+      method: 'HEAD',
+      signal: AbortSignal.timeout(10_000),
+    })
+    if (response.ok) break
+    if (response.status !== 404 || Date.now() >= deadline)
+      throw new Error(`npm lookup for ${packageName}@${version} returned HTTP ${response.status}`)
+    await wait()
+  }
+
+  const url = `https://registry.npmmirror.com/-/package/${packageName}/syncs`
+  const response = await request(url, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}',
+    signal: AbortSignal.timeout(20_000),
+  })
+  if (!response.ok) throw new Error(`npmmirror sync returned HTTP ${response.status}`)
+  const task = await response.json()
+  if (!task.ok || !task.id) throw new Error(`npmmirror rejected sync for ${packageName}`)
+  console.log(`Requested npmmirror sync for ${packageName}@${version}: ${url}/${task.id}/log`)
+}
+
 if (import.meta.main) {
   const [action, kind] = process.argv.slice(2)
   const config = releaseConfig(kind)
@@ -80,7 +113,9 @@ if (import.meta.main) {
       await writeFile('release-config.json', JSON.stringify({ version: config.version }))
   } else if (action === 'publish') {
     publishRelease(config)
+  } else if (action === 'sync') {
+    await triggerMirrorSync(config)
   } else {
-    throw new Error('Expected prepare or publish')
+    throw new Error('Expected prepare, publish or sync')
   }
 }

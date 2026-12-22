@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { join } from 'node:path'
-import { publishRelease, releaseConfig } from './release.ts'
+import { publishRelease, releaseConfig, triggerMirrorSync } from './release.ts'
 
 test('setup releases require stable tags', () => {
   const config = releaseConfig('native', { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v0.2.0' })
@@ -85,5 +85,55 @@ test('publication errors stop subsequent operations', () => {
     let step = 0
     assert.throws(() => publishRelease(config, () => step++ !== failedStep), /publish failed/)
     assert.equal(step, failedStep + 1)
+  }
+})
+
+test('mirror sync waits for the published version and queues one task for the right package', async () => {
+  const setup = releaseConfig('native', { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v1.2.3' })
+  const ui = releaseConfig('frontend', {
+    GITHUB_EVENT_NAME: 'workflow_dispatch',
+    UI_VERSION: '0.1.1796993445000',
+  })
+  for (const config of [setup, ui]) {
+    const calls: Request[] = []
+    let waits = 0
+    await triggerMirrorSync(
+      config,
+      async (url, options) => {
+        calls.push(new Request(url, options))
+        if (calls.length === 1) return new Response(null, { status: 404 })
+        if (calls.length === 2) return new Response(null)
+        return Response.json({ ok: true, id: 'test-task', state: 'waiting' }, { status: 201 })
+      },
+      async () => {
+        waits++
+      },
+    )
+    assert.equal(waits, 1)
+    assert.deepEqual(
+      calls.map((call) => call.method),
+      ['HEAD', 'HEAD', 'PUT'],
+    )
+    for (const lookup of calls.slice(0, 2))
+      assert.equal(
+        lookup.url.split('?')[0],
+        `https://registry.npmjs.org/${config.packageName}/${config.version}`,
+      )
+    const sync = calls[2]!
+    assert.equal(sync.url, `https://registry.npmmirror.com/-/package/${config.packageName}/syncs`)
+    assert.equal(sync.headers.get('content-type'), 'application/json')
+    assert.deepEqual(await sync.json(), {})
+  }
+})
+
+test('mirror step reports HTTP failures and rejected sync tasks', async () => {
+  const config = releaseConfig('native', { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v1.2.3' })
+  for (const response of [new Response(null, { status: 503 }), Response.json({ ok: false })]) {
+    await assert.rejects(
+      triggerMirrorSync(config, async (_, options) =>
+        options?.method === 'HEAD' ? new Response(null) : response,
+      ),
+      /npmmirror/,
+    )
   }
 })
