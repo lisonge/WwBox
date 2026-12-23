@@ -5,6 +5,7 @@
 ```powershell
 mise trust
 mise install
+mise exec -- rustup target add wasm32-unknown-unknown
 mise exec -- pnpm install --frozen-lockfile
 mise exec -- pnpm dev
 ```
@@ -25,7 +26,7 @@ mise exec -- pnpm build:desktop:debug
 ## 独立构建
 
 ```powershell
-# 构建网页与客户端共用的前端，不需要 Rust 或 .NET
+# 构建网页与客户端共用的前端，包含 Rust 编译的路线规划 WASM
 mise exec -- pnpm build:ui
 # 使用已有前端产物编译 Windows 原生宿主并生成 setup，不重新构建前端
 mise exec -- pnpm build:native

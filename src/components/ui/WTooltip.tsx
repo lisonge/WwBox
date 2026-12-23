@@ -1,4 +1,12 @@
-import { cloneElement, useEffect, useRef, useState, type ReactElement, type Ref } from 'react'
+import {
+  cloneElement,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type Ref,
+} from 'react'
 import { WPopover, type WPopoverPlacement } from './WPopover.tsx'
 type TooltipTarget = HTMLElement | SVGElement
 type TargetProps = {
@@ -16,11 +24,26 @@ export type WTooltipProps = {
   children: ReactElement<TargetProps>
   placement?: WPopoverPlacement
   delay?: number
+  pinned?: boolean
+  onOpenChange?: (open: boolean) => void
 }
-export function WTooltip({ text = '', children, placement = 'top', delay = 300 }: WTooltipProps) {
+export function WTooltip({
+  text = '',
+  children,
+  placement = 'top',
+  delay = 300,
+  pinned = false,
+  onOpenChange,
+}: WTooltipProps) {
   const anchorRef = useRef<TooltipTarget>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [open, setOpen] = useState(false)
+  const visible = (pinned || open) && !!text.trim()
+  useLayoutEffect(() => {
+    if (!visible || !onOpenChange) return
+    onOpenChange(true)
+    return () => onOpenChange(false)
+  }, [visible, onOpenChange])
   function hide() {
     clearTimeout(timer.current)
     setOpen(false)
@@ -72,7 +95,8 @@ export function WTooltip({ text = '', children, placement = 'top', delay = 300 }
         },
       })}
       <WPopover
-        open={open && !!text.trim()}
+        manual={pinned}
+        open={visible}
         onOpenChange={setOpen}
         anchorRef={anchorRef}
         placement={placement}

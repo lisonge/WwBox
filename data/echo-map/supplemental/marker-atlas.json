@@ -1,0 +1,22 @@
+{
+  "SP_IconMap_WYQ_10_UI": {
+    "page": 2,
+    "rgbaSha256": "2eeb16bd5e7c33323aaefdc728719eb752a5c43ca9d8f0bd2739b63902723431"
+  },
+  "SP_IconMap_Play_122_UI": {
+    "page": 2,
+    "rgbaSha256": "4b9bb213ffbb81adb0b4820beb64a52e9c48105e67c5584c5b82eef372e09297"
+  },
+  "SP_IconMonsterHead_34034_UI": {
+    "page": 4,
+    "rgbaSha256": "00271877c34e0619f8be0a85b5f528634a9b4152659f917b4c6bd97294b6aeea"
+  },
+  "SP_IconMonsterHead_34035_UI": {
+    "page": 4,
+    "rgbaSha256": "cccbb955a8c2fc393b4e8f3bcb99ecf78ee9e6ecaf9008a7f04050cb1867bf6c"
+  },
+  "SP_IconMonsterHead_34036_UI": {
+    "page": 4,
+    "rgbaSha256": "b1acef04a559291f1df41de9cab3116c19678f53a158745eaf5b2633f71916d3"
+  }
+}

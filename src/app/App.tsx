@@ -1,5 +1,12 @@
 import { lazy, useEffect, type ComponentType } from 'react'
-import { BrowserRouter, Route, Routes, Navigate, useLocation } from 'react-router'
+import {
+  createBrowserRouter,
+  createRoutesFromElements,
+  RouterProvider,
+  Route,
+  Navigate,
+  useLocation,
+} from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AppLayout } from './AppLayout.tsx'
 import { WMessage } from '#src/components/ui/WMessage.tsx'
@@ -8,6 +15,7 @@ import { routeModules, preloadBrowserRoutes } from './route-modules.ts'
 import './App.css'
 
 const Home = lazy(routeModules.home)
+const EchoMap = lazy(routeModules.map)
 const Settings = lazy(routeModules.settings)
 const Viewer = lazy(routeModules.viewer)
 const NotFound = lazy(routeModules.notFound)
@@ -18,7 +26,12 @@ function Page({
 }: {
   component: ComponentType
   title:
-    'ui.appTitle' | 'common.desktopTitle' | 'notFound.title' | 'toolbox.title' | 'toolbox.settings'
+    | 'ui.appTitle'
+    | 'common.desktopTitle'
+    | 'notFound.title'
+    | 'toolbox.title'
+    | 'toolbox.settings'
+    | 'echoMap.title'
 }) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
@@ -39,25 +52,24 @@ function LegacyExportRedirect() {
   return <Navigate to={'/achievements' + search} replace />
 }
 
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <Route path="/" element={<AppLayout />}>
+      <Route index element={<Page component={Home} title="toolbox.title" />} />
+      <Route path="echo-map" element={<Page component={EchoMap} title="echoMap.title" />} />
+      <Route path="achievements" element={<Page component={Viewer} title="ui.appTitle" />} />
+      <Route path="achievements/export" element={<LegacyExportRedirect />} />
+      <Route path="settings" element={<Page component={Settings} title="toolbox.settings" />} />
+      <Route path="*" element={<Page component={NotFound} title="notFound.title" />} />
+    </Route>,
+  ),
+)
 export function App() {
   return (
     <>
       <WMessage />
       <WDialogHost />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<AppLayout />}>
-            <Route index element={<Page component={Home} title="toolbox.title" />} />
-            <Route path="achievements" element={<Page component={Viewer} title="ui.appTitle" />} />
-            <Route path="achievements/export" element={<LegacyExportRedirect />} />
-            <Route
-              path="settings"
-              element={<Page component={Settings} title="toolbox.settings" />}
-            />
-            <Route path="*" element={<Page component={NotFound} title="notFound.title" />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      <RouterProvider router={router} />
     </>
   )
 }

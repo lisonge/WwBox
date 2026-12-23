@@ -11,3 +11,4 @@ node_modules/
 *.log
 
 /public/achievement-catalog.json
+/crates/route-planner/target/

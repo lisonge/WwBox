@@ -1,5 +1,11 @@
 // Names of bundled SVG assets. Keep in sync with src/assets/svg.
 export type WSvgName =
+  | 'floor'
+  | 'gravity-direction'
+  | 'chevrons-right'
+  | 'map-pin'
+  | 'map-surface'
+  | 'link'
   | 'achievement-hidden'
   | 'achievement-tab'
   | 'arrow-down-to-line'
@@ -26,6 +32,7 @@ export type WSvgName =
   | 'menu'
   | 'panels-top-left'
   | 'refresh-cw'
+  | 'rotate-ccw'
   | 'zoom-in'
   | 'plus'
   | 'minus'

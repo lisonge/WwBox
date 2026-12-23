@@ -6,6 +6,8 @@ export type WEllipsisProps = {
   ref?: Ref<HTMLSpanElement>
   className?: string
   placement?: WTooltipProps['placement']
+  tooltipText?: string
+  tooltipDelay?: number
   side?: 'start' | 'end'
 }
 
@@ -14,6 +16,8 @@ export function WEllipsis({
   ref: outerRef,
   className = '',
   placement,
+  tooltipText = children,
+  tooltipDelay,
   side = 'end',
 }: WEllipsisProps) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -43,7 +47,7 @@ export function WEllipsis({
   }, [children])
 
   return (
-    <WTooltip text={truncated ? children : ''} placement={placement}>
+    <WTooltip text={truncated ? tooltipText : ''} placement={placement} delay={tooltipDelay}>
       <span
         ref={ref}
         className={`w-ellipsis block max-w-full min-w-0 truncate ${side === 'start' ? 'text-left [direction:rtl]' : ''} ${className}`}

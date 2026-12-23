@@ -94,7 +94,7 @@ const account = (uid: string | null, finished: boolean, capturedAt = '2026-01-01
 test('capture prevents closing until explicit cancel stops it', async ({ page }, info) => {
   await page.goto('/achievements/export?mock=1')
   await expect(page).toHaveURL('/achievements?mock=1')
-  await expect(page.getByTestId('app-navigation').locator('a')).toHaveCount(3)
+  await expect(page.getByTestId('app-navigation').locator('a')).toHaveCount(4)
   const trigger = page.getByTestId('capture-open')
   await expect(page.getByTestId('import-achievement-file')).toHaveCount(0)
   await trigger.click()

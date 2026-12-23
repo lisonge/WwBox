@@ -11,7 +11,7 @@ jobs:
   frontend:
     runs-on: ubuntu-latest
     env:
-      MISE_ENABLE_TOOLS: node,pnpm
+      MISE_ENABLE_TOOLS: node,pnpm,rust
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
@@ -19,6 +19,7 @@ jobs:
       - run: mise exec -- pnpm exec node --test scripts/desktop/*.test.ts
       - name: Validate release configuration
         run: mise exec -- node scripts/desktop/release.ts prepare frontend
+      - run: mise exec -- rustup target add wasm32-unknown-unknown
       - run: mise exec -- pnpm build:ui
       - uses: actions/upload-artifact@v6
         with:

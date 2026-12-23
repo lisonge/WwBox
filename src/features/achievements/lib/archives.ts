@@ -3,6 +3,7 @@ import { tr } from '#src/i18n/index.ts'
 import { exportPayload, parseAccountView, type AchievementView } from './data.ts'
 import type { AchievementCatalog } from './model.ts'
 import { isTauri } from '#src/lib/environment.ts'
+import { fileTimestamp } from '#src/lib/file-timestamp.ts'
 import { parseAccount, type AccountData } from './account.ts'
 
 export const defaultArchiveKey = 'default'
@@ -222,8 +223,8 @@ export async function saveArchive(data: AchievementView, approvedTime?: string) 
 export async function exportArchive(
   data: AchievementView,
 ): Promise<'saved' | 'downloadStarted' | 'cancelled'> {
-  const timestamp = new Date(data.capturedAt).toISOString().slice(0, 19)
-  const fileName = `Wuthering-Waves-Achievements-${data.uid ?? 'unknown'}-${timestamp.replace(/[-:]/g, '').replace('T', '-')}Z.json`
+  const timestamp = fileTimestamp(new Date(data.capturedAt))
+  const fileName = `Wuthering-Waves-Achievements-${data.uid ?? 'unknown'}-${timestamp}.json`
   const json = JSON.stringify(exportPayload(data), null, 2)
   if (isTauri) {
     const { host } = await import('#src/platform/bridge.ts')

@@ -17,6 +17,7 @@ function run(args: string[]) {
   if (result.status !== 0) process.exit(result.status ?? 1)
 }
 run(['node', 'scripts/generate-catalog-data.ts'])
+run(['node', 'scripts/echo-map/build.ts'])
 run(['tsc', '--noEmit'])
 run(['vite', 'build'])
 {

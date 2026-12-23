@@ -48,7 +48,7 @@ test('legacy export route redirects into the achievement module', async ({ page 
   await page.goto('/achievements/export?mock=1')
   await expect(page).toHaveURL('/achievements?mock=1')
   await expect(page.getByTestId('capture-open')).toBeVisible()
-  await expect(page.getByTestId('app-navigation').locator('a')).toHaveCount(3)
+  await expect(page.getByTestId('app-navigation').locator('a')).toHaveCount(4)
 })
 
 test('404 routes load independently and link back to the toolbox', async ({ page }) => {

@@ -18,6 +18,7 @@ const navigation = [
     label: 'toolbox.achievements',
     icon: 'achievement-tab',
   },
+  { id: 'echo-map', to: '/echo-map', label: 'echoMap.title', icon: 'map-pin' },
   { id: 'settings', to: '/settings', label: 'toolbox.settings', icon: 'settings' },
 ] as const
 
@@ -37,7 +38,10 @@ export function AppLayout() {
           <WTooltip key={to} text={t(label)} placement="right">
             <Link
               to={appPath(to, search)}
-              data-selected={pathname.replace(/\/$/, '') === to.replace(/\/$/, '')}
+              data-selected={
+                pathname.replace(/\/$/, '') === to.replace(/\/$/, '') ||
+                (id === 'echo-map' && pathname.startsWith('/echo-map/'))
+              }
               data-testid={`app-nav-${id}`}
               className={`relative flex size-10 shrink-0 items-center justify-center rounded-xl text-(--color-muted) transition-colors hover:bg-(--color-surface-hover) hover:text-(--color-text) data-[selected=true]:bg-(--color-selection) data-[selected=true]:text-(--color-accent) ${to === '/settings' ? 'mt-auto max-sm:mt-0' : ''}`}
             >

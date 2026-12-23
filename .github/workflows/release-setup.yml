@@ -23,6 +23,7 @@ jobs:
       - run: mise exec -- pnpm exec node --test scripts/desktop/*.test.ts
       - name: Validate release configuration
         run: mise exec -- node scripts/desktop/release.ts prepare native
+      - run: mise exec -- rustup target add wasm32-unknown-unknown
       - run: mise exec -- pnpm build:ui
       - run: mise exec -- pnpm test:tauri
       - run: mise exec -- cargo test --manifest-path src-tauri/Cargo.toml real_pnpm_packages_install -- --ignored

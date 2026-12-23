@@ -10,11 +10,12 @@ test('web routes preload after the first page commits without initializing unope
   const gate = new Promise<void>((resolve) => {
     release = resolve
   })
-  await page.route('**/src/app/HomePage.tsx', async (route) => {
+  const isHome = (url: URL) => url.pathname === '/src/app/HomePage.tsx'
+  await page.route(isHome, async (route) => {
     await gate
     await route.continue()
   })
-  const homeRequest = page.waitForRequest('**/src/app/HomePage.tsx')
+  const homeRequest = page.waitForRequest((request) => isHome(new URL(request.url())))
   try {
     await page.goto('/#handoff=invalid', { waitUntil: 'commit' })
     await homeRequest

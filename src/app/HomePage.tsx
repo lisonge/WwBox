@@ -30,21 +30,28 @@ export default function HomePage() {
             {t('toolbox.title')} · {t('toolbox.gameName')}
           </div>
         </div>
-        <Link
-          to={appPath('/achievements', search)}
-          className="block rounded-xl border border-(--color-border) bg-(--color-surface) p-6 transition-colors hover:border-(--color-accent) hover:bg-(--color-surface-hover) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-accent)"
-        >
-          <div className="flex items-center justify-between gap-4">
-            <div className="text-xl font-semibold">{t('toolbox.achievements')}</div>
-            <WSvg name="arrow-right" size={20} className="shrink-0 text-(--color-accent)" />
-          </div>
-          <div className="mt-2 text-base leading-relaxed text-(--color-muted)">
-            {t('toolbox.achievementsDescription')}
-          </div>
-        </Link>
-        <div className="mt-4 rounded-xl border border-dashed border-(--color-border) bg-(--color-surface-soft) px-6 py-5 text-(--color-muted)">
-          {t('toolbox.moreComingSoon')}
-        </div>
+        {[
+          {
+            to: '/achievements',
+            label: 'toolbox.achievements',
+            description: 'toolbox.achievementsDescription',
+          },
+          { to: '/echo-map', label: 'echoMap.title', description: 'echoMap.description' },
+        ].map(({ to, label, description }) => (
+          <Link
+            key={to}
+            to={appPath(to, search)}
+            className="mt-4 block rounded-xl border border-(--color-border) bg-(--color-surface) p-6 transition-colors hover:border-(--color-accent) hover:bg-(--color-surface-hover) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-accent)"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <div className="text-xl font-semibold">{t(label)}</div>
+              <WSvg name="arrow-right" size={20} className="shrink-0 text-(--color-accent)" />
+            </div>
+            <div className="mt-2 text-base leading-relaxed text-(--color-muted)">
+              {t(description)}
+            </div>
+          </Link>
+        ))}
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {!isDesktop && (
             <WButton

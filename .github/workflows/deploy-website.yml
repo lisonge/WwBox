@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      MISE_ENABLE_TOOLS: node,pnpm
+      MISE_ENABLE_TOOLS: node,pnpm,rust
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,6 +28,7 @@ jobs:
           cache: false
       - run: mise exec -- pnpm install --frozen-lockfile
       - run: mise exec -- pnpm typecheck:research
+      - run: mise exec -- rustup target add wasm32-unknown-unknown
       - run: mise exec -- pnpm build:ui
       - uses: actions/upload-artifact@v6
         with:

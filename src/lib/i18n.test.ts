@@ -56,6 +56,11 @@ for (const language of appLanguages)
       assert.ok(instance.exists(key), `${language}.${key}`)
       const rendered = instance.t(key, {
         count: 2,
+        types: 3,
+        name: 'CATEGORY',
+        added: 3,
+        changed: 2,
+        removed: 1,
         value0: 'VALUE',
         groups: 7,
         entries: 14,

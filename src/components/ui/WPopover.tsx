@@ -9,6 +9,7 @@ export type WPopoverProps = Omit<ComponentProps<'div'>, 'popover'> & {
   placement?: WPopoverPlacement
   offset?: number
   matchTriggerWidth?: boolean
+  manual?: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
   anchorRef: RefObject<HTMLElement | SVGElement | null>
@@ -19,6 +20,7 @@ export function WPopover({
   placement = 'bottom-start',
   offset = 6,
   matchTriggerWidth = false,
+  manual = false,
   onOpenChange,
   anchorRef,
   children,
@@ -26,9 +28,15 @@ export function WPopover({
   ...props
 }: WPopoverProps) {
   const ref = useRef<HTMLDivElement>(null)
+  const updatePosition = useRef<(() => void) | null>(null)
   const { present, content } = useOverlayPresence(open, ref, children)
   const change = useRef(onOpenChange)
   change.current = onOpenChange
+
+  // A persistent anchor can move when its siblings change without resizing itself.
+  useLayoutEffect(() => {
+    if (manual && open) updatePosition.current?.()
+  })
 
   useLayoutEffect(() => {
     const element = ref.current
@@ -88,6 +96,7 @@ export function WPopover({
       cancelAnimationFrame(positionFrame)
       positionFrame = requestAnimationFrame(position)
     }
+    updatePosition.current = schedulePosition
     const observer = new ResizeObserver(schedulePosition)
     if (anchorRef.current) observer.observe(anchorRef.current)
     observer.observe(element)
@@ -96,6 +105,7 @@ export function WPopover({
     window.visualViewport?.addEventListener('resize', position)
     window.visualViewport?.addEventListener('scroll', position)
     return () => {
+      updatePosition.current = null
       cancelAnimationFrame(positionFrame)
       element.removeEventListener('beforetoggle', beforeToggle)
       observer.disconnect()
@@ -104,14 +114,14 @@ export function WPopover({
       window.visualViewport?.removeEventListener('resize', position)
       window.visualViewport?.removeEventListener('scroll', position)
     }
-  }, [open, anchorRef, present, placement, offset, matchTriggerWidth])
+  }, [open, anchorRef, present, placement, offset, matchTriggerWidth, manual])
 
   if (!present) return null
   return (
     <div
       {...props}
       ref={ref}
-      popover="auto"
+      popover={manual ? 'manual' : 'auto'}
       className={`w-popover fixed inset-auto m-0 w-max overflow-hidden rounded-lg border-[length:var(--popover-border-width,1px)] border-(--color-border) bg-[var(--popover-bg,var(--color-surface))] p-[var(--popover-padding,0px)] text-[color:var(--popover-text,var(--color-text))] shadow-[0_8px_28px] shadow-(color:--color-shadow)/20 ${className}`}
       data-state={open ? 'open' : 'closing'}
     >

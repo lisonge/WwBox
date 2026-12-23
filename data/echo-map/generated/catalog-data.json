@@ -1,0 +1,4035 @@
+{
+  "source": {
+    "gameFetchedAt": "2026-12-23T03:32:36.332Z",
+    "gameRevision": "fb2fb23e26d5b6ccbae1c5a871e5262ce4704344",
+    "textureRevision": "fae15c66094de11ef1320a075b852e2912f36f77"
+  },
+  "echoes": [
+    {
+      "id": "390070067",
+      "name": "阿嗞嗞",
+      "textId": "MonsterInfo_310000090_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/e6e0b01c270d4449964f0408664ebac920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_071_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "8",
+        "9",
+        "5"
+      ]
+    },
+    {
+      "id": "6000045",
+      "name": "哀声鸷",
+      "textId": "MonsterInfo_330000060_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/828533ed328f47468b45f512e917aacf20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_997_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "5"
+      ]
+    },
+    {
+      "id": "6000242",
+      "name": "埃巴尔V2·爆破",
+      "textId": "MonsterInfo_320000800_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/530cd779c1d941ea81628554c3bfb37020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32080_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "39"
+      ]
+    },
+    {
+      "id": "6000241",
+      "name": "埃巴尔V2·激光",
+      "textId": "MonsterInfo_320000790_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/780384229cec439c97fbe3102a2e999e20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32079_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "40"
+      ]
+    },
+    {
+      "id": "6000075",
+      "name": "暗夜骑士",
+      "textId": "MonsterInfo_320000240_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/7a3ab69b157346c6b0a3b5d55534de6020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32024_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "12",
+        "13"
+      ]
+    },
+    {
+      "id": "390077033",
+      "name": "暗鬃狼",
+      "textId": "MonsterInfo_320000100_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/59c5083269894415baee03b2975dd5c720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_984_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "2",
+        "6"
+      ]
+    },
+    {
+      "id": "6000232",
+      "name": "爆爆飞弹犬",
+      "textId": "MonsterInfo_310001120_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/185668963d8b455cb79c3f9f5f987cb220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31112_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "39"
+      ]
+    },
+    {
+      "id": "6000233",
+      "name": "爆爆飞弹犬·破损",
+      "textId": "MonsterInfo_310001130_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/9908d9cc13ba44e2a2be88fec44ee5dd20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31113_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "40"
+      ]
+    },
+    {
+      "id": "6000196",
+      "name": "冰盈舞者",
+      "textId": "MonsterInfo_310000830_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/4b8cdc4590d0483b8393e1b210236f5620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31083_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "27",
+        "30",
+        "31"
+      ]
+    },
+    {
+      "id": "6000244",
+      "name": "波莱莫斯",
+      "textId": "MonsterInfo_340000350_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/164871b86b6449d48ec18c27902d2c7220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34035_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "39"
+      ]
+    },
+    {
+      "id": "6000214",
+      "name": "不熄猎手",
+      "textId": "MonsterInfo_310001020_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/184bf0d3118b4099b409a79006c08be820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31102_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "33"
+      ]
+    },
+    {
+      "id": "6000174",
+      "name": "颤栗战士",
+      "textId": "MonsterInfo_310000740_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a2c7eef3f79643c5a983173af6e7001d20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31074_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "25",
+        "28",
+        "30"
+      ]
+    },
+    {
+      "id": "6000046",
+      "name": "车刃镰",
+      "textId": "MonsterInfo_320000130_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/44831d466c84421e9bc9d224125383fe20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_970_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "8",
+        "4"
+      ]
+    },
+    {
+      "id": "6000234",
+      "name": "沉舰圣女",
+      "textId": "MonsterInfo_320000720_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/313ee78361234828aec5a6da36806bba20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32072_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "39"
+      ]
+    },
+    {
+      "id": "6000235",
+      "name": "沉舰圣女·破损",
+      "textId": "MonsterInfo_320000730_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/cbf0136e771a4013b0344d9adc858ec020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32073_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "40"
+      ]
+    },
+    {
+      "id": "6000077",
+      "name": "持刃贵族",
+      "textId": "MonsterInfo_320000260_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a449334db9294dd0820a8e8430864af520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32026_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "14",
+        "12",
+        "23"
+      ]
+    },
+    {
+      "id": "6000111",
+      "name": "传道者的遗形",
+      "textId": "MonsterInfo_320000350_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/179f79617143454aa2e396ca72ca367720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32034_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "17",
+        "18"
+      ]
+    },
+    {
+      "id": "6000203",
+      "name": "瓷庭候",
+      "textId": "MonsterInfo_310000910_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/0a35d97599da45e9b4eb79a669e9b17e20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31091_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "35",
+        "37"
+      ]
+    },
+    {
+      "id": "6000100",
+      "name": "慈悲节使",
+      "textId": "MonsterInfo_310000540_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/677dbcd3d27c43d489248a1cfb8e4c3420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31054_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "16",
+        "17"
+      ]
+    },
+    {
+      "id": "390077029",
+      "name": "刺玫菇",
+      "textId": "MonsterInfo_320000090_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/6c16cbd78b0944c599880d196b64518d20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_311_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "1",
+        "6"
+      ]
+    },
+    {
+      "id": "390070079",
+      "name": "刺玫菇（稚形）",
+      "textId": "MonsterInfo_310000220_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/268a25b0478c40a59ef7764d77ef5f1620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_301_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "4",
+        "6"
+      ]
+    },
+    {
+      "id": "6000051",
+      "name": "叮咚咚",
+      "textId": "MonsterInfo_310000340_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/1792f2be140243e2ba048d4ffbfca95320261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1001_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "5",
+        "1"
+      ]
+    },
+    {
+      "id": "6000076",
+      "name": "毒冠贵族",
+      "textId": "MonsterInfo_320000250_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/23b04b55f418432e95f4042fcbc3291a20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32025_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "13",
+        "10"
+      ]
+    },
+    {
+      "id": "390070077",
+      "name": "遁地鼠",
+      "textId": "MonsterInfo_310000200_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/cd0ab30a933744cea760459482f3c84820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_271_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "1",
+        "6"
+      ]
+    },
+    {
+      "id": "6000043",
+      "name": "飞廉之猩",
+      "textId": "MonsterInfo_330000050_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/5043077d0d224aa4b213609f6a9d399820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_996_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "4"
+      ]
+    },
+    {
+      "id": "6000188",
+      "name": "风鳞蜃甲",
+      "textId": "MonsterInfo_320000580_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/d9ec2e1c678d4adaa051dcb0f2815b8e20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32058_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "26",
+        "30"
+      ]
+    },
+    {
+      "id": "6000061",
+      "name": "风鬃狼",
+      "textId": "MonsterInfo_310000370_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/b882305f106a4cd5b8b3ff5bd5a0594120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31037_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "10",
+        "13"
+      ]
+    },
+    {
+      "id": "6000216",
+      "name": "封庭械囿",
+      "textId": "MonsterInfo_320000680_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/c724c02097f84dc1971ce38df24f7b9120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32068_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "33",
+        "34",
+        "35"
+      ]
+    },
+    {
+      "id": "6000079",
+      "name": "浮灵偶",
+      "textId": "MonsterInfo_320000280_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/6cac46fc71b0434aa18154709395d56620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32028_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "14",
+        "13",
+        "19"
+      ]
+    },
+    {
+      "id": "6000064",
+      "name": "浮灵偶·海德",
+      "textId": "MonsterInfo_310000400_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/df64ee7240b94328a3675aac06fb25a820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31040_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "11",
+        "14"
+      ]
+    },
+    {
+      "id": "6000066",
+      "name": "浮灵偶·莱特",
+      "textId": "MonsterInfo_310000420_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/cfc79d8f1eb94264a7c4e6ac81e864b020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31042_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "14",
+        "10"
+      ]
+    },
+    {
+      "id": "6000065",
+      "name": "浮灵偶·蕾弗",
+      "textId": "MonsterInfo_310000410_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/3c9b4d860a8e4d08b6fb591692b104cc20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31041_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "10",
+        "14"
+      ]
+    },
+    {
+      "id": "6000195",
+      "name": "格洛犸图",
+      "textId": "MonsterInfo_320000610_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/c2db3e8d32b54810a105a3e959d94f7620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32061_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "27",
+        "30"
+      ]
+    },
+    {
+      "id": "6000071",
+      "name": "工头布偶",
+      "textId": "MonsterInfo_310000470_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/61744c0eb03f406f8114fba1a9aa8ebf20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31047_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "11",
+        "14"
+      ]
+    },
+    {
+      "id": "6000200",
+      "name": "共鸣回响·达妮娅",
+      "textId": "MonsterInfo_340000281_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/8a67e71c099941898b6e7586bc7b16ae20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34028_1_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "28"
+      ]
+    },
+    {
+      "id": "6000116",
+      "name": "共鸣回响·芬莱克",
+      "textId": "MonsterInfo_340000151_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/c8e7894bfa284829b9da55890c3dfa5f20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34015_2_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "19",
+        "21"
+      ]
+    },
+    {
+      "id": "6000106",
+      "name": "共鸣回响·芙露德莉斯",
+      "textId": "MonsterInfo_340000121_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/9371374e7d2c4387ba65dc150276a92520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34012_1_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "16",
+        "17"
+      ]
+    },
+    {
+      "id": "6000194",
+      "name": "共鸣回响·冠顶苍隼",
+      "textId": "MonsterInfo_320000601_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/7aca6a425b3e48b9ab34dbef97d424b420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32060_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "27",
+        "28"
+      ]
+    },
+    {
+      "id": "6000201",
+      "name": "共鸣回响·梦魇亚当·重锤",
+      "textId": "MonsterInfo_340000291_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/cc80a1b3da164384b7dfe52b51bbd8e120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34029_1_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "32"
+      ]
+    },
+    {
+      "id": "6000167",
+      "name": "共鸣回响·鸣式·利维亚坦",
+      "textId": "MonsterInfo_340000201_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/eb8b816d9e61440c91eaf9811c49250020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34020_1_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "22",
+        "23"
+      ]
+    },
+    {
+      "id": "6000199",
+      "name": "共鸣回响·鸣式·虚造神型",
+      "textId": "MonsterInfo_340000271_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/c53e58516e3d4533868d618d0818726d20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34027_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "30"
+      ]
+    },
+    {
+      "id": "6000245",
+      "name": "共鸣回响·沙多里斯",
+      "textId": "MonsterInfo_340000380_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/b21e587b45b44035bcd31106f31f43c220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34038_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "40"
+      ]
+    },
+    {
+      "id": "6000225",
+      "name": "共鸣回响·天演溯心",
+      "textId": "MonsterInfo_340000332_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/359d83906105466eae1b845bc2ed01fc20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34033_2_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "36",
+        "37"
+      ]
+    },
+    {
+      "id": "390070076",
+      "name": "咕咕河豚",
+      "textId": "MonsterInfo_310000120_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/f43e054a686b4a63955ab3805e40d48520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_111_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "5",
+        "1"
+      ]
+    },
+    {
+      "id": "6000193",
+      "name": "冠顶械隼",
+      "textId": "MonsterInfo_320000590_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/e1ad5b26dad44b6aa40341f352f991a820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32059_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "27",
+        "28"
+      ]
+    },
+    {
+      "id": "6000189",
+      "name": "海维夏",
+      "textId": "MonsterInfo_340000210_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/7bbe60ebfb234e8b8b7128428557655420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34021_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "24",
+        "26"
+      ]
+    },
+    {
+      "id": "6000160",
+      "name": "海之女",
+      "textId": "MonsterInfo_340000180_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/adbec34d5c2c48eeaaeb3fee24beb93220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34018_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "20"
+      ]
+    },
+    {
+      "id": "390070105",
+      "name": "寒霜陆龟",
+      "textId": "MonsterInfo_310000270_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/efce724006014e90b7ff97cbedb6ef9620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_969_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "5",
+        "1"
+      ]
+    },
+    {
+      "id": "6000085",
+      "name": "赫卡忒",
+      "textId": "MonsterInfo_340000100_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/c5f16c675d034d10be111e864f89cbb520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34010_1_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "13"
+      ]
+    },
+    {
+      "id": "390070068",
+      "name": "呼咻咻",
+      "textId": "MonsterInfo_310000100_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/56a41dd0e36d495ca540ae08752904e420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_081_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "7",
+        "8",
+        "4"
+      ]
+    },
+    {
+      "id": "6000074",
+      "name": "幻昼骑士",
+      "textId": "MonsterInfo_320000230_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/da7eb2f8ac2346d6b60e008bc77344ed20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32023_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "11",
+        "14"
+      ]
+    },
+    {
+      "id": "6000044",
+      "name": "辉萤军势",
+      "textId": "MonsterInfo_330000040_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/4922eb4ac9e5422193dbb55b4153de4c20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_994_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "1"
+      ]
+    },
+    {
+      "id": "390070100",
+      "name": "火鬃狼",
+      "textId": "MonsterInfo_310000280_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a68b32498de0463bb53e7c2262c5615920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_980_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "7",
+        "2"
+      ]
+    },
+    {
+      "id": "6000070",
+      "name": "寂寞小姐",
+      "textId": "MonsterInfo_310000460_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/559f404c6b714409b5b72563cf0270b320261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31046_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "14",
+        "10"
+      ]
+    },
+    {
+      "id": "6000215",
+      "name": "霁息兽尊",
+      "textId": "MonsterInfo_320000670_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/6b61cc2569204b05bdea02891b321f8420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32067_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "33",
+        "34",
+        "35"
+      ]
+    },
+    {
+      "id": "6000212",
+      "name": "霁息兽尊·身",
+      "textId": "MonsterInfo_310001000_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/d56ab521e4b3421b91dcad1b0f286c2920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31100_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "33",
+        "36"
+      ]
+    },
+    {
+      "id": "6000213",
+      "name": "霁息兽尊·首",
+      "textId": "MonsterInfo_310001010_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/f48e4ca9f59544b4b152e936e29ed12820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31101_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "33",
+        "36"
+      ]
+    },
+    {
+      "id": "390077021",
+      "name": "坚岩斗士",
+      "textId": "MonsterInfo_320000010_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/1492a84a98db4d59bcddf1c38a2e4d7820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_181_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "7",
+        "8"
+      ]
+    },
+    {
+      "id": "390077038",
+      "name": "箭簇熊",
+      "textId": "MonsterInfo_320000120_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/679bbd54a8864029a7eb1c2edb16732720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_986_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "9",
+        "8"
+      ]
+    },
+    {
+      "id": "6000059",
+      "name": "角",
+      "textId": "MonsterInfo_340000090_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/8bbfdde5edc6453f87925adbf021a28620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_327_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "5"
+      ]
+    },
+    {
+      "id": "6000112",
+      "name": "角鳄",
+      "textId": "MonsterInfo_320000340_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/68c27798c63b4ec7bcf9d5e75e632a6820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31062_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "17",
+        "18",
+        "22"
+      ]
+    },
+    {
+      "id": "6000223",
+      "name": "解形煞",
+      "textId": "MonsterInfo_320000700_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/eb6d30d068e248159c41d31367ed706920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32070_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "36",
+        "38"
+      ]
+    },
+    {
+      "id": "6000205",
+      "name": "金庭候",
+      "textId": "MonsterInfo_310000930_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/4fd1775c576b4cc9bc6ccf24190e632320261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31093_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "34",
+        "37"
+      ]
+    },
+    {
+      "id": "390070053",
+      "name": "惊蛰猎手",
+      "textId": "MonsterInfo_310000030_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/5bb2aa3360e1466da89608fcba9270c720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_031_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "6000041",
+      "name": "晶螯蝎",
+      "textId": "MonsterInfo_310000260_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/de8770e1b93b482fb56c85d755a50cfd20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_987_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "8",
+        "9"
+      ]
+    },
+    {
+      "id": "6000047",
+      "name": "啾啾河豚",
+      "textId": "MonsterInfo_310000130_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/18845ea5e3e34fe6b6fa8fbcc596bd2520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_971_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "6",
+        "4"
+      ]
+    },
+    {
+      "id": "6000081",
+      "name": "巨布偶",
+      "textId": "MonsterInfo_320000300_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/0d5dfb371a744a05be98e352847ddcf220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32030_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "12",
+        "10"
+      ]
+    },
+    {
+      "id": "6000097",
+      "name": "飓力熊",
+      "textId": "MonsterInfo_320000320_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/3033c451a42b4bfeb6d29b24f8625cdd20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32032_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "14",
+        "16",
+        "20"
+      ]
+    },
+    {
+      "id": "6000185",
+      "name": "锯袭铁影",
+      "textId": "MonsterInfo_320000550_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/ac451126841045f2ad546ccb4f26640a20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32055_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "24",
+        "25",
+        "29"
+      ]
+    },
+    {
+      "id": "6000048",
+      "name": "聚械机偶",
+      "textId": "MonsterInfo_340000060_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/1b33ab6eed194e8d890497381ba43b6c20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_993_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "9"
+      ]
+    },
+    {
+      "id": "6000224",
+      "name": "绝息魄",
+      "textId": "MonsterInfo_320000710_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/0fd2f959e802494c864b1d59f7cff11120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32071_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "36",
+        "37"
+      ]
+    },
+    {
+      "id": "390070066",
+      "name": "咔嚓嚓",
+      "textId": "MonsterInfo_310000080_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/cddfb2583b62492ba65efcfa06dc58db20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_061_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "9",
+        "7",
+        "2"
+      ]
+    },
+    {
+      "id": "6000243",
+      "name": "刻托",
+      "textId": "MonsterInfo_340000340_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/50c6c496a3294d288fccf8bee55ba00020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34034_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "40"
+      ]
+    },
+    {
+      "id": "6000110",
+      "name": "苦信者的作俑",
+      "textId": "MonsterInfo_310000610_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/062bb1fc5ebc4deb91c5ced252f6975020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31061_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "16",
+        "17",
+        "18"
+      ]
+    },
+    {
+      "id": "6000182",
+      "name": "矿岩机麋",
+      "textId": "MonsterInfo_320000520_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/78e4973df6d34618b6087452047e44b820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32052_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "24",
+        "31"
+      ]
+    },
+    {
+      "id": "6000176",
+      "name": "矿岩熊蜂",
+      "textId": "MonsterInfo_310000780_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/1cbf198d25794093a68a3e279d91118f20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31078_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "25",
+        "26",
+        "29",
+        "31"
+      ]
+    },
+    {
+      "id": "6000230",
+      "name": "雷迪欧LDR600",
+      "textId": "MonsterInfo_310001100_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/ed0ed05e109f4d4eaaa9c71b8af6bc2820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31110_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "40"
+      ]
+    },
+    {
+      "id": "6000231",
+      "name": "雷迪欧LDR600·破损",
+      "textId": "MonsterInfo_310001110_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/4b52c3eeac0a48738364e7bb0fdd197b20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31111_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "39"
+      ]
+    },
+    {
+      "id": "6000062",
+      "name": "雷鬃狼",
+      "textId": "MonsterInfo_310000380_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/e6c82a8c5fe342c6b501058cedb69c7a20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31038_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "13",
+        "12"
+      ]
+    },
+    {
+      "id": "390077013",
+      "name": "冷凝棱镜",
+      "textId": "MonsterInfo_310000140_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/909d67b81c58445f8eb8039d7b60452420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_141_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "6",
+        "8",
+        "1"
+      ]
+    },
+    {
+      "id": "390080007",
+      "name": "燎照之骑",
+      "textId": "MonsterInfo_330000020_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/9ca2fb22232045f08c9463b542cf82a320261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_321_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "2"
+      ]
+    },
+    {
+      "id": "390070052",
+      "name": "裂变幼岩",
+      "textId": "MonsterInfo_310000020_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/6f345f0d55ad480bb0c51f9e1ef5220c20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_021_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "8",
+        "3",
+        "7"
+      ]
+    },
+    {
+      "id": "6000080",
+      "name": "琉璃刀伶",
+      "textId": "MonsterInfo_320000291_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/6deac13fe21640919b51c8220792d2d720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32029_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "13",
+        "11"
+      ]
+    },
+    {
+      "id": "6000190",
+      "name": "炉芯机骸",
+      "textId": "MonsterInfo_340000220_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/2224578b3fca482686e7773239f3417c20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34022_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "25",
+        "28"
+      ]
+    },
+    {
+      "id": "390077028",
+      "name": "绿熔蜥",
+      "textId": "MonsterInfo_320000080_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/3ce6908514a741cca2c17446484d256620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_291_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "8",
+        "2"
+      ]
+    },
+    {
+      "id": "390070078",
+      "name": "绿熔蜥（稚形）",
+      "textId": "MonsterInfo_310000210_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/6df42ff3e7ab4566a9f0f322f753a77720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_281_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "9",
+        "3",
+        "2"
+      ]
+    },
+    {
+      "id": "6000082",
+      "name": "罗蕾莱",
+      "textId": "MonsterInfo_330000110_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/01810807e93a4b5fb7a44000ae82bb0820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33011_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "12"
+      ]
+    },
+    {
+      "id": "6000092",
+      "name": "梦魇·哀声鸷",
+      "textId": "MonsterInfo_330000200_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/e4000c137b06472caa4e59d886fa695320261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33020_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "11"
+      ]
+    },
+    {
+      "id": "6000173",
+      "name": "梦魇·刺玫菇",
+      "textId": "MonsterInfo_320000480_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a7517291112745b482915df8fc797db020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32048_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "23"
+      ]
+    },
+    {
+      "id": "6000170",
+      "name": "梦魇·刺玫菇（稚形）",
+      "textId": "MonsterInfo_310000730_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/2c41d5302fea4d48b71de329a1d0fe1820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31073_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "22"
+      ]
+    },
+    {
+      "id": "6000086",
+      "name": "梦魇·飞廉之猩",
+      "textId": "MonsterInfo_330000140_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/65d05b1884a64d06b376eb15795e91b520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33014_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "4"
+      ]
+    },
+    {
+      "id": "6000165",
+      "name": "梦魇·咕咕河豚",
+      "textId": "MonsterInfo_310000670_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/32049a5468084a1da09d1aae3509ca4e20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31067_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "21"
+      ]
+    },
+    {
+      "id": "6000115",
+      "name": "梦魇·赫卡忒",
+      "textId": "MonsterInfo_340000160_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/edc627d94ee841db88d7f94d00537d1820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34016_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "19"
+      ]
+    },
+    {
+      "id": "6000105",
+      "name": "梦魇·辉萤军势",
+      "textId": "MonsterInfo_340000130_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/1fa072a09d1d4ce38f1d3d14bc3c8ee020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34013_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "10",
+        "13"
+      ]
+    },
+    {
+      "id": "6000163",
+      "name": "梦魇·惊蛰猎手",
+      "textId": "MonsterInfo_310000650_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a94664545cf14358b23d3317ee09efde20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31065_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "20"
+      ]
+    },
+    {
+      "id": "6000166",
+      "name": "梦魇·啾啾河豚",
+      "textId": "MonsterInfo_310000680_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/513a65ac6c8546e99d6f622caebb744b20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31068_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "21"
+      ]
+    },
+    {
+      "id": "6000113",
+      "name": "梦魇·凯尔匹",
+      "textId": "MonsterInfo_340000110_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/0cecce20f60c45e28f6ce83d0e7501ed20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33021_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "16",
+        "17"
+      ]
+    },
+    {
+      "id": "6000091",
+      "name": "梦魇·燎照之骑",
+      "textId": "MonsterInfo_330000190_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/8f99d49fb75d41fdbdbd14a0ba94849c20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33019_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "2"
+      ]
+    },
+    {
+      "id": "6000168",
+      "name": "梦魇·绿熔蜥",
+      "textId": "MonsterInfo_320000470_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/9f01a3169d7743af8879259847cd0bb520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32047_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "22"
+      ]
+    },
+    {
+      "id": "6000169",
+      "name": "梦魇·绿熔蜥（稚形）",
+      "textId": "MonsterInfo_310000720_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/7b346d6f382b4b46bae419e92e16d59a20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31072_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "22"
+      ]
+    },
+    {
+      "id": "6000118",
+      "name": "梦魇·破霜猎手",
+      "textId": "MonsterInfo_310000640_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/5abd8b18696640088aab3980e4d0c05820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31064_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "19"
+      ]
+    },
+    {
+      "id": "6000162",
+      "name": "梦魇·青羽鹭",
+      "textId": "MonsterInfo_320000460_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/431d7ad8d6a147b6addbd17a3376e75d20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32046_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "21"
+      ]
+    },
+    {
+      "id": "6000117",
+      "name": "梦魇·审判战士",
+      "textId": "MonsterInfo_310000630_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/aedbe20bd6a04a46bce80cb1c272086920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31063_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "19"
+      ]
+    },
+    {
+      "id": "6000089",
+      "name": "梦魇·朔雷之鳞",
+      "textId": "MonsterInfo_330000170_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/f7c7269eff344e07af658417c5efecb320261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33017_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "3",
+        "13"
+      ]
+    },
+    {
+      "id": "6000171",
+      "name": "梦魇·呜咔咔",
+      "textId": "MonsterInfo_310000750_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/1026ee68d1c94817bfbf6ff681395d7c20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31075_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "23"
+      ]
+    },
+    {
+      "id": "6000087",
+      "name": "梦魇·无常凶鹭",
+      "textId": "MonsterInfo_330000150_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/ecdc6d8bb9fb431fa8ec54cb1d307b2c20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33015_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "12"
+      ]
+    },
+    {
+      "id": "6000090",
+      "name": "梦魇·无冠者",
+      "textId": "MonsterInfo_330000180_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/4bf779aeed5343a5a3fcf636d8315d2b20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33018_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "6"
+      ]
+    },
+    {
+      "id": "6000164",
+      "name": "梦魇·巡徊猎手",
+      "textId": "MonsterInfo_310000660_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a2c658f21d4a4ff0a22bf3ff3016dad820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31066_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "20"
+      ]
+    },
+    {
+      "id": "6000088",
+      "name": "梦魇·云闪之鳞",
+      "textId": "MonsterInfo_330000160_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/87af9ebb945d498697336b98ed7ea36720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33016_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "3"
+      ]
+    },
+    {
+      "id": "6000119",
+      "name": "梦魇·振铎乐师",
+      "textId": "MonsterInfo_320000430_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/2f33c9acd0994a17a56a6e39a7ec201420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32043_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "19"
+      ]
+    },
+    {
+      "id": "6000172",
+      "name": "梦魇·侏侏鸵",
+      "textId": "MonsterInfo_310000760_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/232d886621ea42dc8cac504521ede11620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31076_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "23"
+      ]
+    },
+    {
+      "id": "6000161",
+      "name": "梦魇·紫羽鹭",
+      "textId": "MonsterInfo_320000450_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/81a343d627d845cd8e45be68165d255720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32045_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "20"
+      ]
+    },
+    {
+      "id": "6000198",
+      "name": "迷胧幻蛾",
+      "textId": "MonsterInfo_320000660_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/511bba5cfb254cd8a1c233f8617f680720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32066_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "31"
+      ]
+    },
+    {
+      "id": "6000227",
+      "name": "米拉波MBD-01",
+      "textId": "MonsterInfo_310001070_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/f9e8ec65b3b249aeb89273e60d5728d620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31107_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "39"
+      ]
+    },
+    {
+      "id": "6000246",
+      "name": "米拉波MBD-01·破损",
+      "textId": "MonsterInfo_310001140_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/b0c14ca3df1343898d612e184d8a53f220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31114_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "39"
+      ]
+    },
+    {
+      "id": "390070064",
+      "name": "鸣泣战士",
+      "textId": "MonsterInfo_310000060_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/6be567df721c4517b733ddd765a8bc7620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_041_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "4",
+        "3",
+        "2"
+      ]
+    },
+    {
+      "id": "390080005",
+      "name": "鸣钟之龟",
+      "textId": "MonsterInfo_340000020_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/b756b8d8767d49cc8b548633d01982b420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_992_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "8",
+        "7"
+      ]
+    },
+    {
+      "id": "390077025",
+      "name": "冥渊守卫",
+      "textId": "MonsterInfo_320000070_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/f065bb4497f141398a05a68754bde61220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_211_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "9",
+        "7"
+      ]
+    },
+    {
+      "id": "6000069",
+      "name": "魔术先生",
+      "textId": "MonsterInfo_310000450_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/042092c70e7140dbafb5ae4c0b11e3a420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31045_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "10",
+        "13"
+      ]
+    },
+    {
+      "id": "6000078",
+      "name": "凝水贵族",
+      "textId": "MonsterInfo_320000270_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/4b45fd04e4aa486b872a1f6e7ab4b6d820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32027_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "10",
+        "11"
+      ]
+    },
+    {
+      "id": "390077024",
+      "name": "磐石守卫",
+      "textId": "MonsterInfo_320000060_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/75d5373a1d4940c0a1cfff20a70e714c20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_241_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "7",
+        "5"
+      ]
+    },
+    {
+      "id": "6000178",
+      "name": "噼啪啪",
+      "textId": "MonsterInfo_310000820_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/5d1beb4570a44adeaa04ffabaade11d920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31082_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "24",
+        "26",
+        "28",
+        "29"
+      ]
+    },
+    {
+      "id": "390070070",
+      "name": "破霜猎手",
+      "textId": "MonsterInfo_310000040_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/29a04fea6d374610862c9303f85f893420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_101_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "5",
+        "1"
+      ]
+    },
+    {
+      "id": "6000072",
+      "name": "欺诈奇藏",
+      "textId": "MonsterInfo_310000480_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/4972fbe5505144f595960d37adb0f0d020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31048_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "12",
+        "13",
+        "10"
+      ]
+    },
+    {
+      "id": "6000222",
+      "name": "奇绽傀",
+      "textId": "MonsterInfo_310001040_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/d9fd31fccd324a2eb1fe1bc9931683e220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31104_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "36"
+      ]
+    },
+    {
+      "id": "6000095",
+      "name": "气动棱镜",
+      "textId": "MonsterInfo_310000510_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/72318bdc8fdb411e90d659cc938108de20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31051_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "11",
+        "14"
+      ]
+    },
+    {
+      "id": "6000218",
+      "name": "千傀重楼",
+      "textId": "MonsterInfo_340000310_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/1c48b6542f684cd98ace2ef133c2e9bb20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34031_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "33",
+        "38"
+      ]
+    },
+    {
+      "id": "390077005",
+      "name": "青羽鹭",
+      "textId": "MonsterInfo_320000030_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/772a5ab19f6a4e668ecda40c7fe8a6ec20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_131_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "4",
+        "5"
+      ]
+    },
+    {
+      "id": "390077012",
+      "name": "热熔棱镜",
+      "textId": "MonsterInfo_310000150_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/490f37710eb1463ea3f6649477bf859620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_151_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "1",
+        "9",
+        "2"
+      ]
+    },
+    {
+      "id": "6000104",
+      "name": "荣光节使",
+      "textId": "MonsterInfo_320000330_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/0038f49677a149dc91651ffa3daf424b20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32033_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "16",
+        "11",
+        "17"
+      ]
+    },
+    {
+      "id": "6000114",
+      "name": "荣耀狮像",
+      "textId": "MonsterInfo_340000140_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/8bd5752820524ec48fe883fde72a1c6520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33022_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "18"
+      ]
+    },
+    {
+      "id": "6000054",
+      "name": "融火虫",
+      "textId": "MonsterInfo_310000350_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/e1f629475b184db89edc5fc8641c3aca20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_326_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "9",
+        "2"
+      ]
+    },
+    {
+      "id": "6000202",
+      "name": "融躯战士",
+      "textId": "MonsterInfo_310000900_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/e9e33f503b10444cbdca8ae2f615250220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31090_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "33"
+      ]
+    },
+    {
+      "id": "6000252",
+      "name": "沙星棘盘",
+      "textId": "MonsterInfo_320000810_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/7ce0584175f4429c85e297ac94dd8cda20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32081_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "40"
+      ]
+    },
+    {
+      "id": "6000099",
+      "name": "赦罪节使",
+      "textId": "MonsterInfo_310000530_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/d121092623864de78e442a3cf7035c5720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31053_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "16",
+        "11",
+        "18"
+      ]
+    },
+    {
+      "id": "6000226",
+      "name": "深掘者",
+      "textId": "MonsterInfo_310001060_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/394124770fe24419b7eaf10e1ee23c4820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31106_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "40"
+      ]
+    },
+    {
+      "id": "390070065",
+      "name": "审判战士",
+      "textId": "MonsterInfo_310000070_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/cc18af90c83d46e3a173fe1097572de220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_051_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "5",
+        "6"
+      ]
+    },
+    {
+      "id": "6000236",
+      "name": "失航机鲨",
+      "textId": "MonsterInfo_320000740_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/86ecc8969e6d4cb79c475f1602d9b6ec20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32074_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "40"
+      ]
+    },
+    {
+      "id": "6000237",
+      "name": "失航机鲨·爆破",
+      "textId": "MonsterInfo_320000750_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/aa6d3b0b7226464588b2939b4ccd76f320261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32075_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "39"
+      ]
+    },
+    {
+      "id": "6000238",
+      "name": "失航机鲨·疾速",
+      "textId": "MonsterInfo_320000760_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/e59b17cbab6b4f9ba639df4056b70ef420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32076_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "39"
+      ]
+    },
+    {
+      "id": "6000204",
+      "name": "石庭候",
+      "textId": "MonsterInfo_310000920_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a8a5dcc40423411f8bd7ee8dd4ef760f20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31092_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "35",
+        "37"
+      ]
+    },
+    {
+      "id": "6000120",
+      "name": "蚀脊龙",
+      "textId": "MonsterInfo_320000440_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/2dd9041bdba34805b377c6f5182d363120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32044_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "18",
+        "22"
+      ]
+    },
+    {
+      "id": "6000181",
+      "name": "莳植机麋",
+      "textId": "MonsterInfo_320000510_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a32b6f264b71480ba7847bdb77360a5820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32051_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "26",
+        "31"
+      ]
+    },
+    {
+      "id": "6000175",
+      "name": "莳植熊蜂",
+      "textId": "MonsterInfo_310000770_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/3275ed4f0ba54cad991399a769526d2220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31077_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "24",
+        "26",
+        "29",
+        "31"
+      ]
+    },
+    {
+      "id": "6000179",
+      "name": "双极·星升辉铳",
+      "textId": "MonsterInfo_320000490_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/03527c4825f44b429ea226f41b7da96b20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32049_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "26",
+        "28"
+      ]
+    },
+    {
+      "id": "6000180",
+      "name": "双极·渊陨重锋",
+      "textId": "MonsterInfo_320000500_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/5424bc4c7ff7449dabfc24a0741cd68420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32050_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "26",
+        "27",
+        "29"
+      ]
+    },
+    {
+      "id": "6000187",
+      "name": "霜鳞蜃甲",
+      "textId": "MonsterInfo_320000570_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/8e6ddd32444c4a58a2d884da87093eca20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32057_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "25",
+        "30"
+      ]
+    },
+    {
+      "id": "6000063",
+      "name": "霜鬃狼",
+      "textId": "MonsterInfo_310000390_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/6e08f99251d848e585e66f1025c38add20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31039_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "12",
+        "11"
+      ]
+    },
+    {
+      "id": "6000039",
+      "name": "朔雷之鳞",
+      "textId": "MonsterInfo_330000010_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/ad8d479260c24b588bf068f4fc45b11d20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_221_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "3"
+      ]
+    },
+    {
+      "id": "390070075",
+      "name": "碎獠猪",
+      "textId": "MonsterInfo_310000190_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a87fc1d841244a5f886000001f5d4d7e20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_261_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "8",
+        "4",
+        "1"
+      ]
+    },
+    {
+      "id": "6000058",
+      "name": "踏光兽",
+      "textId": "MonsterInfo_320000210_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/7fb58bfd54b446b08b3e1d7f4ee03e6020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_328_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "5"
+      ]
+    },
+    {
+      "id": "6000084",
+      "name": "叹息古龙",
+      "textId": "MonsterInfo_330000130_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/df9c8e949e9f4092b6e4e0fd7db9dbde20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33013_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "14"
+      ]
+    },
+    {
+      "id": "6000184",
+      "name": "探隧重机",
+      "textId": "MonsterInfo_320000540_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/23d3080994754106a726de72d2ec08f720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32054_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "25",
+        "28",
+        "29"
+      ]
+    },
+    {
+      "id": "6000221",
+      "name": "天傀劫煞",
+      "textId": "MonsterInfo_340000320_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/6a110c93cf414dba98c77dabd4f9ee0520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34032_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "34",
+        "35"
+      ]
+    },
+    {
+      "id": "6000239",
+      "name": "铁吼",
+      "textId": "MonsterInfo_320000770_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/462f4a34888a4e828314166c641ec05520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32077_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "39"
+      ]
+    },
+    {
+      "id": "6000240",
+      "name": "铁吼·破损",
+      "textId": "MonsterInfo_320000780_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/0ab4b30eedb642899c8e717fa6042d5f20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32078_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "40"
+      ]
+    },
+    {
+      "id": "6000050",
+      "name": "通行灯偶",
+      "textId": "MonsterInfo_310000330_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/2806069c1e934938a992b7f12634646c20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1000_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "3",
+        "4",
+        "2"
+      ]
+    },
+    {
+      "id": "6000217",
+      "name": "万囮牢·朽躯",
+      "textId": "MonsterInfo_340000300_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/42855879048f42beaa08297f64be530e20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34030_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "34",
+        "35"
+      ]
+    },
+    {
+      "id": "6000121",
+      "name": "伪作的神王",
+      "textId": "MonsterInfo_340000170_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/25193ddde14f43cfa50a4b4fbdbbb97820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34017_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "20"
+      ]
+    },
+    {
+      "id": "6000098",
+      "name": "卫冕节使",
+      "textId": "MonsterInfo_310000520_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/77f2c7ad9403479ebe608e6b7fd5744120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31052_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "16",
+        "12",
+        "18"
+      ]
+    },
+    {
+      "id": "390070069",
+      "name": "呜咔咔",
+      "textId": "MonsterInfo_310000110_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/6c55fbbe09e94d8db559a6020380af6320261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_091_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "9",
+        "7",
+        "6"
+      ]
+    },
+    {
+      "id": "6000052",
+      "name": "无常凶鹭",
+      "textId": "MonsterInfo_330000030_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/148c3ec610834c07885b27684ae2e27820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_995_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "8"
+      ]
+    },
+    {
+      "id": "6000042",
+      "name": "无冠者",
+      "textId": "MonsterInfo_340000010_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/bcbb391a5ce2457395d2a741a6c915d720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_9991_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "6"
+      ]
+    },
+    {
+      "id": "6000060",
+      "name": "无归的谬误",
+      "textId": "MonsterInfo_330000070_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/c9275eb5601c4cf48e9c8426e3e4b3c520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_350_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "7"
+      ]
+    },
+    {
+      "id": "6000192",
+      "name": "无铭探索者",
+      "textId": "MonsterInfo_340000260_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/cbc92abc67d54bbb8c20da73a4e05af320261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34026_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "29",
+        "31"
+      ]
+    },
+    {
+      "id": "6000053",
+      "name": "无妄者",
+      "textId": "MonsterInfo_340000070_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a48eba5ff670439684c6d6265fb5d2c520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_998_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "6"
+      ]
+    },
+    {
+      "id": "6000040",
+      "name": "戏猿",
+      "textId": "MonsterInfo_320000111_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/fa9d209fd73f4b55ae0049b74de9d50120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_989_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "7",
+        "4"
+      ]
+    },
+    {
+      "id": "390070051",
+      "name": "先锋幼岩",
+      "textId": "MonsterInfo_310000010_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/1ba906fc4fea4e4186b56ecd234ba75920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_011_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "7",
+        "3",
+        "9"
+      ]
+    },
+    {
+      "id": "6000102",
+      "name": "小翼龙·导电",
+      "textId": "MonsterInfo_310000560_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/43e96f5821344534bdd8faa587ddadc720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31056_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "16",
+        "12",
+        "18"
+      ]
+    },
+    {
+      "id": "6000103",
+      "name": "小翼龙·冷凝",
+      "textId": "MonsterInfo_310000570_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/79754ab2370843ba875704e2119870f120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31057_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "16",
+        "17"
+      ]
+    },
+    {
+      "id": "6000101",
+      "name": "小翼龙·气动",
+      "textId": "MonsterInfo_310000550_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/0cd9e6b09775493db79e7c96bce886d720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31055_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "16",
+        "14",
+        "18"
+      ]
+    },
+    {
+      "id": "6000107",
+      "name": "小翼龙·热熔",
+      "textId": "MonsterInfo_310000580_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/c14dcb5d47764033a7a3675c5d73523320261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31058_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "18",
+        "17"
+      ]
+    },
+    {
+      "id": "6000109",
+      "name": "小翼龙·湮灭",
+      "textId": "MonsterInfo_310000600_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/43d8d3c5a4d0461989021f5b1d81f7f720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31060_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "18",
+        "17",
+        "23"
+      ]
+    },
+    {
+      "id": "6000108",
+      "name": "小翼龙·衍射",
+      "textId": "MonsterInfo_310000590_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/c07f2eff7b024a74983fd1ddc458a05720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31059_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "18",
+        "17"
+      ]
+    },
+    {
+      "id": "6000210",
+      "name": "心傀·悲",
+      "textId": "MonsterInfo_310000980_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/424e705d1278478183b55b1263828ca120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31098_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "35",
+        "38"
+      ]
+    },
+    {
+      "id": "6000211",
+      "name": "心傀·恐",
+      "textId": "MonsterInfo_310000990_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/3cf1aa8ac4334e42b68a1ae5ba65e2fb20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31099_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "35",
+        "38"
+      ]
+    },
+    {
+      "id": "6000207",
+      "name": "心傀·怒",
+      "textId": "MonsterInfo_310000950_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/6d342632a805443dacfc47cf64f5eae120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31095_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "34",
+        "38"
+      ]
+    },
+    {
+      "id": "6000209",
+      "name": "心傀·思",
+      "textId": "MonsterInfo_310000970_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/ee8cce1eb45241ebbec85f5b935bfec220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31097_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "34",
+        "38"
+      ]
+    },
+    {
+      "id": "6000206",
+      "name": "心傀·喜",
+      "textId": "MonsterInfo_310000940_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/f96f435422e74eaf82a0d29779b7276b20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31094_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "33",
+        "36"
+      ]
+    },
+    {
+      "id": "6000208",
+      "name": "心傀·忧",
+      "textId": "MonsterInfo_310000960_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/2181305dbc5a4b68b56141b989bbbc4420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31096_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "34",
+        "37"
+      ]
+    },
+    {
+      "id": "6000191",
+      "name": "辛吉勒姆",
+      "textId": "MonsterInfo_340000250_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/fb692ba3a4794ecebdbcaa15f989d93620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_34025_0_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "27"
+      ]
+    },
+    {
+      "id": "6000056",
+      "name": "雪鬃狼",
+      "textId": "MonsterInfo_320000190_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/c36cc9f0c783433e87513273bfc6703420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_985_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "8",
+        "1"
+      ]
+    },
+    {
+      "id": "390070071",
+      "name": "巡徊猎手",
+      "textId": "MonsterInfo_310000050_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/150dbf5f3a3f4ec59a6af0844d1f497b20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_231_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "id": "6000228",
+      "name": "巡掘矿工",
+      "textId": "MonsterInfo_310001080_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/5ab3626d577a43f49f1c482fb6db489420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31108_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "40"
+      ]
+    },
+    {
+      "id": "6000229",
+      "name": "巡掘矿工·破损",
+      "textId": "MonsterInfo_310001090_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/fdc3c989e4604f5693d9a64078bef5fe20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31109_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "39"
+      ]
+    },
+    {
+      "id": "6000049",
+      "name": "巡哨机傀",
+      "textId": "MonsterInfo_320000180_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/f235b07cbee74fb69478ff63e338ae7220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1003_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "5",
+        "1"
+      ]
+    },
+    {
+      "id": "6000220",
+      "name": "巡霄枪卫",
+      "textId": "MonsterInfo_320000690_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/14ffb8c0d9ea4616b911217e58ca823120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32069_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "37",
+        "38"
+      ]
+    },
+    {
+      "id": "6000073",
+      "name": "巡游骑士",
+      "textId": "MonsterInfo_320000220_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a75b28e942f9498cbeb9cf805d2b589420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32022_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "10",
+        "12"
+      ]
+    },
+    {
+      "id": "390077017",
+      "name": "湮灭棱镜",
+      "textId": "MonsterInfo_310000170_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/5b14caa5bce64b39a3415194a0817be820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_171_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "3",
+        "5",
+        "6"
+      ]
+    },
+    {
+      "id": "6000177",
+      "name": "岩蛛S4型",
+      "textId": "MonsterInfo_310000790_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/0557996fad814fd5908d967c7ce34ff920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31079_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "24",
+        "25",
+        "27"
+      ]
+    },
+    {
+      "id": "390077016",
+      "name": "衍射棱镜",
+      "textId": "MonsterInfo_310000160_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/949338b8706f4c45a6cd32f49fae497620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_161_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "2",
+        "3",
+        "5"
+      ]
+    },
+    {
+      "id": "6000083",
+      "name": "异构武装",
+      "textId": "MonsterInfo_330000120_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/cbafd710a7284b5880fa6ab5dfb7e0ee20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_33012_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "10"
+      ]
+    },
+    {
+      "id": "6000145",
+      "name": "异相·哀声鸷",
+      "textId": "MonsterInfo_350000010_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/633fc47ae8a54e81aee248cec8f57aa520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1006_UI.png",
+      "cost": 4,
+      "parentId": "6000045",
+      "sonataIds": [
+        "5"
+      ]
+    },
+    {
+      "id": "6010196",
+      "name": "异相·冰盈舞者",
+      "textId": "MonsterInfo_350000370_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/199dab56e6054a88bbda76e93c50ef8c20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_31083_UI.png",
+      "cost": 1,
+      "parentId": "6000196",
+      "sonataIds": [
+        "27"
+      ]
+    },
+    {
+      "id": "6010214",
+      "name": "异相·不熄猎手",
+      "textId": "MonsterInfo_350000440_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/575f55aaa3cd4b94b89c064236a7591120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_31102_UI.png",
+      "cost": 1,
+      "parentId": "6000214",
+      "sonataIds": [
+        "33"
+      ]
+    },
+    {
+      "id": "6010234",
+      "name": "异相·沉舰圣女",
+      "textId": "MonsterInfo_350000470_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/4a1ca9e1c41445e780fc4c4725b03c7f20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_32072_UI.png",
+      "cost": 3,
+      "parentId": "6000234",
+      "sonataIds": [
+        "39"
+      ]
+    },
+    {
+      "id": "6010051",
+      "name": "异相·叮咚咚",
+      "textId": "MonsterInfo_350000070_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/181fd5ccae654d0eae022dabed5257c520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1015_UI.png",
+      "cost": 1,
+      "parentId": "6000051",
+      "sonataIds": [
+        "5",
+        "1"
+      ]
+    },
+    {
+      "id": "390180010",
+      "name": "异相·飞廉之猩",
+      "textId": "MonsterInfo_350000050_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a18d1a2b47ae41058c147f30c2c90d0e20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1009_UI.png",
+      "cost": 4,
+      "parentId": "6000043",
+      "sonataIds": [
+        "4"
+      ]
+    },
+    {
+      "id": "6010216",
+      "name": "异相·封庭械囿",
+      "textId": "MonsterInfo_350000410_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/2f30e8a520574712b58af74c62873c3220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_32068_UI.png",
+      "cost": 3,
+      "parentId": "6000216",
+      "sonataIds": [
+        "33",
+        "34",
+        "35"
+      ]
+    },
+    {
+      "id": "6010079",
+      "name": "异相·浮灵偶",
+      "textId": "MonsterInfo_350000300_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/c9618e40c68e4a8bb3616a884311eeba20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_32028_UI.png",
+      "cost": 3,
+      "parentId": "6000079",
+      "sonataIds": [
+        "14",
+        "13",
+        "19"
+      ]
+    },
+    {
+      "id": "6010195",
+      "name": "异相·格洛犸图",
+      "textId": "MonsterInfo_350000400_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/b0a1dc003ade401580b6ae13781e345820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_32061_UI.png",
+      "cost": 3,
+      "parentId": "6000195",
+      "sonataIds": [
+        "27",
+        "30"
+      ]
+    },
+    {
+      "id": "6010071",
+      "name": "异相·工头布偶",
+      "textId": "MonsterInfo_350000130_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/5e9a5a1f003a48eca86e877f7d1f29e920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_31047_UI.png",
+      "cost": 1,
+      "parentId": "6000071",
+      "sonataIds": [
+        "8",
+        "9",
+        "5"
+      ]
+    },
+    {
+      "id": "391070076",
+      "name": "异相·咕咕河豚",
+      "textId": "MonsterInfo_350000100_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/291c2d523fd1498ca94cfeef5754b28620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_115_1_UI.png",
+      "cost": 1,
+      "parentId": "390070076",
+      "sonataIds": [
+        "5",
+        "1"
+      ]
+    },
+    {
+      "id": "6010194",
+      "name": "异相·冠顶苍隼",
+      "textId": "MonsterInfo_350000390_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/ffb0d9e2d12140f4a2ae4ad4e84a918320261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_32060_UI.png",
+      "cost": 3,
+      "parentId": "6000194",
+      "sonataIds": [
+        "27",
+        "28"
+      ]
+    },
+    {
+      "id": "391070105",
+      "name": "异相·寒霜陆龟",
+      "textId": "MonsterInfo_350000030_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a66790a46e77407cb24ff6c71a1f23b220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1010_UI.png",
+      "cost": 1,
+      "parentId": "390070105",
+      "sonataIds": [
+        "5",
+        "1"
+      ]
+    },
+    {
+      "id": "6010112",
+      "name": "异相·角鳄",
+      "textId": "MonsterInfo_350000280_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/2b5b54b27aff47439b967e09fad5feec20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_31062_UI.png",
+      "cost": 3,
+      "parentId": "6000112",
+      "sonataIds": [
+        "17",
+        "18"
+      ]
+    },
+    {
+      "id": "6010081",
+      "name": "异相·巨布偶",
+      "textId": "MonsterInfo_350000240_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/31d942a32a3841e58925f0ecb48ecbf620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_32030_UI.png",
+      "cost": 3,
+      "parentId": "6000081",
+      "sonataIds": [
+        "12",
+        "10"
+      ]
+    },
+    {
+      "id": "391080007",
+      "name": "异相·燎照之骑",
+      "textId": "MonsterInfo_350000120_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/3563b0632c5d4877865dec52bd7e6f9020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_325_1_UI.png",
+      "cost": 4,
+      "parentId": "390080007",
+      "sonataIds": [
+        "2"
+      ]
+    },
+    {
+      "id": "6010080",
+      "name": "异相·琉璃刀伶",
+      "textId": "MonsterInfo_350000140_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/e61bf90832ac4722af0e1cb461fc98fa20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_32029_UI.png",
+      "cost": 3,
+      "parentId": "6000080",
+      "sonataIds": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "6010190",
+      "name": "异相·炉芯机骸",
+      "textId": "MonsterInfo_350000380_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/fb3e27e2dc2c4622811b015ad1aa826d20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_34022_UI.png",
+      "cost": 4,
+      "parentId": "6000190",
+      "sonataIds": [
+        "25",
+        "28"
+      ]
+    },
+    {
+      "id": "6010082",
+      "name": "异相·罗蕾莱",
+      "textId": "MonsterInfo_350000170_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/4677d342b96d48a58d2b81345413e9b620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_33011_UI.png",
+      "cost": 4,
+      "parentId": "6000082",
+      "sonataIds": [
+        "12"
+      ]
+    },
+    {
+      "id": "6010091",
+      "name": "异相·梦魇·燎照之骑",
+      "textId": "MonsterInfo_350000250_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a66ba79c8b4247d0a232911be7631cfe20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_33019_UI.png",
+      "cost": 4,
+      "parentId": "6000091",
+      "sonataIds": [
+        "2"
+      ]
+    },
+    {
+      "id": "6010090",
+      "name": "异相·梦魇·无冠者",
+      "textId": "MonsterInfo_350000210_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/3e5dcfcb138948c5ba4bd9949d309bea20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_33018_UI.png",
+      "cost": 4,
+      "parentId": "6000090",
+      "sonataIds": [
+        "6"
+      ]
+    },
+    {
+      "id": "391077024",
+      "name": "异相·磐石守卫",
+      "textId": "MonsterInfo_350000020_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/5f8c17cf01c8442bbe7faef66ede857a20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1007_UI.png",
+      "cost": 3,
+      "parentId": "390077024",
+      "sonataIds": [
+        "7",
+        "5"
+      ]
+    },
+    {
+      "id": "6010178",
+      "name": "异相·噼啪啪",
+      "textId": "MonsterInfo_350000330_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/62c1ec823599453897838e2bcabd7ca420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_31082_UI.png",
+      "cost": 1,
+      "parentId": "6000178",
+      "sonataIds": [
+        "24",
+        "26"
+      ]
+    },
+    {
+      "id": "6010072",
+      "name": "异相·欺诈奇藏",
+      "textId": "MonsterInfo_350000220_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/4bd82d2614a34fdcab517074d007723720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_31048_UI.png",
+      "cost": 1,
+      "parentId": "6000072",
+      "sonataIds": [
+        "12",
+        "13",
+        "10"
+      ]
+    },
+    {
+      "id": "6010104",
+      "name": "异相·荣光节使",
+      "textId": "MonsterInfo_350000180_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/51598c785dea46959e2a86cd8fdcd7b320261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_32033_1_UI.png",
+      "cost": 3,
+      "parentId": "6000104",
+      "sonataIds": [
+        "16",
+        "11"
+      ]
+    },
+    {
+      "id": "6010202",
+      "name": "异相·融躯战士",
+      "textId": "MonsterInfo_350000420_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/14bf404bead34a0d94447c6a66f4eef420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_31090_UI.png",
+      "cost": 1,
+      "parentId": "6000202",
+      "sonataIds": [
+        "33"
+      ]
+    },
+    {
+      "id": "6010236",
+      "name": "异相·失航机鲨",
+      "textId": "MonsterInfo_350000480_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/612274306f654dffaa19bd8cd2674cae20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_32074_UI.png",
+      "cost": 3,
+      "parentId": "6000236",
+      "sonataIds": [
+        "40"
+      ]
+    },
+    {
+      "id": "6010179",
+      "name": "异相·双极·星升辉铳",
+      "textId": "MonsterInfo_350000340_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/d664db1a823b49d2846841275bb26c9f20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_32049_UI.png",
+      "cost": 3,
+      "parentId": "6000179",
+      "sonataIds": [
+        "26"
+      ]
+    },
+    {
+      "id": "6010180",
+      "name": "异相·双极·渊陨重锋",
+      "textId": "MonsterInfo_350000350_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/f3295e0e96e940b589df5d0f0f0efacc20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_32050_UI.png",
+      "cost": 3,
+      "parentId": "6000180",
+      "sonataIds": [
+        "26"
+      ]
+    },
+    {
+      "id": "6010058",
+      "name": "异相·踏光兽",
+      "textId": "MonsterInfo_350000080_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/fe119daac2944ad280c0a370891eef6e20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1016_UI.png",
+      "cost": 3,
+      "parentId": "6000058",
+      "sonataIds": [
+        "6"
+      ]
+    },
+    {
+      "id": "6010217",
+      "name": "异相·万囮牢·朽躯",
+      "textId": "MonsterInfo_350000430_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/4db134376eb04e2bb9aa25fd266ac0fd20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_34030_UI.png",
+      "cost": 4,
+      "parentId": "6000217",
+      "sonataIds": [
+        "34",
+        "35"
+      ]
+    },
+    {
+      "id": "6010121",
+      "name": "异相·伪作的神王",
+      "textId": "MonsterInfo_350000310_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/674be6eabdc941ba8b8fdeca4ed3543220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_34017_UI.png",
+      "cost": 4,
+      "parentId": "6000121",
+      "sonataIds": [
+        "20"
+      ]
+    },
+    {
+      "id": "6010052",
+      "name": "异相·无常凶鹭",
+      "textId": "MonsterInfo_350000060_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/d4298e74586d44fbbc5c7ec0edab5e4f20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1014_UI.png",
+      "cost": 4,
+      "parentId": "6000052",
+      "sonataIds": [
+        "8"
+      ]
+    },
+    {
+      "id": "6010042",
+      "name": "异相·无冠者",
+      "textId": "MonsterInfo_350000200_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/67b0eee04e8f43c7bbac16c06b7e681620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_9991_UI.png",
+      "cost": 4,
+      "parentId": "6000042",
+      "sonataIds": [
+        "6"
+      ]
+    },
+    {
+      "id": "6010060",
+      "name": "异相·无归的谬误",
+      "textId": "MonsterInfo_350000270_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/e9f9568e695b42a58e3fe97f78fcc8cd20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_350_UI.png",
+      "cost": 4,
+      "parentId": "6000060",
+      "sonataIds": [
+        "7"
+      ]
+    },
+    {
+      "id": "6010053",
+      "name": "异相·无妄者",
+      "textId": "MonsterInfo_350000090_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/29b826ba3d07449fb376bfcaa76a335520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_998_1_UI.png",
+      "cost": 4,
+      "parentId": "6000053",
+      "sonataIds": [
+        "6"
+      ]
+    },
+    {
+      "id": "6010191",
+      "name": "异相·辛吉勒姆",
+      "textId": "MonsterInfo_350000360_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/b0309c7d590440cc9872b34757b3b3ec20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_34025_UI.png",
+      "cost": 4,
+      "parentId": "6000191",
+      "sonataIds": [
+        "27"
+      ]
+    },
+    {
+      "id": "6010220",
+      "name": "异相·巡霄枪卫",
+      "textId": "MonsterInfo_350000460_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/7fc14d8f9dfe45f887b57dfbbdb9c0a220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_32069_UI.png",
+      "cost": 3,
+      "parentId": "6000220",
+      "sonataIds": [
+        "37",
+        "38"
+      ]
+    },
+    {
+      "id": "6010073",
+      "name": "异相·巡游骑士",
+      "textId": "MonsterInfo_350000150_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/1d4d214b65d4409090d7f6eb8382c08420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_32022_UI.png",
+      "cost": 3,
+      "parentId": "6000073",
+      "sonataIds": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "6010083",
+      "name": "异相·异构武装",
+      "textId": "MonsterInfo_350000160_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/48c154d15d3c42b6911983e8bac25bea20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_33009_UI.png",
+      "cost": 4,
+      "parentId": "6000083",
+      "sonataIds": [
+        "3"
+      ]
+    },
+    {
+      "id": "6010197",
+      "name": "异相·影烁者",
+      "textId": "MonsterInfo_350000500_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/5e45e5a41b554fd298d77d5be07af88920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_31084_UI.png",
+      "cost": 1,
+      "parentId": "6000197",
+      "sonataIds": [
+        "27",
+        "28",
+        "30"
+      ]
+    },
+    {
+      "id": "6010067",
+      "name": "异相·幽翎火",
+      "textId": "MonsterInfo_350000230_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/092e0d681e1a49eda6ec4856e2802a0b20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_31043_UI.png",
+      "cost": 1,
+      "parentId": "6000067",
+      "sonataIds": [
+        "12",
+        "11"
+      ]
+    },
+    {
+      "id": "6010057",
+      "name": "异相·游鳞机枢",
+      "textId": "MonsterInfo_350000110_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/146c117fcf1c4894a5a28de93f276a8c20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_329_1_UI.png",
+      "cost": 3,
+      "parentId": "6000057",
+      "sonataIds": [
+        "3",
+        "1"
+      ]
+    },
+    {
+      "id": "6010068",
+      "name": "异相·云海妖精",
+      "textId": "MonsterInfo_350000190_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/e0857fe276104269bc65d233a0133b9020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_SG_31044_UI.png",
+      "cost": 1,
+      "parentId": "6000068",
+      "sonataIds": [
+        "13",
+        "12"
+      ]
+    },
+    {
+      "id": "391080003",
+      "name": "异相·云闪之鳞",
+      "textId": "MonsterInfo_350000040_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/8b8e1fe7fe8b42c4be352f97853367c820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_1008_UI.png",
+      "cost": 4,
+      "parentId": "390080003",
+      "sonataIds": [
+        "3"
+      ]
+    },
+    {
+      "id": "6000186",
+      "name": "隐迹铁影",
+      "textId": "MonsterInfo_320000560_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/f159facc415747a3a1c826b983a9cc8f20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32056_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "24",
+        "25",
+        "29"
+      ]
+    },
+    {
+      "id": "6000197",
+      "name": "影烁者",
+      "textId": "MonsterInfo_310000840_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/2fa2dfbd878549d0a35cfdad5b3872f720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31084_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "27",
+        "28",
+        "30"
+      ]
+    },
+    {
+      "id": "6000067",
+      "name": "幽翎火",
+      "textId": "MonsterInfo_310000430_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/53199da2aa594248bd63ddf5271003ec20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31043_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "12",
+        "11",
+        "19"
+      ]
+    },
+    {
+      "id": "6000057",
+      "name": "游鳞机枢",
+      "textId": "MonsterInfo_320000200_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/b989acedfac144ff86000d833dddb5b820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_329_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "3",
+        "1"
+      ]
+    },
+    {
+      "id": "390070074",
+      "name": "游弋蝶",
+      "textId": "MonsterInfo_310000180_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/bcda1de2a2bc4f0ba8cc82ba41612b8b20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_251_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "7",
+        "8",
+        "5"
+      ]
+    },
+    {
+      "id": "6000038",
+      "name": "幼猿",
+      "textId": "MonsterInfo_310000251_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/9a94a3dc004242f7aa3b5fde81143e4620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_988_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "9",
+        "4"
+      ]
+    },
+    {
+      "id": "6000094",
+      "name": "釉变幼岩",
+      "textId": "MonsterInfo_310000500_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/cfc10a92917c4527ae372c04b959a8cf20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31050_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "14",
+        "13",
+        "20"
+      ]
+    },
+    {
+      "id": "6000093",
+      "name": "愚金幼岩",
+      "textId": "MonsterInfo_310000490_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/bace496577184899b426bf812532e1b120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31049_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "11",
+        "10",
+        "21"
+      ]
+    },
+    {
+      "id": "6000219",
+      "name": "玉冥蛇",
+      "textId": "MonsterInfo_310001030_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/bc54330d132c424aaa56b8889722f75220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31103_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "36"
+      ]
+    },
+    {
+      "id": "6000068",
+      "name": "云海妖精",
+      "textId": "MonsterInfo_310000440_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/7a38ea2de4674d3fa05beacd4a5edaf720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_31044_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "13",
+        "12",
+        "22"
+      ]
+    },
+    {
+      "id": "390080003",
+      "name": "云闪之鳞",
+      "textId": "MonsterInfo_340000080_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a8fcb4939aea4066affe9a526fe001df20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_222_UI.png",
+      "cost": 4,
+      "sonataIds": [
+        "3"
+      ]
+    },
+    {
+      "id": "390077023",
+      "name": "振铎乐师",
+      "textId": "MonsterInfo_320000050_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/56d91cb941f84ceb82383943c32971de20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_201_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "1",
+        "6"
+      ]
+    },
+    {
+      "id": "6000183",
+      "name": "重工铁蹄",
+      "textId": "MonsterInfo_320000530_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/956b4df6f084459eb31ada795631681520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32053_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "24",
+        "30",
+        "31"
+      ]
+    },
+    {
+      "id": "6000096",
+      "name": "重塑雕像的拳砾",
+      "textId": "MonsterInfo_320000310_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/869b4920c70f48f4bdc1b8c20a4427e720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_32031_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "11",
+        "16",
+        "21"
+      ]
+    },
+    {
+      "id": "6000055",
+      "name": "侏侏鸵",
+      "textId": "MonsterInfo_310000360_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/da41d89c6080469fb3ac2632720b61f820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterHead/T_IconMonsterHead_330_UI.png",
+      "cost": 1,
+      "sonataIds": [
+        "4",
+        "7"
+      ]
+    },
+    {
+      "id": "390077004",
+      "name": "紫羽鹭",
+      "textId": "MonsterInfo_320000020_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/0fe7f37cb41d40ee8f71e4909d7f9c1020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_121_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "390077022",
+      "name": "奏谕乐师",
+      "textId": "MonsterInfo_320000040_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/ca45e78cdf994f378dfc7b8873315ef320261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconMonsterGoods/T_IconMonsterGoods_191_UI.png",
+      "cost": 3,
+      "sonataIds": [
+        "9",
+        "3"
+      ]
+    }
+  ],
+  "sonatas": [
+    {
+      "id": "40",
+      "name": "心怀明日之誓",
+      "textId": "PhantomFetter_40_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/19792a9a8d9c4ab0ba8704484201525620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_CureA1.png",
+      "c1EchoIds": [
+        "6000226",
+        "6000228",
+        "6000230",
+        "6000233"
+      ],
+      "c3EchoIds": [
+        "6000235",
+        "6000236",
+        "6000240",
+        "6000241",
+        "6000252",
+        "6010236"
+      ],
+      "c4EchoIds": [
+        "6000243",
+        "6000245"
+      ]
+    },
+    {
+      "id": "39",
+      "name": "血棘权欲之路",
+      "textId": "PhantomFetter_39_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a1ad9ff8c1b74cc281685389b7f9102420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_FireA3.png",
+      "c1EchoIds": [
+        "6000227",
+        "6000229",
+        "6000231",
+        "6000232",
+        "6000246"
+      ],
+      "c3EchoIds": [
+        "6000234",
+        "6000237",
+        "6000238",
+        "6000239",
+        "6000242",
+        "6010234"
+      ],
+      "c4EchoIds": [
+        "6000244"
+      ]
+    },
+    {
+      "id": "38",
+      "name": "茜染怀想之花",
+      "textId": "PhantomFetter_38_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/f5f8c5c560244899a6b9c68026301da920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_CureA.png",
+      "c1EchoIds": [
+        "6000207",
+        "6000209",
+        "6000210",
+        "6000211"
+      ],
+      "c3EchoIds": [
+        "6000220",
+        "6000223",
+        "6010220"
+      ],
+      "c4EchoIds": [
+        "6000218"
+      ]
+    },
+    {
+      "id": "37",
+      "name": "镜影流电之瞬",
+      "textId": "PhantomFetter_37_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/ca177ef4900f404daa2bf0e2e4cc714920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_ThunderError.png",
+      "c1EchoIds": [
+        "6000203",
+        "6000204",
+        "6000205",
+        "6000208"
+      ],
+      "c3EchoIds": [
+        "6000220",
+        "6000224",
+        "6010220"
+      ],
+      "c4EchoIds": [
+        "6000225"
+      ]
+    },
+    {
+      "id": "36",
+      "name": "衔梦照世之心",
+      "textId": "PhantomFetter_36_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/e28a6c76f95b461892c38dfd8d3dcda320261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Xin.png",
+      "c1EchoIds": [
+        "6000206",
+        "6000212",
+        "6000213",
+        "6000219",
+        "6000222"
+      ],
+      "c3EchoIds": [
+        "6000223",
+        "6000224"
+      ],
+      "c4EchoIds": [
+        "6000225"
+      ]
+    },
+    {
+      "id": "35",
+      "name": "冥途夜行之灯",
+      "textId": "PhantomFetter_35_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/66185ed555ed480d8ea68a90db93c53920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Jingran.png",
+      "c1EchoIds": [
+        "6000203",
+        "6000204",
+        "6000210",
+        "6000211"
+      ],
+      "c3EchoIds": [
+        "6000215",
+        "6000216",
+        "6010216"
+      ],
+      "c4EchoIds": [
+        "6000217",
+        "6000221",
+        "6010217"
+      ]
+    },
+    {
+      "id": "34",
+      "name": "清邪荡煞之心",
+      "textId": "PhantomFetter_34_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/fdb67a346d6f40e9bd90eba1f22ea88520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Qingxiao.png",
+      "c1EchoIds": [
+        "6000205",
+        "6000207",
+        "6000208",
+        "6000209"
+      ],
+      "c3EchoIds": [
+        "6000215",
+        "6000216",
+        "6010216"
+      ],
+      "c4EchoIds": [
+        "6000217",
+        "6000221",
+        "6010217"
+      ]
+    },
+    {
+      "id": "33",
+      "name": "羽落空尘之歌",
+      "textId": "PhantomFetter_33_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/2bb803318cc84bfb8b83d788f7d53ed120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Yangyang.png",
+      "c1EchoIds": [
+        "6000202",
+        "6000206",
+        "6000212",
+        "6000213",
+        "6000214",
+        "6010202",
+        "6010214"
+      ],
+      "c3EchoIds": [
+        "6000215",
+        "6000216",
+        "6010216"
+      ],
+      "c4EchoIds": [
+        "6000218"
+      ]
+    },
+    {
+      "id": "32",
+      "name": "碎梦亡鬼之魇",
+      "textId": "PhantomFetter_32_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/00dd899f86814cac9a4fe93e69156e1920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Adam.png",
+      "c1EchoIds": [],
+      "c3EchoIds": [],
+      "c4EchoIds": [
+        "6000201"
+      ]
+    },
+    {
+      "id": "31",
+      "name": "剪心辑梦之影",
+      "textId": "PhantomFetter_31_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a1a6481134f6425f8b92466ed5aed1ee20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Support1.png",
+      "c1EchoIds": [
+        "6000175",
+        "6000176",
+        "6000196"
+      ],
+      "c3EchoIds": [
+        "6000181",
+        "6000182",
+        "6000183",
+        "6000198"
+      ],
+      "c4EchoIds": [
+        "6000192"
+      ]
+    },
+    {
+      "id": "30",
+      "name": "雪落无声之愿",
+      "textId": "PhantomFetter_30_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/7762e95fe7d44aca98952d90b306cd2f20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_IceA1.png",
+      "c1EchoIds": [
+        "6000174",
+        "6000196",
+        "6000197",
+        "6010197"
+      ],
+      "c3EchoIds": [
+        "6000183",
+        "6000187",
+        "6000188",
+        "6000195",
+        "6010195"
+      ],
+      "c4EchoIds": [
+        "6000199"
+      ]
+    },
+    {
+      "id": "29",
+      "name": "听唤语义之愿",
+      "textId": "PhantomFetter_29_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/314332d1f45d4162807ada4a4d89acb820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_WindVision.png",
+      "c1EchoIds": [
+        "6000175",
+        "6000176",
+        "6000178"
+      ],
+      "c3EchoIds": [
+        "6000180",
+        "6000184",
+        "6000185",
+        "6000186"
+      ],
+      "c4EchoIds": [
+        "6000192"
+      ]
+    },
+    {
+      "id": "28",
+      "name": "斑驳粉饰之沫",
+      "textId": "PhantomFetter_28_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/928dfd2c1730454097e6ee1a6b02a97b20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_FireA2.png",
+      "c1EchoIds": [
+        "6000174",
+        "6000178",
+        "6000197",
+        "6010197"
+      ],
+      "c3EchoIds": [
+        "6000179",
+        "6000184",
+        "6000193",
+        "6000194",
+        "6010194"
+      ],
+      "c4EchoIds": [
+        "6000190",
+        "6000200",
+        "6010190"
+      ]
+    },
+    {
+      "id": "27",
+      "name": "长路启航之星",
+      "textId": "PhantomFetter_27_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/42fd53ddc4fe4e23864e30d548ebc54b20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_FireA1.png",
+      "c1EchoIds": [
+        "6000177",
+        "6000196",
+        "6000197",
+        "6010196",
+        "6010197"
+      ],
+      "c3EchoIds": [
+        "6000180",
+        "6000193",
+        "6000194",
+        "6000195",
+        "6010194",
+        "6010195"
+      ],
+      "c4EchoIds": [
+        "6000191",
+        "6010191"
+      ]
+    },
+    {
+      "id": "26",
+      "name": "流金溯真之式",
+      "textId": "PhantomFetter_26_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/30a2b9c296f64695b84d46ab3977acbe20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_AttackWeakness.png",
+      "c1EchoIds": [
+        "6000175",
+        "6000176",
+        "6000178",
+        "6010178"
+      ],
+      "c3EchoIds": [
+        "6000179",
+        "6000180",
+        "6000181",
+        "6000188",
+        "6010179",
+        "6010180"
+      ],
+      "c4EchoIds": [
+        "6000189"
+      ]
+    },
+    {
+      "id": "25",
+      "name": "星构寻辉之环",
+      "textId": "PhantomFetter_25_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/01570155ecfe4303bff382c0c187b68c20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_CureWeakness.png",
+      "c1EchoIds": [
+        "6000174",
+        "6000176",
+        "6000177"
+      ],
+      "c3EchoIds": [
+        "6000184",
+        "6000185",
+        "6000186",
+        "6000187"
+      ],
+      "c4EchoIds": [
+        "6000190",
+        "6010190"
+      ]
+    },
+    {
+      "id": "24",
+      "name": "逆光跃彩之约",
+      "textId": "PhantomFetter_24_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/84f8620c1ccb49c89a59493b589baa2620261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_LightWeakness.png",
+      "c1EchoIds": [
+        "6000175",
+        "6000177",
+        "6000178",
+        "6010178"
+      ],
+      "c3EchoIds": [
+        "6000182",
+        "6000183",
+        "6000185",
+        "6000186"
+      ],
+      "c4EchoIds": [
+        "6000189"
+      ]
+    },
+    {
+      "id": "23",
+      "name": "命理崩毁之弦",
+      "textId": "PhantomFetter_23_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/6cec7cc052904f2994c1014023b5ff6920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_QianXiao.png",
+      "c1EchoIds": [
+        "6000109",
+        "6000171",
+        "6000172"
+      ],
+      "c3EchoIds": [
+        "6000077",
+        "6000173"
+      ],
+      "c4EchoIds": [
+        "6000167"
+      ]
+    },
+    {
+      "id": "22",
+      "name": "焚羽猎魔之影",
+      "textId": "PhantomFetter_22_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/b6226ee65acb4af1aa86f1c62292327220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_FireA.png",
+      "c1EchoIds": [
+        "6000068",
+        "6000169",
+        "6000170"
+      ],
+      "c3EchoIds": [
+        "6000112",
+        "6000120",
+        "6000168"
+      ],
+      "c4EchoIds": [
+        "6000167"
+      ]
+    },
+    {
+      "id": "21",
+      "name": "息界同调之律",
+      "textId": "PhantomFetter_21_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/86e38838673e41419e9f6b433cfd6e4d20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Support.png",
+      "c1EchoIds": [
+        "6000093",
+        "6000165",
+        "6000166"
+      ],
+      "c3EchoIds": [
+        "6000096",
+        "6000162"
+      ],
+      "c4EchoIds": [
+        "6000116"
+      ]
+    },
+    {
+      "id": "20",
+      "name": "荣斗铸锋之冠",
+      "textId": "PhantomFetter_20_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/11e11590f0be4472878323060ca9cbbd20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Shield.png",
+      "c1EchoIds": [
+        "6000094",
+        "6000163",
+        "6000164"
+      ],
+      "c3EchoIds": [
+        "6000097",
+        "6000161"
+      ],
+      "c4EchoIds": [
+        "6000121",
+        "6000160",
+        "6010121"
+      ]
+    },
+    {
+      "id": "19",
+      "name": "失序彼岸之梦",
+      "textId": "PhantomFetter_19_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/94d7063d52e84320a3df5d29087a636520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_DarkVision.png",
+      "c1EchoIds": [
+        "6000067",
+        "6000117",
+        "6000118"
+      ],
+      "c3EchoIds": [
+        "6000079",
+        "6000119",
+        "6010079"
+      ],
+      "c4EchoIds": [
+        "6000115",
+        "6000116"
+      ]
+    },
+    {
+      "id": "18",
+      "name": "奔狼燎原之焰",
+      "textId": "PhantomFetter_18_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/2720627c027d4126b2825f3abceaf19220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_FireUltimateSkill.png",
+      "c1EchoIds": [
+        "6000098",
+        "6000099",
+        "6000101",
+        "6000102",
+        "6000107",
+        "6000108",
+        "6000109",
+        "6000110"
+      ],
+      "c3EchoIds": [
+        "6000111",
+        "6000112",
+        "6000120",
+        "6010112"
+      ],
+      "c4EchoIds": [
+        "6000114"
+      ]
+    },
+    {
+      "id": "17",
+      "name": "愿戴荣光之旅",
+      "textId": "PhantomFetter_17_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/1686b9fdf86e4c22a8cc8f0f308133f920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_WindErrorA.png",
+      "c1EchoIds": [
+        "6000100",
+        "6000103",
+        "6000107",
+        "6000108",
+        "6000109",
+        "6000110"
+      ],
+      "c3EchoIds": [
+        "6000104",
+        "6000111",
+        "6000112",
+        "6010112"
+      ],
+      "c4EchoIds": [
+        "6000106",
+        "6000113"
+      ]
+    },
+    {
+      "id": "16",
+      "name": "流云逝尽之空",
+      "textId": "PhantomFetter_16_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/de27674332ca4f3da3412584c54b381020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_WindError.png",
+      "c1EchoIds": [
+        "6000098",
+        "6000099",
+        "6000100",
+        "6000101",
+        "6000102",
+        "6000103",
+        "6000110"
+      ],
+      "c3EchoIds": [
+        "6000096",
+        "6000097",
+        "6000104",
+        "6010104"
+      ],
+      "c4EchoIds": [
+        "6000106",
+        "6000113"
+      ]
+    },
+    {
+      "id": "14",
+      "name": "无惧浪涛之勇",
+      "textId": "PhantomFetter_14_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/a0a939d8bde447959d76d7653d4fd02e20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Energy.png",
+      "c1EchoIds": [
+        "6000064",
+        "6000065",
+        "6000066",
+        "6000070",
+        "6000071",
+        "6000094",
+        "6000095",
+        "6000101"
+      ],
+      "c3EchoIds": [
+        "6000074",
+        "6000077",
+        "6000079",
+        "6000097",
+        "6010079"
+      ],
+      "c4EchoIds": [
+        "6000084"
+      ]
+    },
+    {
+      "id": "13",
+      "name": "高天共奏之曲",
+      "textId": "PhantomFetter_13_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/237c29420b714f4bb0d8fc1f77a600a120261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Cooperate.png",
+      "c1EchoIds": [
+        "6000061",
+        "6000062",
+        "6000068",
+        "6000069",
+        "6000072",
+        "6000094",
+        "6010068",
+        "6010072"
+      ],
+      "c3EchoIds": [
+        "6000075",
+        "6000076",
+        "6000079",
+        "6000080",
+        "6010079"
+      ],
+      "c4EchoIds": [
+        "6000085",
+        "6000089",
+        "6000105"
+      ]
+    },
+    {
+      "id": "12",
+      "name": "幽夜隐匿之帷",
+      "textId": "PhantomFetter_12_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/beb39d2463b44d52ad15378f085a87fe20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_DarkAssist.png",
+      "c1EchoIds": [
+        "6000062",
+        "6000063",
+        "6000067",
+        "6000068",
+        "6000072",
+        "6000098",
+        "6000102",
+        "6010067",
+        "6010068",
+        "6010072"
+      ],
+      "c3EchoIds": [
+        "6000073",
+        "6000075",
+        "6000077",
+        "6000081",
+        "6010081"
+      ],
+      "c4EchoIds": [
+        "6000082",
+        "6000087",
+        "6010082"
+      ]
+    },
+    {
+      "id": "11",
+      "name": "此间永驻之光",
+      "textId": "PhantomFetter_11_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/13f52a3a6fab4a6cbaaee18b4d879ed420261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_LightError.png",
+      "c1EchoIds": [
+        "6000063",
+        "6000064",
+        "6000067",
+        "6000071",
+        "6000093",
+        "6000095",
+        "6000099",
+        "6010067"
+      ],
+      "c3EchoIds": [
+        "6000074",
+        "6000078",
+        "6000080",
+        "6000096",
+        "6000104",
+        "6010104"
+      ],
+      "c4EchoIds": [
+        "6000092"
+      ]
+    },
+    {
+      "id": "10",
+      "name": "凌冽决断之心",
+      "textId": "PhantomFetter_10_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/647a871011054734b4eb4c3437dbc46520261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_IceUltimateSkill.png",
+      "c1EchoIds": [
+        "6000061",
+        "6000065",
+        "6000066",
+        "6000069",
+        "6000070",
+        "6000072",
+        "6000093",
+        "6010072"
+      ],
+      "c3EchoIds": [
+        "6000073",
+        "6000076",
+        "6000078",
+        "6000081",
+        "6010081"
+      ],
+      "c4EchoIds": [
+        "6000083",
+        "6000105"
+      ]
+    },
+    {
+      "id": "9",
+      "name": "不绝余音",
+      "textId": "PhantomFetter_9_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/ef0c14573c3b448ca0f5e8832a98256d20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Attack.png",
+      "c1EchoIds": [
+        "390070051",
+        "390070066",
+        "390070067",
+        "390070069",
+        "390070078",
+        "390077012",
+        "6000038",
+        "6000041",
+        "6000054",
+        "6010071"
+      ],
+      "c3EchoIds": [
+        "390077022",
+        "390077025",
+        "390077038"
+      ],
+      "c4EchoIds": [
+        "6000048"
+      ]
+    },
+    {
+      "id": "8",
+      "name": "轻云出月",
+      "textId": "PhantomFetter_8_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/cf128a0a7c9b45ad9c6540cfdb3f7de020261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Cloud.png",
+      "c1EchoIds": [
+        "390070052",
+        "390070067",
+        "390070068",
+        "390070074",
+        "390070075",
+        "390077013",
+        "6000041",
+        "6010071"
+      ],
+      "c3EchoIds": [
+        "390077021",
+        "390077028",
+        "390077038",
+        "6000046",
+        "6000056"
+      ],
+      "c4EchoIds": [
+        "390080005",
+        "6000052",
+        "6010052"
+      ]
+    },
+    {
+      "id": "7",
+      "name": "隐世回光",
+      "textId": "PhantomFetter_7_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/02b99b020c60469a95f2e403f925a02720261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Cure.png",
+      "c1EchoIds": [
+        "390070051",
+        "390070052",
+        "390070066",
+        "390070068",
+        "390070069",
+        "390070074",
+        "390070100",
+        "6000055"
+      ],
+      "c3EchoIds": [
+        "390077021",
+        "390077024",
+        "390077025",
+        "391077024",
+        "6000040"
+      ],
+      "c4EchoIds": [
+        "390080005",
+        "6000060",
+        "6010060"
+      ]
+    },
+    {
+      "id": "6",
+      "name": "沉日劫明",
+      "textId": "PhantomFetter_6_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/cd635334626d463fb1a34e162ea38a2820261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Dark.png",
+      "c1EchoIds": [
+        "390070065",
+        "390070069",
+        "390070077",
+        "390070079",
+        "390077013",
+        "390077017",
+        "6000047"
+      ],
+      "c3EchoIds": [
+        "390077023",
+        "390077029",
+        "390077033",
+        "6010058"
+      ],
+      "c4EchoIds": [
+        "6000042",
+        "6000053",
+        "6000090",
+        "6010042",
+        "6010053",
+        "6010090"
+      ]
+    },
+    {
+      "id": "5",
+      "name": "浮星祛暗",
+      "textId": "PhantomFetter_5_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/c4b5b7a8a0f0425e9e5ff8cfb8decaf920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Light.png",
+      "c1EchoIds": [
+        "390070065",
+        "390070067",
+        "390070070",
+        "390070074",
+        "390070076",
+        "390070105",
+        "390077016",
+        "390077017",
+        "391070076",
+        "391070105",
+        "6000051",
+        "6010051",
+        "6010071"
+      ],
+      "c3EchoIds": [
+        "390077005",
+        "390077024",
+        "391077024",
+        "6000049",
+        "6000058"
+      ],
+      "c4EchoIds": [
+        "6000045",
+        "6000059",
+        "6000145"
+      ]
+    },
+    {
+      "id": "4",
+      "name": "啸谷长风",
+      "textId": "PhantomFetter_4_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/c0c0742030674c31af9605936c8d184c20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Wind.png",
+      "c1EchoIds": [
+        "390070064",
+        "390070068",
+        "390070071",
+        "390070075",
+        "390070079",
+        "6000038",
+        "6000047",
+        "6000050",
+        "6000055"
+      ],
+      "c3EchoIds": [
+        "390077005",
+        "6000040",
+        "6000046"
+      ],
+      "c4EchoIds": [
+        "390180010",
+        "6000043",
+        "6000086"
+      ]
+    },
+    {
+      "id": "3",
+      "name": "彻空冥雷",
+      "textId": "PhantomFetter_3_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/aa91a566a59c4a5da98bf3495a7bdccb20261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Thunder.png",
+      "c1EchoIds": [
+        "390070051",
+        "390070052",
+        "390070053",
+        "390070064",
+        "390070071",
+        "390070078",
+        "390077016",
+        "390077017",
+        "6000050"
+      ],
+      "c3EchoIds": [
+        "390077004",
+        "390077022",
+        "6000057",
+        "6010057",
+        "6010073",
+        "6010080"
+      ],
+      "c4EchoIds": [
+        "390080003",
+        "391080003",
+        "6000039",
+        "6000088",
+        "6000089",
+        "6010083"
+      ]
+    },
+    {
+      "id": "2",
+      "name": "熔山裂谷",
+      "textId": "PhantomFetter_2_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/94c196e10bb74cf0bd865a62fa6fa56220261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Fire.png",
+      "c1EchoIds": [
+        "390070053",
+        "390070064",
+        "390070066",
+        "390070078",
+        "390070100",
+        "390077012",
+        "390077016",
+        "6000050",
+        "6000054"
+      ],
+      "c3EchoIds": [
+        "390077004",
+        "390077028",
+        "390077033",
+        "6010073",
+        "6010080"
+      ],
+      "c4EchoIds": [
+        "390080007",
+        "391080007",
+        "6000091",
+        "6010091"
+      ]
+    },
+    {
+      "id": "1",
+      "name": "凝夜白霜",
+      "textId": "PhantomFetter_1_Name",
+      "iconUrl": "https://prod-alicdn-community.kurobbs.com/forum/f80c78f9a0fc4d4b9be4c0878a13afb920261224.png",
+      "sourceUrl": "https://raw.githubusercontent.com/TomyJan/WutheringWaves-UIResources/fae15c66094de11ef1320a075b852e2912f36f77/UIResources/Common/Image/IconElementAttri128/T_IconElementAttri128_Ice.png",
+      "c1EchoIds": [
+        "390070070",
+        "390070075",
+        "390070076",
+        "390070077",
+        "390070105",
+        "390077012",
+        "390077013",
+        "391070076",
+        "391070105",
+        "6000051",
+        "6010051"
+      ],
+      "c3EchoIds": [
+        "390077023",
+        "390077029",
+        "6000049",
+        "6000056",
+        "6000057",
+        "6010057"
+      ],
+      "c4EchoIds": [
+        "6000044"
+      ]
+    }
+  ]
+}
