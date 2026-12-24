@@ -7,6 +7,7 @@ const points: MapPointLocations = JSON.parse(
   readFileSync('public/echo-map/game-points.json', 'utf8'),
 )
 const tile = PNG.sync.write(new PNG({ width: 1024, height: 1024, fill: true }))
+const tilePattern = 'https://prod-alicdn-community.kurobbs.com/forum/*.webp'
 const wolfTotal = String(
   points.echoLocations.filter((p) => p.members.some((m) => m.echoId === '390077033')).length,
 )
@@ -174,7 +175,7 @@ test('map routes are isolated and use one WASM worker for the whole plan', async
 })
 
 test('the full export pipeline renders a JPEG from the selected echoes', async ({ page }, info) => {
-  await page.route('**/mcmap/tiles/**', (route) =>
+  await page.route(tilePattern, (route) =>
     route.fulfill({
       body: tile,
       contentType: 'image/png',
@@ -472,7 +473,7 @@ test('hidden floor routes remain marked and can be shown without replanning', as
   await page.route('**/echo-map/game-points.json', (route) =>
     route.fulfill({ json: { ...points, echoLocations, navigationPoints } }),
   )
-  await page.route('**/mcmap/tiles/**', (route) =>
+  await page.route(tilePattern, (route) =>
     route.fulfill({
       body: tile,
       contentType: 'image/png',
@@ -552,7 +553,7 @@ test('nearby points show separate details and teleport arrival coordinates', asy
 test('compact floors keep the selected name visible without blocking the map', async ({
   page,
 }, info) => {
-  await page.route('**/mcmap/tiles/**', (route) =>
+  await page.route(tilePattern, (route) =>
     route.fulfill({
       body: tile,
       contentType: 'image/png',
@@ -605,8 +606,14 @@ test('floor groups at overview zoom keep the old selection on failure and retry 
     release = resolve
   })
   let fail = true
-  await page.route('**/mcmap/tiles/**', async (route) => {
-    if (fail && route.request().url().includes('/902/16/')) {
+  const { source } = JSON.parse(readFileSync('public/echo-map/map-data.json', 'utf8'))
+  const floorUrls = new Set(
+    Object.entries(source.tileUrls)
+      .filter(([path]) => path.startsWith('902/16/'))
+      .map(([, url]) => url),
+  )
+  await page.route(tilePattern, async (route) => {
+    if (fail && floorUrls.has(route.request().url())) {
       await gate
       return route.abort()
     }

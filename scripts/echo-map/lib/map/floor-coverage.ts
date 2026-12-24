@@ -1,6 +1,6 @@
 import { PNG } from 'pngjs'
 import type { FloorCoverageTile, MapStateDefinition } from '#src/features/echo-map/domain/types.ts'
-import { officialFloorTileUrl } from '#src/features/echo-map/data/official-asset-urls.ts'
+import { officialTileUrl } from './tiles.ts'
 import { fetchBytes } from '../http.ts'
 
 const COVERAGE_SIZE = 1024
@@ -85,7 +85,7 @@ export async function buildFloorCoverage(
           masks.set(tile, mask)
           mergeFloorAlpha(
             mask,
-            await readFloorImage(officialFloorTileUrl(resourceHash, state.id, path)),
+            await readFloorImage(officialTileUrl(resourceHash, state.id + path)),
             COVERAGE_SIZE,
           )
         }

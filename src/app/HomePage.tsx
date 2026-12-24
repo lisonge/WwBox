@@ -3,6 +3,7 @@ import { WSvg } from '#src/components/ui/WSvg.tsx'
 import imageLinks from '#src/data/image-links.json' with { type: 'json' }
 import { Link, useLocation } from 'react-router'
 import { appPath } from '#src/lib/app-path.ts'
+import { useImageUrl } from '#src/lib/useImageUrl.ts'
 import { useTranslation } from 'react-i18next'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import { ExportToolDownloadDialog } from '#src/components/shared/ExportToolDownloadDialog.tsx'
@@ -11,6 +12,7 @@ import { useExportToolStore } from '#src/stores/export-tool.ts'
 import { OpenSourceLink } from '#src/components/shared/OpenSourceLink.tsx'
 
 export default function HomePage() {
+  const imageUrl = useImageUrl()
   const { t } = useTranslation()
   const { search } = useLocation()
   const openDownload = useExportToolStore((state) => state.openDownload)
@@ -22,7 +24,7 @@ export default function HomePage() {
       >
         <div className="mb-8 flex items-center gap-3 sm:gap-4">
           <img
-            src={imageLinks['app-icon.png']}
+            src={imageUrl(imageLinks['app-icon.png'])}
             alt=""
             className="size-12 shrink-0 object-contain sm:size-14"
           />

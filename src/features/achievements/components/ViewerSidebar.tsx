@@ -1,4 +1,5 @@
 import imageLinks from '#src/data/image-links.json' with { type: 'json' }
+import { useImageUrl } from '#src/lib/useImageUrl.ts'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useViewerStore } from '#src/stores/achievements/viewer.ts'
@@ -65,6 +66,7 @@ export function ViewerSidebar({
   onClose: () => void
 }) {
   const { data, mainItems, exclusiveById, units } = catalog
+  const imageUrl = useImageUrl()
   const { t: tr } = useTranslation()
   const selectedGroup = useViewerStore((state) => state.filters.group)
   const selectedCategory = useViewerStore((state) => state.filters.category)
@@ -155,7 +157,7 @@ export function ViewerSidebar({
                     <div className="grid min-w-0 flex-1 grid-cols-[18px_minmax(0,1fr)] items-center gap-(--nav-gap) leading-relaxed">
                       {image ? (
                         <img
-                          src={image}
+                          src={imageUrl(image)}
                           width={14}
                           height={14}
                           className="size-3.5 shrink-0 justify-self-center object-contain"
@@ -197,7 +199,7 @@ export function ViewerSidebar({
                     {icon ? (
                       <span
                         className="justify-self-center inline-block shrink-0 bg-current [mask-size:contain] [mask-position:center] [mask-repeat:no-repeat]"
-                        style={{ width: 17, height: 17, maskImage: `url("${icon}")` }}
+                        style={{ width: 17, height: 17, maskImage: `url("${imageUrl(icon)}")` }}
                       />
                     ) : (
                       <span />
@@ -222,7 +224,11 @@ export function ViewerSidebar({
                           {icon && (
                             <span
                               className="group-icon inline-block shrink-0 bg-current [mask-size:contain] [mask-position:center] [mask-repeat:no-repeat]"
-                              style={{ width: 15, height: 15, maskImage: `url("${icon}")` }}
+                              style={{
+                                width: 15,
+                                height: 15,
+                                maskImage: `url("${imageUrl(icon)}")`,
+                              }}
                             />
                           )}
                           <WEllipsis className="nav-label flex-1">

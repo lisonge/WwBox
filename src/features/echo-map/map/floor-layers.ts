@@ -16,7 +16,6 @@ import type Projection from 'ol/proj/Projection.js'
 import type Map from 'ol/Map.js'
 import type { MapStateDefinition, SourceManifest } from '../domain/types.ts'
 import { layeredTileExtent } from '../domain/projection.ts'
-import { layeredTileUrl } from './official-source.ts'
 
 interface FloorTile {
   path: string
@@ -142,12 +141,7 @@ export function createFloorLayers(
     if (tile.event) unByKey(tile.event)
     const previous = tile.layer.getSource()
     const source = new ImageStatic({
-      url: layeredTileUrl(
-        entry.manifest.mapResourceHash,
-        entry.state.id,
-        tile.path,
-        entry.manifest.tileWidth,
-      ),
+      url: entry.manifest.tileUrls[entry.state.id + tile.path],
       imageExtent,
       projection,
       crossOrigin: 'anonymous',

@@ -1,4 +1,5 @@
 import imageLinks from '#src/data/image-links.json' with { type: 'json' }
+import { useImageUrl } from '#src/lib/useImageUrl.ts'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { useViewerStore } from '#src/stores/achievements/viewer.ts'
@@ -34,6 +35,7 @@ function AchievementDetail({
   query: string
 }) {
   const { t: tr } = useTranslation()
+  const imageUrl = useImageUrl()
   const capturing = useCaptureStore((state) => state.running)
   const { busy, receiving, pendingImport, setAchievementCompleted } = useViewerStore(
     useShallow(({ busy, receiving, pendingImport, setAchievementCompleted }) => ({
@@ -72,7 +74,7 @@ function AchievementDetail({
           </div>
           <span className="inline-flex h-8 shrink-0 items-center gap-1 text-xs font-medium text-(--color-gold)">
             <img
-              src={astriteIcon}
+              src={imageUrl(astriteIcon)}
               width={16}
               height={16}
               className="size-4 object-contain"

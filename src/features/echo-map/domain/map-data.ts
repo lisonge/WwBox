@@ -1,4 +1,5 @@
 import { mapDatasetSchema, mapDataSchema, mapCatalogDataSchema } from './schema.ts'
+import { mapTileOverrides } from '../data/official-asset-urls.ts'
 import type { MapDataset } from './types.ts'
 
 // Keep the complete game catalog for extraction and validation. Only C1/C3
@@ -28,6 +29,10 @@ export function assembleMapDataset(
   gameCatalog: unknown,
 ): MapDataset {
   const map = mapDataSchema.parse(base)
+  for (const [id, { url }] of Object.entries(mapTileOverrides)) {
+    const stateId = id.split('_')[0]
+    map.source.tileUrls[`${stateId}/${id}.png`] = url
+  }
   const catalog = mapCatalogDataSchema.parse(gameCatalog)
   if (
     !points ||

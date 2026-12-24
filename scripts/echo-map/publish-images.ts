@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { projectPath } from './lib/files.ts'
 import { assets, imageHash, imageRoot as root, saveImages } from './lib/images.ts'
-import { readUploadCredentials, uploadPngImage } from './lib/tile-upload.ts'
+import { readUploadCredentials, uploadImage } from './lib/tile-upload.ts'
 
 const cache = projectPath('artifacts', 'map-tile-upload')
 const urls = new Map(Object.values(assets).map(({ sha256, url }) => [sha256, url]))
@@ -58,7 +58,7 @@ if (tasks.size) {
     Array.from({ length: 2 }, async () => {
       for (const [sha256, { file, paths }] of jobs) {
         const bytes = await toPng(file)
-        const url = await uploadPngImage(bytes, credentials, cache)
+        const url = await uploadImage(bytes, 'png', credentials, cache)
         for (const path of paths) assets[path] = { sha256, url }
         if (++completed % 25 === 0) console.log('Verified', completed, '/', tasks.size)
       }

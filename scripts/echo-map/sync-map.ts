@@ -1,5 +1,6 @@
 import { calculateTileExtent } from '#src/features/echo-map/domain/projection.ts'
-import { projectPath, writeJson } from './lib/files.ts'
+import { projectPath, readJson, writeJson } from './lib/files.ts'
+import type { SourceManifest } from '#src/features/echo-map/domain/types.ts'
 import { normalizeLayers, normalizeGravityTiles } from './lib/map/normalize.ts'
 import { buildFloorCoverage } from './lib/map/floor-coverage.ts'
 import { fetchMapConfiguration, fetchStatePayloads } from './lib/map/source.ts'
@@ -19,9 +20,14 @@ const normalizedStates = statePayloads.map(({ state, layerData, gravityData }) =
   }
 })
 const states = await buildFloorCoverage(normalizedStates, configuration.resourceHash)
+const file = projectPath('public', 'data', 'map-data.json')
+const { source } = await readJson<{ source: Pick<SourceManifest, 'mapResourceHash' | 'tileUrls'> }>(
+  file,
+)
+const tileUrls = source.mapResourceHash === configuration.resourceHash ? source.tileUrls : {}
 
 await writeJson(
-  projectPath('public', 'data', 'map-data.json'),
+  file,
   {
     version: 3,
     states,
@@ -33,7 +39,9 @@ await writeJson(
       coordinateRate: 100,
       coordinateScaleBase: 850,
       sourceUrls: { officialMap: 'https://www.kurobbs.com/mc/map/' },
+      tileUrls,
     },
   },
   { compact: true },
 )
+if (!Object.keys(tileUrls).length) console.log('Run pnpm map:tiles to publish this map revision.')

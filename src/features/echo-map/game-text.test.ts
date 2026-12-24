@@ -4,6 +4,7 @@ import { parseSession, serializeSession } from './domain/session.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { appLanguages } from '#src/i18n/resources.ts'
+import { imageCdnRoot } from '#src/lib/image-cdn.ts'
 import bindings from '#root/data/echo-map/generated/map-text-ids.json' with { type: 'json' }
 import catalog from '#root/data/echo-map/generated/game-text.json' with { type: 'json' }
 import { readMapDataset } from '#root/scripts/echo-map/lib/map-data.ts'
@@ -12,6 +13,25 @@ import { localizeMap, shortFloorName } from './domain/game-text.ts'
 
 const source = await readMapDataset()
 const weekly = source.navigationPoints.filter((p) => p.pointType === 'weekly-boss')
+
+test('switching CDN includes corrected tiles, floors, gravity and icons and is reversible', () => {
+  const chinese = localizeMap(source, 'zh-CN')
+  const international = localizeMap(chinese, 'zh-TW')
+  const english = localizeMap(international, 'en')
+  const restored = localizeMap(english, 'zh-CN')
+  const icons = (data: typeof source) =>
+    [...data.echoes, ...data.sonatas, ...data.navigationPoints].map((row) => row.iconUrl)
+  assert.equal(english.source, international.source)
+  assert.ok(english.source.tileUrls['8/8_-1_0.png'])
+  for (const url of Object.values(english.source.tileUrls)) {
+    assert.ok(url.startsWith(imageCdnRoot + 'tiles/') && url.endsWith('.webp'))
+  }
+  for (const url of icons(english).filter(Boolean)) {
+    assert.ok(url.startsWith(imageCdnRoot + 'icons/') && url.endsWith('.webp'))
+  }
+  assert.deepEqual(restored.source.tileUrls, source.source.tileUrls)
+  assert.deepEqual(icons(restored), icons(source))
+})
 
 test('localized floor groups keep their own titles and distinct labels across language changes', () => {
   let data = source
@@ -162,7 +182,15 @@ test('the map only targets C1/C3 Sonata members, keeping weekly navigation and p
   const en = localizeMap(map, 'en')
   for (const point of weekly) {
     const translated = en.navigationPoints.find((p) => p.id === point.id)!
-    assert.equal(translated.iconUrl, point.iconUrl)
+    assert.equal(
+      translated.iconUrl,
+      imageCdnRoot +
+        'icons/' +
+        point.iconUrl
+          .split('/')
+          .at(-1)!
+          .replace(/\.png$/, '.webp'),
+    )
     assert.ok(translated.typeName)
   }
 })

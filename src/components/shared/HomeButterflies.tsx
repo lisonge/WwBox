@@ -1,5 +1,6 @@
 import imageLinks from '#src/data/image-links.json' with { type: 'json' }
 import type { CSSProperties } from 'react'
+import { useImageUrl } from '#src/lib/useImageUrl.ts'
 import './HomeButterflies.css'
 
 const butterflyB1 = imageLinks['butterfly-b1.png']
@@ -40,6 +41,7 @@ const butterflyMotion: Partial<Record<string, ButterflyMotion>> = {
 }
 
 export function HomeButterflies() {
+  const imageUrl = useImageUrl()
   return (
     <div
       className="home-butterflies pointer-events-none fixed inset-0 z-20 max-sm:bottom-16 overflow-hidden select-none narrow:[--butterfly-motion-scale:0.6]"
@@ -50,7 +52,7 @@ export function HomeButterflies() {
         return (
           <img
             key={src}
-            src={src}
+            src={imageUrl(src)}
             alt=""
             draggable={false}
             data-floating={!!motion}

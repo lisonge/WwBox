@@ -159,8 +159,10 @@ export function createMapController({
     // Capture the live resolution before a map switch replaces the view.
     const resolution =
       focus?.resolution ?? (focus && changed ? map.getView().getResolution() : undefined)
-    const context = changed || s.gravity !== prev?.gravity || s.levelId !== prev?.levelId
-    if (changed || prev?.gravity !== s.gravity) base.update(map, state, dataset.source, s.gravity)
+    const tilesChanged =
+      changed || prev?.data?.source !== dataset.source || prev?.gravity !== s.gravity
+    const context = tilesChanged || s.levelId !== prev?.levelId
+    if (tilesChanged) base.update(map, state, dataset.source, s.gravity)
     if (changed) {
       coverage = createFloorCoverage(state)
       viewport.configureBaseView(state, projection, resolution)

@@ -4,11 +4,6 @@ import TileLayer from 'ol/layer/Tile.js'
 import TileImage from 'ol/source/TileImage.js'
 import TileGrid from 'ol/tilegrid/TileGrid.js'
 import type { GravityType, MapStateDefinition, SourceManifest } from '../domain/types.ts'
-import {
-  officialFloorTileUrl,
-  officialTileUrl,
-  tilePreviewUrl,
-} from '../data/official-asset-urls.ts'
 
 export function createOfficialTileLayer(
   state: MapStateDefinition,
@@ -45,20 +40,12 @@ export function createOfficialTileLayer(
       const tileId = `${state.id}_${officialX}_${officialY}`
       if (gravity === 2) {
         const path = `/2/${officialX}_${officialY}.png`
-        return gravityTiles.has(path)
-          ? tilePreviewUrl(
-              officialFloorTileUrl(sourceManifest.mapResourceHash, state.id, path),
-              sourceManifest.tileWidth,
-            )
-          : undefined
+        return gravityTiles.has(path) ? sourceManifest.tileUrls[state.id + path] : undefined
       }
       if (!availableTiles.has(tileId)) {
         return undefined
       }
-      return tilePreviewUrl(
-        officialTileUrl(sourceManifest.mapResourceHash, state.id, tileId),
-        sourceManifest.tileWidth,
-      )
+      return sourceManifest.tileUrls[`${state.id}/${tileId}.png`]
     },
   })
 
@@ -68,13 +55,4 @@ export function createOfficialTileLayer(
     preload: 0,
     cacheSize,
   })
-}
-
-export function layeredTileUrl(
-  resourceHash: string,
-  stateId: number,
-  tilePath: string,
-  imageWidth: number,
-): string {
-  return tilePreviewUrl(officialFloorTileUrl(resourceHash, stateId, tilePath), imageWidth)
 }

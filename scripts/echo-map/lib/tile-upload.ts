@@ -5,7 +5,9 @@ import { parseEnv } from 'node:util'
 import { PNG } from 'pngjs'
 import { z } from 'zod'
 import { projectPath, writeJson } from './files.ts'
-import { gameIconUrlSchema as kuroImageUrlSchema } from '#src/features/echo-map/domain/schema.ts'
+import { gameIconUrlSchema, mapTileUrlSchema } from '#src/features/echo-map/domain/schema.ts'
+
+const kuroImageUrlSchema = z.union([gameIconUrlSchema, mapTileUrlSchema])
 
 export async function readUploadCredentials(
   path = projectPath('.env'),
@@ -59,6 +61,11 @@ export async function verifyUploadedTile(
     throw new Error('Uploaded image lacks anonymous CORS support')
   const bytes = Buffer.from(await response.arrayBuffer())
   if (bytes.length > 16 * 1024 * 1024) throw new Error('Uploaded image response too large')
+  if (url.endsWith('.webp')) {
+    if (response.headers.get('content-type') !== 'image/webp' || !bytes.equals(expected))
+      throw new Error('Uploaded WebP format or content changed')
+    return
+  }
   const actual = PNG.sync.read(bytes),
     original = PNG.sync.read(expected)
   if (
@@ -68,24 +75,21 @@ export async function verifyUploadedTile(
   )
     throw new Error('Uploaded image dimensions or pixels changed')
 }
-export async function uploadPngImage(
+export async function uploadImage(
   bytes: Buffer,
+  format: 'png' | 'webp',
   credentials: { token: string; devcode: string },
   cache: string,
   request: typeof fetch = fetch,
-  verify: (
-    url: string,
-    expected: Buffer,
-    request: typeof fetch,
-  ) => Promise<void> = verifyUploadedTile,
 ): Promise<string> {
-  PNG.sync.read(bytes)
+  if (format === 'png') PNG.sync.read(bytes)
+  const urlSchema = format === 'webp' ? mapTileUrlSchema : gameIconUrlSchema
   const hash = createHash('sha256').update(bytes).digest('hex')
   await mkdir(cache, { recursive: true })
   const path = join(cache, `${hash}.json`)
   let url: string | undefined
   try {
-    url = kuroImageUrlSchema.parse(JSON.parse(await readFile(path, 'utf8')).url)
+    url = urlSchema.parse(JSON.parse(await readFile(path, 'utf8')).url)
   } catch {
     /* Not uploaded yet. */
   }
@@ -93,7 +97,7 @@ export async function uploadPngImage(
     const form = new FormData()
     form.append(
       'files',
-      new File([new Uint8Array(bytes)], `image-${hash}.png`, { type: 'image/png' }),
+      new File([new Uint8Array(bytes)], `image-${hash}.${format}`, { type: `image/${format}` }),
     )
     let response: Response
     try {
@@ -117,9 +121,9 @@ export async function uploadPngImage(
       throw new Error('Upload connection failed or timed out')
     }
     if (!response.ok) throw new Error(`Upload failed (HTTP ${response.status})`)
-    url = parseUploadImageUrl(await response.json())
+    url = urlSchema.parse(parseUploadImageUrl(await response.json()))
     await writeJson(path, { url })
   }
-  await verify(url, bytes, request)
+  await verifyUploadedTile(url, bytes, request)
   return url
 }

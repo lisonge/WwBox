@@ -2,6 +2,8 @@ import { mapTileOverrides } from '#src/features/echo-map/data/official-asset-url
 import { gameIconUrlSchema, mapTileOverridesSchema } from '#src/features/echo-map/domain/schema.ts'
 import assert from 'node:assert/strict'
 import { readMapDataset } from './lib/map-data.ts'
+import { officialTilePaths } from './lib/map/tiles.ts'
+import { readTileUrls } from './lib/tile-urls.ts'
 import { assets } from './lib/images.ts'
 import { gameRevision } from './lib/game-source.ts'
 import { pointRegionResolver } from '#src/features/echo-map/domain/point-region.ts'
@@ -23,16 +25,25 @@ const {
   connectors,
 } = dataset
 const published = new Set<string>()
-for (const { sha256, url } of Object.values(assets)) {
+const tileUrls = await readTileUrls()
+const publishedTiles = new Set(Object.values(tileUrls))
+for (const path of officialTilePaths(states)) {
+  assert.ok(
+    publishedTiles.has(dataset.source.tileUrls[path]),
+    `Missing tile ${path}. Run pnpm map:tiles.`,
+  )
+}
+for (const [path, { sha256, url }] of Object.entries(assets)) {
   assert.match(sha256, /^[a-f0-9]{64}$/)
-  published.add(gameIconUrlSchema.parse(url))
+  if (path.startsWith('echo-map/tiles/')) assert.equal(tileUrls[sha256], url, path)
+  else published.add(gameIconUrlSchema.parse(url))
 }
 for (const [id, entry] of Object.entries(mapTileOverridesSchema.parse(mapTileOverrides))) {
   assert.ok(
     states.some((s) => s.tileIds.includes(id)),
     id,
   )
-  assert.equal(entry.url, assets['echo-map/tiles/' + id + '.png']?.url, id)
+  assert.equal(entry.url, assets['echo-map/tiles/' + id + '.webp']?.url, id)
 }
 const ids = new Set<string>(),
   members = new Set(echoes.map((e) => e.id))

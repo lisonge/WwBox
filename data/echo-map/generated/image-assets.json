@@ -2155,28 +2155,28 @@
     "sha256": "8a05cde4c237020a2ef07ec29be25c180b4ad876956b5ac5bc550e79050e3994",
     "url": "https://prod-alicdn-community.kurobbs.com/forum/ef0c14573c3b448ca0f5e8832a98256d20261224.png"
   },
-  "echo-map/tiles/8_-1_0.png": {
-    "sha256": "791e6f53cc8396be7a9d48c2fc6be2487d3122f210f8559fe749c2c51efe9b0c",
-    "url": "https://prod-alicdn-community.kurobbs.com/forum/2528cb18e3144495a4c523aa1630548d20261224.png"
+  "echo-map/tiles/8_-1_0.webp": {
+    "sha256": "62ecf043aa487a6f4dae2a8533395e2f84528da12dbc085e6c198fde0df92379",
+    "url": "https://prod-alicdn-community.kurobbs.com/forum/6a3e5b545f844c30b0bb9b713f1f5d1820261224.webp"
   },
-  "echo-map/tiles/909_1_1.png": {
-    "sha256": "613f5bd400fa569e58b100a0407a780f03d68284111ce7eb744dae54e26d0728",
-    "url": "https://prod-alicdn-community.kurobbs.com/forum/a11c1062f5084c0eab5bcf2e5a0c792a20261224.png"
+  "echo-map/tiles/909_1_1.webp": {
+    "sha256": "5f853999e8e00bb47863ef8358063bb49de4562086dbd21e619ae14de76349ae",
+    "url": "https://prod-alicdn-community.kurobbs.com/forum/5d4ab01438284aebb4c547b3cba89b5220261224.webp"
   },
-  "echo-map/tiles/909_1_2.png": {
-    "sha256": "2f0beca29d8436ff2a11e03bad0e90d0a0c92f6c0aaac13e08360d126bdf0902",
-    "url": "https://prod-alicdn-community.kurobbs.com/forum/3e89a167fd64492c8168a6fe8975cdc520261224.png"
+  "echo-map/tiles/909_1_2.webp": {
+    "sha256": "27253da4c4a3471ee7a5fee46836f1e32deec561b1b954b10a93201a3f4449e7",
+    "url": "https://prod-alicdn-community.kurobbs.com/forum/d839c1a6ac9746c8991dd4d99d95492420261224.webp"
   },
-  "echo-map/tiles/909_2_1.png": {
-    "sha256": "97902944ae5cd85d436e863607503e15b3a2c54b71e40c897416dd61a151f033",
-    "url": "https://prod-alicdn-community.kurobbs.com/forum/795f1e57b87f4af182d25375715d65d220261224.png"
+  "echo-map/tiles/909_2_1.webp": {
+    "sha256": "62abb5d7b0dfbe280f725cc4bba7991b80c3053e03324ec97a6aa06e6bce921e",
+    "url": "https://prod-alicdn-community.kurobbs.com/forum/12e78be18ac84dba921924dd2278faf720261224.webp"
   },
-  "echo-map/tiles/909_2_2.png": {
-    "sha256": "2b585f6568355095bb90025dce88e4140cf42e0bd819c27af61f699e54ccf0b9",
-    "url": "https://prod-alicdn-community.kurobbs.com/forum/be70b59581964c6db75dada1bef481eb20261224.png"
+  "echo-map/tiles/909_2_2.webp": {
+    "sha256": "62d31047dcd71f92bf196bfbe85eb3c972a71d1fcd527465f2ebcd663120cf3f",
+    "url": "https://prod-alicdn-community.kurobbs.com/forum/b3f3e05961f049b8b5f2f3d92dee33aa20261224.webp"
   },
-  "echo-map/tiles/912_1_1.png": {
-    "sha256": "043c58d975c23c45b7786d238b345b6199790b0652fd96b775170eb812a4ca92",
-    "url": "https://prod-alicdn-community.kurobbs.com/forum/1a395ef145a04bc2bbd9159e5d07130320261224.png"
+  "echo-map/tiles/912_1_1.webp": {
+    "sha256": "ba96e87468de2baf6c65eb8f2bc851218f9aa2d17781572c81f2d1ee0f9c056f",
+    "url": "https://prod-alicdn-community.kurobbs.com/forum/cca6a5153f384765a8a3703e041cbc8120261224.webp"
   }
 }

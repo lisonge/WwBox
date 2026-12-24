@@ -1,4 +1,5 @@
 import imageLinks from '#src/data/image-links.json' with { type: 'json' }
+import { useImageUrl } from '#src/lib/useImageUrl.ts'
 
 const emblemBackground = imageLinks['achievement-emblem-background.png']
 const litStar = imageLinks['achievement-star-lit.png']
@@ -23,11 +24,12 @@ const backgroundHeight = 232
 const starPanelOffsetX = -35.5
 
 export function AchievementEmblem({ slots, lit }: { slots: number; lit: number }) {
+  const imageUrl = useImageUrl()
   return (
     <span className="achievement-emblem relative block w-full" data-slots={slots} data-lit={lit}>
       <img
         className="achievement-emblem-background block h-auto w-full"
-        src={emblemBackground}
+        src={imageUrl(emblemBackground)}
         width={backgroundWidth}
         height={backgroundHeight}
         alt=""
@@ -37,7 +39,7 @@ export function AchievementEmblem({ slots, lit }: { slots: number; lit: number }
           key={x}
           className="absolute aspect-square max-w-none -translate-1/2 data-[lit=false]:brightness-65"
           data-lit={index < lit}
-          src={index < lit ? litStar : unlitStar}
+          src={imageUrl(index < lit ? litStar : unlitStar)}
           style={{
             left: `${50 + ((starPanelOffsetX + x) / backgroundWidth) * 100}%`,
             top: `${50 + (y / backgroundHeight) * 100}%`,

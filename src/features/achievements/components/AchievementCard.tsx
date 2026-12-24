@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { useImageUrl } from '#src/lib/useImageUrl.ts'
 import imageLinks from '#src/data/image-links.json' with { type: 'json' }
 import { useTranslation } from 'react-i18next'
 import { getAchievementRoles } from '#src/features/achievements/lib/achievement-roles.ts'
@@ -87,6 +88,7 @@ export function AchievementCard({
   onOpenDetails: () => void
 }) {
   const { t: tr } = useTranslation()
+  const imageUrl = useImageUrl()
   const roleRequirement = getAchievementRoles(item.id, language)
   const completed = isFinished(item)
   const { currentProgress, maxProgress } = item
@@ -109,7 +111,7 @@ export function AchievementCard({
     <div
       style={
         {
-          '--completed-background': `url("${imageLinks['achievement-completed-background.png']}")`,
+          '--completed-background': `url("${imageUrl(imageLinks['achievement-completed-background.png'])}")`,
         } as CSSProperties
       }
       className="achievement-card group/card relative isolate grid min-h-20 grid-cols-[64px_minmax(0,1fr)_max-content] items-center gap-5 px-[25px] py-1.5 compact:grid-cols-[52px_minmax(0,1fr)_max-content] compact:gap-[13px] compact:px-5 narrow:grid-cols-[44px_minmax(0,1fr)_max-content] narrow:gap-[9px] narrow:px-3.5 narrow:py-1"
@@ -148,7 +150,7 @@ export function AchievementCard({
                 <img
                   key={id}
                   data-role-id={id}
-                  src={avatarUrl}
+                  src={imageUrl(avatarUrl)}
                   width={24}
                   height={24}
                   className="size-6 rounded-sm bg-(--color-surface-soft) object-contain group-data-[completed=true]/card:opacity-35 group-data-[completed=true]/card:saturate-45 narrow:size-5"
@@ -177,7 +179,7 @@ export function AchievementCard({
         )}
         <span className="row-reward flex items-center gap-[7px] text-[12px] text-(--color-gold) group-data-[muted=true]/card:text-(--color-muted)/85 narrow:text-[11px]">
           <img
-            src={astriteIcon}
+            src={imageUrl(astriteIcon)}
             width={16}
             height={16}
             className="size-4 shrink-0 object-contain group-data-[muted=true]/card:opacity-35"
