@@ -1,5 +1,8 @@
 {
   "echoMap": {
+    "echoDistribution": "音骸の分布",
+    "previousRegion": "前の地域 · {{name}}",
+    "nextRegion": "次の地域 · {{name}}",
     "collapsePanel": "パネルを折りたたむ",
     "expandPanel": "パネルを展開する",
     "baseMap": "メインマップ",
@@ -52,7 +55,7 @@
     "zoomIn": "拡大",
     "zoomOut": "縮小",
     "fast": "ワープ地点のみ表示",
-    "hideOtherFloorEchoes": "他の階の音骸を非表示",
+    "hideOtherFloorEchoes": "他の階の音骸とルートを非表示",
     "arrival": "転送先座標",
     "navigation": "目印",
     "echo": "音骸",

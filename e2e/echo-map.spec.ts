@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
 import type { MapPointLocations } from '../src/features/echo-map/domain/types.ts'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const points: MapPointLocations = JSON.parse(
   readFileSync('public/echo-map/game-points.json', 'utf8'),
@@ -10,6 +10,21 @@ const tile = PNG.sync.write(new PNG({ width: 1024, height: 1024, fill: true }))
 const wolfTotal = String(
   points.echoLocations.filter((p) => p.members.some((m) => m.echoId === '390077033')).length,
 )
+
+function hasRouteLines(page: Page) {
+  return page.getByTestId('echo-canvas').evaluate((target) => {
+    const canvas = target.querySelector<HTMLCanvasElement>('.route-lines canvas')
+    if (!canvas) return false
+    const ctx = canvas.getContext('2d')!
+    return ctx.getImageData(0, 0, canvas.width, canvas.height).data.some((v) => v !== 0)
+  })
+}
+
+function savedZoom(page: Page) {
+  return page.evaluate(() =>
+    new URLSearchParams(localStorage.getItem('wwbox-map') ?? '').get('view')?.split(',').at(-1),
+  )
+}
 
 test('only C1/C3 Sonata members are selectable and select all respects the search', async ({
   page,
@@ -88,6 +103,8 @@ test('map routes are isolated and use one WASM worker for the whole plan', async
   expect(moduleRequests).toEqual([])
   const workers: string[] = []
   page.on('worker', (w) => workers.push(w.url()))
+  const view = '1370,-2570,0'
+  await page.evaluate((view) => localStorage.setItem('wwbox-map', 'view=' + view), view)
   await page.getByTestId('app-nav-echo-map').click()
   await expect(page.getByTestId('echo-canvas').locator('canvas').first()).toBeVisible({
     timeout: 15000,
@@ -98,30 +115,11 @@ test('map routes are isolated and use one WASM worker for the whole plan', async
   await page.getByTestId('echo-list').locator('input').first().check()
   await expect(page.locator('[data-testid^="map-tab-"]')).toHaveCount(0)
   await page.getByTestId('plan-all').click()
-  if (mobile) {
-    // At the full-world phone scale the markers cover every short walking leg.
-    // Zoom into Huanglong before checking the route canvas.
-    await expect(page.getByTestId('clear-route')).toBeAttached()
-    const box = (await page.getByTestId('echo-canvas').boundingBox())!
-    await page.mouse.move(box.x + box.width * 0.42, box.y + box.height * 0.42)
-  }
-  const routeDrawn = () =>
-    page.getByTestId('echo-canvas').evaluate((target) => {
-      const canvas = target.querySelector<HTMLCanvasElement>('.route-lines canvas')
-      if (!canvas) return false
-      const ctx = canvas.getContext('2d')!
-      return ctx.getImageData(0, 0, canvas.width, canvas.height).data.some((v) => v !== 0)
-    })
-  await expect
-    .poll(
-      async () => {
-        if (await routeDrawn()) return true
-        if (mobile) await page.mouse.wheel(0, -300)
-        return false
-      },
-      { intervals: [500] },
-    )
-    .toBe(true)
+  const routeDrawn = () => hasRouteLines(page)
+  await expect.poll(routeDrawn).toBe(true)
+  expect(
+    await page.evaluate(() => new URLSearchParams(localStorage.getItem('wwbox-map')!).get('view')),
+  ).toBe(view)
   await page.screenshot({ path: info.outputPath('route-on-map.png'), scale: 'css' })
   if (mobile) await page.getByTestId('map-open').click()
   await expect(page.getByTestId('map-export')).toBeVisible()
@@ -429,7 +427,7 @@ test('all floors show by default and other floors can be hidden for echoes', asy
   await page.keyboard.press('Escape')
   if (info.project.name === 'mobile') await page.getByTestId('map-open').click()
   const switches = page.getByTestId('map-display-options').locator('button')
-  await expect(switches).toHaveText(['仅显示可传送点', '隐藏其他楼层声骸'])
+  await expect(switches).toHaveText(['仅显示可传送点', '隐藏其他楼层声骸及路线'])
   await expect(switches.first()).toBeInViewport()
   await expect(switches.first().locator('> [data-selected]')).toHaveAttribute(
     'data-selected',
@@ -444,6 +442,54 @@ test('all floors show by default and other floors can be hidden for echoes', asy
     await canvas.click()
     await expect(page.getByTestId('point-info')).toContainText('×2', { timeout: 1200 })
   }).toPass({ timeout: 9000 })
+})
+
+test('hidden floor routes remain marked and can be shown without replanning', async ({
+  page,
+}, info) => {
+  const mobile = info.project.name === 'mobile'
+  const echoLocations = points.echoLocations
+    .filter((p) => p.stateId === 8 && p.levelId === '-3/1')
+    .map((p) => ({ ...p, members: [{ echoId: '390077033', count: 1 }] }))
+  const navigationPoints = points.navigationPoints.filter((p) => p.stateId !== 8)
+  await page.route('**/echo-map/game-points.json', (route) =>
+    route.fulfill({ json: { ...points, echoLocations, navigationPoints } }),
+  )
+  await page.route('**/mcmap/tiles/**', (route) =>
+    route.fulfill({
+      body: tile,
+      contentType: 'image/png',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+    }),
+  )
+  await page.goto('/echo-map?share=1&map=8&echo=390077033&allFloorEchoes=0&view=3030,-3400,0')
+  if (mobile) await page.getByTestId('map-open').click()
+  await page.getByTestId('plan-all').click()
+  const panel = page.getByTestId('floor-switcher')
+  const floor = panel.locator('[data-floor="-3/1"]')
+  const badge = floor.locator('[data-icon="route"]')
+  await expect(badge).toBeVisible()
+  const base = panel.locator('[data-floor="base"]')
+  await expect(base).toHaveAttribute('data-selected', 'true')
+  await expect.poll(() => hasRouteLines(page)).toBe(false)
+  await floor.click()
+  await expect.poll(() => hasRouteLines(page)).toBe(true)
+  await page.mouse.move(0, 0)
+  await expect(panel.locator('.w-tooltip:popover-open')).toHaveText('叩天关 · 下层')
+  await base.click()
+  await expect.poll(() => hasRouteLines(page)).toBe(false)
+  await expect(panel.locator('[data-icon="route"]')).toHaveCount(1)
+  await page.getByTestId('floor-style').click()
+  await expect(badge).toBeVisible()
+  if (!mobile) {
+    await floor.hover()
+    await expect(panel.locator('.w-tooltip:popover-open')).toHaveCount(0)
+  }
+  if (mobile) await page.getByTestId('map-open').click()
+  await page.getByTestId('map-display-options').locator('button').last().click()
+  await expect.poll(() => hasRouteLines(page)).toBe(true)
+  await page.getByTestId('clear-route').click()
+  await expect(badge).toHaveCount(0)
 })
 
 test('nearby points show separate details and teleport arrival coordinates', async ({
@@ -612,16 +658,119 @@ test('floor groups at overview zoom keep the old selection on failure and retry 
   await expect(columns.last().getByText('下层金库', { exact: true })).toBeVisible()
   await expect(columns.last().getByText('金库未知区域', { exact: true })).toHaveCount(0)
   await page.screenshot({ scale: 'css', path: info.outputPath('map-controls.png') })
-  await destinations.first().click()
+  const savedView = () =>
+    page.evaluate(() => new URLSearchParams(localStorage.getItem('wwbox-map')!).get('view'))
+  await destinations.filter({ hasText: '拉古那城' }).click()
   await expect(id('cascader')).toBeHidden()
   await expect
     .poll(() =>
-      page.evaluate(() =>
-        new URLSearchParams(localStorage.getItem('wwbox-map') ?? '').get('view')?.split(',').at(-1),
-      ),
+      page.evaluate(() => new URLSearchParams(localStorage.getItem('wwbox-map')!).get('map')),
     )
-    .toBe('-2')
+    .toBeNull()
+  await expect.poll(() => savedZoom(page)).toBe('-3')
+  const firstView = await savedView()
+  await id('cascader-trigger').click()
+  await destinations.filter({ hasText: '埃弗拉德金库' }).click()
+  await expect(id('cascader')).toBeHidden()
+  await expect.poll(savedView).not.toBe(firstView)
+  await expect.poll(() => savedZoom(page)).toBe('-3')
 })
+test('selected echoes navigate across regions and maps before and after planning', async ({
+  page,
+}, info) => {
+  const id = (key: string) => page.getByTestId(key)
+  const openPanel = async () => {
+    if (info.project.name === 'mobile') await id('map-open').click()
+  }
+  const bar = id('echo-regions')
+  const trigger = bar.locator('.w-select')
+  const options = bar.locator('.w-select-option')
+  if (info.project.name === 'desktop') await page.setViewportSize({ width: 1120, height: 720 })
+  await page.goto('/echo-map?share=1&view=1370,-2570,0.75')
+  await openPanel()
+  await expect(bar).toHaveCount(0)
+  await id('echo-search').fill('暗鬃狼')
+  await id('echo-list').locator('input').first().check()
+  await expect(trigger).toHaveText('今州59')
+  await trigger.click()
+  await expect(options).toHaveText([
+    '今州59',
+    '梦州10',
+    '梦枢天罗2',
+    '黑海岸2',
+    '拉古那10',
+    '七丘7',
+    '新联邦28',
+  ])
+  await expect(bar.locator('.w-select-popover')).toHaveAttribute('data-side', 'top')
+  await page.screenshot({ path: info.outputPath('echo-regions.png'), scale: 'css' })
+  await options.filter({ hasText: '梦枢天罗' }).click()
+  await openPanel()
+  await expect(trigger).toHaveText('梦枢天罗2')
+  await expect.poll(() => savedZoom(page)).toBe('0.75')
+  await expect
+    .poll(() =>
+      page.evaluate(() => new URLSearchParams(localStorage.getItem('wwbox-map')!).get('map')),
+    )
+    .toBe('912')
+  await id('plan-all').click()
+  await expect(id('clear-route')).toBeAttached()
+  await openPanel()
+  await bar.locator('[data-icon="arrow-left"]').click()
+  await openPanel()
+  await expect(trigger).toHaveText('梦州10')
+  await expect.poll(() => savedZoom(page)).toBe('0.75')
+  await expect(id('clear-route')).toBeVisible()
+  await trigger.click()
+  await options.first().click()
+  await openPanel()
+  await bar.locator('[data-icon="arrow-left"]').click()
+  await openPanel()
+  await expect(trigger).toHaveText('新联邦28')
+  await expect.poll(() => savedZoom(page)).toBe('0.75')
+  await bar.locator('[data-icon="arrow-right"]').click()
+  await openPanel()
+  await expect(trigger).toHaveText('今州59')
+  await expect.poll(() => savedZoom(page)).toBe('0.75')
+  await expect(id('clear-route')).toBeVisible()
+  await id('selected-echoes').locator('button').click()
+  await expect(bar).toHaveCount(0)
+})
+
+test('panning into a selected Echo region updates the distribution label', async ({
+  page,
+}, info) => {
+  const mobile = info.project.name === 'mobile'
+  await page.goto('/echo-map?share=1&echo=390077033&view=1600,5161,-3')
+  const trigger = page.getByTestId('echo-regions').locator('.w-select')
+  await expect(trigger).toHaveText('声骸分布')
+  const x = mobile ? 190 : 600
+  await page.mouse.move(x, 530)
+  await page.mouse.down()
+  await page.mouse.move(x, 90, { steps: 25 })
+  await page.mouse.up()
+  await expect(trigger).toHaveText('今州59')
+})
+
+for (const [echo, region, zoom] of [
+  ['6000242', '新联邦', '-1.5'],
+  ['6000171', '时隙废都', '-7.5'],
+]) {
+  test(`a direct jump to ${region} keeps the current zoom and disappears on arrival`, async ({
+    page,
+  }, info) => {
+    await page.goto(`/echo-map?share=1&echo=${echo}&view=1370,-2570,${zoom}`)
+    if (info.project.name === 'mobile') await page.getByTestId('map-open').click()
+    const bar = page.getByTestId('echo-regions')
+    await expect(bar.locator('button')).toHaveCount(1)
+    await expect(bar).toContainText(region)
+    await bar.locator('button').click()
+    await expect(bar).toHaveCount(0)
+    await expect.poll(() => savedZoom(page)).toBe(zoom)
+    await expect(page.getByTestId('plan-all')).toBeAttached()
+  })
+}
+
 test('the last echo stays in place when toggling one or all echoes', async ({ page }, info) => {
   await page.goto('/echo-map?share=1')
   if (info.project.name === 'mobile') await page.getByTestId('map-open').click()

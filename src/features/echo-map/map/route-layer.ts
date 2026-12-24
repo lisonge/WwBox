@@ -1,7 +1,7 @@
 import Feature from 'ol/Feature.js'
 import Point from 'ol/geom/Point.js'
 import MultiLineString from 'ol/geom/MultiLineString.js'
-import { buffer, boundingExtent } from 'ol/extent.js'
+import { buffer } from 'ol/extent.js'
 import VectorLayer from 'ol/layer/Vector.js'
 import VectorSource from 'ol/source/Vector.js'
 import Icon from 'ol/style/Icon.js'
@@ -378,5 +378,5 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
     layer.dispose()
   }
 
-  return { layer, update, hitTest, getExtent: () => boundingExtent(geometry.coordinates), dispose }
+  return { layer, update, hitTest, dispose }
 }

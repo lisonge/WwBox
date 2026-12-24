@@ -22,7 +22,6 @@ export function buildRouteLegs(routes: readonly RouteResult[]) {
   const boundaryLegs: RouteLegDetails[] = []
   const teleportArrivals: RoutePoint[] = []
   const arrivalIds = new Set<string>()
-  const coordinates: [number, number][] = []
   for (const route of routes) {
     for (const [index, point] of route.points.entries()) {
       const previous = route.points[index - 1] ?? null
@@ -65,14 +64,12 @@ export function buildRouteLegs(routes: readonly RouteResult[]) {
             if (node.endpoint) {
               arrivalIds.add(node.id)
               teleportArrivals.push({ ...node, name: `${index + 1} · ${node.name}` })
-              coordinates.push(node.mapCoordinate)
             }
           }
         }
       }
       for (const candidate of [point, point.teleportFrom]) {
         if (!candidate) continue
-        coordinates.push(candidate.mapCoordinate)
         if (
           (candidate.isTeleportArrival || candidate.endpoint?.kind === 'boundary') &&
           !arrivalIds.has(candidate.id)
@@ -83,7 +80,7 @@ export function buildRouteLegs(routes: readonly RouteResult[]) {
       }
     }
   }
-  return { legs, boundaryLegs, teleportArrivals, coordinates }
+  return { legs, boundaryLegs, teleportArrivals }
 }
 
 function squaredSegmentDistance(coordinate: number[], from: RoutePoint, to: RoutePoint): number {

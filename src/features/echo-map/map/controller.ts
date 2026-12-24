@@ -2,7 +2,6 @@ import { shallow } from 'zustand/vanilla/shallow'
 import Map from 'ol/Map.js'
 import View from 'ol/View.js'
 import Projection from 'ol/proj/Projection.js'
-import { isEmpty } from 'ol/extent.js'
 import { defaults } from 'ol/interaction/defaults.js'
 import { createOfficialBaseLayers } from './official-base-layers.ts'
 import { createPointLayers, mapFeaturesPointIds } from './point-layers.ts'
@@ -156,11 +155,15 @@ export function createMapController({
     }
     const state = dataset.states.find((x) => x.id === s.stateId)!
     const changed = prev?.stateId !== s.stateId
+    const focus = s.focus !== prev?.focus ? s.focus : null
+    // Capture the live resolution before a map switch replaces the view.
+    const resolution =
+      focus?.resolution ?? (focus && changed ? map.getView().getResolution() : undefined)
     const context = changed || s.gravity !== prev?.gravity || s.levelId !== prev?.levelId
     if (changed || prev?.gravity !== s.gravity) base.update(map, state, dataset.source, s.gravity)
     if (changed) {
       coverage = createFloorCoverage(state)
-      viewport.configureBaseView(state, projection)
+      viewport.configureBaseView(state, projection, resolution)
       refreshGroups()
       updateXY(coords(map.getView().getCenter()!))
     }
@@ -181,16 +184,12 @@ export function createMapController({
     }
     const update = pointLayerUpdate(s, prev)
     if (update) points.update(update)
-    if (context || s.plan !== prev?.plan) {
+    if (context || s.plan !== prev?.plan || s.hideOtherFloorEchoes !== prev?.hideOtherFloorEchoes) {
       const displayed = visibleRoutes(s.plan, s)
       points.setVisibleRoutes(displayed)
       routes.update(displayed)
-      if (prev?.planning && !s.planning) {
-        const extent = routes.getExtent()
-        if (!isEmpty(extent)) map.getView().fit(extent, { padding: padding(), minResolution: 0.5 })
-      }
     }
-    if (s.focus && s.focus !== prev?.focus) viewport.locate(s.focus.center, s.focus.resolution)
+    if (focus) viewport.locate(focus.center, resolution)
   }
   sync(selectMapState(get()))
   const unsubscribe = store.subscribe(selectMapState, sync, { equalityFn: shallow })

@@ -2,6 +2,7 @@ import type { StateCreator } from 'zustand'
 import type { Session, MapScope } from '#src/features/echo-map/domain/session.ts'
 import type { MapDataset, RoutePlanResult } from '#src/features/echo-map/domain/types.ts'
 import type { RouteLegDetails } from '#src/features/echo-map/route/route-legs.ts'
+import type { EchoRegion } from '#src/features/echo-map/domain/echo-regions.ts'
 
 export interface SessionSlice {
   data: MapDataset | null
@@ -25,12 +26,13 @@ export interface SessionSlice {
 
 export interface NavigationSlice {
   navigate: (id: string) => void
+  navigateEchoRegion: (region: EchoRegion) => void
   candidate: string | null
   choose: (id: string | null) => void
   copyLeg: () => Promise<void>
   selected: string[]
   leg: RouteLegDetails | null
-  focus: { center: [number, number]; resolution: number } | null
+  focus: { center: [number, number]; resolution?: number } | null
   view: (scope: MapScope) => void
   select: (ids: string[], leg?: RouteLegDetails | null) => void
   locate: (center: [number, number]) => void

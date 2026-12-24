@@ -9,6 +9,7 @@ import { floorTooltipLabel, shortFloorName } from './domain/game-text.ts'
 import { test } from 'node:test'
 import { readMapDataset } from '#root/scripts/echo-map/lib/map-data.ts'
 import { selectMapDataset } from './domain/map-data.ts'
+import { echoRegionGroups } from './domain/echo-regions.ts'
 import { initialSession, parseSession, serializeSession, canvasScale } from './domain/session.ts'
 import {
   visibleEchoes,
@@ -246,7 +247,33 @@ test('both kinds of permanent marks are independent of the selected C1/C3 locati
   )
   assert.deepEqual(fast.echoes, result.echoes)
 })
-test('each leaf navigates to its real map with the destination label visible', () => {
+test('Echo destinations count shared locations once across floors and split independent maps', () => {
+  const data = selectMapDataset(d)
+  const ids = data.echoes.map((e) => e.id)
+  const regions = echoRegionGroups(data, ids).flatMap((group) => group.entries)
+  assert.equal(
+    regions.reduce((sum, r) => sum + r.count, 0),
+    data.echoLocations.length,
+  )
+  assert.equal(new Set(regions.map((r) => r.id)).size, regions.length)
+  const vaultRegion = regions.find((r) => r.stateId === vault.id)!
+  const points = data.echoLocations.filter((p) => p.stateId === vault.id)
+  assert.ok(new Set(points.map((p) => p.levelId)).size > 1)
+  assert.equal(vaultRegion.name, vault.name)
+  assert.equal(vaultRegion.count, points.length)
+  const xs = points.map((p) => p.coordinate.mapX)
+  const ys = points.map((p) => p.coordinate.mapY)
+  assert.deepEqual(vaultRegion.extent, [
+    Math.min(...xs),
+    Math.min(...ys),
+    Math.max(...xs),
+    Math.max(...ys),
+  ])
+  assert.deepEqual(echoRegionGroups(data, []), [])
+  assert.deepEqual(echoRegionGroups({ ...data, mapNavigation: [] }, ids), [])
+})
+
+test('each leaf targets its map coordinates without overriding the current zoom', () => {
   const menu = navigationOptions(d)
   const leaves = menu.flatMap((item) => item.children.flatMap((group) => group.children ?? [group]))
   const regions = d.regionLabels.filter((r) => r.level === 2)
@@ -268,12 +295,9 @@ test('each leaf navigates to its real map with the destination label visible', (
     const leaf = leaves.find((l) => l.value === '@' + region.id)!
     const target = regionDestination(d, leaf.value, initialSession)!
     assert.equal(target.stateId, region.stateId)
-    assert.deepEqual(target.focus!.center, [region.coordinate.mapX, region.coordinate.mapY])
+    assert.deepEqual(target.focus, { center: [region.coordinate.mapX, region.coordinate.mapY] })
     assert.ok(
-      isMapPointVisibleAtScale(
-        { category: 'region-name', location: region },
-        target.focus!.resolution,
-      ),
+      isMapPointVisibleAtScale({ category: 'region-name', location: region }, 4),
       region.name,
     )
   }
@@ -364,7 +388,12 @@ test('navigation spans floors while echoes and planned routes keep their floor s
     mapName: '',
     label: '',
     echoCount: 0,
-    route: { points: [], startPointId: null, algorithm: 'exact', totalCost: 0 },
+    route: {
+      points: [],
+      startPointId: `${stateId}:${levelId}:${gravityType}`,
+      algorithm: 'exact',
+      totalCost: 0,
+    },
   })
   const groups = [
     group(902, null),
@@ -374,9 +403,14 @@ test('navigation spans floors while echoes and planned routes keep their floor s
     group(8, null),
   ]
   const plan = { groups, totalPoints: 0, totalCost: 0 }
+  const base = { ...scope, levelId: null }
   assert.deepEqual(visibleRoutes(plan, scope), [groups[1].route])
+  assert.deepEqual(visibleRoutes(plan, { ...scope, hideOtherFloorEchoes: false }), [
+    groups[1].route,
+  ])
+  assert.deepEqual(visibleRoutes(plan, base), [groups[0].route])
   assert.deepEqual(
-    visibleRoutes(plan, { ...scope, levelId: null }),
+    visibleRoutes(plan, { ...base, hideOtherFloorEchoes: false }),
     groups.slice(0, 3).map((g) => g.route),
   )
   assert.equal(groups.length, 5)

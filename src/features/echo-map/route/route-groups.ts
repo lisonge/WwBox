@@ -8,18 +8,13 @@ import type {
 import { hasGravityMap } from '../domain/gravity.ts'
 import { selectRouteStarts } from '../domain/explorer-selectors.ts'
 import { groupLabel } from './route-labels.ts'
-import type { MapScope } from '../domain/session.ts'
 
 export interface RouteGroupCandidate extends Omit<RoutePlanGroup, 'route'> {
   locations: EchoMapLocation[]
   navigationPoints: NavigationPoint[]
 }
 
-export function routeGroupId(
-  stateId: number,
-  levelId: string | null,
-  gravityType: GravityType,
-): string {
+function routeGroupId(stateId: number, levelId: string | null, gravityType: GravityType): string {
   return `${stateId}:${levelId ?? 'base'}:${gravityType}`
 }
 
@@ -104,14 +99,4 @@ export function createRouteGroupCandidates(
     const b = contextOrder(dataset, right)
     return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
   })
-}
-
-export function preferredRouteGroup(groups: readonly RoutePlanGroup[], scope: MapScope) {
-  const id = routeGroupId(scope.stateId, scope.levelId, scope.gravity)
-  return (
-    groups.find((g) => g.id === id) ??
-    groups.find((g) => g.stateId === scope.stateId && g.gravityType === scope.gravity) ??
-    groups.find((g) => g.stateId === scope.stateId) ??
-    groups[0]
-  )
 }

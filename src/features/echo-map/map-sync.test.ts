@@ -77,7 +77,6 @@ test('map subscription ignores list filters and saved viewport but follows inter
     focus: null,
     floorRequest: null,
     plan: null,
-    planning: null,
   }
   const snapshot = selectMapState(state)
   const changed = (patch: Partial<Explorer>) =>

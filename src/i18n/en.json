@@ -1,5 +1,8 @@
 {
   "echoMap": {
+    "echoDistribution": "Echo distribution",
+    "previousRegion": "Previous region · {{name}}",
+    "nextRegion": "Next region · {{name}}",
     "collapsePanel": "Collapse panel",
     "expandPanel": "Expand panel",
     "baseMap": "Main map",
@@ -52,7 +55,7 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "fast": "Show only fast travel points",
-    "hideOtherFloorEchoes": "Hide Echoes on other floors",
+    "hideOtherFloorEchoes": "Hide Echoes and routes on other floors",
     "arrival": "Teleport arrival",
     "navigation": "Landmark",
     "echo": "Echo",

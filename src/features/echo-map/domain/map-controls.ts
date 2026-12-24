@@ -9,17 +9,23 @@ export function mapStateName(dataset: Pick<MapDataset, 'states'>, stateId: numbe
   return state?.name ?? String(stateId)
 }
 
-export function visibleRoutes(plan: RoutePlanResult | null, scope: MapScope) {
+export function mapRouteGroups(
+  plan: RoutePlanResult | null,
+  scope: Pick<MapScope, 'stateId' | 'gravity'>,
+) {
   return (
-    plan?.groups
-      .filter(
-        (g) =>
-          g.stateId === scope.stateId &&
-          g.gravityType === scope.gravity &&
-          (scope.levelId === null || g.levelId === scope.levelId),
-      )
-      .map((g) => g.route) ?? []
+    plan?.groups.filter((g) => g.stateId === scope.stateId && g.gravityType === scope.gravity) ?? []
   )
+}
+
+export function visibleRoutes(
+  plan: RoutePlanResult | null,
+  scope: MapScope & Pick<Session, 'hideOtherFloorEchoes'>,
+) {
+  const showAll = scope.levelId === null && !scope.hideOtherFloorEchoes
+  return mapRouteGroups(plan, scope)
+    .filter((g) => showAll || g.levelId === scope.levelId)
+    .map((g) => g.route)
 }
 export function nearbyFloors(
   state: MapStateDefinition,
@@ -67,6 +73,7 @@ export function currentSection(
   const region = pointRegionResolver(d)(state.id, center ?? [(l + r) / 2, (b + t) / 2])
   if (!region) return null
   return {
+    id: `${state.id}:${region.id}`,
     name: region.name,
     path: [
       'country-' + region.countryId,
@@ -85,7 +92,6 @@ export function regionDestination(d: MapDataset, id: string, current: MapScope) 
     levelId: null,
     focus: {
       center: [region.coordinate.mapX, region.coordinate.mapY] as [number, number],
-      resolution: 4,
     },
   }
 }

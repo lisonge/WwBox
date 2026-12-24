@@ -1,5 +1,8 @@
 {
   "echoMap": {
+    "echoDistribution": "Echo-Verteilung",
+    "previousRegion": "Vorherige Region · {{name}}",
+    "nextRegion": "Nächste Region · {{name}}",
     "collapsePanel": "Bereich einklappen",
     "expandPanel": "Bereich ausklappen",
     "baseMap": "Hauptkarte",
@@ -52,7 +55,7 @@
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
     "fast": "Nur Teleportpunkte",
-    "hideOtherFloorEchoes": "Echos auf anderen Ebenen ausblenden",
+    "hideOtherFloorEchoes": "Echos und Routen auf anderen Ebenen ausblenden",
     "arrival": "Ankunftspunkt",
     "navigation": "Orientierungspunkt",
     "echo": "Echo",

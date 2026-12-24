@@ -4,6 +4,7 @@ import { MAIN_MAP_STATE_ID } from './point-region.ts'
 
 export interface MapViewportState {
   center: [number, number]
+  visibleCenter?: [number, number]
   zoom: number
 }
 

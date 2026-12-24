@@ -28,7 +28,11 @@ class MapView extends View {
   }
 }
 
-export function createMapView(state: MapStateDefinition, projection: Projection): View {
+export function createMapView(
+  state: MapStateDefinition,
+  projection: Projection,
+  requestedResolution = 0,
+): View {
   const size = Math.max(
     state.tileExtent.extent[2] - state.tileExtent.extent[0],
     state.tileExtent.extent[3] - state.tileExtent.extent[1],
@@ -40,8 +44,11 @@ export function createMapView(state: MapStateDefinition, projection: Projection)
     extent: state.tileExtent.extent,
     resolution: mapResolutionForZoom(-2),
     minResolution: mapResolutionForZoom(3),
-    // Allow a full-map fit even with only a small usable area beside the panels.
-    maxResolution: mapResolutionForZoom(Math.min(-2, Math.floor(mapZoomForResolution(size / 48)))),
+    // A smaller destination map must still accept the zoom carried over from the previous map.
+    maxResolution: Math.max(
+      requestedResolution,
+      mapResolutionForZoom(Math.min(-2, Math.floor(mapZoomForResolution(size / 48)))),
+    ),
     constrainOnlyCenter: true,
   })
 }
@@ -67,9 +74,15 @@ export function createMapViewport(options: MapViewportOptions) {
     const zoom = view?.getZoom()
     const x = center?.[0]
     const y = center?.[1]
-    return x === undefined || y === undefined || zoom === undefined
-      ? null
-      : { center: [x, y], zoom }
+    if (x === undefined || y === undefined || zoom === undefined) return null
+    // Keep the full canvas center for restoring the view, but resolve regions in the unobscured area.
+    const [top, right, bottom, left] = options.getPadding()
+    const scale = mapResolutionForZoom(zoom) / 2
+    return {
+      center: [x, y],
+      visibleCenter: [x + (left - right) * scale, y + (bottom - top) * scale],
+      zoom,
+    }
   }
 
   function publish(preserve = false): void {
@@ -81,7 +94,11 @@ export function createMapViewport(options: MapViewportOptions) {
     }
   }
 
-  function configureBaseView(state: MapStateDefinition, projection: Projection): void {
+  function configureBaseView(
+    state: MapStateDefinition,
+    projection: Projection,
+    resolution?: number,
+  ): void {
     const map = options.getMap()
     if (!map) {
       return
@@ -90,7 +107,7 @@ export function createMapViewport(options: MapViewportOptions) {
     pendingInitialState = state
     pendingFloorExtent = null
     defaultViewport = null
-    map.setView(createMapView(state, projection))
+    map.setView(createMapView(state, projection, resolution))
     initializeViewport()
   }
 

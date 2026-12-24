@@ -202,7 +202,7 @@ export function EchoFilters() {
           <CostFilters />
         </div>
       </WScrollArea>
-      <div className="relative min-h-[calc(var(--panel-height)+3.75rem)] flex-1 overflow-clip [--panel-height:calc(6rem+1px)] [--list-end:calc(var(--panel-height)+0.5rem)] [&>.os-scrollbar-vertical]:bottom-(--panel-height)!">
+      <div className="relative min-h-[calc(var(--panel-height)+3.75rem)] flex-1 overflow-clip [--panel-height:calc(8.75rem+1px)] [--list-end:calc(var(--panel-height)+0.5rem)] [&>.os-scrollbar-vertical]:bottom-(--panel-height)!">
         <WScrollArea
           scrollbarsInParent
           className="h-full scroll-pb-(--list-end) px-2 pt-2"

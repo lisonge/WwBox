@@ -1,6 +1,7 @@
 // Names of bundled SVG assets. Keep in sync with src/assets/svg.
 export type WSvgName =
   | 'floor'
+  | 'route'
   | 'gravity-direction'
   | 'chevrons-right'
   | 'map-pin'

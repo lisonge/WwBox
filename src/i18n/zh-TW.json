@@ -1,5 +1,8 @@
 {
   "echoMap": {
+    "echoDistribution": "聲骸分布",
+    "previousRegion": "上一個地區 · {{name}}",
+    "nextRegion": "下一個地區 · {{name}}",
     "collapsePanel": "收合面板",
     "expandPanel": "展開面板",
     "baseMap": "主地圖",
@@ -52,7 +55,7 @@
     "zoomIn": "放大",
     "zoomOut": "縮小",
     "fast": "僅顯示可傳送點",
-    "hideOtherFloorEchoes": "隱藏其他樓層聲骸",
+    "hideOtherFloorEchoes": "隱藏其他樓層聲骸及路線",
     "arrival": "實際傳送落點",
     "navigation": "定位點",
     "echo": "聲骸",

@@ -1,5 +1,8 @@
 {
   "echoMap": {
+    "echoDistribution": "Distribución de Ecos",
+    "previousRegion": "Región anterior · {{name}}",
+    "nextRegion": "Región siguiente · {{name}}",
     "collapsePanel": "Contraer panel",
     "expandPanel": "Expandir panel",
     "baseMap": "Mapa principal",
@@ -52,7 +55,7 @@
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
     "fast": "Solo puntos de teletransporte",
-    "hideOtherFloorEchoes": "Ocultar Ecos de otros pisos",
+    "hideOtherFloorEchoes": "Ocultar Ecos y rutas de otros pisos",
     "arrival": "Punto de llegada",
     "navigation": "Referencia",
     "echo": "Eco",

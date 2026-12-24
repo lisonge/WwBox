@@ -1,5 +1,8 @@
 {
   "echoMap": {
+    "echoDistribution": "에코 분포",
+    "previousRegion": "이전 지역 · {{name}}",
+    "nextRegion": "다음 지역 · {{name}}",
     "collapsePanel": "패널 접기",
     "expandPanel": "패널 펼치기",
     "baseMap": "메인 지도",
@@ -52,7 +55,7 @@
     "zoomIn": "확대",
     "zoomOut": "축소",
     "fast": "워프 지점만 표시",
-    "hideOtherFloorEchoes": "다른 층의 에코 숨기기",
+    "hideOtherFloorEchoes": "다른 층의 에코와 경로 숨기기",
     "arrival": "워프 도착 지점",
     "navigation": "랜드마크",
     "echo": "에코",

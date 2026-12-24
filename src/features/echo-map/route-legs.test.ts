@@ -23,7 +23,7 @@ function point(id: string, x: number, stateId = 8): RoutePoint {
 function route(points: RouteResult['points']): RouteResult {
   return { points, algorithm: 'exact', totalCost: 0, startPointId: null }
 }
-test('a teleport breaks the previous walk and keeps the arrival in the route extent', () => {
+test('a teleport breaks the previous walk and keeps the arrival marker', () => {
   const arrival = { ...point('beacon', 100), isTeleportArrival: true as const }
   const geometry = buildRouteLegs([
     route([
@@ -41,8 +41,8 @@ test('a teleport breaks the previous walk and keeps the arrival in the route ext
     ],
   )
   assert.deepEqual(geometry.teleportArrivals, [arrival])
-  assert.ok(geometry.coordinates.includes(arrival.mapCoordinate))
-  assert.deepEqual(geometry.coordinates.at(-1), gameToMapCoordinate(250, 0))
+  assert.deepEqual(geometry.legs[0].from.mapCoordinate, arrival.mapCoordinate)
+  assert.equal(hitTestRoute(geometry, gameToMapCoordinate(200, 0), 1), null)
   assert.equal(hitTestRoute(geometry, gameToMapCoordinate(55, 0), 1), null)
   const leg = hitTestRoute(geometry, gameToMapCoordinate(105, 0), 1)
   assert.equal(leg?.type, 'teleport')

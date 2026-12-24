@@ -18,6 +18,15 @@ export const createNavigationSlice: ExplorerSlice<NavigationSlice> = (set, get) 
     const { focus, ...scope } = target
     set({ ...changeView(s, scope), ...closeCompactPanel(s), focus })
   },
+  navigateEchoRegion({ stateId, extent }) {
+    const s = get()
+    const [left, bottom, right, top] = extent
+    set({
+      ...changeView(s, { stateId, gravity: 1, levelId: null }),
+      ...closeCompactPanel(s),
+      focus: { center: [(left + right) / 2, (bottom + top) / 2] },
+    })
+  },
   choose: (candidate) => set({ candidate }),
   async copyLeg() {
     const { leg } = get()

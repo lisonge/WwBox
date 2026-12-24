@@ -32,7 +32,7 @@ function MapNavigation() {
   )
   const d = data!,
     state = d.states.find((s) => s.id === stateId)!
-  const section = currentSection(d, state, viewport?.center)
+  const section = currentSection(d, state, viewport?.visibleCenter ?? viewport?.center)
   const options = useMemo(() => navigationOptions(d), [d])
   return (
     <>

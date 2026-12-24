@@ -8,7 +8,7 @@ import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import { WEllipsis } from '#src/components/ui/WEllipsis.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
-import { nearbyFloors } from '../domain/map-controls.ts'
+import { mapRouteGroups, nearbyFloors } from '../domain/map-controls.ts'
 import { floorTooltipLabel, shortFloorName } from '../domain/game-text.ts'
 
 export function FloorSwitcher({ groups }: { groups: string[] }) {
@@ -23,6 +23,9 @@ export function FloorSwitcher({ groups }: { groups: string[] }) {
       session,
       requestFloor,
     })),
+  )
+  const routeFloors = useExplorer(
+    useShallow((s) => new Set(mapRouteGroups(s.plan, s).map((g) => g.levelId))),
   )
   const selected = useRef<HTMLButtonElement>(null)
   const [, visibleRatio] = useInViewport(selected, { threshold: 0.5 })
@@ -57,7 +60,7 @@ export function FloorSwitcher({ groups }: { groups: string[] }) {
           data-selected={id === levelId}
           loading={status === 'loading'}
           onClick={() => requestFloor(id)}
-          className="flex w-full items-center gap-1.5 overflow-hidden rounded-md px-2 text-sm hover:bg-(--color-surface-hover) data-[selected=true]:bg-(--color-selection) data-[selected=true]:text-(--color-accent)"
+          className="relative flex w-full items-center gap-1.5 overflow-hidden rounded-md px-2 text-sm hover:bg-(--color-surface-hover) data-[selected=true]:bg-(--color-selection) data-[selected=true]:text-(--color-accent)"
         >
           <span className="grid h-9 w-5 shrink-0 place-items-center transition-[height] duration-200 ease-out group-data-[expanded=true]/floors:h-8 motion-reduce:transition-none">
             <WSvg
@@ -82,6 +85,13 @@ export function FloorSwitcher({ groups }: { groups: string[] }) {
           >
             {label}
           </WEllipsis>
+          {routeFloors.has(id) && (
+            <WSvg
+              name="route"
+              size={16}
+              className="absolute top-0 right-0 rounded-full bg-(--color-surface) p-px text-(--color-gold) group-data-[expanded=true]/floors:static group-data-[expanded=true]/floors:bg-transparent group-data-[expanded=true]/floors:p-0"
+            />
+          )}
         </WButton>
       </WTooltip>
     )

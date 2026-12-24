@@ -1,5 +1,8 @@
 {
   "echoMap": {
+    "echoDistribution": "การกระจายตัวของเอคโค",
+    "previousRegion": "พื้นที่ก่อนหน้า · {{name}}",
+    "nextRegion": "พื้นที่ถัดไป · {{name}}",
     "collapsePanel": "ยุบแผง",
     "expandPanel": "ขยายแผง",
     "baseMap": "แผนที่หลัก",
@@ -52,7 +55,7 @@
     "zoomIn": "ขยาย",
     "zoomOut": "ย่อ",
     "fast": "เฉพาะจุดวาร์ป",
-    "hideOtherFloorEchoes": "ซ่อนเอคโคบนชั้นอื่น",
+    "hideOtherFloorEchoes": "ซ่อนเอคโคและเส้นทางบนชั้นอื่น",
     "arrival": "จุดลงวาร์ป",
     "navigation": "จุดสังเกต",
     "echo": "เอคโค",

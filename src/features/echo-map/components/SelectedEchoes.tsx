@@ -6,6 +6,7 @@ import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 import { useOverlayPresence } from '#src/components/ui/useOverlayPresence.ts'
 import { RouteActions } from './RouteActions.tsx'
+import { EchoRegionSwitcher } from './EchoRegionSwitcher.tsx'
 
 function FloatingActions({ open, children }: { open: boolean; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -16,7 +17,7 @@ function FloatingActions({ open, children }: { open: boolean; children: React.Re
       ref={ref}
       data-open={open}
       inert={!open}
-      className="absolute inset-x-0 bottom-0 z-10 h-(--panel-height) border-t border-(--color-border) bg-(--color-surface) transition-[translate,opacity] duration-200 ease-out data-[open=false]:translate-y-full data-[open=false]:opacity-0 data-[open=false]:ease-in motion-reduce:transition-none starting:translate-y-full starting:opacity-0"
+      className="absolute inset-x-0 bottom-0 z-10 border-t border-(--color-border) bg-(--color-surface) transition-[translate,opacity] duration-200 ease-out data-[open=false]:translate-y-full data-[open=false]:opacity-0 data-[open=false]:ease-in motion-reduce:transition-none starting:translate-y-full starting:opacity-0"
     >
       {content}
     </div>
@@ -47,6 +48,7 @@ export function SelectedEchoes() {
           })}
         </div>
       </WScrollArea>
+      <EchoRegionSwitcher />
       <RouteActions />
     </FloatingActions>
   )
