@@ -1,8 +1,10 @@
 import View from 'ol/View.js'
 import type Map from 'ol/Map.js'
 import type Projection from 'ol/proj/Projection.js'
-import { getCenter, isEmpty } from 'ol/extent.js'
+import { buffer, createOrUpdateFromCoordinate, getCenter, isEmpty } from 'ol/extent.js'
 import type { Extent } from 'ol/extent.js'
+import { MAIN_MAP_STATE_ID } from '../domain/point-region.ts'
+import { MAP_TILE_SIZE } from '../domain/projection.ts'
 import type { MapStateDefinition } from '../domain/types.ts'
 import type { MapViewportState } from '../domain/session.ts'
 import { mapResolutionForZoom, mapZoomForResolution } from './map-scale.ts'
@@ -99,7 +101,12 @@ export function createMapViewport(options: MapViewportOptions) {
     const [width = 0, height = 0] = map?.getSize() ?? []
     if (!map || !state || width <= 0 || height <= 0) return
     const view = map.getView()
-    view.fit(state.tileExtent.extent, {
+    const { extent } = state.tileExtent
+    const initialExtent =
+      state.id === MAIN_MAP_STATE_ID
+        ? buffer(createOrUpdateFromCoordinate(getCenter(extent)), 2 * MAP_TILE_SIZE)
+        : extent
+    view.fit(initialExtent, {
       size: [width, height],
       padding: fitMapPadding(width, height, options.getPadding()),
     })
