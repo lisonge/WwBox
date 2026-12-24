@@ -1,10 +1,14 @@
 // Input [n,m,state, xyz...]. Mixed floors append n+m floor indices (surface=0),
 // then records [from level, to level, entrance xyz, exit xyz, traversal cost].
-// Return [total cost, (point index, teleport index or -1)...].
+// Return [travel distance, (point index, teleport index or -1)...].
+mod uncross;
+
 type P = [f64; 3];
 const NIL: usize = usize::MAX;
 const INF: f64 = f64::INFINITY;
 const EPS: f64 = 1e-6;
+// Distance equivalent of interrupting a flight to open the map and load a beacon.
+const TELEPORT_COST: f64 = 100.;
 fn axis(a: f64, b: f64) -> f64 {
     (a - b)
         .abs()
@@ -134,7 +138,7 @@ impl Plan {
         if self.p.len() == self.n {
             return self.walk(i, j);
         }
-        self.walk(i, j).min(self.start[j])
+        self.walk(i, j).min(self.start[j] + TELEPORT_COST)
     }
     fn jumps(&self, i: usize, j: usize) -> bool {
         i == NIL || self.cost(i, j) < self.walk(i, j)
@@ -256,7 +260,7 @@ impl Plan {
                     cursor += 1
                 }
                 let j = ranked[cursor];
-                if self.start[j] < b.0.sqrt() {
+                if self.start[j] + TELEPORT_COST < b.0.sqrt() {
                     cur = j
                 }
             } else if cur == NIL {
@@ -368,7 +372,7 @@ impl Plan {
                 if i == j {
                     continue;
                 }
-                let save = self.start[b[0]] - self.cost(*a.last().unwrap(), b[0]);
+                let save = self.start[b[0]] + TELEPORT_COST - self.cost(*a.last().unwrap(), b[0]);
                 if save > EPS {
                     joins.push((-save, i, j))
                 }
@@ -526,15 +530,27 @@ pub fn solve(data: &[f64]) -> Vec<f64> {
     if v.is_empty() || !ctx.total(&v).is_finite() {
         return vec![INF];
     }
-    let mut out = Vec::with_capacity(2 * n + 1);
-    let mut crossings = Vec::new();
-    out.push(ctx.total(&v));
+    // Keep the actual arrivals fixed when reconnecting intersecting flights.
+    let mut paths = Vec::new();
     let mut last = NIL;
     for i in v {
+        if ctx.jumps(last, i) {
+            paths.push(vec![ctx.via[i]]);
+        }
+        paths.last_mut().unwrap().push(i);
+        last = i;
+    }
+    ctx.uncross(&mut paths);
+    let mut out = Vec::with_capacity(2 * n + 1);
+    let mut crossings = Vec::new();
+    out.push(0.);
+    for edge in paths.iter().flat_map(|path| path.windows(2)) {
+        let (from, i) = (edge[0], edge[1]);
         out.push(i as f64);
-        let jump = ctx.via[i] != NIL && ctx.jumps(last, i);
+        if from != NIL {
+            out[0] += ctx.walk(from, i);
+        }
         if !ctx.levels.is_empty() {
-            let from = if jump { ctx.via[i] } else { last };
             let k = if from != NIL && ctx.levels[from] != ctx.levels[i] {
                 ctx.crossing(from, i).1
             } else {
@@ -542,8 +558,11 @@ pub fn solve(data: &[f64]) -> Vec<f64> {
             };
             crossings.push(if k == NIL { -1. } else { k as f64 });
         }
-        out.push(if jump { (ctx.via[i] - n) as f64 } else { -1. });
-        last = i;
+        out.push(if from != NIL && from >= n {
+            (from - n) as f64
+        } else {
+            -1.
+        });
     }
     out.extend(crossings);
     out
@@ -590,13 +609,21 @@ mod tests {
         assert!((solve(&data)[0] - (4. + 164_f64.sqrt() + 181_f64.sqrt())).abs() < EPS);
     }
     #[test]
-    fn height_and_teleport() {
-        let r = solve(&[
-            2., 2., 8., 0., 0., 1., 0., 0., 99., 0., 0., 0., 0., 0., 100.,
-        ]);
-        assert_eq!(r[0], 2.);
-        assert_eq!(r[1], r[2]);
-        assert_eq!(r[3], r[4]);
+    fn teleport_must_save_more_than_100_meters_after_landing() {
+        for height in [99., 102., 103.] {
+            let mut input = vec![2., 2., 8.];
+            input.extend([0., 0., 1., 0., 0., height]);
+            input.extend([0., 0., 0., 0., 0., height + 1.]);
+            let r = solve(&input);
+            assert_eq!(r[1], r[2]);
+            if height <= 102. {
+                assert_eq!(r[0], height);
+                assert_eq!(r[4], -1.);
+            } else {
+                assert_eq!(r[0], 2.);
+                assert_eq!(r[3], r[4]);
+            }
+        }
     }
     #[test]
     fn directed_boundary() {

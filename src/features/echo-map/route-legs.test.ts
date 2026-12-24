@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildRouteLegs, hitTestRoute, routeLegDebugData } from './route/route-legs.ts'
+import { routeCrossings } from './route/route-crossings.ts'
 import { gameToMapCoordinate } from './domain/projection.ts'
 import { readMapDataset } from '#root/scripts/echo-map/lib/map-data.ts'
 import { localizeMap } from './domain/game-text.ts'
@@ -23,6 +24,23 @@ function point(id: string, x: number, stateId = 8): RoutePoint {
 function route(points: RouteResult['points']): RouteResult {
   return { points, algorithm: 'exact', totalCost: 0, startPointId: null }
 }
+test('bridges use interpolated height and exclude shared targets and other floors', () => {
+  function at(id: string, x: number, y: number, z: number): RoutePoint {
+    return { ...point(id, x), coordinate: { x, y, z }, mapCoordinate: gameToMapCoordinate(x, y) }
+  }
+  const a = at('a', 0, 10, 0)
+  const b = at('b', 100, 10, 100)
+  const c = at('c', 80, -50, 70)
+  const d = at('d', 80, 50, 70)
+  const other = [c, d].map((p) => ({ ...p, levelId: 'other' }))
+  const { legs } = buildRouteLegs([route([a, b, { ...d, teleportFrom: c }]), route(other)])
+  const hits = routeCrossings(legs)
+  const coordinate = gameToMapCoordinate(80, 10)
+  assert.equal(hits.size, 2)
+  assert.deepEqual(hits.get(legs[0]), [{ coordinate, over: true }])
+  assert.deepEqual(hits.get(legs[1]), [{ coordinate, over: false }])
+  assert.equal(routeCrossings(buildRouteLegs([route([a, b, c])]).legs).size, 0)
+})
 test('a teleport breaks the previous walk and keeps the arrival marker', () => {
   const arrival = { ...point('beacon', 100), isTeleportArrival: true as const }
   const geometry = buildRouteLegs([

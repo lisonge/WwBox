@@ -12,6 +12,7 @@ import { portraitMarkerOutline, PORTRAIT_MARKER_CANVAS_SIZE } from './portrait-m
 import { createIconOutlineCache } from './icon-outline.ts'
 import type { MapDisplayPoint, RouteResult } from '../domain/types.ts'
 import { buildRouteLegs, hitTestRoute } from '../route/route-legs.ts'
+import { routeCrossings } from '../route/route-crossings.ts'
 
 const ICON_GAP = 4
 const LINE_WIDTH = 2
@@ -203,6 +204,7 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
     updateWhileInteracting: true,
   })
   let geometry = buildRouteLegs([])
+  let crossings = routeCrossings(geometry.legs)
 
   function renderRoute({ context, frameState, inversePixelTransform }: RenderEvent): void {
     if (
@@ -358,7 +360,14 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
     context.setLineDash([9 * scale, 7 * scale])
     context.beginPath()
     const arrows: [Pixel, Pixel, Pixel][] = []
-    for (const { from, to } of legs) {
+    const bridges: [Pixel, Pixel][] = []
+    const drawFlight = (endpoints: [Pixel, Pixel]) => {
+      context.moveTo(...endpoints[0])
+      context.lineTo(...endpoints[1])
+      arrows.push(...directionArrows(endpoints, frameState.size, scale))
+    }
+    for (const leg of legs) {
+      const { from, to } = leg
       const endpoints = linkEndpoints(
         pixel([...from.mapCoordinate]),
         pixel([...to.mapCoordinate]),
@@ -367,19 +376,47 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
         lineWidth,
       )
       if (!endpoints) continue
-      context.moveTo(...endpoints[0])
-      context.lineTo(...endpoints[1])
-      arrows.push(...directionArrows(endpoints, frameState.size, scale))
+      const hits = crossings.get(leg)
+      if (!hits) {
+        drawFlight(endpoints)
+        continue
+      }
+      // Measure from the clipped icon edge. Leave a gap below and cover
+      // any dash break above so the continuous flight is unambiguous.
+      const [[x, y], [endX, endY]] = endpoints
+      const length = Math.hypot(endX - x, endY - y)
+      const dx = (endX - x) / length,
+        dy = (endY - y) / length
+      const at = (d: number): Pixel => [x + dx * d, y + dy * d]
+      const radius = 11 * scale + outlineWidth
+      const gaps: number[] = []
+      for (const hit of hits) {
+        const [cx, cy] = pixel([...hit.coordinate])
+        const d = (cx - x) * dx + (cy - y) * dy
+        if (d <= 0 || d >= length) continue
+        if (hit.over) bridges.push([at(Math.max(0, d - radius)), at(Math.min(length, d + radius))])
+        else gaps.push(d)
+      }
+      let start = 0
+      for (const d of gaps.sort((a, b) => a - b)) {
+        if (d - radius > start) drawFlight([at(start), at(d - radius)])
+        start = d + radius
+      }
+      if (start < length) drawFlight([at(start), endpoints[1]])
     }
     strokeRoute()
     context.setLineDash([])
     context.beginPath()
+    for (const [start, end] of bridges) {
+      context.moveTo(...start)
+      context.lineTo(...end)
+    }
     for (const [left, tip, right] of arrows) {
       context.moveTo(...left)
       context.lineTo(...tip)
       context.lineTo(...right)
     }
-    if (arrows.length > 0) strokeRoute()
+    if (arrows.length || bridges.length) strokeRoute()
     const arrivalLineWidth = Math.max(1.5, 2 * scale)
     const drawArrival = ([x, y]: Pixel, color: string) => {
       context.beginPath()
@@ -438,6 +475,7 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
   function update(value: RouteResult | RouteResult[] | null): void {
     routeSource.clear(true)
     geometry = buildRouteLegs(Array.isArray(value) ? value : value ? [value] : [])
+    crossings = routeCrossings(geometry.legs)
     if (!geometry.legs.length) return
     const segments = geometry.legs.map(({ from, to }) => [from.mapCoordinate, to.mapCoordinate])
     routeSource.addFeature(new Feature({ geometry: new MultiLineString(segments) }))
