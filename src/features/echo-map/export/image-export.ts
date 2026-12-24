@@ -107,7 +107,7 @@ export async function exportRouteImages(
 ): Promise<Blob[]> {
   signal.throwIfAborted()
   const regionalPlan = createRegionalExportPlan(snapshot.routePlan, snapshot.dataset)
-  const cards = createExportCards(regionalPlan)
+  const cards = createExportCards(regionalPlan, snapshot.dataset)
   const total = cards.length
   let completed = 0
   onProgress({ completed, total, stage: 'layout' })

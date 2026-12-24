@@ -1,4 +1,5 @@
-import type { GravityType, RoutePlanResult, RoutePoint } from '../domain/types.ts'
+import { pointIndex } from '../domain/point-index.ts'
+import type { GravityType, MapDataset, RoutePlanResult, RoutePoint } from '../domain/types.ts'
 import { walkingSegments } from '../route/boundary-path.ts'
 
 // Keep the map viewport independent of the output density.
@@ -25,6 +26,7 @@ const MAX_MAP_HEIGHT = 1800
 export interface ExportNode {
   point: RoutePoint
   targetId: string | null
+  teleportMarker?: [number, number]
 }
 
 export interface ExportCard {
@@ -69,16 +71,20 @@ export function exportBannerId(card: ExportCard): string {
   return card.exportAreaId ?? card.routeGroupId
 }
 
+// Include the beacon in the crop and label layout without adding a walking leg.
+export function* exportCoordinates(nodes: readonly ExportNode[]) {
+  for (const { point, teleportMarker } of nodes) {
+    if (teleportMarker) yield teleportMarker
+    yield point.mapCoordinate
+  }
+}
+
 function bounds(nodes: readonly ExportNode[]): [number, number, number, number] {
   let minX = Infinity,
     minY = Infinity,
     maxX = -Infinity,
     maxY = -Infinity
-  for (const {
-    point: {
-      mapCoordinate: [x, y],
-    },
-  } of nodes) {
+  for (const [x, y] of exportCoordinates(nodes)) {
     minX = Math.min(minX, x)
     minY = Math.min(minY, y)
     maxX = Math.max(maxX, x)
@@ -138,8 +144,17 @@ function intermediate(from: RoutePoint, to: RoutePoint, t: number): ExportNode {
   }
 }
 
-export function createExportCards({ groups }: RoutePlanResult): ExportCard[] {
+export function createExportCards({ groups }: RoutePlanResult, dataset?: MapDataset): ExportCard[] {
   if (!groups.some(({ route }) => route.points.length > 0)) throw new Error('Missing route')
+  const index = dataset && pointIndex(dataset)
+  function startNode(point: RoutePoint): ExportNode {
+    const marker = point.isTeleportArrival && index?.get(point.id)?.coordinate
+    return {
+      point,
+      targetId: null,
+      teleportMarker: marker ? [marker.mapX, marker.mapY] : undefined,
+    }
+  }
   const sections: {
     exportAreaId?: string
     routeSection: number
@@ -167,7 +182,7 @@ export function createExportCards({ groups }: RoutePlanResult): ExportCard[] {
         sections.push({
           exportAreaId: group.exportAreaId,
           routeSection,
-          nodes: point.teleportFrom ? [{ point: point.teleportFrom, targetId: null }] : [],
+          nodes: point.teleportFrom ? [startNode(point.teleportFrom)] : [],
           start: point.teleportFrom ?? null,
           floorTransition: floorTransition && !point.teleportFrom,
           stateId: point.stateId,

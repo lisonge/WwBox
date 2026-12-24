@@ -1,5 +1,5 @@
 import type { RegionLabel } from '../domain/types.ts'
-import type { ExportCard } from './layout.ts'
+import { exportCoordinates, type ExportCard } from './layout.ts'
 
 type Pixel = [number, number]
 interface BoxBounds {
@@ -104,7 +104,9 @@ export function placeExportNames(
   measure: (text: string, fontSize: number) => number,
 ): PlaceNameBox[] {
   const [width, height] = card.mapSize
-  const points = card.nodes.map(({ point }) => toPixel(card, ...point.mapCoordinate))
+  const points = Array.from(exportCoordinates(card.nodes), (coordinate) =>
+    toPixel(card, ...coordinate),
+  )
   const numberBox = exportCardNumberBox(card)
   const result: PlaceNameBox[] = []
   for (const place of places) {

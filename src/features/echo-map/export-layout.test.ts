@@ -8,9 +8,11 @@ import {
   type ExportCard,
 } from './export/layout.ts'
 import { createFullExportLayouts, fitExportLayouts } from './export/full-layout.ts'
-import type { RoutePoint } from './domain/types.ts'
+import { readMapDataset } from '#root/scripts/echo-map/lib/map-data.ts'
+import { createRoutePlanInput } from './route/plan-input.ts'
+import type { RoutePlanResult, RoutePoint } from './domain/types.ts'
 
-function cards(count: number): ExportCard[] {
+function samplePlan(count: number): RoutePlanResult {
   const start: RoutePoint = {
     id: 'start',
     name: '',
@@ -20,7 +22,7 @@ function cards(count: number): ExportCard[] {
     coordinate: { x: 0, y: 0, z: 0 },
     mapCoordinate: [0, 0],
   }
-  return createExportCards({
+  return {
     totalCost: 0,
     totalPoints: count,
     groups: [
@@ -46,7 +48,11 @@ function cards(count: number): ExportCard[] {
         },
       },
     ],
-  })
+  }
+}
+
+function cards(count: number): ExportCard[] {
+  return createExportCards(samplePlan(count))
 }
 
 function checkLayout(source: ExportCard[], maxSide: number, maxPixels: number) {
@@ -78,6 +84,28 @@ test('short exports stay in a single pair of columns and a lone crop fills the i
   const [image] = checkLayout(cards(5), 65535, 100_000_000)
   assert.equal(image.width, EXPORT_WIDTH)
   assert.equal(cards(1)[0].width, EXPORT_WIDTH - 2 * EXPORT_MARGIN)
+})
+
+test('a distant teleport icon fits alongside its arrival without adding a route stop', async () => {
+  const dataset = await readMapDataset()
+  const marker = dataset.navigationPoints.find((p) => p.mode === 'fast-travel')!
+  const [arrival] = createRoutePlanInput(dataset, [], [marker]).startPoints
+  const [x, y] = arrival.mapCoordinate
+  const plan = samplePlan(1)
+  const target = plan.groups[0].route.points[0]
+  target.teleportFrom = arrival
+  target.mapCoordinate = [x + 10, y + 10]
+  marker.coordinate = { ...marker.coordinate, mapX: x - 300, mapY: y - 400 }
+  const [card] = createExportCards(plan, dataset)
+  assert.deepEqual(
+    card.nodes.map((node) => node.point),
+    [arrival, target],
+  )
+  assert.deepEqual(card.targetIds, [target.id])
+  for (const [a, b] of [[x - 300, y - 400], [x, y], target.mapCoordinate]) {
+    assert.ok(Math.abs(a - card.center[0]) / card.resolution < card.mapSize[0] / 2 - 15)
+    assert.ok(Math.abs(b - card.center[1]) / card.resolution < card.mapSize[1] / 2 - 15)
+  }
 })
 
 test('long exports wrap into extra columns before splitting, keeping wide cards and area headings intact', () => {

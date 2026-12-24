@@ -26,6 +26,8 @@ const ARROW_SPACING = 80
 const MIN_ARROW_LEG_LENGTH = 24
 const MIN_ROUTE_SCALE = 0.4
 const TELEPORT_ARRIVAL_RADIUS = 5
+const TELEPORT_LINK_COLOR = '#ffd07b'
+const MIN_TELEPORT_LINK_GAP = 10
 type Pixel = [number, number]
 interface VisibleIcon {
   center: Pixel
@@ -102,6 +104,41 @@ function linkEndpoints(
     [start[0] + dx * startGap, start[1] + dy * startGap],
     [end[0] - dx * endGap, end[1] - dy * endGap],
   ]
+}
+
+// Measure obstructions along the straight link. A quadratic's sideways displacement
+// at fraction t is 2t(1-t) times its control point offset.
+function teleportControlPoint(marker: VisibleIcon, arrival: Pixel, icons: VisibleIcon[]): Pixel {
+  const [x, y] = marker.center
+  const dx = arrival[0] - x
+  const dy = arrival[1] - y
+  const length = Math.hypot(dx, dy)
+  const nx = -dy / length
+  const ny = dx / length
+  const limit = Math.min(72, length * 0.8)
+  const offsets = [0, 0.5, -0.5, 1, -1].map((factor) => factor * limit)
+  const penalties = offsets.map(() => 0)
+  for (const icon of icons) {
+    if (icon === marker) continue
+    const u = icon.center[0] - x
+    const v = icon.center[1] - y
+    const t = (u * dx + v * dy) / (length * length)
+    if (t <= 0 || t >= 1) continue
+    const distance = u * nx + v * ny
+    const radius =
+      icon.outline.reduce(
+        (r, [a, b]) => Math.max(r, Math.hypot(a - icon.center[0], b - icon.center[1])),
+        0,
+      ) +
+      ICON_GAP +
+      2
+    for (const [i, offset] of offsets.entries()) {
+      const clearance = Math.abs(distance - 2 * t * (1 - t) * offset)
+      penalties[i] += Math.max(0, radius - clearance)
+    }
+  }
+  const bend = offsets[penalties.indexOf(Math.min(...penalties))]
+  return [x + dx / 2 + nx * bend, y + dy / 2 + ny * bend]
 }
 
 function directionArrows(
@@ -196,7 +233,8 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
       for (const feature of pointLayer.getSource()?.getFeaturesInExtent(extent) ?? []) {
         const styleFunction = feature.getStyleFunction() ?? pointLayer.getStyleFunction()
         const result = styleFunction?.(feature, resolution)
-        for (const style of Array.isArray(result) ? result : result ? [result] : []) {
+        const styles = Array.isArray(result) ? result : result ? [result] : []
+        for (const style of styles) {
           const geometry = style.getGeometryFunction()(feature)
           const icon = style.getImage()
           if (!(geometry instanceof Point) || !icon || icon.getOpacity() === 0) continue
@@ -245,7 +283,10 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
             diamond: shape === 'diamond',
           }
           icons.push(visibleIcon)
-          for (const id of mapFeaturePointIds(feature) ?? []) iconsByPoint.set(id, visibleIcon)
+          // Floor badges follow the artwork and must not replace the marker as a link anchor.
+          if (style === styles[0]) {
+            for (const id of mapFeaturePointIds(feature) ?? []) iconsByPoint.set(id, visibleIcon)
+          }
         }
       }
     }
@@ -256,12 +297,12 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
     context.globalCompositeOperation = 'source-over'
     context.lineCap = 'round'
     context.lineJoin = 'round'
-    const strokeRoute = (): void => {
+    const strokeRoute = (color = ROUTE_COLOR, weight = 1): void => {
       context.strokeStyle = ROUTE_OUTLINE_COLOR
-      context.lineWidth = lineWidth + outlineWidth * 2
+      context.lineWidth = (lineWidth + outlineWidth * 2) * weight
       context.stroke()
-      context.strokeStyle = ROUTE_COLOR
-      context.lineWidth = lineWidth
+      context.strokeStyle = color
+      context.lineWidth = lineWidth * weight
       context.stroke()
     }
     // Boundary jumps are visual links only; render them below walking legs.
@@ -293,6 +334,27 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
       context.stroke()
     }
     context.globalAlpha = 1
+    const linkedArrivals = new Map<string, Pixel>()
+    const arrivalRadius = TELEPORT_ARRIVAL_RADIUS * scale
+    context.beginPath()
+    for (const arrival of teleportArrivals) {
+      if (!arrival.isTeleportArrival) continue
+      const marker = iconsByPoint.get(arrival.id)
+      if (!marker) continue
+      const end = pixel([...arrival.mapCoordinate])
+      const endpoints = linkEndpoints(marker.center, end, marker, undefined, lineWidth)
+      if (!endpoints) continue
+      const [x, y] = endpoints[0]
+      if (Math.hypot(end[0] - x, end[1] - y) < arrivalRadius + MIN_TELEPORT_LINK_GAP) continue
+      const control = teleportControlPoint(marker, end, icons)
+      context.moveTo(...marker.center)
+      context.quadraticCurveTo(...control, ...end)
+      linkedArrivals.set(arrival.id, end)
+    }
+    if (linkedArrivals.size) {
+      context.setLineDash([3 * scale, 5 * scale])
+      strokeRoute(TELEPORT_LINK_COLOR, 0.5)
+    }
     context.setLineDash([9 * scale, 7 * scale])
     context.beginPath()
     const arrows: [Pixel, Pixel, Pixel][] = []
@@ -318,19 +380,25 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
       context.lineTo(...right)
     }
     if (arrows.length > 0) strokeRoute()
-    context.fillStyle = ROUTE_OUTLINE_COLOR
     const arrivalLineWidth = Math.max(1.5, 2 * scale)
-    for (const arrival of teleportArrivals) {
-      const [x, y] = pixel([...arrival.mapCoordinate])
+    const drawArrival = ([x, y]: Pixel, color: string) => {
       context.beginPath()
-      context.arc(x, y, TELEPORT_ARRIVAL_RADIUS * scale, 0, Math.PI * 2)
+      context.arc(x, y, arrivalRadius, 0, Math.PI * 2)
+      context.fillStyle = ROUTE_OUTLINE_COLOR
       context.fill()
       context.strokeStyle = ROUTE_OUTLINE_COLOR
       context.lineWidth = arrivalLineWidth + outlineWidth * 2
       context.stroke()
-      context.strokeStyle = arrival.endpoint?.kind === 'boundary' ? BOUNDARY_COLOR : ROUTE_COLOR
+      context.strokeStyle = color
       context.lineWidth = arrivalLineWidth
       context.stroke()
+    }
+    for (const arrival of teleportArrivals) {
+      if (linkedArrivals.has(arrival.id)) continue
+      drawArrival(
+        pixel([...arrival.mapCoordinate]),
+        arrival.endpoint?.kind === 'boundary' ? BOUNDARY_COLOR : ROUTE_COLOR,
+      )
     }
     // Clip against visible outlines, including unrelated icons crossed by a leg.
     context.globalAlpha = 1
@@ -346,6 +414,15 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
       context.closePath()
       context.fill()
       context.stroke()
+    }
+    // A distant arrival can land directly on top of an unrelated marker.
+    context.globalCompositeOperation = 'source-over'
+    for (const [x, y] of linkedArrivals.values()) {
+      drawArrival([x, y], ROUTE_COLOR)
+      context.beginPath()
+      context.arc(x, y, arrivalRadius * 0.4, 0, Math.PI * 2)
+      context.fillStyle = TELEPORT_LINK_COLOR
+      context.fill()
     }
     // Fade the isolated route canvas once, after drawing and icon masking, so
     // arrows, dashes and crossing legs keep the same opacity where they overlap.
