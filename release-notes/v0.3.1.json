@@ -1,0 +1,12 @@
+{
+  "zh-CN": "- 声骸地图和成就图鉴的游戏图片改为按需从库街区加载，大幅减小安装包和更新下载体积\n- 首次加载图片需要联网，声骸点位、十种语言的文本和路线计算仍保留在本地",
+  "zh-TW": "- 聲骸地圖和成就圖鑑的遊戲圖片改為按需從庫街區載入，大幅縮小安裝檔和更新下載大小\n- 首次載入圖片需要網路連線，聲骸點位、十種語言的文字和路線計算仍保留在本機",
+  "en": "- The Echo Map and achievement catalog now load game images from KuroBBS on demand, reducing installer and update download sizes\n- Loading images for the first time requires an internet connection. Echo locations, text in all 10 languages and route calculations remain local",
+  "ja": "- 音骸マップと実績図鑑のゲーム画像を必要に応じてKuroBBSから読み込むように変更し、インストーラーと更新データの容量を削減しました\n- 画像の初回読み込みにはインターネット接続が必要です。音骸の出現地点と10言語のテキストは端末に保存され、ルート計算も端末上で行われます",
+  "ko": "- 에코 지도와 업적 도감의 게임 이미지를 필요할 때 KuroBBS에서 불러오도록 변경해 설치 및 업데이트 파일 크기를 줄였습니다\n- 이미지를 처음 불러올 때는 인터넷 연결이 필요합니다. 에코 위치와 10개 언어 텍스트는 기기에 저장되며 경로도 기기에서 계산합니다",
+  "de": "- Die Echo-Karte und der Erfolgskatalog laden Spielbilder bei Bedarf von KuroBBS. Dadurch werden die Downloads für Installation und Updates kleiner\n- Zum ersten Laden der Bilder ist eine Internetverbindung erforderlich. Echo-Fundorte, Texte in allen 10 Sprachen und die Routenberechnung bleiben auf dem Gerät",
+  "es": "- El Mapa de Ecos y el catálogo de logros ahora cargan las imágenes del juego desde KuroBBS según se necesitan, lo que reduce el tamaño del instalador y de las actualizaciones\n- La primera carga de imágenes requiere conexión a Internet. Las ubicaciones de los Ecos, los textos en los 10 idiomas y el cálculo de rutas siguen en el dispositivo",
+  "fr": "- La Carte des Échos et le catalogue des succès chargent désormais les images du jeu à la demande depuis KuroBBS, ce qui réduit la taille du programme d’installation et des mises à jour\n- Le premier chargement des images nécessite une connexion Internet. Les positions des Échos, les textes dans les 10 langues et le calcul des trajets restent sur l’appareil",
+  "pt": "- O Mapa de Ecos e o catálogo de conquistas agora carregam as imagens do jogo do KuroBBS sob demanda, reduzindo o tamanho do instalador e das atualizações\n- É preciso ter conexão com a internet para carregar as imagens pela primeira vez. Os locais dos Ecos, os textos nos 10 idiomas e o cálculo das rotas continuam no dispositivo",
+  "th": "- แผนที่เอคโคและรายการความสำเร็จจะโหลดภาพเกมจาก KuroBBS เมื่อจำเป็น ทำให้ไฟล์ติดตั้งและไฟล์อัปเดตมีขนาดเล็กลง\n- ต้องเชื่อมต่ออินเทอร์เน็ตเมื่อโหลดภาพครั้งแรก ตำแหน่งเอคโคและข้อความทั้ง 10 ภาษายังคงอยู่ในอุปกรณ์ และการคำนวณเส้นทางยังทำในอุปกรณ์"
+}
