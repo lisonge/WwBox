@@ -22,7 +22,6 @@
     "copyLeg": "경로 구간 데이터 복사",
     "noPath": "층 사이에 통로가 없어 경로를 생성할 수 없습니다",
     "previous": "이전",
-    "recent": "검색 기록",
     "dailyEnemies": "{{types}}종 · 하루 최대 {{count}}마리 출현",
     "spawnCounts": "표시된 수량은 적의 출현 수이며 에코 획득 수와 다를 수 있습니다",
     "sourcesById": {
@@ -34,7 +33,6 @@
     "routeFilePrefix": "에코 경로",
     "overview": "전체 지도",
     "sonata": "화음 이펙트",
-    "search": "검색",
     "reset": "초기화",
     "coverage": "현재 / 전체 지점 (지도 {{count}}개)",
     "empty": "일치하는 항목 없음",
@@ -59,7 +57,6 @@
     "arrival": "워프 도착 지점",
     "navigation": "랜드마크",
     "echo": "에코",
-    "delete": "삭제",
     "teleport": "바로 워프",
     "boundary": "경계 이동",
     "walk": "도보",

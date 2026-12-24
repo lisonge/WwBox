@@ -1,21 +1,17 @@
 import { useShallow } from 'zustand/react/shallow'
 import { mapEchoCosts } from '../domain/types.ts'
-import { useMemo, useState, useRef } from 'react'
-import { useEchoHistory } from '#src/stores/echo-map/search-history.ts'
-import { WPopover } from '#src/components/ui/WPopover.tsx'
+import { useMemo } from 'react'
 import { button, Tool } from './controls.tsx'
 import { SelectedEchoes } from './SelectedEchoes.tsx'
 import { useTranslation } from 'react-i18next'
 import { useExplorer } from '#src/stores/echo-map/explorer.ts'
 import { WCheckBox } from '#src/components/ui/WCheckBox.tsx'
 import { WButton } from '#src/components/ui/WButton.tsx'
-import { WInput } from '#src/components/ui/WInput.tsx'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 import { WSwitch } from '#src/components/ui/WSwitch.tsx'
 import { WMultiSelect } from '#src/components/ui/WMultiSelect.tsx'
 import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { selectEchoDefinitions, echoLocationCoverage } from '../domain/explorer-selectors.ts'
-import { searchEchoes } from '../domain/echo-search.ts'
 
 function MapDisplayOptions() {
   const { t } = useTranslation()
@@ -41,80 +37,6 @@ function MapDisplayOptions() {
   )
 }
 
-function EchoSearch({
-  history,
-  showHistory,
-}: {
-  history: boolean
-  showHistory: (open: boolean) => void
-}) {
-  const { t } = useTranslation()
-  const { search, setSearch } = useExplorer(
-    useShallow(({ search, setSearch }) => ({ search, setSearch })),
-  )
-  const { entries, record, remove } = useEchoHistory()
-  const anchor = useRef<HTMLDivElement>(null)
-  return (
-    <div ref={anchor} className="flex gap-1">
-      <WInput
-        onFocus={() => showHistory(true)}
-        onClick={() => showHistory(true)}
-        className="min-w-0 flex-1"
-        type="search"
-        placeholder={t('echoMap.search')}
-        value={search}
-        onChange={(e) => {
-          showHistory(false)
-          setSearch(e.target.value)
-        }}
-        data-testid="echo-search"
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.nativeEvent.isComposing) record(search)
-        }}
-      />
-      {!!entries.length && (
-        <Tool
-          icon="chevron-down"
-          text={t('echoMap.recent')}
-          onClick={() => showHistory(!history)}
-        />
-      )}
-      <WPopover
-        open={history && !!entries.length}
-        anchorRef={anchor}
-        onOpenChange={showHistory}
-        placement="bottom-end"
-        className="w-60! text-sm [--popover-padding:0.5rem]"
-      >
-        <div className="px-1 py-2 text-xs text-(--color-muted)">{t('echoMap.recent')}</div>
-        <WScrollArea className="max-h-56">
-          {entries.map((entry) => (
-            <div key={entry} className="flex items-center">
-              <WButton
-                className="flex-1 truncate rounded-md p-2 text-left hover:bg-(--color-surface-hover)"
-                onClick={() => {
-                  setSearch(entry)
-                  record(entry)
-                  showHistory(false)
-                }}
-              >
-                {entry}
-              </WButton>
-              <Tool
-                icon="x"
-                text={t('echoMap.delete')}
-                onClick={() => {
-                  remove(entry)
-                  if (entries.length === 1) showHistory(false)
-                }}
-              />
-            </div>
-          ))}
-        </WScrollArea>
-      </WPopover>
-    </div>
-  )
-}
 function CostFilters() {
   const { t } = useTranslation()
   const { costs, toggleCost, resetFilters } = useExplorer(
@@ -144,13 +66,12 @@ function CostFilters() {
 
 export function EchoFilters() {
   const { t } = useTranslation()
-  const { data, sonatas, costs, echoes, search, session, toggleEchoes } = useExplorer(
-    useShallow(({ data, sonatas, costs, echoes, search, session, toggleEchoes }) => ({
+  const { data, sonatas, costs, echoes, session, toggleEchoes } = useExplorer(
+    useShallow(({ data, sonatas, costs, echoes, session, toggleEchoes }) => ({
       data,
       sonatas,
       costs,
       echoes,
-      search,
       session,
       toggleEchoes,
     })),
@@ -158,16 +79,14 @@ export function EchoFilters() {
   const { stateId, gravity } = useExplorer(
     useShallow(({ stateId, gravity }) => ({ stateId, gravity })),
   )
-  const [history, showHistory] = useState(false)
   const dataset = data!
-  const record = useEchoHistory((s) => s.record)
   const coverage = useMemo(
     () => echoLocationCoverage(dataset.echoLocations, stateId, gravity, dataset),
     [stateId, gravity, dataset],
   )
   const visible = useMemo(
-    () => searchEchoes(selectEchoDefinitions(dataset.echoes, sonatas, costs), search),
-    [dataset, sonatas, costs, search],
+    () => selectEchoDefinitions(dataset.echoes, sonatas, costs),
+    [dataset, sonatas, costs],
   )
   const selected = new Set(echoes)
   const count = visible.filter((e) => selected.has(e.id)).length
@@ -181,7 +100,6 @@ export function EchoFilters() {
           values={sonatas}
           onChange={(sonatas) => session({ sonatas })}
         />
-        <EchoSearch history={history} showHistory={showHistory} />
         <div className="flex items-center gap-1.5">
           <WCheckBox
             ref={(el) => {
@@ -218,11 +136,7 @@ export function EchoFilters() {
                 key={e.id}
                 className="flex! h-13 w-full rounded-md! not-first:mt-0.5 has-checked:bg-(--color-selection) [&_.w-checkbox-label]:min-w-0 [&_.w-checkbox-label]:flex-1"
                 checked={selected.has(e.id)}
-                onCheckedChange={(v) => {
-                  showHistory(false)
-                  if (v) record(search)
-                  toggleEchoes([e.id], v)
-                }}
+                onCheckedChange={(checked) => toggleEchoes([e.id], checked)}
               >
                 <span className="flex items-center gap-2">
                   <img

@@ -74,10 +74,7 @@ export function localizeMap(source: MapDataset, language: AppLanguage): MapDatas
     }
     return { ...group, floors }
   }
-  const echoes = source.echoes.map((row) => ({
-    ...translate('echo', row),
-    sourceName: row.sourceName ?? row.name,
-  }))
+  const echoes = source.echoes.map((row) => translate('echo', row))
   const names = new Map(echoes.map((e) => [e.id, e.name]))
   const navigationPoints = source.navigationPoints.map((p) => ({
     ...p,

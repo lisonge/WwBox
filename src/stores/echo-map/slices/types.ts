@@ -48,8 +48,6 @@ export interface FloorSlice {
 }
 
 export interface FilterSlice {
-  search: string
-  setSearch: (s: string) => void
   toggleEchoes: (ids: readonly string[], checked: boolean) => void
   toggleCost: (cost: Session['costs'][number]) => void
   resetFilters: () => void

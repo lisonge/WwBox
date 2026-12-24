@@ -82,7 +82,7 @@ test('map subscription ignores list filters and saved viewport but follows inter
   const changed = (patch: Partial<Explorer>) =>
     !shallow(snapshot, selectMapState({ ...state, ...patch }))
   assert.equal(
-    changed({ search: 'C1', sonatas: ['1'], costs: [1], viewport: { center: [10, 20], zoom: 1 } }),
+    changed({ sonatas: ['1'], costs: [1], viewport: { center: [10, 20], zoom: 1 } }),
     false,
   )
   assert.ok(changed({ echoes: [] }))

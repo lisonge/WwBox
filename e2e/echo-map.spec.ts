@@ -26,13 +26,14 @@ function savedZoom(page: Page) {
   )
 }
 
-test('only C1/C3 Sonata members are selectable and select all respects the search', async ({
+test('only C1/C3 Sonata members are selectable and select all respects filters', async ({
   page,
 }, info) => {
   await page.goto('/echo-map?share=1&set=32&cost=4&echo=6000245')
   if (info.project.name === 'mobile') await page.getByTestId('map-open').click()
   const list = page.getByTestId('echo-list')
   await expect(list.locator('input')).toHaveCount(163)
+  await expect(page.locator('[data-map-panel] input[type="search"]')).toHaveCount(0)
   await expect(list.locator('input:disabled')).toHaveCount(0)
   await expect(page.getByTestId('selected-echoes')).toHaveCount(0)
   await expect(page.getByTestId('map-export')).toHaveCount(0)
@@ -72,22 +73,15 @@ test('only C1/C3 Sonata members are selectable and select all respects the searc
   await expect(trigger).toHaveText('心怀明日之誓')
   await all.uncheck()
   await page.keyboard.press('Escape')
-  const search = page.getByTestId('echo-search')
-  await search.fill('异相')
-  await expect(list.locator('input')).toHaveCount(1)
   await expect(list.getByText('异相·咕咕河豚')).toBeVisible()
-  await search.fill('沙多里斯')
-  await expect(list.locator('input')).toHaveCount(0)
-  await search.fill('390077033')
-  await expect(list.locator('input')).toHaveCount(1)
-  await page.getByText('0 / 1', { exact: true }).click()
-  await expect(page.getByTestId('selected-echoes').locator('img')).toHaveCount(1)
-  await search.fill('')
+  await expect(list.getByText('沙多里斯')).toHaveCount(0)
   await page.getByText('C1', { exact: true }).first().click()
   await expect(list.locator('input')).toHaveCount(97)
+  await page.getByText('0 / 97', { exact: true }).click()
+  await expect(page.getByTestId('selected-echoes').locator('img')).toHaveCount(97)
   await page.getByText('C3', { exact: true }).first().click()
   await expect(list.locator('input')).toHaveCount(163)
-  await expect(list.locator('input:checked')).toHaveCount(1)
+  await expect(list.locator('input:checked')).toHaveCount(97)
 })
 test('map routes are isolated and use one WASM worker for the whole plan', async ({
   page,
@@ -111,8 +105,7 @@ test('map routes are isolated and use one WASM worker for the whole plan', async
   })
   const mobile = info.project.name === 'mobile'
   if (mobile) await page.getByTestId('map-open').click()
-  await page.getByTestId('echo-search').fill('暗鬃狼')
-  await page.getByTestId('echo-list').locator('input').first().check()
+  await page.getByTestId('echo-list').getByText('暗鬃狼', { exact: true }).click()
   await expect(page.locator('[data-testid^="map-tab-"]')).toHaveCount(0)
   await page.getByTestId('plan-all').click()
   const routeDrawn = () => hasRouteLines(page)
@@ -140,7 +133,7 @@ test('map routes are isolated and use one WASM worker for the whole plan', async
   }
   await preferences.close()
   expect(workers.filter((url) => url.includes('route.worker'))).toHaveLength(1)
-  await page.getByTestId('echo-search').fill('C1')
+  await page.getByText('C1', { exact: true }).first().click()
   await expect(page.getByTestId('map-export')).toBeVisible()
   await page.getByTestId('clear-route').click()
   await expect.poll(routeDrawn).toBe(false)
@@ -204,8 +197,7 @@ test('export can retry a failed render in the open dialog', async ({ page }, inf
   await page.goto('/echo-map')
   await id('echo-canvas').waitFor()
   if (await id('map-open').isVisible()) await id('map-open').click()
-  await id('echo-search').fill('暗鬃狼')
-  await id('echo-list').locator('input').first().check()
+  await id('echo-list').getByText('暗鬃狼', { exact: true }).click()
   await id('plan-all').click()
   await expect(id('clear-route')).toBeAttached()
   if (info.project.name === 'mobile') await id('map-open').click()
@@ -277,8 +269,7 @@ test('direct export plans privately, pages through images and invalidates them o
   await expect(preview).toHaveAttribute('src', first!)
   await expect(download).toHaveAttribute('download', name!)
   await page.keyboard.press('Escape')
-  await id('echo-search').fill('6000055')
-  await id('echo-list').locator('input').first().check()
+  await id('echo-list').getByText('侏侏鸵', { exact: true }).click()
   await expect(id('selected-echoes').locator('img')).toHaveCount(2)
   await id('map-export').click()
   await expect(preview).toBeVisible({ timeout: 15000 })
@@ -301,16 +292,15 @@ test('changing targets cancels planning while list filters keep it running', asy
   await page.getByText('C1', { exact: true }).first().click()
   await expect(id('cancel-plan')).toBeVisible()
   await page.getByText('C1', { exact: true }).first().click()
-  await id('echo-search').fill('6000055')
   await expect(id('cancel-plan')).toBeVisible()
-  await id('echo-list').locator('input').first().check()
+  await id('echo-list').getByText('侏侏鸵', { exact: true }).click()
   await closed
   await expect(id('plan-all')).toBeEnabled()
   await expect(id('selected-echoes').locator('img')).toHaveCount(2)
   await id('app-nav-home').click()
   await expect(id('toolbox-home')).toBeVisible()
   await id('app-nav-echo-map').click()
-  await expect(id('echo-search')).toHaveValue('')
+  await expect(id('echo-list').locator('input:checked')).toHaveCount(2)
   await expect(id('selected-echoes').locator('img')).toHaveCount(2)
   await expect(id('plan-all')).toBeEnabled()
 })
@@ -689,8 +679,7 @@ test('selected echoes navigate across regions and maps before and after planning
   await page.goto('/echo-map?share=1&view=1370,-2570,0.75')
   await openPanel()
   await expect(bar).toHaveCount(0)
-  await id('echo-search').fill('暗鬃狼')
-  await id('echo-list').locator('input').first().check()
+  await id('echo-list').getByText('暗鬃狼', { exact: true }).click()
   await expect(trigger).toHaveText('今州59')
   await trigger.click()
   await expect(options).toHaveText([
@@ -818,27 +807,24 @@ test('the last echo stays in place when toggling one or all echoes', async ({ pa
   expect(await position()).toEqual(before)
 })
 
-test('selected echoes stay removable across searches and panel state is restored', async ({
+test('selected echoes stay removable across cost filters and panel state is restored', async ({
   page,
 }, info) => {
   const id = (name: string) => page.getByTestId(name)
   await page.goto('/echo-map?share=1')
   if (info.project.name === 'mobile') await id('map-open').click()
-  await id('echo-search').fill('暗鬃狼')
-  await id('echo-list').locator('input').first().check()
-  await id('echo-search').fill('C1')
+  const wolf = id('echo-list').getByText('暗鬃狼', { exact: true })
+  await wolf.click()
+  await page.getByText('C1', { exact: true }).first().click()
+  await expect(wolf).toHaveCount(0)
   const strip = id('selected-echoes').locator('button')
   await expect(strip).toHaveCount(1)
   await page.reload()
   await expect(strip).toHaveCount(1)
+  await expect(wolf).toHaveCount(0)
   await strip.click()
   await expect(strip).toHaveCount(0)
-  await id('echo-search').focus()
-  await expect(
-    page.locator('[popover]:popover-open').getByText('暗鬃狼', { exact: true }),
-  ).toBeVisible()
   if (info.project.name === 'mobile') {
-    await page.keyboard.press('Escape')
     await page.setViewportSize({ width: 800, height: 400 })
     await expect
       .poll(async () => (await page.locator('[data-map-panel]').boundingBox())?.width)
@@ -889,14 +875,15 @@ test('the panel overlays a fixed canvas and restores its position with sharing o
     .poll(async () => (await panel.boundingBox())!.width)
     .toBeGreaterThan(start.width + 40)
   const resized = (await panel.boundingBox())!
-  await page.getByTestId('echo-search').fill('暗鬃狼')
+  const cost = page.getByText('C1', { exact: true }).first()
+  await cost.click()
   await toggle.click()
   await expect(panel).toBeHidden()
   await expect(link).toBeVisible()
   expect(await canvas.boundingBox()).toEqual(frame)
   await expect(toggle).toBeInViewport()
   await toggle.click()
-  await expect(page.getByTestId('echo-search')).toHaveValue('暗鬃狼')
+  await expect(cost).toHaveAttribute('data-selected', 'true')
   await expect.poll(async () => (await panel.boundingBox())!.x).toBeCloseTo(resized.x)
   expect(
     await trackSize.evaluate(({ observer, sizes }) => {

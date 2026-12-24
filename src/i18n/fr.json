@@ -22,7 +22,6 @@
     "copyLeg": "Copier les données du trajet",
     "noPath": "Impossible de calculer le trajet sans liaison entre ces étages",
     "previous": "Précédent",
-    "recent": "Historique de recherche",
     "dailyEnemies": "{{types}} types · Jusqu’à {{count}} ennemis par jour",
     "spawnCounts": "Les chiffres indiquent le nombre d’ennemis. Le nombre d’Échos obtenus peut varier",
     "sourcesById": {
@@ -34,7 +33,6 @@
     "routeFilePrefix": "Trajet des Échos",
     "overview": "Vue d’ensemble",
     "sonata": "Effets Sonate",
-    "search": "Rechercher",
     "reset": "Réinitialiser",
     "coverage": "Actuels / total sur {{count}} cartes",
     "empty": "Aucun résultat",
@@ -59,7 +57,6 @@
     "arrival": "Point d’arrivée",
     "navigation": "Repère",
     "echo": "Écho",
-    "delete": "Supprimer",
     "teleport": "Téléportation directe",
     "boundary": "Saut de limite",
     "walk": "À pied",

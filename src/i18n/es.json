@@ -22,7 +22,6 @@
     "copyLeg": "Copiar datos del tramo",
     "noPath": "No se puede planificar la ruta porque no hay conexión entre estas plantas",
     "previous": "Anterior",
-    "recent": "Historial de búsqueda",
     "dailyEnemies": "{{types}} tipos · Hasta {{count}} enemigos al día",
     "spawnCounts": "Las cifras indican cuántos enemigos aparecen. Los Ecos obtenidos pueden variar",
     "sourcesById": {
@@ -34,7 +33,6 @@
     "routeFilePrefix": "Ruta de Ecos",
     "overview": "Resumen",
     "sonata": "Efectos Sonata",
-    "search": "Buscar",
     "reset": "Restablecer",
     "coverage": "Actual / total en {{count}} mapas",
     "empty": "Sin resultados",
@@ -59,7 +57,6 @@
     "arrival": "Punto de llegada",
     "navigation": "Referencia",
     "echo": "Eco",
-    "delete": "Eliminar",
     "teleport": "Teletransporte directo",
     "boundary": "Salto de límite",
     "walk": "A pie",

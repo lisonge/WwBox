@@ -22,7 +22,6 @@
     "copyLeg": "ルート区間の情報をコピー",
     "noPath": "階層間を結ぶ通路がないため、ルートを作成できません",
     "previous": "前へ",
-    "recent": "検索履歴",
     "dailyEnemies": "{{types}} 種 · 1日最大 {{count}} 体出現",
     "spawnCounts": "表示数は敵の出現数です。音骸の入手数は異なる場合があります",
     "sourcesById": {
@@ -34,7 +33,6 @@
     "routeFilePrefix": "音骸ルート",
     "overview": "全体図",
     "sonata": "ハーモニー効果",
-    "search": "検索",
     "reset": "リセット",
     "coverage": "現在 / 全地点（マップ数 {{count}}）",
     "empty": "該当なし",
@@ -59,7 +57,6 @@
     "arrival": "転送先座標",
     "navigation": "目印",
     "echo": "音骸",
-    "delete": "削除",
     "teleport": "直接転送",
     "boundary": "境界転送",
     "walk": "徒歩",

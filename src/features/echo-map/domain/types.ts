@@ -22,7 +22,6 @@ export type EchoCost = (typeof echoCosts)[number]
 export interface EchoDefinition {
   id: string
   name: string
-  sourceName?: string
   iconUrl: string
   sonataIds: NonEmptyArray<string>
   cost: EchoCost

@@ -22,7 +22,6 @@
     "copyLeg": "Copy route segment data",
     "noPath": "No passage connects these floors, so a route could not be planned",
     "previous": "Previous",
-    "recent": "Search history",
     "dailyEnemies": "{{types}} types · Up to {{count}} enemies per day",
     "spawnCounts": "Counts show enemy spawns. Echo drops may vary",
     "sourcesById": {
@@ -34,7 +33,6 @@
     "routeFilePrefix": "Echo Route",
     "overview": "Overview",
     "sonata": "Sonata Effects",
-    "search": "Search",
     "reset": "Reset",
     "coverage": "Current / all locations across {{count}} maps",
     "empty": "No matches",
@@ -59,7 +57,6 @@
     "arrival": "Teleport arrival",
     "navigation": "Landmark",
     "echo": "Echo",
-    "delete": "Delete",
     "teleport": "Direct teleport",
     "boundary": "Boundary jump",
     "walk": "Walk",

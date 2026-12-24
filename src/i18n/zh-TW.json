@@ -22,7 +22,6 @@
     "copyLeg": "複製路段資料",
     "noPath": "樓層之間沒有可用的連接點，無法產生路線",
     "previous": "上一項",
-    "recent": "搜尋紀錄",
     "dailyEnemies": "{{types}} 種 · 每日最多刷新 {{count}} 隻怪物",
     "spawnCounts": "數量為怪物刷新數，聲骸掉落另計",
     "sourcesById": {
@@ -34,7 +33,6 @@
     "routeFilePrefix": "聲骸路線",
     "overview": "總覽",
     "sonata": "合鳴套裝",
-    "search": "搜尋",
     "reset": "重設",
     "coverage": "目前地圖 / 全部點位，分布於 {{count}} 張地圖",
     "empty": "暫無相符點位",
@@ -59,7 +57,6 @@
     "arrival": "實際傳送落點",
     "navigation": "定位點",
     "echo": "聲骸",
-    "delete": "刪除",
     "teleport": "可直接傳送",
     "boundary": "邊界傳送",
     "walk": "步行",

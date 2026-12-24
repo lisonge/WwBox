@@ -22,7 +22,6 @@
     "copyLeg": "Copiar dados do trecho",
     "noPath": "Não é possível calcular a rota sem uma conexão entre os andares",
     "previous": "Anterior",
-    "recent": "Histórico de pesquisa",
     "dailyEnemies": "{{types}} tipos · Até {{count}} inimigos por dia",
     "spawnCounts": "Os números indicam quantos inimigos aparecem. A quantidade de Ecos obtidos pode variar",
     "sourcesById": {
@@ -34,7 +33,6 @@
     "routeFilePrefix": "Rota de Ecos",
     "overview": "Visão geral",
     "sonata": "Efeitos Sonata",
-    "search": "Buscar",
     "reset": "Redefinir",
     "coverage": "Atual / total em {{count}} mapas",
     "empty": "Sem resultados",
@@ -59,7 +57,6 @@
     "arrival": "Ponto de chegada",
     "navigation": "Referência",
     "echo": "Eco",
-    "delete": "Excluir",
     "teleport": "Teletransporte direto",
     "boundary": "Salto de limite",
     "walk": "A pé",
