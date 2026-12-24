@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
 import type { MapPointLocations } from '../src/features/echo-map/domain/types.ts'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const points: MapPointLocations = JSON.parse(
   readFileSync('public/echo-map/game-points.json', 'utf8'),
@@ -25,6 +25,33 @@ function savedZoom(page: Page) {
     new URLSearchParams(localStorage.getItem('wwbox-map') ?? '').get('view')?.split(',').at(-1),
   )
 }
+
+test('map selectors close on a second click or tap', async ({ page, isMobile }) => {
+  await page.goto('/echo-map')
+  async function checkToggle(trigger: Locator) {
+    const toggle = () => (isMobile ? trigger.tap() : trigger.click())
+    await toggle()
+    await expect(trigger).toHaveAttribute('data-expanded', 'true')
+    await toggle()
+    await expect(trigger).toHaveAttribute('data-expanded', 'false')
+  }
+  await checkToggle(page.getByTestId('cascader-trigger'))
+  if (isMobile) await page.getByTestId('map-open').tap()
+  await checkToggle(page.locator('button:has(.w-multi-select-values)'))
+})
+
+test('hovering the panel toggle keeps the map selector open', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The panel toggle is only shown on desktop')
+  await page.goto('/echo-map')
+  await page.getByTestId('cascader-trigger').click()
+  const menu = page.locator('[data-testid="cascader"]:popover-open')
+  await expect(menu).toBeVisible()
+  await page.getByTestId('map-panel-toggle').hover()
+  await expect(page.locator('.w-tooltip:popover-open')).toHaveText('收起面板')
+  await expect(menu).toBeVisible()
+  await page.getByTestId('map-panel-toggle').click()
+  await expect(menu).toHaveCount(0)
+})
 
 test('only C1/C3 Sonata members are selectable and select all respects filters', async ({
   page,

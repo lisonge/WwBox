@@ -166,84 +166,87 @@ export function PointDetails({ anchor }: { anchor: RefObject<HTMLSpanElement | n
       }}
       data-testid="point-details"
       className="w-84! rounded-xl! [--popover-padding:0.75rem_1rem_1rem]"
-    >
-      <div className="mb-3 flex items-center gap-2 border-b border-(--color-border) pb-2 text-sm font-semibold">
-        {point && list.length > 1 && (
-          <Tool
-            icon="arrow-left"
-            data-testid="back-to-points"
-            text={t('echoMap.previous')}
-            onClick={() => choose(null)}
-          />
-        )}
-        <span className="flex-1">
-          {leg
-            ? t('echoMap.route')
-            : point || floors.length > 1
-              ? t('echoMap.details')
-              : t('echoMap.adjacent', { count: list.length })}
-        </span>
-        <Tool icon="x" text={t('common.close')} onClick={() => select([])} />
-      </div>
-      <WScrollArea
-        className={
-          panel
-            ? 'max-h-[42dvh] sidebar-overlay:max-h-[max(80px,calc(38dvh-132px))]'
-            : 'max-h-[50dvh]'
-        }
-      >
-        {leg ? (
-          <div className="grid gap-3 text-sm">
-            <div className="text-(--color-accent)">
-              {leg.pointIndex + 1} / {leg.pointCount} · {t('echoMap.' + leg.type)} ·{' '}
-              {leg.distance.toFixed(2)} m
-            </div>
-            {[leg.from, leg.to].map((p) => (
-              <div key={p.id}>
-                {p.name}
-                <div className="text-xs text-(--color-muted)">{xyz(p.coordinate)}</div>
-              </div>
-            ))}
-            {leg.previousDistance !== null && leg.previous && (
-              <div className="text-xs">
-                {leg.previous.name} → {leg.to.name} · {leg.previousDistance.toFixed(2)} m
-              </div>
+      content={
+        <>
+          <div className="mb-3 flex items-center gap-2 border-b border-(--color-border) pb-2 text-sm font-semibold">
+            {point && list.length > 1 && (
+              <Tool
+                icon="arrow-left"
+                data-testid="back-to-points"
+                text={t('echoMap.previous')}
+                onClick={() => choose(null)}
+              />
             )}
-            <WButton className={button} onClick={copyLeg}>
-              {t('echoMap.copyLeg')}
-            </WButton>
+            <span className="flex-1">
+              {leg
+                ? t('echoMap.route')
+                : point || floors.length > 1
+                  ? t('echoMap.details')
+                  : t('echoMap.adjacent', { count: list.length })}
+            </span>
+            <Tool icon="x" text={t('common.close')} onClick={() => select([])} />
           </div>
-        ) : point ? (
-          <PointInfo point={point} />
-        ) : (
-          floors.map(([id, group]) => (
-            <div key={id ?? 'base'} className="grid gap-2 not-last:mb-3">
-              {floors.length > 1 && (
-                <div
-                  data-testid="point-floor"
-                  className="text-xs font-semibold text-(--color-muted)"
-                >
-                  {floorName(id)}
+          <WScrollArea
+            className={
+              panel
+                ? 'max-h-[42dvh] sidebar-overlay:max-h-[max(80px,calc(38dvh-132px))]'
+                : 'max-h-[50dvh]'
+            }
+          >
+            {leg ? (
+              <div className="grid gap-3 text-sm">
+                <div className="text-(--color-accent)">
+                  {leg.pointIndex + 1} / {leg.pointCount} · {t('echoMap.' + leg.type)} ·{' '}
+                  {leg.distance.toFixed(2)} m
                 </div>
-              )}
-              {group.map((p) => (
-                <WButton
-                  key={p.id}
-                  data-testid="point-option"
-                  onClick={() => choose(p.id)}
-                  className="grid w-full gap-1 rounded-lg border border-(--color-border) px-3 py-2.5 text-left text-sm wrap-anywhere hover:bg-(--color-surface-hover)"
-                >
-                  <span className="font-medium">{p.typeName}</span>
-                  <span className="text-xs text-(--color-muted)">
-                    {'mode' in p ? t('echoMap.navigation') : t('echoMap.echo')} ·{' '}
-                    {xyz(p.gameCoordinate)}
-                  </span>
+                {[leg.from, leg.to].map((p) => (
+                  <div key={p.id}>
+                    {p.name}
+                    <div className="text-xs text-(--color-muted)">{xyz(p.coordinate)}</div>
+                  </div>
+                ))}
+                {leg.previousDistance !== null && leg.previous && (
+                  <div className="text-xs">
+                    {leg.previous.name} → {leg.to.name} · {leg.previousDistance.toFixed(2)} m
+                  </div>
+                )}
+                <WButton className={button} onClick={copyLeg}>
+                  {t('echoMap.copyLeg')}
                 </WButton>
-              ))}
-            </div>
-          ))
-        )}
-      </WScrollArea>
-    </WPopover>
+              </div>
+            ) : point ? (
+              <PointInfo point={point} />
+            ) : (
+              floors.map(([id, group]) => (
+                <div key={id ?? 'base'} className="grid gap-2 not-last:mb-3">
+                  {floors.length > 1 && (
+                    <div
+                      data-testid="point-floor"
+                      className="text-xs font-semibold text-(--color-muted)"
+                    >
+                      {floorName(id)}
+                    </div>
+                  )}
+                  {group.map((p) => (
+                    <WButton
+                      key={p.id}
+                      data-testid="point-option"
+                      onClick={() => choose(p.id)}
+                      className="grid w-full gap-1 rounded-lg border border-(--color-border) px-3 py-2.5 text-left text-sm wrap-anywhere hover:bg-(--color-surface-hover)"
+                    >
+                      <span className="font-medium">{p.typeName}</span>
+                      <span className="text-xs text-(--color-muted)">
+                        {'mode' in p ? t('echoMap.navigation') : t('echoMap.echo')} ·{' '}
+                        {xyz(p.gameCoordinate)}
+                      </span>
+                    </WButton>
+                  ))}
+                </div>
+              ))
+            )}
+          </WScrollArea>
+        </>
+      }
+    />
   )
 }

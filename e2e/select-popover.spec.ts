@@ -15,10 +15,10 @@ test.beforeEach(async ({ page }) => {
 })
 
 for (const { route, selector } of [
-  { route: '/achievements', selector: '[data-testid="resource-quality"]' },
+  { route: '/achievements?mock=1', selector: '[data-testid="resource-quality"]' },
   { route: '/achievements', selector: '.w-language-switch' },
   { route: '/achievements', selector: '[data-testid="账号档案"]' },
-  { route: '/achievements/export', selector: '[data-testid="resource-quality"]' },
+  { route: '/achievements/export?mock=1', selector: '[data-testid="resource-quality"]' },
   { route: '/achievements/export', selector: '.w-language-switch' },
   { route: '/settings', selector: '.w-language-switch' },
 ]) {
@@ -48,7 +48,7 @@ test('popover mounts only for entry, open and exit; supports keyboard and interr
 }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto('/achievements')
+  await page.goto('/achievements?mock=1')
   await expect(page.locator('.workspace')).toBeVisible()
   const trigger = page.getByTestId('resource-quality')
   await revealToolbarActions(page)

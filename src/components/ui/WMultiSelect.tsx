@@ -66,77 +66,67 @@ function SelectedOptions({
   )
 }
 export function WMultiSelect({ options, values, placeholder, onChange }: WMultiSelectProps) {
-  const anchor = useRef<HTMLButtonElement>(null)
-  const [open, show] = useState(false),
-    [text, search] = useState('')
+  const [text, search] = useState('')
   const filtered = options.filter((o) => o.name.toLowerCase().includes(text.toLowerCase()))
   const selected = options.filter((o) => values.includes(o.id))
   const n = filtered.filter((o) => values.includes(o.id)).length
   function toggle(ids: string[], add: boolean) {
     onChange(add ? [...new Set([...values, ...ids])] : values.filter((id) => !ids.includes(id)))
   }
-  function change(value: boolean) {
-    show(value)
-    search('')
-  }
   return (
-    <>
-      <WButton
-        ref={anchor}
-        className={selectTriggerClass + ' w-full'}
-        onClick={() => change(!open)}
-        data-expanded={open}
-      >
+    <WPopover
+      trigger="click"
+      onOpenChange={() => search('')}
+      matchTriggerWidth
+      className="flex max-h-(--w-popover-height) flex-col [--popover-padding:0.5rem]"
+      content={
+        <>
+          <WInput
+            autoFocus
+            className="w-full shrink-0"
+            placeholder={placeholder}
+            value={text}
+            onChange={(e) => search(e.target.value)}
+          />
+          <div className="flex items-center py-1">
+            <WCheckBox
+              className="shrink-0"
+              ref={(el) => {
+                if (el) el.indeterminate = n > 0 && n < filtered.length
+              }}
+              checked={!!n && n === filtered.length}
+              disabled={!filtered.length}
+              onCheckedChange={(add) =>
+                toggle(
+                  filtered.map((o) => o.id),
+                  add,
+                )
+              }
+            />
+            <SelectedOptions options={selected} />
+          </div>
+          <WScrollArea className="min-h-0 max-h-[min(38dvh,320px)]">
+            {filtered.map((o) => (
+              <WCheckBox
+                className="flex! w-full"
+                key={o.id}
+                checked={values.includes(o.id)}
+                onCheckedChange={(v) => toggle([o.id], v)}
+              >
+                <span className="flex items-center gap-2">
+                  {o.iconUrl && <img src={o.iconUrl} className="size-7" />}
+                  {o.name}
+                </span>
+              </WCheckBox>
+            ))}
+          </WScrollArea>
+        </>
+      }
+    >
+      <WButton className={selectTriggerClass + ' w-full'}>
         <SelectedOptions options={selected} label={selected[0]?.name ?? placeholder} />
         <WSvg name="chevron-down" size={16} />
       </WButton>
-      <WPopover
-        open={open}
-        onOpenChange={change}
-        matchTriggerWidth
-        anchorRef={anchor}
-        className="[--popover-padding:0.5rem]"
-      >
-        <WInput
-          autoFocus
-          className="w-full"
-          placeholder={placeholder}
-          value={text}
-          onChange={(e) => search(e.target.value)}
-        />
-        <div className="flex items-center py-1">
-          <WCheckBox
-            className="shrink-0"
-            ref={(el) => {
-              if (el) el.indeterminate = n > 0 && n < filtered.length
-            }}
-            checked={!!n && n === filtered.length}
-            disabled={!filtered.length}
-            onCheckedChange={(add) =>
-              toggle(
-                filtered.map((o) => o.id),
-                add,
-              )
-            }
-          />
-          <SelectedOptions options={selected} />
-        </div>
-        <WScrollArea className="max-h-[min(38dvh,320px)]">
-          {filtered.map((o) => (
-            <WCheckBox
-              className="flex! w-full"
-              key={o.id}
-              checked={values.includes(o.id)}
-              onCheckedChange={(v) => toggle([o.id], v)}
-            >
-              <span className="flex items-center gap-2">
-                {o.iconUrl && <img src={o.iconUrl} className="size-7" />}
-                {o.name}
-              </span>
-            </WCheckBox>
-          ))}
-        </WScrollArea>
-      </WPopover>
-    </>
+    </WPopover>
   )
 }

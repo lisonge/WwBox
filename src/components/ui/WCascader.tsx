@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { WButton } from './WButton.tsx'
 import { WPopover } from './WPopover.tsx'
 import { WScrollArea } from './WScrollArea.tsx'
@@ -24,8 +24,6 @@ export function WCascader({
   onSelect,
   className,
 }: WCascaderProps) {
-  const ref = useRef<HTMLButtonElement>(null)
-  const [open, show] = useState(false)
   const [path, setPath] = useState<string[]>([])
   const columns = [options]
   const parents: CascaderItem[] = []
@@ -36,29 +34,16 @@ export function WCascader({
     columns.push(item.children)
   }
   return (
-    <>
-      <WButton
-        ref={ref}
-        data-testid="cascader-trigger"
-        data-expanded={open}
-        className={selectTriggerClass + ' ' + className}
-        onClick={() => {
-          setPath(initialPath)
-          show(!open)
-        }}
-      >
-        <span className="truncate">{label}</span>
-        <WSvg name="chevron-down" size={16} />
-      </WButton>
-      <WPopover
-        open={open}
-        onOpenChange={show}
-        anchorRef={ref}
-        offset={4}
-        className="flex divide-x divide-(--color-border) text-sm"
-        data-testid="cascader"
-      >
-        {columns.map((options, i) => (
+    <WPopover
+      trigger="click"
+      onOpenChange={(open) => {
+        if (open) setPath(initialPath)
+      }}
+      offset={4}
+      className="flex divide-x divide-(--color-border) text-sm"
+      data-testid="cascader"
+      content={({ close }) =>
+        columns.map((options, i) => (
           <div
             key={parents[i - 1]?.value ?? 'root'}
             data-cascader-column={i}
@@ -83,7 +68,7 @@ export function WCascader({
                   onClick={() => {
                     if (o.children?.length) setPath([...path.slice(0, i), o.value])
                     else {
-                      show(false)
+                      close()
                       onSelect(o.value)
                     }
                   }}
@@ -94,8 +79,13 @@ export function WCascader({
               ))}
             </WScrollArea>
           </div>
-        ))}
-      </WPopover>
-    </>
+        ))
+      }
+    >
+      <WButton data-testid="cascader-trigger" className={selectTriggerClass + ' ' + className}>
+        <span className="truncate">{label}</span>
+        <WSvg name="chevron-down" size={16} />
+      </WButton>
+    </WPopover>
   )
 }

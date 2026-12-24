@@ -1,11 +1,9 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { achievementVersions } from '#src/features/achievements/lib/achievement-versions.ts'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import { WCheckBox } from '#src/components/ui/WCheckBox.tsx'
 import { WEllipsis } from '#src/components/ui/WEllipsis.tsx'
 import { WPopover } from '#src/components/ui/WPopover.tsx'
-import { usePopoverTrigger } from '#src/components/ui/usePopoverTrigger.ts'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 import { selectTriggerClass } from '#src/components/ui/WSelect.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
@@ -20,8 +18,6 @@ export function AchievementVersionFilter({
   onVersionsChange: (versions: string[]) => void
 }) {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
-  const { triggerProps, popoverProps } = usePopoverTrigger(open, setOpen)
   const selected = new Set(versions)
   const allVersions = t('ui.allVersions')
 
@@ -32,27 +28,12 @@ export function AchievementVersionFilter({
   }
 
   return (
-    <>
-      <WButton
-        {...triggerProps}
-        className={`group w-[clamp(100px,29vw,138px)] flex-none ${selectTriggerClass}`}
-        data-testid="版本筛选"
-      >
-        <WEllipsis className="group-data-[expanded=true]:pointer-events-none">
-          {versions.join(', ') || allVersions}
-        </WEllipsis>
-        <WSvg
-          name="chevron-down"
-          className="shrink-0 group-data-[expanded=true]:rotate-180 transition-transform"
-          size={14}
-        />
-      </WButton>
-      <WPopover
-        {...popoverProps}
-        placement="bottom-end"
-        matchTriggerWidth
-        data-testid="版本筛选弹层"
-      >
+    <WPopover
+      trigger="click"
+      placement="bottom-end"
+      matchTriggerWidth
+      data-testid="版本筛选弹层"
+      content={
         <div className="flex max-h-[min(280px,calc(var(--w-popover-height,280px)-2px))] flex-col p-1">
           <WButton
             className="shrink-0 rounded-sm px-3 py-1.5 text-start text-[14px] leading-5 wrap-anywhere hover:bg-(--color-surface-hover) data-[selected=true]:bg-(--color-selection)"
@@ -81,7 +62,21 @@ export function AchievementVersionFilter({
             ))}
           </WScrollArea>
         </div>
-      </WPopover>
-    </>
+      }
+    >
+      <WButton
+        className={`group w-[clamp(100px,29vw,138px)] flex-none ${selectTriggerClass}`}
+        data-testid="版本筛选"
+      >
+        <WEllipsis className="group-data-[expanded=true]:pointer-events-none">
+          {versions.join(', ') || allVersions}
+        </WEllipsis>
+        <WSvg
+          name="chevron-down"
+          className="shrink-0 group-data-[expanded=true]:rotate-180 transition-transform"
+          size={14}
+        />
+      </WButton>
+    </WPopover>
   )
 }

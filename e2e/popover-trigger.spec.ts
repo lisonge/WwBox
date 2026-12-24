@@ -71,6 +71,27 @@ test('settings select closes independently and navigation unmounts the popup', a
   await expect(page.locator('.w-select-popover')).toHaveCount(0)
 })
 
+test('archive actions stay open while hovering the menu and its tooltips', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Hover requires a mouse')
+  await page.goto('/achievements')
+  const trigger = page.getByTestId('档案更多操作')
+  const menu = page.locator('.archive-actions-menu')
+  await trigger.hover()
+  await expect(menu).toBeVisible()
+  await menu.getByTestId('删除档案').hover()
+  await expect(menu.locator('.w-tooltip:popover-open')).toBeVisible()
+  await expect(trigger).toHaveAttribute('data-expanded', 'true')
+  await page.getByTestId('搜索成就').hover()
+  await expect(menu).toHaveCount(0)
+  await trigger.hover()
+  await expect(menu).toBeVisible()
+  await trigger.click()
+  await expect(menu).toHaveCount(0)
+})
+
 test('account actions open from their menu and deletion can be cancelled', async ({ page }) => {
   await page.goto('/achievements')
   const actions = page.locator('.topbar-records')
@@ -78,6 +99,7 @@ test('account actions open from their menu and deletion can be cancelled', async
   await expect(page.getByTestId('export-achievement-file')).toBeVisible()
   await page.getByTestId('删除档案').click()
   await expect(page.locator('dialog[open]')).toBeVisible()
+  await expect(page.locator('.archive-actions-menu')).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(page.locator('dialog[open]')).toHaveCount(0)
   await expect(actions.getByTestId('档案更多操作')).toBeEnabled()

@@ -1,13 +1,20 @@
 import { WPopover } from '#src/components/ui/WPopover.tsx'
-import { usePopoverTrigger } from '#src/components/ui/usePopoverTrigger.ts'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useViewerStore } from '#src/stores/achievements/viewer.ts'
-import { WIconButton } from '#src/components/ui/WIconButton.tsx'
+import { WIconButton, type WIconButtonProps } from '#src/components/ui/WIconButton.tsx'
 import { ArchiveDeleteDialog } from './ArchiveDeleteDialog.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
 import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { useCaptureStore } from '#src/stores/achievements/capture.ts'
+
+function ActionButton({ text, ...props }: WIconButtonProps & { text: string }) {
+  return (
+    <WTooltip text={text}>
+      <WIconButton {...props} />
+    </WTooltip>
+  )
+}
 
 export function ArchiveActions() {
   const { t } = useTranslation()
@@ -16,30 +23,19 @@ export function ArchiveActions() {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const running = useCaptureStore((state) => state.running)
   const disabled = busy || receiving || running
-  const [expanded, setExpanded] = useState(false)
-  const { triggerProps, popoverProps, close } = usePopoverTrigger(expanded, setExpanded, {
-    hover: true,
-    disabled,
-  })
 
   return (
     <>
       {data && (
         <div className="archive-actions shrink-0">
-          <WTooltip text={t('common.archiveActions')}>
-            <WIconButton
-              {...triggerProps}
-              className="text-(--color-accent) narrow:size-8"
-              data-testid="档案更多操作"
-              disabled={disabled}
-            >
-              <WSvg name="ellipsis" size={20} />
-            </WIconButton>
-          </WTooltip>
-          <WPopover {...popoverProps} className="archive-actions-menu" offset={4}>
-            <div className="flex gap-1 p-1">
-              <WTooltip text={t('common.exportAchievementFile')}>
-                <WIconButton
+          <WPopover
+            trigger={['click', 'hover']}
+            className="archive-actions-menu"
+            offset={4}
+            content={({ close }) => (
+              <div className="flex gap-1 p-1">
+                <ActionButton
+                  text={t('common.exportAchievementFile')}
                   variant="ghost"
                   className="text-(--color-muted) max-md:size-11"
                   data-testid="export-achievement-file"
@@ -50,10 +46,9 @@ export function ArchiveActions() {
                   }}
                 >
                   <WSvg name="arrow-down-to-line" size={20} />
-                </WIconButton>
-              </WTooltip>
-              <WTooltip text={t('common.deleteArchive')}>
-                <WIconButton
+                </ActionButton>
+                <ActionButton
+                  text={t('common.deleteArchive')}
                   variant="ghost"
                   className="text-(--color-muted) enabled:hover:text-(--color-danger) max-md:size-11"
                   data-testid="删除档案"
@@ -65,9 +60,18 @@ export function ArchiveActions() {
                   }}
                 >
                   <WSvg name="trash-2" size={20} />
-                </WIconButton>
-              </WTooltip>
-            </div>
+                </ActionButton>
+              </div>
+            )}
+          >
+            <ActionButton
+              text={t('common.archiveActions')}
+              className="text-(--color-accent) narrow:size-8"
+              data-testid="档案更多操作"
+              disabled={disabled}
+            >
+              <WSvg name="ellipsis" size={20} />
+            </ActionButton>
           </WPopover>
         </div>
       )}
