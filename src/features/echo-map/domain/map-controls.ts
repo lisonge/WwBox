@@ -42,7 +42,11 @@ export function navigationOptions(d: MapDataset): (Entry & { children: Group[] }
       const label = labels.get(id)
       return label ? [{ value: '@' + id, label: label.name }] : []
     })
-  return d.mapNavigation.map((country) => ({
+  const newFederationId = 5
+  const countries = d.mapNavigation.toSorted(
+    (a, b) => Number(b.id === newFederationId) - Number(a.id === newFederationId),
+  )
+  return countries.map((country) => ({
     value: 'country-' + country.id,
     label: country.name,
     children: country.groups.length

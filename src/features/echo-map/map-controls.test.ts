@@ -252,9 +252,10 @@ test('each leaf navigates to its real map with the destination label visible', (
   const regions = d.regionLabels.filter((r) => r.level === 2)
   assert.equal(leaves.length, 59)
   assert.equal(leaves.length, regions.length)
+  assert.equal(menu[0].label, '新联邦')
   assert.deepEqual(
     menu.map((c) => c.children.map((g) => g.children?.length ?? 1).reduce((a, b) => a + b, 0)),
-    [16, 3, 15, 18, 7],
+    [7, 16, 3, 15, 18],
   )
   const mengzhou = menu
     .find((c) => c.value === 'country-1')!
