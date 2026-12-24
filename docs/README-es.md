@@ -15,6 +15,7 @@ Descargar: [GitHub Release](https://github.com/lisonge/WwBox/releases/latest)
 
 - Compatible con temas claro y oscuro y 10 idiomas
 - Lee la memoria del proceso del juego para recopilar el progreso de los logros y permite buscarlos, filtrarlos y consultar estadísticas de progreso y recompensas de astrita.
+- En el [Mapa de Ecos](https://ww.songe.li/echo-map), filtra los Ecos por efecto Sonata y COST. Selecciona tus objetivos para generar una ruta, verla por plantas y guardarla como imagen.
 - Más funciones están en desarrollo
 
 ## Capturas de pantalla

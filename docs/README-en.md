@@ -15,6 +15,7 @@ Download: [GitHub Release](https://github.com/lisonge/WwBox/releases/latest)
 
 - Supports light and dark themes and 10 languages
 - Read game process memory to collect achievement progress, search and filter achievements, and view completion and Astrite reward statistics.
+- Use the [Echo Map](https://ww.songe.li/echo-map) to filter Echoes by Sonata Effect and COST. Select your targets to generate a farming route, view it by floor, and export it as an image.
 - More features are in development
 
 ## Screenshots

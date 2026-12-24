@@ -15,6 +15,7 @@ Download: [GitHub Release](https://github.com/lisonge/WwBox/releases/latest)
 
 - Suporta temas claro e escuro e 10 idiomas
 - Lê a memória do processo do jogo para coletar o progresso das conquistas e permite pesquisar, filtrar e consultar estatísticas de conclusão e recompensas de Astrite.
+- No [Mapa de Ecos](https://ww.songe.li/echo-map), filtre os Ecos por efeito Sonata e COST. Selecione os alvos para gerar uma rota, visualizá-la por andar e salvá-la como imagem.
 - Mais funcionalidades estão em desenvolvimento
 
 ## Capturas de tela
