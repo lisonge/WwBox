@@ -203,7 +203,7 @@ test('only daily C1/C3 spawns and permanent navigation remain after world comple
   const entities = source.echoLocations.flatMap((p) =>
     p.entityIds.map((id) => p.stateId + '/' + id),
   )
-  assert.equal(entities.length, 10799)
+  assert.equal(entities.length, 10838)
   assert.equal(new Set(entities).size, entities.length)
   for (const id of [151903426, 151903598, 151903605, 151903696, 151903707, 151903720])
     assert.ok(!entities.includes('8/' + id))
@@ -213,6 +213,12 @@ test('only daily C1/C3 spawns and permanent navigation remain after world comple
   // A disabled personal schedule can be supplied by a daily trigger, group or play.
   for (const id of [111000234, 123800011, 106800042, 135900922, 147900709])
     assert.ok(entities.includes('8/' + id))
+  // This treasure encounter gained a daily schedule in 4.0.10.
+  const guards = source.echoLocations.find((p) => p.id === 'spawn-8-273750781')
+  assert.deepEqual(guards?.members, [
+    { echoId: '6000234', count: 1 },
+    { echoId: '6000226', count: 2 },
+  ])
   // Unowned disabled spawns, pre-quest groups and non-refreshing plays are excluded.
   for (const id of [
     102001895, 111900424, 147901213, 147000046, 147902330, 135002189, 151901909, 136900161,
