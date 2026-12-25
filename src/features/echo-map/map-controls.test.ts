@@ -49,7 +49,7 @@ test('daily rosters produce a single route stop for each settlement, linked to i
     'mark-7015': 48,
   })
   assert.equal(new Set(settlements.map((p) => p.markId)).size, 11)
-  assert.equal(data.echoLocations.length, 4355)
+  assert.equal(data.echoLocations.length, 4224)
   for (const p of settlements) {
     const mark = data.navigationPoints.find((m) => m.id === p.markId)!
     const ids = new Set(p.members.slice(0, 2).map((m) => m.echoId))

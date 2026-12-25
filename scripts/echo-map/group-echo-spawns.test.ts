@@ -74,18 +74,18 @@ test('spatial merging respects map, floor, gravity, horizontal distance and heig
     { ...second, stateId: 9 },
     { ...second, levelId: '-1/10' },
     { ...second, inverted: true },
-    { ...second, x: 9, y: 9 },
-    { ...second, x: 12.001 },
+    { ...second, x: 15, y: 15 },
+    { ...second, x: 20.001 },
     { ...second, z: -3.001 },
   ]) {
     assert.equal(groupEchoSpawns([first, other]).groups.length, 2)
   }
-  assert.equal(groupEchoSpawns([first, spawn(2, 12, 0, 3)]).groups.length, 1)
-  assert.equal(groupEchoSpawns([first, spawn(2, 8, 8)]).groups.length, 1)
+  assert.equal(groupEchoSpawns([first, spawn(2, 20, 0, 3)]).groups.length, 1)
+  assert.equal(groupEchoSpawns([first, spawn(2, 12, 16)]).groups.length, 1)
 })
 
 test('nearby anchors cannot form a chain across a distant pair', () => {
-  const result = groupEchoSpawns([spawn(3, 14), spawn(2, 7), spawn(1, 0)])
+  const result = groupEchoSpawns([spawn(3, 22), spawn(2, 11), spawn(1, 0)])
   assert.equal(result.groups.length, 2)
   assert.deepEqual(result.groups.flatMap((g) => g.rows.map((r) => r.entityId)).sort(), [1, 2, 3])
 })
@@ -101,12 +101,12 @@ test('the spatial pass keeps existing game groups intact after the 25 m split', 
 })
 
 test('a new anchor stays within reach of both original anchors even for spread-out groups', () => {
-  const rows = [-1, 0, 13, 11, 12, 36, 36].map((x, i) => ({
+  const rows = [-1, 0, 21, 19, 20, 44, 44].map((x, i) => ({
     ...spawn(i, x),
     group: i < 3 ? 'first' : 'second',
   }))
   const result = groupEchoSpawns(rows)
   assert.equal(result.beforeMerge, 2)
   assert.equal(result.groups.length, 1)
-  assert.equal(result.groups[0].anchor.x, 12)
+  assert.equal(result.groups[0].anchor.x, 20)
 })

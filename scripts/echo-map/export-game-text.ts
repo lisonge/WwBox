@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { appLanguages, contentLanguageCodes } from '#src/i18n/resources.ts'
 import bindings from '#root/data/echo-map/generated/map-text-ids.json' with { type: 'json' }
 import gameCatalog from '#root/data/echo-map/generated/catalog-data.json' with { type: 'json' }
-import type { MapPointLocations } from '#src/features/echo-map/domain/types.ts'
+import type { MapPointSource } from './build-points.ts'
 import { gameRevision } from './lib/game-source.ts'
 import { readJson, writeJson } from './lib/files.ts'
 import { readGameTable, recordInput } from './lib/local-resources.ts'
@@ -15,7 +15,7 @@ const databases = sqliteOnly ? input : process.env.WUWA_MAP_TEXT_DB
 const texts: Record<string, string[]> = {}
 for (const row of [...gameCatalog.echoes, ...gameCatalog.sonatas]) texts[row.textId] = []
 for (const id of Object.values(bindings.index)) texts[id] = []
-const points = await readJson<MapPointLocations>('public/echo-map/game-points.json')
+const points = await readJson<MapPointSource>('data/echo-map/generated/map-points.json')
 for (const row of [
   ...points.navigationPoints,
   ...points.regionLabels,

@@ -16,7 +16,9 @@ mise exec -- pnpm dev
 
 打开 `/map`，按合鸣套装和 COST 筛选候选声骸，勾选目标后生成路线或导出路线图。网页和桌面都通过 Web Worker 调用 Rust WASM。点位和多语言文本随界面发布。游戏图标及修正瓦片从库街区 CDN 加载，其他底图瓦片来自库街区官方地图。首次显示和导出图片需要联网。
 
-运行 `mise exec -- pnpm map:points` 从本机游戏 Client 目录的关卡资源和固定版本的游戏配置生成点位、图标及十种语言的文本。安装位置可通过 `WUWA_CLIENT` 指定，生成图标需要 ffmpeg。`mise exec -- pnpm map:sync` 会同时更新声骸目录和库街区底图配置。普通构建直接读取生成结果，无需安装游戏。 已有明文资源可通过 `mise exec -- pnpm map:local` 离线重新生成，覆盖范围和剩余缺口见[本地资源核验](echo-map-local-resources.md)。运行 `mise exec -- pnpm map:validate` 校验地图源数据，运行 `mise exec -- pnpm test:map` 检验计算核心及实际路线。
+Git 中的 `data/echo-map/generated/echo-spawns.json` 保存筛选后、合并前的野外实体，`map-points.json` 保存聚落、导航点、楼层连接和地区信息。`dev`、`build:ui` 和 `map:build` 会自动生成 `public/echo-map/game-points.json`，无需安装游戏。只调整合并算法时，可运行 `mise exec -- pnpm map:build:points` 单独生成点位。输入数据和生成代码的 SHA-256 缓存键保存在 `artifacts/echo-map/points-cache.json`，键匹配且产物存在时跳过生成。
+
+运行 `mise exec -- pnpm map:points` 从本机游戏 Client 目录的关卡资源和固定版本的游戏配置更新点位源数据、图标及十种语言的文本。安装位置可通过 `WUWA_CLIENT` 指定，生成图标需要 ffmpeg。`mise exec -- pnpm map:sync` 会同时更新声骸目录和库街区底图配置。已有明文资源可通过 `mise exec -- pnpm map:local` 离线重新生成，覆盖范围和剩余缺口见[本地资源核验](echo-map-local-resources.md)。运行 `mise exec -- pnpm map:validate` 校验地图数据，运行 `mise exec -- pnpm test:map` 检验计算核心及实际路线。
 
 ## 数据与功能
 

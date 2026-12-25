@@ -3,16 +3,14 @@ import { gameClient as client } from './lib/game/client.ts'
 import { join } from 'node:path'
 import { extractMapMarks, table } from './lib/game/extract-map-marks.ts'
 import { extractSpawns } from './lib/game/extract-echo-spawns.ts'
-import { groupEchoSpawns } from './lib/game/group-echo-spawns.ts'
+import type { EchoSpawnSource, MapPointSource } from './build-points.ts'
+import { pointContext } from './lib/game/point-base.ts'
 import { floorRules, navigationPointType } from './lib/game/map-mark-rules.ts'
 import { projectPath, readJson, writeJson } from './lib/files.ts'
 import { gameRevision } from './lib/game-source.ts'
 import { exportMarkerIcons } from './lib/map/marker-icons.ts'
-import { officialToMapCoordinate } from '#src/features/echo-map/domain/projection.ts'
 import type {
   MapStateDefinition,
-  GameCoordinate,
-  GravityType,
   RouteConnector,
   EchoMapLocation,
   NavigationPoint,
@@ -25,10 +23,7 @@ const { states } = await readJson<{ states: MapStateDefinition[] }>(
   projectPath('public', 'data', 'map-data.json'),
 )
 const mapIds = new Set(states.map((s) => s.id))
-const gravityMaps = new Set(states.filter((s) => s.gravityTiles.length).map((s) => s.id))
-const tiles = new Set(
-  states.flatMap((s) => s.layeredMaps.flatMap((l) => l.floors.map((f) => s.id + '/' + f.id))),
-)
+const { base, tiles } = pointContext(states)
 const marks = await extractMapMarks(client, states)
 const spawns = extractSpawns(client, mapIds, gameCatalog.echoes, marks.preview)
 const { areas, names, floors, preview } = marks
@@ -38,24 +33,6 @@ const text = (id: string) => {
   const value = names.get(id)
   if (!value) throw Error('Missing map text: ' + id)
   return value
-}
-const coordinate = (p: GameCoordinate) => officialToMapCoordinate(p.x * 100, p.y * 100)
-function base(
-  stateId: number,
-  areaId: number,
-  levelId: string | null,
-  reversed: boolean,
-  p: GameCoordinate,
-) {
-  const gravityType: GravityType | null = gravityMaps.has(stateId) ? (reversed ? 2 : 1) : null
-  return {
-    stateId,
-    countryId: areaById.get(areaId)?.CountryId ?? null,
-    levelId: levelId && tiles.has(stateId + '/' + levelId) ? levelId : null,
-    gravityType,
-    coordinate: coordinate(p),
-    gameCoordinate: { x: p.x, y: p.y, z: p.z },
-  }
 }
 
 // Match official tile groups to game labels once during generation.
@@ -111,26 +88,24 @@ for (const s of states) {
 
 const { regionLabels, mapNavigation } = buildMapRegions(marks)
 
-const { beforeMerge, groups } = groupEchoSpawns(
-  spawns.wild.map((row) => ({
-    ...row,
-    levelId: floorFor(row.stateId, 0, row.areaId, []).levelId,
-    inverted: gravityMaps.has(row.stateId) && row.inverted,
+const spawnSource: EchoSpawnSource = {
+  gameRevision,
+  countriesByArea: Object.fromEntries(
+    spawns.wild.map(({ areaId }) => [areaId, areaById.get(areaId)?.CountryId ?? null]),
+  ),
+  spawns: spawns.wild.map(({ stateId, areaId, inverted, group, entityId, echoId, x, y, z }) => ({
+    stateId,
+    areaId,
+    levelId: floorFor(stateId, 0, areaId, []).levelId,
+    inverted,
+    group,
+    entityId,
+    echoId,
+    x,
+    y,
+    z,
   })),
-)
-const echoLocations: EchoMapLocation[] = groups.map(({ anchor, rows }) => {
-  const members = new Map<string, number>()
-  for (const r of rows) members.set(r.echoId, (members.get(r.echoId) ?? 0) + 1)
-  const { stateId, areaId, levelId, entityId } = anchor
-  return {
-    ...base(stateId, areaId, levelId, anchor.inverted, anchor),
-    id: 'spawn-' + stateId + '-' + entityId,
-    entityIds: rows.map((r) => r.entityId),
-    members: [...members].map(([echoId, count]) => ({ echoId, count })),
-    typeName: '',
-    iconUrl: '',
-  }
-})
+}
 const icons = await exportMarkerIcons(preview)
 const connectors: RouteConnector[] = []
 const navigationPoints = preview.map((r): NavigationPoint => {
@@ -143,7 +118,7 @@ const navigationPoints = preview.map((r): NavigationPoint => {
   const pointType = navigationPointType(r)
   const entry = base(
     r.stateId,
-    r.areaId,
+    areaById.get(r.areaId)?.CountryId ?? null,
     r.levelId,
     r.gravity === 2 || (!r.gravity && r.inverted),
     r.coordinate,
@@ -184,6 +159,7 @@ const navigationPoints = preview.map((r): NavigationPoint => {
 })
 // Settlements have an independent daily roster. Use one destination at the
 // corresponding permanent marker, even if several selected species occur there.
+const settlements: EchoMapLocation[] = []
 for (const { markId: gameId, kind, limit, members } of spawns.settlements) {
   const markId = 'mark-' + gameId
   const {
@@ -196,7 +172,7 @@ for (const { markId: gameId, kind, limit, members } of spawns.settlements) {
     typeName,
     iconUrl,
   } = navigationPoints.find((m) => m.id === markId)!
-  echoLocations.push({
+  settlements.push({
     stateId,
     countryId,
     levelId,
@@ -213,9 +189,9 @@ for (const { markId: gameId, kind, limit, members } of spawns.settlements) {
   })
 }
 // Boss detection and reward previews describe navigation, not daily C1/C3 spawns.
-const data = {
+const data: MapPointSource = {
   gameRevision,
-  echoLocations,
+  settlements,
   navigationPoints,
   connectors,
   regionLabels,
@@ -228,7 +204,10 @@ function counts(values: (string | undefined)[]) {
 }
 const summary = {
   gameRevision,
-  covered: new Set(echoLocations.flatMap((p) => p.members.map((m) => m.echoId))).size,
+  covered: new Set([
+    ...spawns.wild.map((e) => e.echoId),
+    ...settlements.flatMap((p) => p.members.map((m) => m.echoId)),
+  ]).size,
   weekly: preview.filter((m) => m.weekly).length,
   missingIcons: navigationPoints.filter((p) => !p.iconUrl).length,
   packages: marks.packages,
@@ -237,8 +216,6 @@ const summary = {
   entities: spawns.wild.length,
   settlements: spawns.settlements.length,
   echoes: new Set(spawns.wild.map((e) => e.echoId)).size,
-  groupsBeforeSpatialMerge: beforeMerge,
-  groups: groups.length,
   dailySources: counts(spawns.wild.map((r) => r.daily)),
   landmarks: navigationPoints.length,
   teleports: navigationPoints.filter((p) => p.teleportCoordinate).length,
@@ -264,5 +241,8 @@ await writeJson(
   { index, order },
   { compact: true },
 )
-await writeJson(projectPath('public', 'data', 'game-points.json'), data, { compact: true })
+await writeJson(projectPath('data', 'generated', 'echo-spawns.json'), spawnSource, {
+  compact: true,
+})
+await writeJson(projectPath('data', 'generated', 'map-points.json'), data, { compact: true })
 console.log(summary)

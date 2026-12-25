@@ -11,4 +11,5 @@ node_modules/
 *.log
 
 /public/achievement-catalog.json
+/public/echo-map/game-points.json
 /crates/route-planner/target/

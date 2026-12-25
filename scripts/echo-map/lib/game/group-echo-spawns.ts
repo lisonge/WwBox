@@ -1,6 +1,6 @@
 import type { GameCoordinate } from '#src/features/echo-map/domain/types.ts'
 
-type Spawn = GameCoordinate & {
+export type Spawn = GameCoordinate & {
   stateId: number
   levelId: string | null
   inverted: boolean
@@ -11,7 +11,7 @@ type Spawn = GameCoordinate & {
 }
 
 type SpawnGroup = { anchor: Spawn; rows: Spawn[] }
-const horizontalLimit = 12
+const horizontalLimit = 20
 const heightLimit = 3
 const distance = (a: GameCoordinate, b: GameCoordinate) =>
   Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)

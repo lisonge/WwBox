@@ -1,11 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
+import { readGamePoints } from '../scripts/echo-map/build-points.ts'
 import type { MapPointLocations } from '../src/features/echo-map/domain/types.ts'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
-const points: MapPointLocations = JSON.parse(
-  readFileSync('public/echo-map/game-points.json', 'utf8'),
-)
+const points = await readGamePoints()
 const tile = PNG.sync.write(new PNG({ width: 1024, height: 1024, fill: true }))
 const tilePattern = 'https://prod-alicdn-community.kurobbs.com/forum/*.webp'
 const wolfTotal = String(
