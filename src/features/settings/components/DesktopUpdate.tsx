@@ -50,6 +50,7 @@ export function DesktopUpdateDialog() {
   const { offer, open, status, received, total, hide, dismiss, download, restart } =
     useDesktopUpdateStore()
   const busy = useDesktopStore(({ state, pending }) => state.busy || pending)
+  const latest = offer?.release
   const progress =
     total !== null && total > 0 ? Math.min(100, Math.floor((received / total) * 100)) : 0
   const ready = status === 'ready' || status === 'restarting'
@@ -67,11 +68,22 @@ export function DesktopUpdateDialog() {
       closeTestId="desktop-update-close"
     >
       <div className="shrink-0 px-5 pt-4 text-sm text-(--color-muted)">
-        {window.__WUWA_HOST__?.nativeVersion ?? release.nativeVersion} → {offer?.release.version}
+        {window.__WUWA_HOST__?.nativeVersion ?? release.nativeVersion} → {latest?.version}
       </div>
       <div className="shrink-0 px-5 pt-4 text-sm font-medium">{t('desktop.update.notes')}</div>
       <WScrollArea className="mx-5 mt-2 min-h-0 max-h-[min(36dvh,280px)] text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap">
-        {updateNotesForLanguage(offer?.release.notes, i18n.language)}
+        {latest?.history?.length ? (
+          <div className="space-y-4 pr-3">
+            {[latest, ...latest.history].map(({ version, notes }) => (
+              <div key={version} data-testid="desktop-update-entry">
+                <div className="mb-1 font-medium">v{version}</div>
+                <div>{updateNotesForLanguage(notes, i18n.language)}</div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          updateNotesForLanguage(latest?.notes, i18n.language)
+        )}
       </WScrollArea>
       <div className="shrink-0 space-y-4 p-5 text-sm">
         <div className="flex h-12 flex-col justify-center text-xs text-(--color-muted)">

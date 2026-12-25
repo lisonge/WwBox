@@ -195,9 +195,16 @@ pub enum UpdateNotes {
     Localized(BTreeMap<String, String>),
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
+pub struct UpdateHistoryEntry {
+    pub version: String,
+    pub notes: UpdateNotes,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
 pub struct UpdateOffer {
     pub version: String,
     pub notes: UpdateNotes,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub history: Vec<UpdateHistoryEntry>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 #[serde(tag = "status", rename_all = "camelCase")]

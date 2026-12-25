@@ -267,9 +267,9 @@ export type ThemeRequest_Serialize = {
 
 export type UpdateCheck = UpdateCheck_Serialize | UpdateCheck_Deserialize;
 
-export type UpdateCheck_Deserialize = { status: "checked"; release?: UpdateOffer | null } | { status: "manifestMissing" } | { status: "networkError" } | { status: "checkTimeout" } | { status: "invalidManifest" } | { status: "updateNotConfigured" } | { status: "httpError"; httpStatus: number };
+export type UpdateCheck_Deserialize = { status: "checked"; release?: UpdateOffer_Deserialize | null } | { status: "manifestMissing" } | { status: "networkError" } | { status: "checkTimeout" } | { status: "invalidManifest" } | { status: "updateNotConfigured" } | { status: "httpError"; httpStatus: number };
 
-export type UpdateCheck_Serialize = { status: "checked"; release: UpdateOffer | null } | { status: "manifestMissing" } | { status: "networkError" } | { status: "checkTimeout" } | { status: "invalidManifest" } | { status: "updateNotConfigured" } | { status: "httpError"; httpStatus: number };
+export type UpdateCheck_Serialize = { status: "checked"; release: UpdateOffer_Serialize | null } | { status: "manifestMissing" } | { status: "networkError" } | { status: "checkTimeout" } | { status: "invalidManifest" } | { status: "updateNotConfigured" } | { status: "httpError"; httpStatus: number };
 
 export type UpdateDownload = UpdateDownload_Serialize | UpdateDownload_Deserialize;
 
@@ -288,11 +288,25 @@ export type UpdateDownload_Deserialize = { status: "downloading"; attemptId: str
 
 export type UpdateDownload_Serialize = { status: "downloading"; attemptId: string; received: number | null; total?: number | null } | { status: "ready"; attemptId: string; received: number | null } | { status: "cancelled"; attemptId: string; received: number | null } | { status: "failed"; attemptId: string; received: number | null; failure: DownloadFailure };
 
-export type UpdateNotes = string | { [key in string]: string };
-
-export type UpdateOffer = {
+export type UpdateHistoryEntry = {
 	version: string,
 	notes: UpdateNotes,
+};
+
+export type UpdateNotes = string | { [key in string]: string };
+
+export type UpdateOffer = UpdateOffer_Serialize | UpdateOffer_Deserialize;
+
+export type UpdateOffer_Deserialize = {
+	version: string,
+	notes: UpdateNotes,
+	history?: UpdateHistoryEntry[],
+};
+
+export type UpdateOffer_Serialize = {
+	version: string,
+	notes: UpdateNotes,
+	history?: UpdateHistoryEntry[],
 };
 
 export type VersionRequest = {

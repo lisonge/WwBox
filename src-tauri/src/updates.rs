@@ -1,6 +1,7 @@
 use crate::{net, storage};
 use anyhow::{Context, Result, bail, ensure};
 use base64::{Engine, engine::general_purpose::STANDARD};
+use semver::Version;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha512};
@@ -10,6 +11,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{Arc, Mutex, atomic::AtomicBool},
 };
+use wuwa_protocol::{UpdateHistoryEntry, UpdateNotes, UpdateOffer};
 
 pub const PROTOCOL: u32 = wuwa_protocol::PROTOCOL_MAJOR;
 pub const ENABLED: bool = !cfg!(debug_assertions);
@@ -34,8 +36,8 @@ pub fn capabilities() -> BTreeMap<String, u32> {
     .map(|key| (key.to_owned(), 1))
     .collect()
 }
-fn empty_notes() -> wuwa_protocol::UpdateNotes {
-    wuwa_protocol::UpdateNotes::Text(String::new())
+fn empty_notes() -> UpdateNotes {
+    UpdateNotes::Text(String::new())
 }
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -43,7 +45,9 @@ pub struct Release {
     pub schema_version: u32,
     pub version: String,
     #[serde(default = "empty_notes")]
-    pub notes: wuwa_protocol::UpdateNotes,
+    pub notes: UpdateNotes,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub history: BTreeMap<Version, UpdateNotes>,
     #[serde(default)]
     pub installer: Option<String>,
     #[serde(default)]
@@ -52,6 +56,25 @@ pub struct Release {
     pub required_capabilities: BTreeMap<String, u32>,
 }
 impl Release {
+    pub fn update_offer(&self, current: &Version) -> Result<UpdateOffer> {
+        let target = Version::parse(&self.version)?;
+        let history = self
+            .history
+            .iter()
+            .rev()
+            .filter(|&(version, _)| current < version && version < &target)
+            .map(|(version, notes)| UpdateHistoryEntry {
+                version: version.to_string(),
+                notes: notes.clone(),
+            })
+            .collect();
+        Ok(UpdateOffer {
+            version: self.version.clone(),
+            notes: self.notes.clone(),
+            history,
+        })
+    }
+
     pub fn validate(&self) -> Result<Self> {
         let release = self;
         ensure!(release.schema_version == 2, "unsupported update manifest");
@@ -514,6 +537,44 @@ mod tests {
     }
 
     #[test]
+    fn native_update_history_only_includes_skipped_versions_in_descending_order() {
+        let mut release: Release = serde_json::from_value(json!({
+            "schemaVersion": 2, "version": "1.11.0", "notes": {"en": "Latest"},
+            "history": {
+                "1.1.0": "Older",
+                "1.2.0": "Installed",
+                "1.9.0": "First",
+                "1.10.0": {"en": "Second", "zh-CN": "第二版"},
+                "1.11.0": "Duplicate",
+                "1.12.0": "Future"
+            }
+        }))
+        .unwrap();
+        let offer = |release: &Release, current: &str| {
+            serde_json::to_value(
+                release
+                    .update_offer(&Version::parse(current).unwrap())
+                    .unwrap(),
+            )
+            .unwrap()
+        };
+        assert_eq!(
+            offer(&release, "1.2.0"),
+            json!({
+                "version": "1.11.0", "notes": {"en": "Latest"},
+                "history": [
+                    {"version": "1.10.0", "notes": {"en": "Second", "zh-CN": "第二版"}},
+                    {"version": "1.9.0", "notes": "First"}
+                ]
+            })
+        );
+        let single = json!({"version": "1.11.0", "notes": {"en": "Latest"}});
+        assert_eq!(offer(&release, "1.10.0"), single);
+        release.history.clear();
+        assert_eq!(offer(&release, "1.2.0"), single);
+    }
+
+    #[test]
     fn check_errors_distinguish_missing_feed_and_server_failure() {
         use std::io::{Read, Write};
         for status in [404, 503] {
@@ -595,6 +656,7 @@ mod lifecycle_tests {
             schema_version: 2,
             version: version.into(),
             notes: empty_notes(),
+            history: BTreeMap::new(),
             installer: None,
             protocol_major: PROTOCOL,
             required_capabilities: BTreeMap::new(),
@@ -611,6 +673,7 @@ mod lifecycle_tests {
         let release = Release {
             schema_version: 2,
             version: "1.10.0".into(),
+            history: BTreeMap::new(),
             notes: wuwa_protocol::UpdateNotes::Localized(BTreeMap::from([(
                 "en".into(),
                 "Release notes".into(),
@@ -688,6 +751,11 @@ mod lifecycle_tests {
             let destination = root.join(kind).join("extracted");
             extract_package(&path, &destination, &manifest, &AtomicBool::new(false)).unwrap();
             if kind == "native" {
+                let update = manifest
+                    .update_offer(&Version::parse("1.1.10").unwrap())
+                    .unwrap();
+                assert_eq!(update.history.len(), 1);
+                assert_eq!(update.history[0].version, "1.2.2");
                 assert_eq!(
                     fs::read(destination.join("setup.exe")).unwrap(),
                     b"Test installer"

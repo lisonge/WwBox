@@ -114,6 +114,9 @@ test('settings show the active frontend version and explain unavailable updates'
 })
 
 test('release notes follow language changes without losing download progress', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, '__WUWA_HOST__', { value: { nativeVersion: '0.3.1' } })
+  })
   await openDesktop(page)
   await expect.poll(async () => (await calls(page, 'check')).length).toBe(1)
   await emit(page, {
@@ -121,12 +124,20 @@ test('release notes follow language changes without losing download progress', a
     result: {
       ...available,
       release: {
-        ...available.release!,
+        version: '0.3.4',
         notes: { 'zh-CN': '中文更新说明', en: 'English release notes' },
+        history: [
+          { version: '0.3.3', notes: { 'zh-CN': '地图更新', en: 'Map update' } },
+          { version: '0.3.2', notes: { 'zh-CN': '路线优化', en: 'Route improvements' } },
+        ],
       },
     },
   })
-  await expect(dialog(page)).toContainText('中文更新说明')
+  const entries = dialog(page).getByTestId('desktop-update-entry')
+  const chinese = ['v0.3.4中文更新说明', 'v0.3.3地图更新', 'v0.3.2路线优化']
+  const english = ['v0.3.4English release notes', 'v0.3.3Map update', 'v0.3.2Route improvements']
+  await expect(dialog(page)).toContainText('0.3.1 → 0.3.4')
+  await expect(entries).toHaveText(chinese)
   await dialog(page).getByTestId('desktop-update-action').click()
   await expect.poll(async () => (await calls(page, 'download')).length).toBe(1)
   const attemptId = (await calls(page, 'download'))[0].params!.attemptId
@@ -140,9 +151,7 @@ test('release notes follow language changes without losing download progress', a
       const { usePreferencesStore } = await import(modulePath)
       await usePreferencesStore.getState().setLanguage(language)
     }, language)
-    await expect(dialog(page)).toContainText(
-      language === 'zh-CN' ? '中文更新说明' : 'English release notes',
-    )
+    await expect(entries).toHaveText(language === 'zh-CN' ? chinese : english)
     await expect(page.getByTestId('desktop-update-progress')).toContainText('50%')
   }
   expect(await calls(page, 'check')).toHaveLength(1)

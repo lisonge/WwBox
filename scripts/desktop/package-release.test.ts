@@ -24,7 +24,13 @@ test('real npm packages contain only dist payloads and matching readable metadat
   )
   await mkdir(join(root, 'release-notes'), { recursive: true })
   const notes = Object.fromEntries(appLanguages.map((language) => [language, `Notes ${language}`]))
+  const previous = Object.fromEntries(
+    appLanguages.map((language) => [language, `Earlier ${language}`]),
+  )
+  await writeFile(join(root, 'release-notes/v1.1.10.json'), JSON.stringify(previous))
+  await writeFile(join(root, 'release-notes/v1.2.2.json'), JSON.stringify(previous))
   await writeFile(join(root, 'release-notes/v1.2.3.json'), JSON.stringify(notes))
+  await writeFile(join(root, 'release-notes/v1.2.10.json'), JSON.stringify(notes))
   for (const kind of ['frontend', 'native'] as const) {
     const directory = await packageRelease(
       root,
@@ -53,11 +59,16 @@ test('real npm packages contain only dist payloads and matching readable metadat
     )
     if (kind === 'native') {
       assert.deepEqual(manifest.notes, notes)
+      assert.deepEqual(manifest.history, { '1.1.10': previous, '1.2.2': previous })
       const githubNotes = await readFile(join(directory, '../release-notes.md'), 'utf8')
       assert.match(githubNotes, /Notes zh-CN/)
       assert.match(githubNotes, /Notes en/)
       assert.doesNotMatch(githubNotes, /Notes ja/)
-    } else assert.equal(manifest.notes, undefined)
+      assert.doesNotMatch(githubNotes, /Earlier/)
+    } else {
+      assert.equal(manifest.notes, undefined)
+      assert.equal(manifest.history, undefined)
+    }
     const pnpm = process.env.npm_execpath!
     assert.ok(pnpm, 'Run tests using pnpm exec node')
     const isScript = /\.[cm]?js$/.test(pnpm)
@@ -68,6 +79,8 @@ test('real npm packages contain only dist payloads and matching readable metadat
     )
     assert.equal(result.status, 0, result.stderr)
   }
-  await writeFile(join(root, 'release-notes/v1.2.3.json'), JSON.stringify({ en: 'Incomplete' }))
-  await assert.rejects(packageRelease(root, 'native', '1.2.3', 'v1.2.3', env), /all ten/)
+  for (const tag of ['v1.2.2', 'v1.2.3']) {
+    await writeFile(join(root, `release-notes/${tag}.json`), JSON.stringify({ en: 'Incomplete' }))
+    await assert.rejects(packageRelease(root, 'native', '1.2.3', 'v1.2.3', env), /all ten/)
+  }
 })

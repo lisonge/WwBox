@@ -952,15 +952,10 @@ pub async fn update_check(
         .await?;
         match offer {
             Ok(offer) => {
-                let release =
-                    offer
-                        .as_ref()
-                        .map(|s| s.validate())
-                        .transpose()?
-                        .map(|r| UpdateOffer {
-                            version: r.version,
-                            notes: r.notes,
-                        });
+                let release = offer
+                    .as_ref()
+                    .map(|s| s.manifest.update_offer(&host.app.package_info().version))
+                    .transpose()?;
                 *host.native_offer.lock().unwrap() = offer;
                 Ok(UpdateCheck::Checked { release })
             }

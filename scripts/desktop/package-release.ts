@@ -1,7 +1,6 @@
 import { readFile, writeFile, cp, mkdir, copyFile, rm } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { loadReleaseNotes } from './release-notes.ts'
-import { appLanguages } from '#src/i18n/resources.ts'
 
 export async function packageRelease(
   root: string,
@@ -25,7 +24,6 @@ export async function packageRelease(
   await rm(packageDir, { recursive: true, force: true })
   await mkdir(join(packageDir, 'dist'), { recursive: true })
   let requirements: Record<string, unknown>
-  let notes: Record<string, string> | undefined
   if (kind === 'frontend') {
     const directory = join(root, 'dist')
     const metadata = JSON.parse(await readFile(join(directory, 'ui.json'), 'utf8'))
@@ -37,11 +35,8 @@ export async function packageRelease(
     }
     await cp(directory, join(packageDir, 'dist'), { recursive: true })
   } else {
-    requirements = { installer: 'nsis' }
-    const loaded = await loadReleaseNotes(root, tag, version, env)
-    if (typeof loaded === 'string' || appLanguages.some((language) => !loaded[language]?.trim()))
-      throw new Error('Native releases require release notes in all ten application languages')
-    notes = loaded
+    const { notes, history } = await loadReleaseNotes(root, tag, version, env)
+    requirements = { installer: 'nsis', notes, history }
     const asset = `WwBox_${version}_x64-setup.exe`
     const source = join(root, 'src-tauri/target/release/bundle/nsis', asset)
     await copyFile(source, join(packageDir, 'dist/setup.exe'))
@@ -51,7 +46,7 @@ export async function packageRelease(
       `<details open>\n<summary>简体中文</summary>\n\n${notes['zh-CN']}\n\n</details>\n\n<details>\n<summary>English</summary>\n\n${notes.en}\n\n</details>\n`,
     )
   }
-  const updateManifest = { schemaVersion: 2, version, notes, ...requirements }
+  const updateManifest = { schemaVersion: 2, version, ...requirements }
   await writeFile(join(packageDir, 'dist/manifest.json'), JSON.stringify(updateManifest))
   await writeFile(
     join(packageDir, 'package.json'),

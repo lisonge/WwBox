@@ -1,5 +1,4 @@
-import { readFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { glob, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { appLanguages } from '#src/i18n/resources.ts'
 
@@ -21,14 +20,28 @@ export function parseReleaseNotes(value: unknown): string | Record<string, strin
   return notes as Record<string, string>
 }
 
+async function readLocalizedNotes(file: string) {
+  const notes = parseReleaseNotes(JSON.parse(await readFile(file, 'utf8')))
+  if (typeof notes === 'string' || appLanguages.some((language) => !notes[language]?.trim()))
+    throw new Error(
+      `Native releases require release notes in all ten application languages: ${file}`,
+    )
+  return notes
+}
+
 export async function loadReleaseNotes(
   root: string,
   tag: string,
   version: string,
   env = process.env,
 ) {
-  const file = env.RELEASE_NOTES_FILE ?? join(root, 'release-notes', `${tag}.json`)
-  if (env.RELEASE_NOTES_FILE || existsSync(file))
-    return parseReleaseNotes(JSON.parse(await readFile(file, 'utf8')))
-  return parseReleaseNotes(env.RELEASE_NOTES ?? version)
+  const directory = join(root, 'release-notes')
+  const notes = await readLocalizedNotes(env.RELEASE_NOTES_FILE ?? join(directory, `${tag}.json`))
+  const history: Record<string, Record<string, string>> = {}
+  for await (const file of glob('v*.json', { cwd: directory })) {
+    const previous = /^v(\d+\.\d+\.\d+)\.json$/.exec(file)?.[1]
+    if (!previous || previous.localeCompare(version, 'en', { numeric: true }) >= 0) continue
+    history[previous] = await readLocalizedNotes(join(directory, file))
+  }
+  return { notes, history }
 }
