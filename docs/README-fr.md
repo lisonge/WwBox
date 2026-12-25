@@ -15,7 +15,7 @@ Télécharger: [GitHub Release](https://github.com/lisonge/WwBox/releases/latest
 
 - Prend en charge les thèmes clair et sombre et 10 langues
 - Lit la mémoire du processus du jeu pour recueillir la progression des succès et permet de les rechercher, de les filtrer et de consulter les statistiques de progression et de récompenses en astrites.
-- Sur la [Carte des Échos](https://ww.songe.li/echo-map), filtrez les Échos par effet Sonate et par COST. Sélectionnez vos cibles pour générer un itinéraire, le consulter par étage et l’enregistrer en image.
+- Sur la [Carte des Échos](https://ww.songe.li/map), filtrez les Échos par effet Sonate et par COST. Sélectionnez vos cibles pour générer un itinéraire, le consulter par étage et l’enregistrer en image.
 - D’autres fonctionnalités sont en cours de développement
 
 ## Captures d’écran

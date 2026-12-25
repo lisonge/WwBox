@@ -38,7 +38,7 @@ export default function HomePage() {
             label: 'toolbox.achievements',
             description: 'toolbox.achievementsDescription',
           },
-          { to: '/echo-map', label: 'echoMap.title', description: 'echoMap.description' },
+          { to: '/map', label: 'echoMap.title', description: 'echoMap.description' },
         ].map(({ to, label, description }) => (
           <Link
             key={to}

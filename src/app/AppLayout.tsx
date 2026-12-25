@@ -11,15 +11,16 @@ const DesktopSession = lazy(() => import('#src/features/settings/components/Desk
 const UpdateBadge = lazy(() => import('#src/features/settings/components/UpdateBadge.tsx'))
 
 const navigation = [
-  { id: 'home', to: '/', label: 'toolbox.title', icon: 'panels-top-left' },
+  { id: 'home', to: '/', label: 'toolbox.title', icon: 'home-tab', size: 32 },
   {
     id: 'achievements',
     to: '/achievements',
     label: 'toolbox.achievements',
     icon: 'achievement-tab',
+    size: 32,
   },
-  { id: 'echo-map', to: '/echo-map', label: 'echoMap.title', icon: 'map-pin' },
-  { id: 'settings', to: '/settings', label: 'toolbox.settings', icon: 'settings' },
+  { id: 'echo-map', to: '/map', label: 'echoMap.title', icon: 'map-tab', size: 28 },
+  { id: 'settings', to: '/settings', label: 'toolbox.settings', icon: 'settings', size: 22 },
 ] as const
 
 export function AppLayout() {
@@ -34,18 +35,15 @@ export function AppLayout() {
         className="z-40 flex w-16 shrink-0 flex-col items-center gap-3 border-r border-(--color-border) bg-(--color-surface) px-3 py-4 max-sm:h-16 max-sm:w-full max-sm:flex-row max-sm:justify-around max-sm:border-t max-sm:border-r-0 max-sm:py-2"
         data-testid="app-navigation"
       >
-        {navigation.map(({ id, to, label, icon }) => (
+        {navigation.map(({ id, to, label, icon, size }) => (
           <WTooltip key={to} text={t(label)} placement="right">
             <Link
               to={appPath(to, search)}
-              data-selected={
-                pathname.replace(/\/$/, '') === to.replace(/\/$/, '') ||
-                (id === 'echo-map' && pathname.startsWith('/echo-map/'))
-              }
+              data-selected={pathname.replace(/\/$/, '') === to.replace(/\/$/, '')}
               data-testid={`app-nav-${id}`}
               className={`relative flex size-10 shrink-0 items-center justify-center rounded-xl text-(--color-muted) transition-colors hover:bg-(--color-surface-hover) hover:text-(--color-text) data-[selected=true]:bg-(--color-selection) data-[selected=true]:text-(--color-accent) ${to === '/settings' ? 'mt-auto max-sm:mt-0' : ''}`}
             >
-              <WSvg name={icon} size={icon === 'achievement-tab' ? 32 : 22} />
+              <WSvg name={icon} size={size} />
               {id === 'settings' && captureAvailable && (
                 <Suspense fallback={null}>
                   <UpdateBadge />

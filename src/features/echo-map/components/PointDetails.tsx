@@ -3,6 +3,7 @@ import { WPopover } from '#src/components/ui/WPopover.tsx'
 import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { WButton } from '#src/components/ui/WButton.tsx'
+import { WEllipsis } from '#src/components/ui/WEllipsis.tsx'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 import { useExplorer } from '#src/stores/echo-map/explorer.ts'
 import { pointIndex } from '../domain/point-index.ts'
@@ -15,15 +16,15 @@ import {
 } from '../domain/types.ts'
 import { Tool, button } from './controls.tsx'
 
+const echoNameSize = { minFontSize: 10, maxFontSize: 13, stepSize: 0.5 }
+
 function xyz(c: GameCoordinate | null) {
   return c ? [c.x, c.y, c.z].map(Math.round).join(', ') : '—'
 }
 
 function PointInfo({ point: p }: { point: EchoMapLocation | NavigationPoint }) {
   const { t } = useTranslation()
-  const { data, locate, echoes } = useExplorer(
-    useShallow(({ data, locate, echoes }) => ({ data, locate, echoes })),
-  )
+  const { data, echoes } = useExplorer(useShallow(({ data, echoes }) => ({ data, echoes })))
   const dataset = data!
   const floor = dataset.states
     .find((s) => s.id === p.stateId)
@@ -36,19 +37,20 @@ function PointInfo({ point: p }: { point: EchoMapLocation | NavigationPoint }) {
           ...m,
           echo: pointIndex(dataset).echoes.get(m.echoId),
         }))
-  const arrival = 'mode' in p && p.teleportCoordinate
+  const coordinate = xyz(p.gameCoordinate)
+  const canTeleport = 'mode' in p && p.mode === 'fast-travel'
+  const arrival = canTeleport && p.teleportCoordinate ? xyz(p.teleportCoordinate) : null
   const wild = 'entityIds' in p && !p.markId
   const settlement = 'members' in p && p.settlement
   const description = [
     floor?.name,
     p.gravityType && t(p.gravityType === 2 ? 'echoMap.reverse' : 'echoMap.normal'),
-    'mode' in p && t(p.mode === 'fast-travel' ? 'echoMap.teleport' : 'echoMap.noTeleport'),
   ]
     .filter(Boolean)
     .join(' · ')
   return (
     <div
-      className="grid gap-3 text-sm"
+      className="grid grid-cols-1 gap-3 text-sm"
       data-testid="point-info"
       data-settlement={settlement ? settlement.kind : undefined}
     >
@@ -59,23 +61,42 @@ function PointInfo({ point: p }: { point: EchoMapLocation | NavigationPoint }) {
             src={p.iconUrl}
           />
         )}
-        <div className="grid min-w-0 flex-1 gap-1 wrap-anywhere">
-          <div className="font-semibold">
-            {wild
-              ? t('echoMap.composition', {
+        {wild ? (
+          <>
+            <div className="grid min-w-0 flex-1 gap-1 wrap-anywhere">
+              <div className="font-semibold">
+                {t('echoMap.composition', {
                   types: members.length,
                   count: members.reduce((sum, m) => sum + m.count, 0),
-                })
-              : p.typeName}
+                })}
+              </div>
+              {description && <div className="text-xs text-(--color-muted)">{description}</div>}
+            </div>
+            <div className="shrink-0 pr-3 text-xs whitespace-nowrap text-(--color-muted) tabular-nums">
+              {coordinate}
+            </div>
+          </>
+        ) : (
+          <div className="grid min-w-0 flex-1 grid-cols-1 gap-1">
+            <div className="flex items-center gap-2 font-semibold">
+              <WEllipsis autoSize={{ minFontSize: 12, maxFontSize: 14, stepSize: 0.5 }}>
+                {p.typeName}
+              </WEllipsis>
+              {'mode' in p && (
+                <span
+                  data-teleport={canTeleport}
+                  className="shrink-0 rounded-md bg-(--color-surface-soft) px-1.5 py-0.5 text-[11px] leading-4 font-medium text-(--color-muted) data-[teleport=true]:bg-(--color-selection) data-[teleport=true]:text-(--color-accent)"
+                >
+                  {t(canTeleport ? 'echoMap.fastTravel' : 'echoMap.noTeleport')}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2 text-xs text-(--color-muted)">
+              <span className="shrink-0 tabular-nums">{coordinate}</span>
+              {description && <WEllipsis>{description}</WEllipsis>}
+            </div>
           </div>
-          <div className="text-xs text-(--color-muted) tabular-nums">{xyz(p.gameCoordinate)}</div>
-          {description && <div className="text-xs text-(--color-muted)">{description}</div>}
-        </div>
-        <Tool
-          icon="map-pin"
-          text={t('echoMap.position')}
-          onClick={() => locate([p.coordinate.mapX, p.coordinate.mapY])}
-        />
+        )}
       </div>
       {settlement && (
         <div className="grid gap-1 rounded-lg bg-(--color-surface-soft) px-3 py-2 text-xs">
@@ -85,10 +106,10 @@ function PointInfo({ point: p }: { point: EchoMapLocation | NavigationPoint }) {
           <span className="text-(--color-muted)">{t('echoMap.spawnCounts')}</span>
         </div>
       )}
-      {arrival && (
+      {arrival && arrival !== coordinate && (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-(--color-surface-soft) px-3 py-2.5 text-xs">
           <span className="text-(--color-muted)">{t('echoMap.arrival')}</span>
-          <span className="font-medium text-(--color-accent) tabular-nums">{xyz(arrival)}</span>
+          <span className="font-medium text-(--color-accent) tabular-nums">{arrival}</span>
         </div>
       )}
       {mapEchoCosts.map((cost) => {
@@ -96,18 +117,27 @@ function PointInfo({ point: p }: { point: EchoMapLocation | NavigationPoint }) {
         return group.length ? (
           <div key={cost}>
             <div className="mb-1.5 text-xs font-semibold text-(--color-muted)">C{cost}</div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex flex-wrap gap-2">
               {group.map((m) => (
                 <div
                   key={m.echoId}
                   data-selected={echoes.includes(m.echoId)}
-                  className="flex min-w-0 items-center gap-1.5 rounded-lg border border-(--color-border) p-1.5 text-xs data-[selected=true]:border-(--color-accent) data-[selected=true]:bg-(--color-selection)"
+                  className="flex max-w-full min-w-[calc(50%-0.25rem)] flex-auto items-center gap-1.5 rounded-lg border border-(--color-border) px-1 py-1.5 data-[selected=true]:border-(--color-accent) data-[selected=true]:bg-(--color-selection)"
                 >
-                  <img src={m.echo?.iconUrl} className="size-7" />
-                  <span className="min-w-0 flex-1 wrap-anywhere">{m.echo?.name}</span>
-                  {(wild || settlement) && (
-                    <span className="shrink-0 tabular-nums">×{m.count}</span>
-                  )}
+                  <img src={m.echo?.iconUrl} className="size-7 shrink-0 object-contain" />
+                  {/* Let the minimum-size name determine wrapping independently of the fitted text. */}
+                  <div
+                    data-name={m.echo?.name}
+                    style={{ fontSize: echoNameSize.minFontSize }}
+                    className="min-w-0 flex-auto leading-4 before:invisible before:block before:h-0 before:truncate before:content-[attr(data-name)]"
+                  >
+                    <WEllipsis autoSize={echoNameSize} className="[contain:inline-size]">
+                      {m.echo?.name ?? ''}
+                    </WEllipsis>
+                    {(wild || settlement) && (
+                      <div className="text-xs text-(--color-muted) tabular-nums">×{m.count}</div>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

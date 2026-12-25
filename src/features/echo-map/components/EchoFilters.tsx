@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { useExplorer } from '#src/stores/echo-map/explorer.ts'
 import { WCheckBox } from '#src/components/ui/WCheckBox.tsx'
 import { WButton } from '#src/components/ui/WButton.tsx'
+import { WEllipsis } from '#src/components/ui/WEllipsis.tsx'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 import { WSwitch } from '#src/components/ui/WSwitch.tsx'
 import { WMultiSelect } from '#src/components/ui/WMultiSelect.tsx'
@@ -123,7 +124,7 @@ export function EchoFilters() {
       <div className="relative min-h-[calc(var(--panel-height)+3.75rem)] flex-1 overflow-clip [--panel-height:calc(8.75rem+1px)] [--list-end:calc(var(--panel-height)+0.5rem)] [&>.os-scrollbar-vertical]:bottom-(--panel-height)!">
         <WScrollArea
           scrollbarsInParent
-          className="h-full scroll-pb-(--list-end) px-2 pt-2"
+          className="@container h-full scroll-pb-(--list-end) px-2 pt-2"
           data-testid="echo-list"
         >
           {!visible.length && (
@@ -138,20 +139,25 @@ export function EchoFilters() {
                 checked={selected.has(e.id)}
                 onCheckedChange={(checked) => toggleEchoes([e.id], checked)}
               >
-                <span className="flex items-center gap-2">
+                <span className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2">
                   <img
                     loading="lazy"
                     src={e.iconUrl}
-                    className="size-9 rounded-md bg-(--color-surface-soft) object-contain"
+                    className="row-span-2 size-9 rounded-md bg-(--color-surface-soft) object-contain"
                   />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm">{e.name}</span>
-                    <span className="text-xs text-(--color-muted)">C{e.cost}</span>
+                  <WEllipsis
+                    className="text-sm leading-5 @max-[300px]:col-span-2"
+                    autoSize={{ minFontSize: 10, maxFontSize: 14, stepSize: 0.5 }}
+                  >
+                    {e.name}
+                  </WEllipsis>
+                  <span className="col-start-2 row-start-2 text-xs text-(--color-muted)">
+                    C{e.cost}
                   </span>
                   <WTooltip text={t('echoMap.coverage', { count: stats.stateCount })}>
                     <span
                       data-away={!stats.current}
-                      className="text-xs text-(--color-muted) data-[away=true]:font-semibold data-[away=true]:text-(--color-accent)"
+                      className="col-start-3 row-span-2 text-xs text-(--color-muted) data-[away=true]:font-semibold data-[away=true]:text-(--color-accent) @max-[300px]:row-span-1"
                     >
                       {stats.current} / {stats.total}
                     </span>

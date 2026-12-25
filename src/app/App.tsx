@@ -47,18 +47,19 @@ function Page({
   )
 }
 
-function LegacyExportRedirect() {
+function LegacyRedirect({ to }: { to: string }) {
   const { search } = useLocation()
-  return <Navigate to={'/achievements' + search} replace />
+  return <Navigate to={to + search} replace />
 }
 
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" element={<AppLayout />}>
       <Route index element={<Page component={Home} title="toolbox.title" />} />
-      <Route path="echo-map" element={<Page component={EchoMap} title="echoMap.title" />} />
+      <Route path="map" element={<Page component={EchoMap} title="echoMap.title" />} />
+      <Route path="echo-map" element={<LegacyRedirect to="/map" />} />
       <Route path="achievements" element={<Page component={Viewer} title="ui.appTitle" />} />
-      <Route path="achievements/export" element={<LegacyExportRedirect />} />
+      <Route path="achievements/export" element={<LegacyRedirect to="/achievements" />} />
       <Route path="settings" element={<Page component={Settings} title="toolbox.settings" />} />
       <Route path="*" element={<Page component={NotFound} title="notFound.title" />} />
     </Route>,

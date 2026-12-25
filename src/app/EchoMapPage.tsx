@@ -69,7 +69,7 @@ export default function EchoMapPage() {
   useEffect(() => {
     const cleanup = connect(initial.current)
     if (new URLSearchParams(initial.current).has('share'))
-      void navigate(appPath('/echo-map', initial.current), { replace: true })
+      void navigate(appPath('/map', initial.current), { replace: true })
     return cleanup
   }, [connect, navigate])
   return (

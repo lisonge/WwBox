@@ -18,4 +18,4 @@
 
 根目录的 `artifacts/` 可能包含账号导出和原始采集记录，清理时应按用途区分这些文件与可重建的测试输出。桌面构建产物位于 `src-tauri/target/release/`，发布包位于 `artifacts/release/`，正式测试的固定输入位于 [fixtures/local](../fixtures/README.md)。
 
-`src/app` 提供应用页面，`features/achievements` 和 `features/settings` 分别承载成就与设置功能，`platform` 对接宿主，`components/ui` 提供基础组件，`stores` 管理业务状态。网页与桌面共用 `/` 首页、`/achievements` 成就、`/achievements/export` 采集和 `/settings` 设置路由。声骸地图位于 `/echo-map`。
+`src/app` 提供应用页面，`features/achievements` 和 `features/settings` 分别承载成就与设置功能，`platform` 对接宿主，`components/ui` 提供基础组件，`stores` 管理业务状态。网页与桌面共用 `/` 首页、`/achievements` 成就、`/achievements/export` 采集和 `/settings` 设置路由。声骸地图位于 `/map`。

@@ -9,6 +9,7 @@ export type WEllipsisProps = {
   tooltipText?: string
   tooltipDelay?: number
   side?: 'start' | 'end'
+  autoSize?: { minFontSize: number; maxFontSize: number; stepSize: number }
 }
 
 export function WEllipsis({
@@ -19,9 +20,11 @@ export function WEllipsis({
   tooltipText = children,
   tooltipDelay,
   side = 'end',
+  autoSize,
 }: WEllipsisProps) {
   const ref = useRef<HTMLSpanElement>(null)
   const [truncated, setTruncated] = useState(false)
+  const { minFontSize = 0, maxFontSize = 0, stepSize = 0 } = autoSize ?? {}
   useImperativeHandle(outerRef, () => ref.current!, [])
 
   useLayoutEffect(() => {
@@ -29,8 +32,15 @@ export function WEllipsis({
     if (!element) return
     let disposed = false
     const measure = () => {
-      if (!disposed)
-        setTruncated(element.clientWidth > 0 && element.scrollWidth > element.clientWidth)
+      if (disposed) return
+      const width = element.clientWidth
+      if (width > 0 && stepSize > 0) {
+        for (let size = maxFontSize; ; size = Math.max(minFontSize, size - stepSize)) {
+          element.style.fontSize = `${size}px`
+          if (size <= minFontSize || element.scrollWidth <= width) break
+        }
+      }
+      setTruncated(width > 0 && element.scrollWidth > width)
     }
     const observer = new ResizeObserver(measure)
     observer.observe(element)
@@ -41,10 +51,11 @@ export function WEllipsis({
     return () => {
       disposed = true
       observer.disconnect()
+      if (stepSize > 0) element.style.removeProperty('font-size')
       document.fonts.removeEventListener('loadingdone', measure)
       document.fonts.removeEventListener('loadingerror', measure)
     }
-  }, [children])
+  }, [children, minFontSize, maxFontSize, stepSize])
 
   return (
     <WTooltip text={truncated ? tooltipText : ''} placement={placement} delay={tooltipDelay}>

@@ -95,7 +95,7 @@ export const createSessionSlice: ExplorerSlice<SessionSlice> = (set, get, api) =
     },
     async share() {
       try {
-        const url = new URL('/echo-map', isDesktop ? 'https://ww.songe.li' : location.origin)
+        const url = new URL('/map', isDesktop ? 'https://ww.songe.li' : location.origin)
         url.search = serializeSession(get())
         url.searchParams.set('share', '1')
         await navigator.clipboard.writeText(url.href)

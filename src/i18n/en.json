@@ -16,6 +16,7 @@
     "rendering": "Drawing the route",
     "finishing": "Encoding images",
     "adjacent": "{{count}} nearby points",
+    "fastTravel": "Fast travel",
     "noTeleport": "No fast travel",
     "composition": "{{types}} types · {{count}} Echoes",
     "legCopied": "Route segment data copied",
