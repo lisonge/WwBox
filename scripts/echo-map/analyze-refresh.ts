@@ -10,10 +10,9 @@ import { groupEchoSpawns } from './lib/game/group-echo-spawns.ts'
 import { floorRules } from './lib/game/map-mark-rules.ts'
 import { extractMapMarks } from './lib/game/extract-map-marks.ts'
 import { readMapDataset } from './lib/map-data.ts'
+import { gameClient as client } from './lib/game/client.ts'
 
 // Read-only study of the current client. Never replace the published point dataset here.
-const client =
-  process.env.WUWA_CLIENT ?? 'C:/Program Files/Wuthering Waves/Wuthering Waves Game/Client'
 const out = join('artifacts', 'echo-spawns', 'refresh')
 const source = await readMapDataset()
 const map = selectMapDataset(source)

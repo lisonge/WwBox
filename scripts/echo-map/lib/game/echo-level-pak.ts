@@ -1,5 +1,6 @@
-import { closeSync, fstatSync, openSync, readFileSync, readSync, readdirSync } from 'node:fs'
+import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { mountedMapPatches } from './client.ts'
 
 // pakchunk43 v12 contains the editor's plain FlatBuffers. Only read uncompressed,
 // unencrypted entries. In particular, never scan unrelated packages for a match.
@@ -29,24 +30,10 @@ class Cursor {
 }
 
 function mountedFiles(client: string) {
-  const files = [join(client, 'Content/Paks/pakchunk43-WindowsNoEditor.pak')]
-  const resources = join(client, 'Saved/Resources')
-  const versions = readdirSync(resources)
-    .filter((s) => /^\d+\.\d+\.\d+$/.test(s))
-    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
-  const current = versions.at(-1)
-  if (current) {
-    const base = join(resources, current)
-    const lines = readFileSync(join(base, 'Mount/MountResource.txt'), 'utf8')
-      .split('::Del::')[0]
-      .split(/\r?\n/)
-    for (const line of lines) {
-      const path = line.split(',')[0]
-      if (/^Resource\/[\d.]+\/pakchunk43-WindowsNoEditor_P$/.test(path))
-        files.push(join(base, path + '.pak'))
-    }
-  }
-  return files
+  return [
+    join(client, 'Content/Paks/pakchunk43-WindowsNoEditor.pak'),
+    ...mountedMapPatches(client).map((patch) => patch.file),
+  ]
 }
 
 type Entry = { fd: number; offset: number; size: number; patch: boolean }

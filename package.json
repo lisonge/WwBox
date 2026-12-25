@@ -14,6 +14,7 @@
     "images:publish": "node scripts/publish-cdn-images.ts",
     "map:base": "node scripts/echo-map/sync-map.ts",
     "map:points": "node scripts/echo-map/generate-points.ts && pnpm map:text && pnpm map:validate",
+    "map:check-update": "node scripts/echo-map/check-hot-update.ts",
     "map:text": "node scripts/echo-map/export-game-text.ts",
     "map:validate": "node scripts/echo-map/validate-data.ts",
     "map:build": "node scripts/echo-map/build.ts",

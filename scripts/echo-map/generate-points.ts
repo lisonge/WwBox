@@ -1,4 +1,5 @@
 import { buildMapRegions } from './lib/game/map-regions.ts'
+import { gameClient as client } from './lib/game/client.ts'
 import { join } from 'node:path'
 import { extractMapMarks, table } from './lib/game/extract-map-marks.ts'
 import { extractSpawns } from './lib/game/extract-echo-spawns.ts'
@@ -18,8 +19,6 @@ import type {
 } from '#src/features/echo-map/domain/types.ts'
 import { gameCatalog } from '#src/features/echo-map/data/static-data.ts'
 
-const client =
-  process.env.WUWA_CLIENT ?? 'C:/Program Files/Wuthering Waves/Wuthering Waves Game/Client'
 if (gameCatalog.source.gameRevision !== gameRevision)
   throw Error('Refresh Echo catalog with pnpm map:game before generating points')
 const { states } = await readJson<{ states: MapStateDefinition[] }>(
