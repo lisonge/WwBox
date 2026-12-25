@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn, execFileSync } from 'node:child_process'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium, expect } from '@playwright/test'
 
@@ -41,7 +41,12 @@ const payload = {
   groupStates: [],
 }
 await writeFile(`${directory}/accounts/123456789.json`, JSON.stringify(payload))
-const child = spawn(`${root}src-tauri/target/debug/wwbox.exe`, [], {
+// Exercise a relocatable Debug build without editing the developer's active UI.
+const debug = `${root}src-tauri/target/debug`
+const app = `${directory}/app`
+await cp(`${debug}/frontend`, `${app}/frontend`, { recursive: true })
+await cp(`${debug}/wwbox.exe`, `${app}/wwbox.exe`)
+const child = spawn(`${app}/wwbox.exe`, [], {
   cwd: root,
   windowsHide: true,
   env: {
@@ -97,6 +102,24 @@ try {
         },
         { method, params },
       )
+    await expect(page.getByTestId('toolbox-home')).toBeVisible()
+    const versionFile = `${app}/frontend/version.txt`
+    const version = (await readFile(`${root}dist/version.txt`, 'utf8')).trim()
+    assert.equal(await page.evaluate(() => window.__WUWA_HOST__?.frontendVersion), version)
+    const entry = `${app}/frontend/index.html`
+    const html = await readFile(entry, 'utf8')
+    await writeFile(entry, html.replace('<html ', '<html data-smoke="automatic" '))
+    await writeFile(versionFile, '0.1.12345')
+    await expect(page.locator('html')).toHaveAttribute('data-smoke', 'automatic')
+    assert.equal(await page.evaluate(() => window.__WUWA_HOST__?.frontendVersion), '0.1.12345')
+    await writeFile(entry, html.replace('<html ', '<html data-smoke="manual" '))
+    await page.keyboard.press('Control+r')
+    await expect(page.locator('html')).toHaveAttribute('data-smoke', 'manual')
+    await writeFile(entry, html)
+    await writeFile(versionFile, version)
+    await expect
+      .poll(() => page.evaluate(() => window.__WUWA_HOST__?.frontendVersion))
+      .toBe(version)
     await expect(page.getByTestId('toolbox-home')).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.visibilityState)).toBe('visible')
     await page.screenshot({ path: `${directory}/home.png` })
@@ -172,6 +195,7 @@ try {
     const frontendStatus = () => invoke<{ status: string }>('frontend.status')
     assert.equal((await frontendStatus()).status, 'idle')
     await invoke('frontend.check')
+    await assert.rejects(invoke('frontend.apply'))
     assert.equal((await frontendStatus()).status, 'idle')
     assert.deepEqual(await invoke('update.check'), { status: 'updateNotConfigured' })
     await assert.rejects(invoke('zoom.adjust', { direction: 'larger' }))
@@ -185,8 +209,7 @@ try {
         String(error).includes('invalidGamePath'),
     )
     assert.equal(info.capabilities.wegame, 1)
-    const bundledVersion = (await readFile(`${root}dist/version.txt`, 'utf8')).trim()
-    assert.equal(info.frontendVersion, process.env.WUWA_SMOKE_EXPECT_UI ?? bundledVersion)
+    assert.equal(info.frontendVersion, version)
     const state = await invoke<{ history: { id: string; uid: string }[] }>('state.get')
     assert(state.history.some((entry) => entry.uid === payload.uid))
     assert.equal(await invoke('zoom.get'), 100)
@@ -271,7 +294,8 @@ try {
           checks: [
             'native bootstrap',
             'toolbox feature navigation',
-            'bundled achievement catalog and route reload',
+            'automatic Debug UI reload, version refresh and manual Ctrl+R',
+            'achievement catalog and route reload',
             'frontend bridge',
             'debug update checks disabled',
             'unified native archives',

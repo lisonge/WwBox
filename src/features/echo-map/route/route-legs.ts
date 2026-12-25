@@ -4,6 +4,7 @@ import { walkingDistance, walkingSegments } from './boundary-path.ts'
 type RouteVisit = RouteResult['points'][number]
 
 export interface RouteLegDetails {
+  walkColor?: string
   debugId: string
   type: 'walk' | 'teleport' | 'boundary'
   pointIndex: number
@@ -28,6 +29,7 @@ export function buildRouteLegs(routes: readonly RouteResult[]) {
       const from = point.teleportFrom ?? previous
       const walking = from ? walkingSegments(from, point, Boolean(point.teleportFrom)) : []
       const meta = {
+        walkColor: point.walkColor,
         pointIndex: index,
         pointCount: route.points.length,
         routeAlgorithm: route.algorithm,

@@ -17,11 +17,13 @@ mise exec -- pnpm dev
 ```powershell
 # 构建前端并直接启动 Debug 宿主，不生成或运行 setup
 mise exec -- pnpm dev:desktop
-# 仅构建 Debug EXE，供直接运行或窗口测试
+# 构建 Debug EXE 和同级 frontend 目录，供直接运行或窗口测试
 mise exec -- pnpm build:desktop:debug
+# 仅更新前端，构建成功后运行中的 Debug 窗口会自动刷新
+mise exec -- pnpm build:ui
 ```
 
-本地桌面开发使用已安装的 WebView2，数据位于 `%LOCALAPPDATA%/WwBoxData-dev/`，窗口状态也保存在此目录。Debug 启动时只使用本地构建的前端，不检查或下载前端资源和桌面安装包更新。前端修改后重新运行上述命令；网页开发仍使用 `pnpm dev` 的热更新。
+本地桌面开发使用已安装的 WebView2，数据和窗口状态位于 `%LOCALAPPDATA%/WwBoxData-dev/`。Windows 上 `build:ui` 会把 `dist/` 同步到 `src-tauri/target/debug/frontend/`。同步完成后 Debug 会重新加载当前页面，正在采集时会等宿主空闲再刷新。也可按 `Ctrl+R` 手动刷新。Debug 从 EXE 同级的 `frontend/` 读取页面、版本和原生翻译，移动 EXE 时需一同复制该目录。Debug 不检查或下载前端资源和桌面安装包更新。网页开发仍使用 `pnpm dev` 的热更新。
 
 ## 独立构建
 

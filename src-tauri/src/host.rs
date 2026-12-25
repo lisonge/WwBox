@@ -106,8 +106,7 @@ impl Host {
     pub fn text(&self, group: &str, key: &str) -> String {
         let settings = self.settings.lock().unwrap();
         let language = storage::resolved_language(settings.desktop.language);
-        let sources: Value =
-            serde_json::from_str(include_str!("../../dist/native-locales.json")).unwrap();
+        let sources = storage::native_locales();
         let locale = sources.get(&language).unwrap_or(&sources["en"]);
         locale[group][key].as_str().unwrap_or(key).to_owned()
     }
@@ -404,6 +403,7 @@ pub async fn frontend_apply(
             HostError::new(ErrorCode::InvalidRequest)
         );
         ensure!(!host.is_busy(), HostError::new(ErrorCode::Busy));
+        ensure!(updates::ENABLED, "updateNotConfigured");
         host.frontend.apply()?;
         window.eval("location.reload()")?;
         Ok(())

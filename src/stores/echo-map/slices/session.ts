@@ -3,6 +3,7 @@ import { localizeMap } from '#src/features/echo-map/domain/game-text.ts'
 import { tr } from '#src/i18n/index.ts'
 import { wMessage } from '../../message.ts'
 import { isDesktop } from '#src/lib/environment.ts'
+import { readShare, sharePath, webMapUrl } from '#src/features/echo-map/share/index.ts'
 import { loadMapDataset } from '#src/features/echo-map/data/load.ts'
 import { relabelRoute } from '#src/features/echo-map/route/route-labels.ts'
 import {
@@ -36,20 +37,20 @@ async function load() {
 export const createSessionSlice: ExplorerSlice<SessionSlice> = (set, get, api) => {
   let loading: Promise<MapDataset> | undefined
   let connection: AbortController | undefined
-  let incoming = ''
+  let incoming: Parameters<SessionSlice['connect']>[0]
 
   return {
     data: null,
     failed: false,
     panel: true,
     compact: false,
+    sharedMapUrl: null,
     resize(compact) {
       if (compact !== get().compact) set(layout(get(), compact))
     },
-    connect(search) {
+    connect(source) {
       const handle = (connection = new AbortController())
-      const p = new URLSearchParams(search)
-      incoming = p.has('share') ? search : (localStorage.getItem(sessionKey) ?? '')
+      incoming = source
       const unsubscribe = usePreferencesStore.subscribe(({ language }, previous) => {
         const { data, plan, leg } = get()
         if (!data || language === previous.language) return
@@ -77,8 +78,29 @@ export const createSessionSlice: ExplorerSlice<SessionSlice> = (set, get, api) =
           loading = undefined
         }))
         if (active?.signal.aborted) return
-        const saved = parseSession(incoming, data)
+        const { search, version, payload } = incoming
+        const local = parseSession(localStorage.getItem(sessionKey) ?? '', data)
+        let saved = local
+        let route = false
+        if (version && payload) {
+          const result = readShare(version, payload, data)
+          if (result.error) {
+            wMessage.error(tr(result.error))
+          } else {
+            saved = {
+              ...result.saved,
+              scale: local.scale,
+              floorList: local.floorList,
+              collapsed: local.collapsed,
+              sheetOpen: local.sheetOpen,
+            }
+            route = result.route
+          }
+        } else if (new URLSearchParams(search).has('share')) {
+          saved = parseSession(search, data)
+        }
         set({ ...saved, data, ...layout(saved, isCompactMap()) })
+        if (route) void get().calculate()
       } catch {
         if (!active?.signal.aborted) set({ failed: true })
       }
@@ -93,12 +115,17 @@ export const createSessionSlice: ExplorerSlice<SessionSlice> = (set, get, api) =
     setPanelOpen(panel) {
       set({ panel, ...(get().compact ? { sheetOpen: panel } : { collapsed: !panel }) })
     },
-    async share() {
+    share() {
+      const state = get()
+      const url = new URL(sharePath(state, !!state.plan), isDesktop ? webMapUrl : location.origin)
+      set({ sharedMapUrl: url.href })
+    },
+    closeShare() {
+      set({ sharedMapUrl: null })
+    },
+    async copyMapLink(url) {
       try {
-        const url = new URL('/map', isDesktop ? 'https://ww.songe.li' : location.origin)
-        url.search = serializeSession(get())
-        url.searchParams.set('share', '1')
-        await navigator.clipboard.writeText(url.href)
+        await navigator.clipboard.writeText(url)
         wMessage.success(tr('echoMap.copied'))
       } catch {
         wMessage.error(tr('echoMap.failed'))

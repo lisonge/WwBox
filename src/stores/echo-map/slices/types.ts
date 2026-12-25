@@ -10,7 +10,7 @@ export interface SessionSlice {
   panel: boolean
   compact: boolean
   resize: (compact: boolean) => void
-  connect: (search: string) => () => void
+  connect: (source: { search: string; version?: string; payload?: string }) => () => void
   reload: () => Promise<void>
   session: (
     patch: Partial<
@@ -21,7 +21,10 @@ export interface SessionSlice {
     >,
   ) => void
   setPanelOpen: (open: boolean) => void
-  share: () => Promise<void>
+  sharedMapUrl: string | null
+  share: () => void
+  closeShare: () => void
+  copyMapLink: (url: string) => Promise<void>
 }
 
 export interface NavigationSlice {

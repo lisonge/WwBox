@@ -9,6 +9,7 @@ import { WButton } from '#src/components/ui/WButton.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
 import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { PointDetails } from './PointDetails.tsx'
+import { MapShareDialog } from './MapShare.tsx'
 import { FloorSwitcher } from './FloorSwitcher.tsx'
 import { WCascader } from '#src/components/ui/WCascader.tsx'
 import { Tool, button } from './controls.tsx'
@@ -170,6 +171,7 @@ export function MapCanvas({ panelRef }: { panelRef: RefObject<HTMLDivElement | n
         </div>
       </div>
       <PointDetails anchor={anchor} />
+      <MapShareDialog />
     </div>
   )
 }

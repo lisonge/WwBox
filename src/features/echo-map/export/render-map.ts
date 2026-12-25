@@ -192,7 +192,11 @@ export function createRouteExportRenderer(snapshot: RouteExportSnapshot) {
     points.finishInteraction(extent, card.resolution, projection)
     route.update({
       ...routes.get(card.routeGroupId)!,
-      points: card.nodes.map(({ point }) => ({ ...point, teleportFrom: undefined })),
+      points: card.nodes.map(({ point }) => ({
+        ...point,
+        teleportFrom: undefined,
+        walkColor: card.walkColor,
+      })),
     })
     await renderComplete(loading)
     await abortable(points.ready(), loading)
@@ -205,7 +209,7 @@ export function createRouteExportRenderer(snapshot: RouteExportSnapshot) {
     if (!context) throw new Error('Cannot create map image')
     context.fillStyle = '#10231f'
     context.fillRect(0, 0, canvas.width, canvas.height)
-    // Route masking stays on its own layer canvas before compositing over the map.
+    // Composite in map layer order so foreground markers cover the route.
     const scaleX = card.width / (size[0] ?? 1)
     const scaleY = card.mapHeight / (size[1] ?? 1)
     if (!target.querySelector('canvas')) throw new Error('Map render incomplete')

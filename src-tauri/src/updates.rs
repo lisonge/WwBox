@@ -304,6 +304,8 @@ struct Selection {
 }
 pub struct Frontend {
     bundled_version: String,
+    #[cfg(debug_assertions)]
+    local_ui: bool,
     root: PathBuf,
     selected: Mutex<Option<String>>,
     status: Mutex<Value>,
@@ -313,11 +315,11 @@ impl Frontend {
         Self::load(data, !cfg!(debug_assertions))
     }
     fn load(data: &Path, use_downloaded: bool) -> Result<Arc<Self>> {
-        Self::load_with_bundled(
-            data,
-            use_downloaded,
-            include_str!("../../dist/version.txt").trim(),
-        )
+        #[cfg(debug_assertions)]
+        let version = crate::debug_ui::version().context("Read Debug frontend/version.txt")?;
+        #[cfg(not(debug_assertions))]
+        let version = include_str!("../../dist/version.txt");
+        Self::load_with_bundled(data, use_downloaded, version.trim())
     }
     fn load_with_bundled(
         data: &Path,
@@ -326,6 +328,8 @@ impl Frontend {
     ) -> Result<Arc<Self>> {
         let service = Arc::new(Self {
             bundled_version: bundled_version.to_owned(),
+            #[cfg(debug_assertions)]
+            local_ui: !use_downloaded,
             root: data.join("frontend"),
             selected: Mutex::new(None),
             status: Mutex::new(json!({"status":"idle"})),
@@ -372,6 +376,10 @@ impl Frontend {
         )
     }
     pub fn version(&self) -> String {
+        #[cfg(debug_assertions)]
+        if self.local_ui {
+            return crate::debug_ui::version().unwrap_or_else(|_| self.bundled_version.clone());
+        }
         self.selected
             .lock()
             .unwrap()

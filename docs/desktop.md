@@ -30,7 +30,7 @@
 - `frontend/`：已验证的前端版本和选择状态。
 - `updates/`：原生及前端更新下载缓存。
 
-EXE 自带离线可用的页面。字体从库洛 CDN 加载，加载期间或失败时使用系统字体。前端资源和安装包分别通过 wwbox-ui、wwbox-setup npm 包分发，下载后校验整个 tgz 的 npm integrity；仅简体中文使用 npmmirror，其余语言使用 npm 官方源。GitHub Release 保留桌面安装包下载。版本和能力协商阻止不兼容前端被应用；资源更新不要求重新安装 EXE。正式版启动时比较内置与已下载的兼容 UI，选用较新版本，相同版本优先内置 UI。Release 支持在线更新，原生更新在应用内下载 setup 并交给安装器升级。Debug 只使用本次构建内置的 UI，不检查或下载这两类更新。发布配置见 [构建与发布](releasing.md)。
+Release EXE 自带离线可用的页面。字体从库洛 CDN 加载，加载期间或失败时使用系统字体。前端资源和安装包分别通过 wwbox-ui、wwbox-setup npm 包分发，下载后校验整个 tgz 的 npm integrity，仅简体中文使用 npmmirror，其余语言使用 npm 官方源。GitHub Release 保留桌面安装包下载。版本和能力协商阻止不兼容前端被应用，资源更新不要求重新安装 EXE。正式版启动时比较内置与已下载的兼容 UI，选用较新版本，相同版本优先内置 UI。Release 支持在线更新，原生更新在应用内下载 setup 并交给安装器升级。Debug 从 EXE 同级的 `frontend/` 加载界面，不检查或下载这两类更新。发布配置见 [构建与发布](releasing.md)。
 
 发送到网页通过 Rust 回环 HTTP 服务完成，验证 Origin、Host、密钥及接收确认。用户在网页确认导入后保存档案，也可手动另存 JSON。网页目标为 `https://ww.songe.li/achievements`。
 

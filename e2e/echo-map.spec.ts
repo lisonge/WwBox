@@ -26,7 +26,7 @@ function savedZoom(page: Page) {
   )
 }
 
-test('legacy map shares restore targets and copy the new URL', async ({ page }) => {
+test('legacy map shares restore targets and copy the new URL', async ({ page, isMobile }) => {
   await page.addInitScript(() => {
     navigator.clipboard.writeText = async (value) => sessionStorage.setItem('copied', value)
   })
@@ -34,10 +34,65 @@ test('legacy map shares restore targets and copy the new URL', async ({ page }) 
   await expect(page).toHaveURL('/map')
   await expect(page.getByTestId('app-nav-echo-map')).toHaveAttribute('data-selected', 'true')
   await page.getByTestId('share-map').click()
+  const dialog = page.getByTestId('map-share-dialog')
+  await expect(dialog.locator('canvas')).toBeVisible()
+  await page.getByTestId('copy-map-link').click()
   const url = new URL(await page.evaluate(() => sessionStorage.getItem('copied')!))
-  expect(url.pathname).toBe('/map')
-  expect(url.searchParams.get('share')).toBe('1')
-  expect(url.searchParams.get('echo')).toBe('390077033')
+  expect(url.pathname).toMatch(/^\/map\/1\/[\w-]+$/)
+  expect(url.search).toBe('')
+  await expect(dialog.locator('a')).toHaveAttribute('href', url.href)
+  await page.evaluate(() => localStorage.removeItem('wwbox-map'))
+  await page.goto(url.href)
+  await expect(page).toHaveURL('/map')
+  if (isMobile) await page.getByTestId('map-open').click()
+  await expect(page.getByTestId('echo-list').getByText('暗鬃狼', { exact: true })).toBeAttached()
+  expect(
+    await page.evaluate(() =>
+      new URLSearchParams(localStorage.getItem('wwbox-map')!).getAll('echo'),
+    ),
+  ).toEqual(['390077033'])
+  await expect(page.getByTestId('plan-all')).toBeVisible()
+  await page.getByTestId('map-info').click()
+  await expect(page.getByTestId('map-info-share')).toBeVisible()
+  await expect(page.locator('dialog[open] :is(canvas, a)')).toHaveCount(0)
+  await page.getByTestId('map-info-share').click()
+  await expect(dialog.locator('canvas')).toBeVisible()
+  await expect(dialog.locator('a')).toHaveAttribute('href', url.href)
+  await expect(page.locator('dialog[open]')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+})
+
+test('map sharing regenerates a planned route on a fresh device', async ({
+  page,
+  isMobile,
+  browser,
+}) => {
+  await page.goto('/map?share=1&echo=390077033&view=1370,-2570,0')
+  if (isMobile) await page.getByTestId('map-open').click()
+  await page.getByTestId('plan-all').click()
+  await expect(page.getByTestId('clear-route')).toBeAttached()
+  await page.getByTestId('share-map').click()
+  const link = await page.getByTestId('map-share-dialog').locator('a').innerText()
+  const receiver = await browser.newPage({
+    viewport: isMobile ? { width: 1280, height: 800 } : { width: 390, height: 844 },
+  })
+  try {
+    await receiver.goto(link)
+    await expect(receiver).toHaveURL(new URL('/map', link).href)
+    await expect(receiver.getByTestId('clear-route')).toBeAttached()
+    await expect.poll(() => savedZoom(receiver)).toBe('0')
+    await expect.poll(() => hasRouteLines(receiver)).toBe(true)
+  } finally {
+    await receiver.close()
+  }
+})
+
+test('unsupported map shares retain local selections', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('wwbox-map', 'echo=390077033'))
+  await page.goto('/map/100/AA')
+  await expect(page.locator('.w-message')).toContainText('暂不支持')
+  await expect(page.getByTestId('plan-all')).toBeAttached()
 })
 
 test('map selectors close on a second click or tap', async ({ page, isMobile }) => {
@@ -267,10 +322,12 @@ test('direct export plans privately, pages through images and invalidates them o
  export async function exportRouteImages({ routePlan, echoIds }){
    if(echoIds.length===1 && routePlan.totalPoints !== ${wolfTotal}) throw new Error('Incomplete route')
    const canvas=document.createElement('canvas')
-   canvas.width=1200
+   canvas.width=2400
    canvas.height=2400
-   const image=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg'))
-   return [image, image]
+   const first=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg'))
+   canvas.width=1200
+   const second=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg'))
+   return [first, second]
  }`,
     }),
   )
@@ -285,18 +342,43 @@ test('direct export plans privately, pages through images and invalidates them o
   expect(name).toMatch(/^声骸路线-总览-\d{8}-\d{6}Z-1\.jpg$/)
   const timestamp = name!.slice('声骸路线-总览-'.length, -'-1.jpg'.length)
   await expect(page.locator('dialog[open]')).not.toContainText('.jpg')
-  const fitted = await preview.evaluate((img) => img.clientWidth)
+  const viewport = id('preview-viewport')
+  const width = () => preview.evaluate((img) => img.clientWidth)
+  const fitted = await width()
+  if (info.project.name === 'desktop') expect(fitted).toBeGreaterThan(1000)
   await preview.click({ position: { x: 140, y: 100 } })
-  await expect(preview).toHaveJSProperty('clientWidth', 1200)
-  await expect
-    .poll(() => page.locator('dialog[open] .w-scroll-area').evaluate((area) => area.scrollLeft))
-    .toBeGreaterThan(0)
-  await page.locator('dialog[open] .w-scroll-area').click({ position: { x: 140, y: 100 } })
+  await expect(preview).toHaveJSProperty('clientWidth', 2400)
+  await expect.poll(() => viewport.evaluate((area) => area.scrollLeft)).toBeGreaterThan(0)
+  await viewport.click({ position: { x: 140, y: 100 } })
   await expect(preview).toHaveJSProperty('clientWidth', fitted)
+  await viewport.hover({ position: { x: 160, y: 160 } })
+  await page.mouse.wheel(0, -480)
+  await expect.poll(width).toBeGreaterThan(fitted)
+  const zoomed = await width()
+  const start = await viewport.evaluate((view) => view.scrollLeft)
+  expect(start).toBeGreaterThan(0)
+  const bounds = (await viewport.boundingBox())!
+  await page.mouse.down()
+  await page.mouse.move(bounds.x + 100, bounds.y + 100, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(() => viewport.evaluate((view) => view.scrollLeft)).toBeGreaterThan(start)
+  expect(await width()).toBe(zoomed)
+  await id('preview-zoom-out').click()
+  expect(await width()).toBeLessThan(zoomed)
+  await id('preview-zoom-in').click()
+  await expect(preview).toHaveJSProperty('clientWidth', zoomed)
   await expect(id('export-previous')).toBeDisabled()
   await id('export-next').click()
   await expect(id('export-next')).toBeDisabled()
   await expect(preview).not.toHaveAttribute('src', first!)
+  await expect(preview).toHaveJSProperty('clientWidth', fitted)
+  await preview.click({ position: { x: 140, y: 100 } })
+  expect(await width()).toBeGreaterThanOrEqual(fitted * 2)
+  await id('preview-fit').click()
+  await expect(id('preview-zoom-out')).toBeDisabled()
+  expect(await viewport.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true)
+  await id('preview-zoom').click()
+  await expect(preview).toHaveJSProperty('clientWidth', fitted)
   await expect(download).toHaveAttribute('download', `声骸路线-总览-${timestamp}-2.jpg`)
   await expect(download).toHaveAttribute('href', (await preview.getAttribute('src'))!)
   const saved = page.waitForEvent('download')
@@ -876,11 +958,21 @@ test('selected echoes stay removable across cost filters and panel state is rest
   await expect(wolf).toHaveCount(0)
   const strip = id('selected-echoes').locator('button')
   await expect(strip).toHaveCount(1)
+  const selectAll = page.locator('.w-checkbox').filter({ hasText: /^\d+ \/ 97$/ })
+  await expect(selectAll).toHaveText('1 / 97')
+  await expect(selectAll.locator('input')).toHaveJSProperty('indeterminate', false)
+  await selectAll.click()
+  await expect(selectAll).toHaveText('98 / 97')
+  await expect(selectAll.locator('input')).toBeChecked()
+  await selectAll.click()
+  await expect(selectAll).toHaveText('1 / 97')
   await page.reload()
   await expect(strip).toHaveCount(1)
+  await expect(selectAll).toHaveText('1 / 97')
   await expect(wolf).toHaveCount(0)
   await strip.click()
   await expect(strip).toHaveCount(0)
+  await expect(selectAll).toHaveText('0 / 97')
   if (info.project.name === 'mobile') {
     await page.setViewportSize({ width: 800, height: 400 })
     await expect

@@ -4,7 +4,7 @@
 
 使用 `mise exec --` 调用仓库固定版本的工具。不要为纯样式调整添加重复实现的测试。
 
-仅当改动涉及前端或 Rust 代码时，才需要验证受影响端的构建，并在整项需求的修改和验证完成后执行一次 `mise exec -- pnpm build:desktop:debug` 编译 Debug exe，交付时提供生成的 exe 路径。其他改动（如仅修改工具脚本或文档）只需进行相关验证，无需编译 Debug exe。
+纯前端修改完成后执行 `mise exec -- pnpm build:ui` 验证构建，产物会同步到 `src-tauri/target/debug/frontend/`，无需重新编译 Debug exe。涉及 Rust 代码或桌面宿主构建配置时，验证受影响端，并在整项需求的修改和验证完成后执行一次 `mise exec -- pnpm build:desktop:debug`，交付时提供生成的 exe 路径。Debug exe 运行时需要同级的 `frontend/` 目录。其他改动（如仅修改工具脚本或文档）只需进行相关验证。
 
 业务状态和异步业务动作统一由 src/stores 下的 Zustand Store 管理。React 组件只保留临时 UI 状态；嵌套更新使用 Immer，通用 UI Hook 优先复用 ahooks。
 

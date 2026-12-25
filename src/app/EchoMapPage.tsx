@@ -1,6 +1,6 @@
 import { useShallow } from 'zustand/react/shallow'
 import { useLayoutEffect, useEffect, useRef } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useEventListener } from 'ahooks'
 import { WButton } from '#src/components/ui/WButton.tsx'
@@ -18,7 +18,8 @@ export default function EchoMapPage() {
   const { t } = useTranslation()
   const { search } = useLocation(),
     navigate = useNavigate()
-  const initial = useRef(search)
+  const { version, payload } = useParams()
+  const initial = useRef({ search, version, payload })
   const { connect, data, failed, reload, resize, panel, compact } = useExplorer(
     useShallow(({ connect, data, failed, reload, resize, panel, compact }) => ({
       connect,
@@ -66,12 +67,11 @@ export default function EchoMapPage() {
       visual?.removeEventListener('resize', measure)
     }
   }, [data, compact, panel])
+  useEffect(() => connect(initial.current), [connect])
   useEffect(() => {
-    const cleanup = connect(initial.current)
-    if (new URLSearchParams(initial.current).has('share'))
-      void navigate(appPath('/map', initial.current), { replace: true })
-    return cleanup
-  }, [connect, navigate])
+    if (data && (version || new URLSearchParams(search).has('share')))
+      void navigate(appPath('/map', search), { replace: true })
+  }, [data, version, search, navigate])
   return (
     <div
       ref={shell}

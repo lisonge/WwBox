@@ -7,7 +7,7 @@ import type { EchoMapLocation } from '../domain/types.ts'
 import { markerZoomScale } from './marker-zoom.ts'
 
 const MAX_ECHO_CLUSTER_DISTANCE = 24
-const DIAMOND_CONTACT_RATIO = 0.5
+const DIAMOND_CONTACT_RATIO = 0.25
 const CLUSTER_DIAMETER_RATIO = 0.75
 export const EXPORT_MARKER_SCALE = 0.6
 
@@ -50,7 +50,7 @@ export class EchoCluster extends Cluster {
         const point = location(feature)
         if (point.settlement || point.stateId !== stateId || point.levelId !== levelId) return false
         // Diamond edges touch at |dx| + |dy| = the sum of their half-widths.
-        // Allow half of that distance to overlap before clustering.
+        // Cluster when the remaining center distance is at most a quarter of that.
         const size: number = feature.get('echoSize')
         const threshold = Math.min(radius, (seedSize + size) * halfWidth * DIAMOND_CONTACT_RATIO)
         const { mapX, mapY } = point.coordinate

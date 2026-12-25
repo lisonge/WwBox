@@ -277,6 +277,18 @@ mod tests {
     }
 }
 
+pub fn native_locales() -> Value {
+    #[cfg(debug_assertions)]
+    {
+        read(&crate::debug_ui::directory().join("native-locales.json"))
+            .expect("Debug native locales. Run mise exec -- pnpm build:ui")
+    }
+    #[cfg(not(debug_assertions))]
+    {
+        serde_json::from_str(include_str!("../../dist/native-locales.json")).unwrap()
+    }
+}
+
 pub fn resolved_language(language: wuwa_protocol::Language) -> String {
     if language != wuwa_protocol::Language::Auto {
         return language.as_str().to_owned();
@@ -301,9 +313,7 @@ fn language_for_locale(locale: &str) -> String {
     } else {
         base
     };
-    let locales: Value =
-        serde_json::from_str(include_str!("../../dist/native-locales.json")).unwrap();
-    if locales.get(language).is_some() {
+    if native_locales().get(language).is_some() {
         language
     } else {
         "en"

@@ -34,14 +34,13 @@ function Page({
     | 'echoMap.title'
 }) {
   const { t } = useTranslation()
-  const { pathname } = useLocation()
   const pageTitle = t(title)
   useEffect(() => {
     document.title = pageTitle
   }, [pageTitle])
   useEffect(preloadBrowserRoutes, [])
   return (
-    <div key={pathname.replace(/\/$/, '')} className="app-route h-full min-h-0">
+    <div key={title} className="app-route h-full min-h-0">
       <Component />
     </div>
   )
@@ -57,6 +56,10 @@ const router = createBrowserRouter(
     <Route path="/" element={<AppLayout />}>
       <Route index element={<Page component={Home} title="toolbox.title" />} />
       <Route path="map" element={<Page component={EchoMap} title="echoMap.title" />} />
+      <Route
+        path="map/:version/:payload"
+        element={<Page component={EchoMap} title="echoMap.title" />}
+      />
       <Route path="echo-map" element={<LegacyRedirect to="/map" />} />
       <Route path="achievements" element={<Page component={Viewer} title="ui.appTitle" />} />
       <Route path="achievements/export" element={<LegacyRedirect to="/achievements" />} />

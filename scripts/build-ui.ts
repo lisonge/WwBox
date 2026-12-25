@@ -1,7 +1,7 @@
 import { uiVersion } from './desktop/ui-version.ts'
 import { appLanguages, translations } from '#src/i18n/resources.ts'
 import { spawnSync } from 'node:child_process'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 
@@ -39,4 +39,17 @@ run(['vite', 'build'])
     }
   }
   await writeFile(join(destination, 'native-locales.json'), JSON.stringify(locales))
+
+  if (process.platform === 'win32') {
+    // Mirror only the finished build and discard stale hashed chunks.
+    const debugFrontend = join(root, 'src-tauri/target/debug/frontend')
+    await rm(debugFrontend, { recursive: true, force: true })
+    // The running Debug host treats version.txt as the build completion signal.
+    const versionFile = join(destination, 'version.txt')
+    await cp(destination, debugFrontend, {
+      recursive: true,
+      filter: (source) => source !== versionFile,
+    })
+    await copyFile(versionFile, join(debugFrontend, 'version.txt'))
+  }
 }

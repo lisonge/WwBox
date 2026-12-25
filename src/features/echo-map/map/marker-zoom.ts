@@ -1,12 +1,19 @@
 import type Style from 'ol/style/Style.js'
-import { gameScaleForResolution } from './map-scale.ts'
+import { mapZoomForResolution } from './map-scale.ts'
+
+// Marker scale at zoom 0, -1, -2, -3 and -4. Keep distant beacons readable beyond -4.
+const overviewScales = [1, 0.75, 0.55, 0.45, 0.4]
 
 export function markerZoomScale(resolution: number): number {
-  const scale = gameScaleForResolution(resolution)
-  return Number.isFinite(scale)
-    ? Math.max(0.48, Math.min(1, Math.sqrt(4 / scale))) *
-        Math.max(1, Math.min(2, 1 / Math.sqrt(scale)))
-    : 1
+  const zoom = mapZoomForResolution(resolution)
+  if (!Number.isFinite(zoom)) return 1
+  if (zoom >= 0) return Math.min(2, 2 ** (zoom / 2))
+
+  const index = Math.floor(-zoom)
+  const last = overviewScales.length - 1
+  if (index >= last) return overviewScales[last]
+  const start = overviewScales[index]
+  return start + (overviewScales[index + 1] - start) * (-zoom - index)
 }
 
 export function createMarkerZoomStyles() {

@@ -1,6 +1,7 @@
 import type { MapDataset, RoutePlanResult } from '../domain/types.ts'
 import { createRoutePlanInput } from './plan-input.ts'
 import { createRouteGroupCandidates } from './route-groups.ts'
+import { assignWalkColors } from './walk-colors.ts'
 import { UnreachableFloor, type createPlanner } from './worker-client.ts'
 
 export async function planRoutes(
@@ -21,5 +22,6 @@ export async function planRoutes(
     plan.totalPoints += route.points.length
     onProgress?.(plan.groups.length, groups.length)
   }
+  assignWalkColors(plan.groups)
   return plan
 }

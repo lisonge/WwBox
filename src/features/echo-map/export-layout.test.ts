@@ -10,6 +10,9 @@ import {
 import { createFullExportLayouts, fitExportLayouts } from './export/full-layout.ts'
 import { readMapDataset } from '#root/scripts/echo-map/lib/map-data.ts'
 import { createRoutePlanInput } from './route/plan-input.ts'
+import { assignWalkColors } from './route/walk-colors.ts'
+import { buildRouteLegs } from './route/route-legs.ts'
+import { createRegionalExportPlan } from './export/region-groups.ts'
 import type { RoutePlanResult, RoutePoint } from './domain/types.ts'
 
 function samplePlan(count: number): RoutePlanResult {
@@ -54,6 +57,35 @@ function samplePlan(count: number): RoutePlanResult {
 function cards(count: number): ExportCard[] {
   return createExportCards(samplePlan(count))
 }
+
+test('walk colors follow nearby segments and survive regional export and intermediate crops', () => {
+  const plan = samplePlan(5)
+  const [a, b, far, crossing, parallel] = plan.groups[0].route.points
+  a.mapCoordinate = [10, 0]
+  b.teleportFrom = undefined
+  b.mapCoordinate = [4000, 0]
+  far.teleportFrom = { ...far.teleportFrom!, mapCoordinate: [0, 3000] }
+  far.mapCoordinate = [50, 3000]
+  crossing.teleportFrom = { ...crossing.teleportFrom!, mapCoordinate: [2000, -600] }
+  crossing.mapCoordinate = [2000, 600]
+  parallel.teleportFrom = { ...parallel.teleportFrom!, mapCoordinate: [1900, 10] }
+  parallel.mapCoordinate = [2100, 10]
+
+  assignWalkColors(plan.groups)
+  assert.equal(a.walkColor, b.walkColor)
+  assert.equal(far.walkColor, a.walkColor)
+  const colors = new Set([a.walkColor, crossing.walkColor, parallel.walkColor])
+  assert.equal(colors.has(undefined), false)
+  assert.equal(colors.size, 3)
+  const { legs } = buildRouteLegs([plan.groups[0].route])
+  const regional = createRegionalExportPlan(plan, { mapNavigation: [], regionLabels: [] })
+  const exported = createExportCards(regional)
+  assert.ok(exported.some((card) => !card.targetIds.length))
+  for (const card of exported) {
+    const firstLeg = legs.filter((leg) => leg.type === 'teleport')[card.section - 1]
+    assert.equal(card.walkColor, firstLeg.walkColor)
+  }
+})
 
 function checkLayout(source: ExportCard[], maxSide: number, maxPixels: number) {
   const images = createFullExportLayouts(source, { maxSide, maxPixels })

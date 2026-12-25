@@ -218,7 +218,7 @@ export interface RoutePoint {
 }
 
 export interface RouteResult {
-  points: (RoutePoint & { teleportFrom?: RoutePoint })[]
+  points: (RoutePoint & { teleportFrom?: RoutePoint; walkColor?: string })[]
   totalCost: number
   algorithm: 'exact' | 'nearest-neighbor-2opt'
   startPointId: string | null

@@ -10,7 +10,7 @@ import { WSvg } from '#src/components/ui/WSvg.tsx'
 import { getSidebarWidth, clampSidebarWidth, getSidebarViewport } from '#src/lib/sidebar-width.ts'
 import { useExplorer } from '#src/stores/echo-map/explorer.ts'
 import { EchoFilters } from './EchoFilters.tsx'
-import { Tool } from './controls.tsx'
+import { primary, Tool } from './controls.tsx'
 export function EchoMapPanel({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> }) {
   const { t } = useTranslation()
   const { panel, setPanelOpen, compact } = useExplorer(
@@ -18,6 +18,7 @@ export function EchoMapPanel({ panelRef }: { panelRef: RefObject<HTMLDivElement 
   )
   const [width, resize] = useState(() => getSidebarWidth(null, getSidebarViewport()))
   const [infoOpen, setInfoOpen] = useState(false)
+  const share = useExplorer((s) => s.share)
   const drag = useRef<number | null>(null)
   useEventListener('resize', () => resize((w) => clampSidebarWidth(w, window.innerWidth - 64)))
   return (
@@ -59,7 +60,12 @@ export function EchoMapPanel({ panelRef }: { panelRef: RefObject<HTMLDivElement 
       >
         <div className="echo-heading flex h-14 shrink-0 items-center gap-1 border-b border-(--color-border) px-3 [@media(max-height:420px)]:h-9">
           <div className="min-w-0 truncate pl-1 text-lg font-semibold">{t('echoMap.title')}</div>
-          <Tool icon="info" text={t('echoMap.infoTitle')} onClick={() => setInfoOpen(true)} />
+          <Tool
+            icon="info"
+            data-testid="map-info"
+            text={t('echoMap.infoTitle')}
+            onClick={() => setInfoOpen(true)}
+          />
           {compact && (
             <Tool
               icon="x"
@@ -77,11 +83,30 @@ export function EchoMapPanel({ panelRef }: { panelRef: RefObject<HTMLDivElement 
           className="w-[480px]"
         >
           <WScrollArea className="min-h-0 overflow-auto">
-            <div className="space-y-3 p-5 text-sm leading-relaxed wrap-anywhere">
-              <div>{t('echoMap.infoScope')}</div>
-              <div>{t('echoMap.infoMissingEnemies')}</div>
+            <div className="space-y-5 p-5 text-sm leading-relaxed wrap-anywhere">
+              <div className="space-y-2">
+                <div className="font-semibold">{t('echoMap.infoUsageTitle')}</div>
+                <div>{t('echoMap.infoUsage')}</div>
+              </div>
+              <div className="space-y-2">
+                <div className="font-semibold">{t('echoMap.infoScopeTitle')}</div>
+                <div>{t('echoMap.infoScope')}</div>
+              </div>
             </div>
           </WScrollArea>
+          <div className="shrink-0 border-t border-(--color-border) px-5 py-4">
+            <WButton
+              className={primary + ' w-full'}
+              data-testid="map-info-share"
+              onClick={() => {
+                setInfoOpen(false)
+                share()
+              }}
+            >
+              <WSvg name="link" size={16} />
+              {t('echoMap.share')}
+            </WButton>
+          </div>
         </WDialog>
         <EchoFilters />
         <div

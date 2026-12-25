@@ -30,6 +30,7 @@ export interface ExportNode {
 }
 
 export interface ExportCard {
+  walkColor?: string
   exportAreaId?: string
   panels?: ExportCard[]
   number: number
@@ -156,6 +157,7 @@ export function createExportCards({ groups }: RoutePlanResult, dataset?: MapData
     }
   }
   const sections: {
+    walkColor?: string
     exportAreaId?: string
     routeSection: number
     nodes: ExportNode[]
@@ -180,6 +182,7 @@ export function createExportCards({ groups }: RoutePlanResult, dataset?: MapData
       if (point.teleportFrom || floorTransition || previousSection?.routeGroupId !== group.id) {
         routeSection += 1
         sections.push({
+          walkColor: point.walkColor,
           exportAreaId: group.exportAreaId,
           routeSection,
           nodes: point.teleportFrom ? [startNode(point.teleportFrom)] : [],
@@ -286,6 +289,7 @@ export function createExportCards({ groups }: RoutePlanResult, dataset?: MapData
       const cardWidth =
         right - left > (HALF_WIDTH / LAYOUT_RATIO - MAP_PADDING * 2) * 3 ? FULL_WIDTH : HALF_WIDTH
       rawCards.push({
+        walkColor: section.walkColor,
         number: rawCards.length + 1,
         section: section.routeSection,
         part: index + 1,

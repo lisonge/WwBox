@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod auxiliary_sdk;
+#[cfg(debug_assertions)]
+mod debug_ui;
 mod host;
 mod launcher;
 mod net;
@@ -25,6 +27,9 @@ fn main() {
         return;
     }
     let bindings = host::bindings();
+    #[cfg(debug_assertions)]
+    let mut context = tauri::generate_context!(assets = debug_ui::DebugAssets::new());
+    #[cfg(not(debug_assertions))]
     let mut context = tauri::generate_context!();
     let legacy_window_state = if cfg!(debug_assertions) {
         context.config_mut().identifier.push_str(".debug");
@@ -66,7 +71,10 @@ fn main() {
                 Some(wuwa_protocol::Theme::Light) => Some(tauri::Theme::Light),
                 _ => None,
             };
-            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("/".into()))
+            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("/".into()));
+            #[cfg(debug_assertions)]
+            let window = window.initialization_script(debug_ui::RELOAD_SHORTCUT);
+            let window = window
                 // Preserve Wry's defaults and disable only the elastic overscroll effect.
                 .additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,ElasticOverscroll")
                 .title(title)
@@ -152,6 +160,8 @@ fn main() {
                     }
                 }
             });
+            #[cfg(debug_assertions)]
+            debug_ui::watch_builds(window, host.clone());
             let recovery = host.clone();
             tauri::async_runtime::spawn(async move {
                 tokio::time::sleep(std::time::Duration::from_secs(30)).await;

@@ -90,7 +90,7 @@ export function EchoFilters() {
     [dataset, sonatas, costs],
   )
   const selected = new Set(echoes)
-  const count = visible.filter((e) => selected.has(e.id)).length
+  const visibleSelectedCount = visible.filter((e) => selected.has(e.id)).length
   return (
     <>
       <WScrollArea className="grid min-h-0 gap-2 px-3 pt-2 [@media(max-height:420px)]:gap-1 [@media(max-height:420px)]:pt-1">
@@ -104,7 +104,8 @@ export function EchoFilters() {
         <div className="flex items-center gap-1.5">
           <WCheckBox
             ref={(el) => {
-              if (el) el.indeterminate = count > 0 && count < visible.length
+              if (el)
+                el.indeterminate = visibleSelectedCount > 0 && visibleSelectedCount < visible.length
             }}
             onCheckedChange={(checked) =>
               toggleEchoes(
@@ -113,9 +114,9 @@ export function EchoFilters() {
               )
             }
             disabled={!visible.length}
-            checked={!!count && count === visible.length}
+            checked={visible.length > 0 && visibleSelectedCount === visible.length}
           >
-            {count} / {visible.length}
+            {selected.size} / {visible.length}
           </WCheckBox>
           <div className="flex-1" />
           <CostFilters />

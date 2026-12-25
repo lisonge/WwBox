@@ -22,7 +22,9 @@ import {
 } from './domain/map-controls.ts'
 import { isMapPointVisibleAtScale } from './map/point-visibility.ts'
 import { createFloorCoverage, floorGroupsInViewport } from './domain/floor-coverage.ts'
-import type { RoutePlanGroup } from './domain/types.ts'
+import type { MapDisplayPoint, RoutePlanGroup } from './domain/types.ts'
+import { markerZoomScale } from './map/marker-zoom.ts'
+import { mapResolutionForZoom } from './map/map-scale.ts'
 const d = await readMapDataset()
 function mapPoints(data: typeof d, scope: typeof initialSession, ids: ReadonlySet<string>) {
   return { echoes: visibleEchoes(data, scope, ids), navigation: visibleNavigation(data, scope) }
@@ -69,12 +71,45 @@ test('daily rosters produce a single route stop for each settlement, linked to i
   }
 })
 
+test('overview markers shrink continuously while close-up magnification stays capped', () => {
+  const sizeAt = (zoom: number) => markerZoomScale(mapResolutionForZoom(zoom))
+  assert.deepEqual([0, -1, -2, -3, -4, -5].map(sizeAt), [1, 0.75, 0.55, 0.45, 0.4, 0.4])
+  assert.equal(sizeAt(-1.5), 0.65)
+  assert.ok(Math.abs(sizeAt(1) - Math.SQRT2) < 1e-12)
+  assert.equal(sizeAt(3), 2)
+})
+
+test('overview keeps echoes and teleports through zoom -3 and local points through -2', () => {
+  const echo: MapDisplayPoint = { category: 'echo', location: d.echoLocations[0] }
+  const teleport: MapDisplayPoint = {
+    category: 'navigation',
+    location: d.navigationPoints.find(
+      (p) => p.mode === 'fast-travel' && p.pointType !== 'central-beacon',
+    )!,
+  }
+  const local: MapDisplayPoint = {
+    category: 'navigation',
+    location: d.navigationPoints.find((p) => p.mode !== 'fast-travel')!,
+  }
+  const beacon: MapDisplayPoint = {
+    category: 'navigation',
+    location: d.navigationPoints.find((p) => p.pointType === 'central-beacon')!,
+  }
+  for (const point of [echo, teleport]) {
+    assert.ok(isMapPointVisibleAtScale(point, 8))
+    assert.ok(!isMapPointVisibleAtScale(point, 8.01))
+  }
+  assert.ok(isMapPointVisibleAtScale(local, 4))
+  assert.ok(!isMapPointVisibleAtScale(local, 4.01))
+  assert.ok(isMapPointVisibleAtScale(beacon, 16))
+})
+
 test('zoom clusters stay on a single floor, including overlapping positions and export', (t) => {
   const projection = new Projection({ code: 'test', units: 'pixels' })
   const extent = [-100, -100, 100, 100]
   const sample = d.echoLocations[0]
   const echoes = [null, '-1/1', '-2/1'].flatMap((levelId, i) =>
-    [0, 16].map((x) => ({
+    [0, 8].map((x) => ({
       ...sample,
       id: i + '-' + x,
       stateId: 8,
@@ -100,9 +135,9 @@ test('zoom clusters stay on a single floor, including overlapping positions and 
         )
         .sort()
     const grouped = [
-      ['0-0', '0-16'],
-      ['1-0', '1-16'],
-      ['2-0', '2-16'],
+      ['0-0', '0-8'],
+      ['1-0', '1-8'],
+      ['2-0', '2-8'],
     ]
     points.finishInteraction(extent, 2, projection)
     assert.deepEqual(groups(), grouped)
@@ -177,7 +212,7 @@ test('clusters use the centroid and 75% of the largest visible diamond on screen
   }
 })
 
-test('zoom clustering allows 50% diamond overlap and caps the distance at 24 px', (t) => {
+test('zoom clustering uses 25% of the visible diamond contact distance', (t) => {
   const projection = new Projection({ code: 'test', units: 'pixels' })
   const extent = [-100, -100, 100, 100]
   const c1 = { echoId: d.echoes.find((e) => e.cost === 1)!.id, count: 1 }
@@ -212,19 +247,21 @@ test('zoom clustering allows 50% diamond overlap and caps the distance at 24 px'
       return sum + (source instanceof Cluster ? source.getFeatures().length : 0)
     }, 0)
   }
-  assert.equal(groups(14, 0), 1)
-  assert.equal(groups(14.1, 0), 2)
-  assert.equal(groups(7, -7), 1)
-  assert.equal(groups(8, -7), 2)
-  assert.equal(groups(15.5, 0, [c3]), 1)
-  assert.equal(groups(15.6, 0, [c3]), 2)
-  assert.equal(groups(20, 0, [c1, c3]), 1)
-  assert.equal(groups(20.1, 0, [c1, c3]), 2)
-  assert.equal(groups(20, 0, [c1, c3], 1, new Set([c1.echoId])), 2)
-  assert.equal(groups(9.8, 0, [c1], 0.5), 1)
-  assert.equal(groups(10, 0, [c1], 0.5), 2)
-  assert.equal(groups(12, 0, [c1, c3], 0.5), 1)
-  assert.equal(groups(12.1, 0, [c1, c3], 0.5), 2)
+  assert.equal(groups(7, 0), 1)
+  assert.equal(groups(7.1, 0), 2)
+  assert.equal(groups(15.4, 0, [c1], 4), 1)
+  assert.equal(groups(15.5, 0, [c1], 4), 2)
+  assert.equal(groups(3, -4), 1)
+  assert.equal(groups(4, -4), 2)
+  assert.equal(groups(7.75, 0, [c3]), 1)
+  assert.equal(groups(7.8, 0, [c3]), 2)
+  assert.equal(groups(10, 0, [c1, c3]), 1)
+  assert.equal(groups(10.1, 0, [c1, c3]), 2)
+  assert.equal(groups(10, 0, [c1, c3], 1, new Set([c1.echoId])), 2)
+  assert.equal(groups(4.9, 0, [c1], 0.5), 1)
+  assert.equal(groups(5, 0, [c1], 0.5), 2)
+  assert.equal(groups(7, 0, [c1, c3], 0.5), 1)
+  assert.equal(groups(7.1, 0, [c1, c3], 0.5), 2)
   assert.equal(groups(0, 0, [c1], 0.125, undefined, true), 2)
 })
 
