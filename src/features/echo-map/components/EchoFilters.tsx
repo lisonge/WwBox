@@ -108,13 +108,10 @@ export function EchoFilters() {
                 el.indeterminate = visibleSelectedCount > 0 && visibleSelectedCount < visible.length
             }}
             onCheckedChange={(checked) =>
-              toggleEchoes(
-                visible.map((c) => c.id),
-                checked,
-              )
+              toggleEchoes(checked ? visible.map((e) => e.id) : echoes, checked)
             }
-            disabled={!visible.length}
-            checked={visible.length > 0 && visibleSelectedCount === visible.length}
+            disabled={!visible.length && !selected.size}
+            checked={selected.size > 0 && visibleSelectedCount === visible.length}
           >
             {selected.size} / {visible.length}
           </WCheckBox>
