@@ -28,6 +28,9 @@
       "map": "Official map"
     },
     "title": "Echo Map",
+    "infoTitle": "About the Echo Map",
+    "infoScope": "This map shows daily Echo farming locations in a world where all quests and exploration objectives are complete",
+    "infoMissingEnemies": "Some enemies may be temporarily absent depending on your quest or exploration progress. If you can’t find an enemy at a marked location, try completing nearby quests and exploration objectives, then return",
     "description": "Find Echoes by Sonata Effect, plan farming routes and export route images",
     "route": "Route",
     "routeFilePrefix": "Echo Route",

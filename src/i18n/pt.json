@@ -28,6 +28,9 @@
       "map": "Mapa oficial"
     },
     "title": "Mapa de Ecos",
+    "infoTitle": "Sobre o mapa de Ecos",
+    "infoScope": "Este mapa mostra onde você pode obter Ecos diariamente após concluir todas as missões e todos os objetivos de exploração",
+    "infoMissingEnemies": "Dependendo do seu progresso nas missões e na exploração, alguns inimigos podem ficar temporariamente ausentes. Se não encontrar um inimigo no local marcado, tente concluir as missões e os objetivos de exploração próximos e volte depois",
     "description": "Filtre Ecos por efeito Sonata, planeje rotas e exporte imagens",
     "route": "Rota",
     "routeFilePrefix": "Rota de Ecos",

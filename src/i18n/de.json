@@ -28,6 +28,9 @@
       "map": "Offizielle Karte"
     },
     "title": "Echo-Karte",
+    "infoTitle": "Zur Echo-Karte",
+    "infoScope": "Diese Karte zeigt, wo du täglich Echos sammeln kannst, wenn du alle Quests und Erkundungsziele abgeschlossen hast",
+    "infoMissingEnemies": "Je nach Quest- und Erkundungsfortschritt können manche Gegner vorübergehend fehlen. Wenn du einen Gegner am markierten Ort nicht findest, schließe die Quests und Erkundungsziele in der Nähe ab und kehre dann zurück",
     "description": "Echos nach Sonateneffekt filtern, Routen planen und als Bild speichern",
     "route": "Route",
     "routeFilePrefix": "Echo-Route",

@@ -28,6 +28,9 @@
       "map": "Carte officielle"
     },
     "title": "Carte des Échos",
+    "infoTitle": "À propos de la carte des Échos",
+    "infoScope": "Cette carte indique où vous pouvez obtenir des Échos chaque jour une fois toutes les quêtes et tous les objectifs d’exploration terminés",
+    "infoMissingEnemies": "Selon votre progression dans les quêtes et l’exploration, certains ennemis peuvent être temporairement absents. Si vous ne trouvez pas un ennemi à l’endroit indiqué, essayez de terminer les quêtes et les objectifs d’exploration à proximité avant de revenir",
     "description": "Filtrez les Échos par effet Sonate, planifiez vos trajets et exportez-les en images",
     "route": "Trajet",
     "routeFilePrefix": "Trajet des Échos",

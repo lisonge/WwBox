@@ -3,6 +3,8 @@ import { useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEventListener } from 'ahooks'
 import { WButton } from '#src/components/ui/WButton.tsx'
+import { WDialog } from '#src/components/ui/WDialog.tsx'
+import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
 import { getSidebarWidth, clampSidebarWidth, getSidebarViewport } from '#src/lib/sidebar-width.ts'
@@ -15,6 +17,7 @@ export function EchoMapPanel({ panelRef }: { panelRef: RefObject<HTMLDivElement 
     useShallow(({ panel, setPanelOpen, compact }) => ({ panel, setPanelOpen, compact })),
   )
   const [width, resize] = useState(() => getSidebarWidth(null, getSidebarViewport()))
+  const [infoOpen, setInfoOpen] = useState(false)
   const drag = useRef<number | null>(null)
   useEventListener('resize', () => resize((w) => clampSidebarWidth(w, window.innerWidth - 64)))
   return (
@@ -55,13 +58,31 @@ export function EchoMapPanel({ panelRef }: { panelRef: RefObject<HTMLDivElement 
         }
       >
         <div className="echo-heading flex h-14 shrink-0 items-center gap-1 border-b border-(--color-border) px-3 [@media(max-height:420px)]:h-9">
-          <div className="min-w-0 flex-1 truncate pl-1 text-lg font-semibold">
-            {t('echoMap.title')}
-          </div>
+          <div className="min-w-0 truncate pl-1 text-lg font-semibold">{t('echoMap.title')}</div>
+          <Tool icon="info" text={t('echoMap.infoTitle')} onClick={() => setInfoOpen(true)} />
           {compact && (
-            <Tool icon="x" text={t('common.close')} onClick={() => setPanelOpen(false)} />
+            <Tool
+              icon="x"
+              text={t('common.close')}
+              className="ml-auto"
+              onClick={() => setPanelOpen(false)}
+            />
           )}
         </div>
+        <WDialog
+          open={infoOpen}
+          onOpenChange={setInfoOpen}
+          heading={t('echoMap.infoTitle')}
+          closeOnBackdrop
+          className="w-[480px]"
+        >
+          <WScrollArea className="min-h-0 overflow-auto">
+            <div className="space-y-3 p-5 text-sm leading-relaxed wrap-anywhere">
+              <div>{t('echoMap.infoScope')}</div>
+              <div>{t('echoMap.infoMissingEnemies')}</div>
+            </div>
+          </WScrollArea>
+        </WDialog>
         <EchoFilters />
         <div
           data-testid="map-panel-resize"
