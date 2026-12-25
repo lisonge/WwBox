@@ -2,9 +2,9 @@
 
 修改网页或桌面 UI 前阅读 `docs/ui-conventions.md`，遵循其中的组件边界、命名、视觉与文案规范。基础组件统一采用 `WAbcXyz` 命名。桌面业务 UI 使用 React `/desktop`，宿主使用 Rust/Tauri。
 
-使用 `mise exec --` 调用仓库固定版本的工具。改动后验证受影响端的构建；不要为纯样式调整添加重复实现的测试。
+使用 `mise exec --` 调用仓库固定版本的工具。不要为纯样式调整添加重复实现的测试。
 
-每次开发需求的全部修改和验证完成后，执行 `mise exec -- pnpm build:desktop:debug` 编译包含最新界面的 Debug exe，方便用户查看，并在交付时提供生成的 exe 路径。此要求在整项需求完成后执行一次，不要求开发过程中每次修改后都编译。
+仅当改动涉及前端或 Rust 代码时，才需要验证受影响端的构建，并在整项需求的修改和验证完成后执行一次 `mise exec -- pnpm build:desktop:debug` 编译 Debug exe，交付时提供生成的 exe 路径。其他改动（如仅修改工具脚本或文档）只需进行相关验证，无需编译 Debug exe。
 
 业务状态和异步业务动作统一由 src/stores 下的 Zustand Store 管理。React 组件只保留临时 UI 状态；嵌套更新使用 Immer，通用 UI Hook 优先复用 ahooks。
 
