@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { WPopover } from './WPopover.tsx'
 import { WButton } from './WButton.tsx'
-import { WInput } from './WInput.tsx'
 import { WCheckBox } from './WCheckBox.tsx'
 import { WScrollArea } from './WScrollArea.tsx'
 import { WSvg } from './WSvg.tsx'
+import { WTooltip } from './WTooltip.tsx'
 import { selectTriggerClass } from './WSelect.tsx'
 
 export type WMultiSelectProps = {
@@ -18,9 +18,11 @@ const iconSize = 24
 function SelectedOptions({
   options,
   label,
+  onRemove,
 }: {
   options: WMultiSelectProps['options']
   label?: string
+  onRemove?: (id: string) => void
 }) {
   const ref = useRef<HTMLSpanElement>(null)
   const counter = useRef<HTMLSpanElement>(null)
@@ -57,61 +59,61 @@ function SelectedOptions({
       ref={ref}
       className="w-multi-select-values flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden text-sm"
     >
-      {icons.slice(0, total === 1 ? 1 : limit).map((o) => (
-        <img key={o.id} src={o.iconUrl} className="shrink-0" width={iconSize} height={iconSize} />
-      ))}
+      {icons.slice(0, total === 1 ? 1 : limit).map((o) => {
+        const icon = (
+          <img key={o.id} src={o.iconUrl} className="shrink-0" width={iconSize} height={iconSize} />
+        )
+        if (!onRemove) return icon
+        return (
+          <WTooltip key={o.id} text={o.name}>
+            <WButton
+              className="shrink-0 rounded-sm hover:opacity-70 focus-visible:-outline-offset-2"
+              onClick={() => onRemove(o.id)}
+            >
+              {icon}
+            </WButton>
+          </WTooltip>
+        )
+      })}
       {total < 2 && label && <span className="truncate">{label}</span>}
       {total >= 2 && <span ref={counter} className="shrink-0 whitespace-nowrap empty:hidden" />}
     </span>
   )
 }
 export function WMultiSelect({ options, values, placeholder, onChange }: WMultiSelectProps) {
-  const [text, search] = useState('')
-  const filtered = options.filter((o) => o.name.toLowerCase().includes(text.toLowerCase()))
   const selected = options.filter((o) => values.includes(o.id))
-  const n = filtered.filter((o) => values.includes(o.id)).length
-  function toggle(ids: string[], add: boolean) {
-    onChange(add ? [...new Set([...values, ...ids])] : values.filter((id) => !ids.includes(id)))
+  function handleRemove(id: string) {
+    onChange(values.filter((value) => value !== id))
   }
   return (
     <WPopover
       trigger="click"
-      onOpenChange={() => search('')}
       matchTriggerWidth
       className="flex max-h-(--w-popover-height) flex-col [--popover-padding:0.5rem]"
       content={
         <>
-          <WInput
-            autoFocus
-            className="w-full shrink-0"
-            placeholder={placeholder}
-            value={text}
-            onChange={(e) => search(e.target.value)}
-          />
           <div className="flex items-center py-1">
             <WCheckBox
+              autoFocus
               className="shrink-0"
               ref={(el) => {
-                if (el) el.indeterminate = n > 0 && n < filtered.length
+                if (el) el.indeterminate = selected.length > 0 && selected.length < options.length
               }}
-              checked={!!n && n === filtered.length}
-              disabled={!filtered.length}
-              onCheckedChange={(add) =>
-                toggle(
-                  filtered.map((o) => o.id),
-                  add,
-                )
-              }
+              checked={selected.length > 0 && selected.length === options.length}
+              disabled={!options.length}
+              onCheckedChange={(checked) => onChange(checked ? options.map((o) => o.id) : [])}
             />
-            <SelectedOptions options={selected} />
+            <SelectedOptions options={selected} onRemove={handleRemove} />
           </div>
           <WScrollArea className="min-h-0 max-h-[min(38dvh,320px)]">
-            {filtered.map((o) => (
+            {options.map((o) => (
               <WCheckBox
                 className="flex! w-full"
                 key={o.id}
                 checked={values.includes(o.id)}
-                onCheckedChange={(v) => toggle([o.id], v)}
+                onCheckedChange={(checked) =>
+                  checked ? onChange([...values, o.id]) : handleRemove(o.id)
+                }
               >
                 <span className="flex items-center gap-2">
                   {o.iconUrl && <img src={o.iconUrl} className="size-7" />}
