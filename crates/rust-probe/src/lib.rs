@@ -37,7 +37,8 @@ pub fn capture(
                 &run.join("heap.nettrace"),
                 Duration::from_secs(60),
                 cancelled.clone(),
-            )?;
+            )
+            .context("collect achievement heap")?;
             fs::write(run.join("objects.json"), serde_json::to_vec_pretty(&heap)?)?;
             let mut first_reader = memory::Reader::new(process);
             let first = first_reader.snapshot(pid, heap.objects[0].address);
@@ -45,7 +46,7 @@ pub fn capture(
                 run.join("first-memory.json"),
                 serde_json::to_vec(&first_reader.reads)?,
             )?;
-            let first = first?;
+            let first = first.context("read achievement model")?;
             fs::write(run.join("first.json"), serde_json::to_vec_pretty(&first)?)?;
             std::thread::sleep(Duration::from_millis(1500));
             ensure!(!cancelled.load(Ordering::Relaxed), "cancelled");
@@ -55,7 +56,7 @@ pub fn capture(
                 run.join("second-memory.json"),
                 serde_json::to_vec(&second_reader.reads)?,
             )?;
-            let second = second?;
+            let second = second.context("read achievement model")?;
             fs::write(run.join("second.json"), serde_json::to_vec_pretty(&second)?)?;
             first.matches(&second)?;
             Ok(second)
@@ -82,7 +83,7 @@ pub fn capture(
                 return Ok(export);
             }
             Err(e) => {
-                let message = e.to_string();
+                let message = format!("{e:#}");
                 let retry = message.contains("changed") || message.contains("model moved");
                 eprintln!("Attempt {attempt}: {e:#}");
                 if !retry {

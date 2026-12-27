@@ -262,6 +262,19 @@ test('absent progress is unknown, excluded IDs stay filtered and new IDs survive
   assert.ok(raw.achievements.some((a) => a.id === 200704))
 })
 
+test('v3 imports ignore additional fields without weakening required data checks', () => {
+  const account = readAccount()
+  const extended = {
+    ...account,
+    extra: true,
+    achievements: account.achievements.map((item) => ({ ...item, extra: 1 })),
+    groupStates: account.groupStates.map((group) => ({ ...group, extra: 'new' })),
+  }
+  assert.deepEqual(exportPayload(parseCompact(extended)), account)
+  assert.throws(() => parseCompact({ ...extended, schemaVersion: 4 }))
+  assert.throws(() => parseCompact({ ...extended, count: undefined }))
+})
+
 test('compact validation rejects duplicate IDs, incomplete captures and bad progress', () => {
   const account = readAccount()
   assert.throws(() => parseCompact({ ...account, complete: false }))

@@ -14,6 +14,22 @@ use tauri::Manager;
 use tauri_specta::Event;
 use wuwa_protocol::*;
 
+fn capture_error_code(error: &anyhow::Error) -> &'static str {
+    match error.to_string().as_str() {
+        "open game runtime" => match error.downcast_ref::<std::io::Error>() {
+            Some(e) if e.kind() == std::io::ErrorKind::NotFound => "runtimeMissing",
+            _ => "runtimeUnreadable",
+        },
+        "login timed out" => "loginTimeout",
+        "no UID in current game session" => "accountUnknown",
+        "account changed in current game session" | "account changed" => "accountChanged",
+        "game resources changed" => "resourcesChanged",
+        "collect achievement heap" => "heapFailed",
+        "read achievement model" => "invalidModel",
+        _ => "unexpected",
+    }
+}
+
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct Settings {
     #[serde(flatten)]
@@ -183,20 +199,13 @@ impl Host {
             .err()
             .filter(|_| stage == CollectionStage::Failed)
             .map(|error| {
-                let detail = format!("{error:#}");
-                let code = if detail.contains("unsupported game runtime") {
-                    "unsupportedRuntime"
-                } else if detail.contains("login timed out") {
-                    "loginTimeout"
-                } else {
-                    "unexpected"
-                };
+                let code = capture_error_code(&error);
                 let value = CollectionDiagnostic {
                     id: uuid::Uuid::new_v4().simple().to_string(),
                     code: code.into(),
                     phase: phase.into(),
                     directory: diagnostic_dir.map(|p| p.to_string_lossy().into_owned()),
-                    detail,
+                    detail: format!("{error:#}"),
                     field: None,
                     attempts: None,
                     native_error_code: None,
@@ -712,6 +721,7 @@ pub async fn sdk_has_files(
 pub async fn sdk_check(
     app: tauri::AppHandle,
     window: tauri::WebviewWindow,
+    check_updates: Option<bool>,
 ) -> std::result::Result<SdkStatus, HostError> {
     let host = app.state::<Arc<Host>>().inner().clone();
     let operation: Result<SdkStatus> = async {
@@ -720,8 +730,9 @@ pub async fn sdk_check(
             HostError::new(ErrorCode::InvalidRequest)
         );
         let dir = host.dir.clone();
+        let game = PathBuf::from(&host.settings.lock().unwrap().desktop.game_path);
         tauri::async_runtime::spawn_blocking(move || {
-            crate::auxiliary_sdk::Package::inspect(&dir).map(|package| package.status())
+            crate::auxiliary_sdk::check(&dir, &game, check_updates.unwrap_or(false))
         })
         .await?
     }

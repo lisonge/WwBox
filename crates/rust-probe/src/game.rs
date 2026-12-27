@@ -1,21 +1,15 @@
 use anyhow::{Context, Result, ensure};
 use base64::Engine;
+use regex::Regex;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{
     fs,
     os::windows::fs::MetadataExt,
     path::{Path, PathBuf},
+    sync::LazyLock,
 };
-// Within each release CN and Global have identical PE sections but different signatures.
-pub const RUNTIME_HASHES: &[&str] = &[
-    // 4.0.0 CN, Global
-    "B66199E7CF02C83F6414E00D7B52AF4E4A4A062A312FC947B1D4D680130872AA",
-    "85431DB5DBFDBD199AEA4884654910C339FD2B4982B01BC8B5F9BB215401BA50",
-    // 3.8.0 CN, Global
-    "A70D006791E65CD2A1235C966090AA7CB14C7845405C18ED688B14A6A3F662C0",
-    "FA76B8742C9A4B0CEE4E8BA90978CDC2459495DD5C8FC46AD4DBC8E2D666DA4E",
-];
+
 pub fn ensure_not_running() -> Result<()> {
     use windows_sys::Win32::{
         Foundation::{CloseHandle, INVALID_HANDLE_VALUE},
@@ -73,33 +67,28 @@ fn package_preference(root: &Path, tier: &str) -> Option<String> {
 pub fn package_type(root: &Path, quality: &str) -> Result<Option<String>> {
     let tier = quality.to_ascii_uppercase();
     let path = root.join("Client/Saved/LauncherBridge/PackageState.json");
-    let value = if path.try_exists()? {
+    let package = if path.try_exists()? {
         let state: Value = serde_json::from_slice(&fs::read(path)?)?;
         state["tiers"][&tier]["packageType"]
             .as_str()
-            .context("missing package type; launch once using the official launcher")?
-            .to_owned()
-    } else if let Some(package) = package_preference(root, &tier) {
-        package
+            .map(str::to_owned)
     } else {
-        // WeGame and other standalone installations may have no launcher record.
-        return Ok(None);
+        None
     };
-    ensure!(
-        value == "min" || value == "max",
-        "unknown package type {value}"
-    );
-    Ok(Some(value))
+    let package = package.or_else(|| package_preference(root, &tier));
+    if let Some(value) = &package {
+        ensure!(
+            !value.is_empty()
+                && value
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b)),
+            "invalid package type"
+        );
+    }
+    Ok(package)
 }
 pub fn verify(root: &Path) -> Result<()> {
-    let hash = format!(
-        "{:X}",
-        Sha256::digest(fs::read(root.join("Client/Binaries/Win64/coreclr.dll"))?)
-    );
-    ensure!(
-        RUNTIME_HASHES.contains(&hash.as_str()),
-        "unsupported game runtime: {hash}"
-    );
+    fs::File::open(root.join("Client/Binaries/Win64/coreclr.dll")).context("open game runtime")?;
     Ok(())
 }
 pub fn log(root: &Path) -> Result<String> {
@@ -116,26 +105,45 @@ pub fn log(root: &Path) -> Result<String> {
     }
     Ok(String::from_utf8_lossy(&bytes[start..]).into_owned())
 }
+fn current_session(line: &str, since: &str) -> bool {
+    let Some((time, _)) = line.strip_prefix('[').and_then(|s| s.split_once(']')) else {
+        return false;
+    };
+    // Compare local timestamps at millisecond precision, independent of separators.
+    static TIMESTAMP: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+            r"^[0-9]{4}[.-][0-9]{2}[.-][0-9]{2}[- T][0-9]{2}[.:][0-9]{2}[.:][0-9]{2}[:.][0-9]{3}$",
+        )
+        .unwrap()
+    });
+    TIMESTAMP.is_match(time)
+        && time
+            .bytes()
+            .filter(u8::is_ascii_digit)
+            .ge(since.bytes().filter(u8::is_ascii_digit))
+}
+
 pub fn synchronized(text: &str, since: &str) -> bool {
-    text.lines().any(|l| {
-        l.contains("Achievement PhraseBaseData response")
-            && l.get(1..24).is_some_and(|t| t >= since)
-    })
+    static SYNC: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)\bAchievement\b.*(?:base[\s_]*data[\s_:.-]*(?:response|received)|sync(?:hronization)?[\s_:.-]*(?:complete|completed))\b").unwrap()
+    });
+    text.lines()
+        .any(|line| SYNC.is_match(line) && current_session(line, since))
 }
 pub fn uid(text: &str, since: &str) -> Result<String> {
-    let re = regex::Regex::new(
-        r"^\[(\d{4}\.\d{2}\.\d{2}-\d{2}\.\d{2}\.\d{2}:\d{3})\].*\[C#\].*设置当前UID \[UID: ([1-9][0-9]*)\]",
-    )?;
+    static UID: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)(?:设置\s*当前|\b(?:set\s*)?current)\s*uid\s*[:：=]?\s*(?:\[\s*uid\s*[:：=]\s*)?([1-9][0-9]*)(?:\]|\s|$)").unwrap()
+    });
     let mut uid = None;
     for line in text.lines() {
-        if let Some(c) = re.captures(line)
-            && &c[1] >= since
+        if let Some(c) = UID.captures(line)
+            && current_session(line, since)
         {
             ensure!(
-                uid.as_deref().is_none_or(|v| v == &c[2]),
+                uid.as_deref().is_none_or(|v| v == &c[1]),
                 "account changed in current game session"
             );
-            uid = Some(c[2].to_owned());
+            uid = Some(c[1].to_owned());
         }
     }
     uid.context("no UID in current game session")
@@ -223,6 +231,39 @@ mod tests {
             since
         ));
     }
+
+    #[test]
+    fn session_markers_tolerate_format_changes_but_require_account_and_sync_context() {
+        let since = "2026.12.08-12.00.00:000";
+        let time = "[2026-12-08 12:00:01.123]";
+        let log = format!("{time} SetCurrentUID = 456\n{time} [Achievement] BaseData: Response");
+        assert_eq!(uid(&log, since).unwrap(), "456");
+        assert!(synchronized(&log, since));
+        assert!(synchronized(
+            &format!("{time} Achievement sync completed"),
+            since
+        ));
+        assert_eq!(
+            uid(&format!("{time} 设置当前 UID [UID：456]"), since).unwrap(),
+            "456"
+        );
+        assert!(uid(&format!("{log}\n{time} 设置当前UID [UID: 789]"), since).is_err());
+        assert!(uid(&format!("{time} Friend [UID: 123]"), since).is_err());
+        assert!(uid(&format!("{time} Current UID: 00123"), since).is_err());
+        assert!(uid("SetCurrentUID = 123", since).is_err());
+        assert!(!synchronized(
+            &format!("{time} Achievement BaseData request"),
+            since
+        ));
+        assert!(!synchronized(
+            &format!("{time} [Other] PhraseBaseData response"),
+            since
+        ));
+        assert!(!synchronized(
+            "[2026-12-08 11:59:59.999] [Achievement] BaseData response",
+            since
+        ));
+    }
 }
 
 #[cfg(test)]
@@ -250,7 +291,7 @@ mod regression_tests {
         let prefs = serde_json::json!({
             "10012#SD":{"packageType":"max"},
             "10003#SD":{"packageType":"min"},
-            "10003#HD":{"packageType":"invalid"}
+            "10003#HD":{"packageType":"standard_v2"}
         });
         let config = serde_json::json!({"packageTypePrefs":prefs.to_string()});
         let bytes: Vec<_> = config.to_string().bytes().map(|b| b ^ 0x63).collect();
@@ -261,7 +302,10 @@ mod regression_tests {
         .unwrap();
         assert_eq!(package_type(&game, "sd").unwrap().as_deref(), Some("min"));
         assert_eq!(package_type(&game, "uhd").unwrap(), None);
-        assert!(package_type(&game, "hd").is_err());
+        assert_eq!(
+            package_type(&game, "hd").unwrap().as_deref(),
+            Some("standard_v2")
+        );
         let state = bridge.join("PackageState.json");
         fs::write(
             &state,
@@ -269,7 +313,11 @@ mod regression_tests {
         )
         .unwrap();
         assert_eq!(package_type(&game, "sd").unwrap().as_deref(), Some("max"));
-        fs::write(state, br#"{"tiers":{"SD":{"packageType":"invalid"}}}"#).unwrap();
+        assert_eq!(
+            package_type(&game, "hd").unwrap().as_deref(),
+            Some("standard_v2")
+        );
+        fs::write(state, br#"{"tiers":{"SD":{"packageType":"min -other"}}}"#).unwrap();
         assert!(package_type(&game, "sd").is_err());
         fs::remove_dir_all(launcher).unwrap();
     }
@@ -312,21 +360,13 @@ mod regression_tests {
         fs::remove_dir_all(root).unwrap();
     }
     #[test]
-    fn runtime_mismatch_preserves_export_and_log_encoding_roundtrips() {
+    fn runtime_preflight_accepts_new_builds_and_log_encoding_roundtrips() {
         let root = root("preflight");
         fs::create_dir_all(root.join("Client/Binaries/Win64")).unwrap();
-        fs::write(
-            root.join("Client/Binaries/Win64/coreclr.dll"),
-            b"unsupported",
-        )
-        .unwrap();
         fs::write(root.join("achievements.json"), b"previous export").unwrap();
-        assert!(
-            verify(&root)
-                .unwrap_err()
-                .to_string()
-                .contains("unsupported game runtime")
-        );
+        assert!(verify(&root).is_err());
+        fs::write(root.join("Client/Binaries/Win64/coreclr.dll"), b"new build").unwrap();
+        verify(&root).unwrap();
         assert_eq!(
             fs::read(root.join("achievements.json")).unwrap(),
             b"previous export"

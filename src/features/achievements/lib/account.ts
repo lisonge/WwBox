@@ -1,17 +1,15 @@
 import { tr } from '#src/i18n/index.ts'
 import { z } from 'zod'
 
-const progress = z
-  .object({
-    id: z.number().int().positive(),
-    previousId: z.number().int(),
-    nextId: z.number().int(),
-    currentProgress: z.number().finite().nonnegative().nullable(),
-    maxProgress: z.number().finite().nonnegative().nullable(),
-    hasGetReward: z.boolean().nullable(),
-    finishTimeRaw: z.number().finite().nonnegative().nullable(),
-  })
-  .strict()
+const progress = z.object({
+  id: z.number().int().positive(),
+  previousId: z.number().int(),
+  nextId: z.number().int(),
+  currentProgress: z.number().finite().nonnegative().nullable(),
+  maxProgress: z.number().finite().nonnegative().nullable(),
+  hasGetReward: z.boolean().nullable(),
+  finishTimeRaw: z.number().finite().nonnegative().nullable(),
+})
 export const accountSchema = z
   .object({
     schemaVersion: z.literal(3),
@@ -26,12 +24,9 @@ export const accountSchema = z
     count: z.number().int().positive(),
     completedCount: z.number().int().nonnegative(),
     starCount: z.number().int().nonnegative(),
-    groupStates: z.array(
-      z.object({ id: z.number().int().positive(), unlocked: z.boolean() }).strict(),
-    ),
+    groupStates: z.array(z.object({ id: z.number().int().positive(), unlocked: z.boolean() })),
     achievements: z.array(progress),
   })
-  .strict()
   .superRefine((data, context) => {
     if (
       data.count !== data.achievements.length ||

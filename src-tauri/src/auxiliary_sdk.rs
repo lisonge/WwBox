@@ -9,6 +9,91 @@ use std::{
 };
 use wuwa_protocol::{SdkPhase, SdkStatus};
 
+pub(crate) fn version(files: &[wegame::File]) -> Result<String> {
+    Ok(format!("{:X}", Sha256::digest(serde_json::to_vec(files)?)))
+}
+
+// Old auxiliary packages stored only a digest of the sorted SDK manifest.
+fn collect_names(root: &Path, dir: &str, names: &mut Vec<String>) -> Result<()> {
+    for entry in fs::read_dir(root.join(dir))? {
+        let entry = entry?;
+        let name = format!("{dir}/{}", entry.file_name().to_string_lossy());
+        if entry.file_type()?.is_file() {
+            names.push(name);
+        } else if plain_directory(&entry.path()) {
+            collect_names(root, &name, names)?;
+        }
+    }
+    Ok(())
+}
+
+fn verified_files(
+    root: &Path,
+    mut names: Vec<String>,
+    expected: &str,
+) -> Result<Vec<wegame::File>> {
+    ensure!(!names.is_empty(), "empty local SDK");
+    names.sort();
+    let mut files = Vec::with_capacity(names.len());
+    for dest in names {
+        ensure!(
+            dest.starts_with(&format!("{}/", wegame::SDK)),
+            "invalid SDK path"
+        );
+        let path = net::relative(root, &dest)?;
+        files.push(wegame::File {
+            size: fs::metadata(&path)?.len(),
+            md5: wegame::hash(&path)?,
+            dest,
+        });
+    }
+    if version(&files)? != expected {
+        // Official manifests may encode MD5 strings in uppercase.
+        for file in &mut files {
+            file.md5.make_ascii_uppercase();
+        }
+        ensure!(version(&files)? == expected, "local SDK checksum mismatch");
+    }
+    Ok(files)
+}
+
+fn cached_files(data: &Path) -> Result<Vec<wegame::File>> {
+    let cache = data.join("AuxiliarySdk");
+    let marker = storage::read(&cache.join("ready.json"))?;
+    let expected = marker["version"].as_str().context("missing SDK version")?;
+    let root = cache.join("files");
+    let names = if let Some(files) = marker.get("files") {
+        serde_json::from_value(files.clone())?
+    } else {
+        let mut names = Vec::new();
+        collect_names(&root, wegame::SDK, &mut names)?;
+        names
+    };
+    verified_files(&root, names, expected)
+}
+
+pub(crate) fn local_files(data: &Path, game: &Path) -> Option<Vec<wegame::File>> {
+    if let Ok(files) = cached_files(data) {
+        return Some(files);
+    }
+    let root = wegame::installation(game.parent()?, data).join("game");
+    let marker = fs::read_to_string(root.join("ready.json")).ok()?;
+    let (_, expected) = marker.rsplit_once("|sdk:")?;
+    let names = serde_json::from_slice(&fs::read(root.join("sdk-files.json")).ok()?).ok()?;
+    verified_files(&root, names, expected).ok()
+}
+
+pub fn check(data: &Path, game: &Path, check_updates: bool) -> Result<SdkStatus> {
+    if !check_updates && let Some(files) = local_files(data, game) {
+        return Ok(SdkStatus {
+            installed: Some(true),
+            installed_version: Some(version(&files)?[..12].to_owned()),
+            ..SdkStatus::progress(SdkPhase::Ready, 0, 0)
+        });
+    }
+    Ok(Package::inspect(data)?.status())
+}
+
 pub struct Package {
     root: PathBuf,
     base: reqwest::Url,
@@ -25,7 +110,7 @@ impl Package {
             .collect();
         ensure!(!files.is_empty(), "empty official SDK");
         files.sort_by(|a, b| a.dest.cmp(&b.dest));
-        let version = format!("{:X}", Sha256::digest(serde_json::to_vec(&files)?));
+        let version = version(&files)?;
         let root = data.join("AuxiliarySdk");
         for file in &files {
             net::relative(&root, &file.dest)?;
@@ -122,7 +207,7 @@ impl Package {
         }
         storage::write(
             &self.root.join("ready.json"),
-            &json!({"version":self.version}),
+            &json!({"version":self.version,"files":self.files.iter().map(|f| &f.dest).collect::<Vec<_>>()}),
         )?;
         let staging = self.root.join("staging");
         if staging.exists() {
@@ -269,13 +354,14 @@ mod tests {
 
     #[test]
     fn staged_download_installs_and_detects_changed_resources() {
-        let root = std::env::temp_dir().join(format!(
+        let data = std::env::temp_dir().join(format!(
             "wwbox-sdk-cache-{}",
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
                 .as_nanos()
         ));
+        let root = data.join("AuxiliarySdk");
         let file = wegame::File {
             dest: format!("{}/sdk.dll", wegame::SDK),
             size: 3,
@@ -284,20 +370,30 @@ mod tests {
         let staged = root.join("staging").join(&file.dest);
         fs::create_dir_all(staged.parent().unwrap()).unwrap();
         fs::write(&staged, b"sdk").unwrap();
+        let version = version(std::slice::from_ref(&file)).unwrap();
         let package = Package {
             root: root.clone(),
             base: reqwest::Url::parse("https://example.invalid/").unwrap(),
             files: vec![file],
-            version: "1234567890123456".into(),
+            version: version.clone(),
         };
         assert_eq!(package.status().total, 0.0);
         package.prepare(&AtomicBool::new(false), |_| {}).unwrap();
         assert_eq!(package.status().status, SdkPhase::Ready);
         assert!(!root.join("staging").exists());
+        let game = Path::new("Wuthering Waves.exe");
+        let local = check(&data, game, false).unwrap();
+        assert_eq!(local.status, SdkPhase::Ready);
+        assert_eq!(local.installed_version.as_deref(), Some(&version[..12]));
+        assert!(local.available_version.is_none());
+        // Existing installations have no file list until their next update.
+        storage::write(&root.join("ready.json"), &json!({"version":version})).unwrap();
+        assert!(local_files(&data, game).is_some());
         fs::write(root.join("files").join(&package.files[0].dest), b"bad").unwrap();
+        assert!(local_files(&data, game).is_none());
         assert_eq!(package.status().status, SdkPhase::Outdated);
         assert_eq!(package.status().total, 3.0);
-        retention::remove(&root).unwrap();
+        retention::remove(&data).unwrap();
     }
 
     #[test]

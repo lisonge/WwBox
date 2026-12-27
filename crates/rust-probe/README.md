@@ -2,7 +2,7 @@
 
 Windows x64 采集库及独立 CLI，已作为同进程库接入 Tauri 客户端。通过游戏诊断命名管道采集 NetTrace v4/v5，关联 BulkType / BulkNode 找到 `AchievementModel`，再读取 Mono 对象布局并生成 v3 成就档案。采集链路由 Rust 实现，不依赖外部诊断工具。
 
-支持的游戏运行时 SHA-256 定义在 `src/game.rs` 的 `RUNTIME_HASHES` 中。不会生成完整引用图；原始 `.nettrace` 和内存读取记录保存在指定输出目录，包含账号数据，勿提交或上传。
+启动前检查 `coreclr.dll` 能否打开，采集时校验诊断协议和成就对象结构。原始 `.nettrace` 和内存读取记录保存在指定输出目录，包含账号数据，勿提交或上传。
 
 ## 构建与运行
 
@@ -38,8 +38,7 @@ mise exec -- cargo run --manifest-path crates/rust-probe/Cargo.toml -- verify-ca
 
 ## 当前边界
 
-- 只支持已验证的 Windows x64 运行时与 NetTrace v4/v5；不提供跨版本堆分析功能。
-- 内存布局绑定已验证的游戏运行时，后续布局变化仍需重新验证。
+- 支持 Windows x64 与 NetTrace v4/v5。游戏更新后可直接尝试采集，运行时内存布局变化时可能需要重新适配。
 - 资源指纹的文件排序使用系统 ICU，需要系统提供 `icu.dll`。
 - 采集超时会请求停止 EventPipe，会话读写使用同步命名管道；尚未验证目标完全无响应时的硬性退出时限。
 - 原始事件记录不会消除游戏自身的 GC、事件缓冲和停顿开销。

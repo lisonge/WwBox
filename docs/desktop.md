@@ -8,13 +8,13 @@
 
 本地开发运行 `mise exec -- pnpm dev:desktop`，直接启动 Debug EXE，不使用 setup；仅构建可运行 `mise exec -- pnpm build:desktop:debug`。
 
-双击程序、选择游戏路径并开始采集，登录游戏后等待同步。程序保留原始启动句柄，通过 GC 诊断定位对象，再读取两次成就快照；保存成功后关闭自己启动的游戏。失败或取消会保留游戏。官方启动器记录的 `-krpkg=min|max` 会和资源档位一起传入，支持 SD 精简包；没有包类型记录时不猜测参数。
+双击程序、选择游戏路径并开始采集，登录游戏后等待同步。程序保留原始启动句柄，通过 GC 诊断定位对象，再读取两次成就快照。保存成功后关闭自己启动的游戏，失败或取消会保留游戏。程序通过 `-krpkg` 传入启动器记录的包体类型，支持 SD 精简包。没有记录时省略该参数。
 
-库洛游戏启动器可选择根目录的 `launcher.exe` 或版本目录中的 `launcher_main.exe`、`launcher.exe`。自动档位优先采用已安装资源中启动器选中的档位。运行 `mise exec -- cargo test --manifest-path src-tauri/Cargo.toml installed_game_preflight -- --ignored --nocapture` 可只读检查本机游戏路径、运行时哈希、自动档位和包体类型，无需启动游戏。
+库洛游戏启动器可选择根目录的 `launcher.exe` 或版本目录中的 `launcher_main.exe`、`launcher.exe`。自动档位优先采用已安装资源中启动器选中的档位。运行 `mise exec -- cargo test --manifest-path src-tauri/Cargo.toml installed_game_preflight -- --ignored --nocapture` 可只读检查本机游戏路径、运行时文件是否可读、自动档位和包体类型，无需启动游戏。
 
 ## WeGame
 
-识别 WeGame 安装标记，检查游戏版本与官方资源清单是否匹配，下载并验证官方 SDK，准备独立可复用环境。原始安装不被改写；Content 和 Saved/Resources 使用目录联接共享大型资源，Saved 和 SDK 登录数据独立保留。准备过程支持取消和复用已验证文件，采集前也会检查准备状态。
+采集环境使用本机 WeGame 主程序和官服登录 SDK，两个渠道的主程序可以不同。采集时优先使用已校验的本地 SDK，缺失或损坏时联网获取官服清单。可在设置中主动检查更新。原始安装不被改写，Content 和 Saved/Resources 使用目录联接共享大型资源，Saved 和 SDK 登录数据独立保留。
 
 目前通过模拟安装目录覆盖了版本检查、资源共享、取消和 SDK 更新时保留登录数据；尚未在真实 WeGame 账号中完成登录采集验收。
 
@@ -36,7 +36,7 @@ Release EXE 自带离线可用的页面。字体从库洛 CDN 加载，加载期
 
 ## 数据校验与开发对照
 
-采集校验已验证运行时的 SHA-256、对象结构、UID、两次快照及采集前后资源指纹。资源指纹不是固定资源版本白名单，正常更新资源不会单凭指纹变化被拒绝。运行时或布局变化仍需重新适配。
+采集前检查 `coreclr.dll` 能否打开，采集时校验对象结构、UID、两次快照及采集前后资源指纹。游戏更新后可以直接尝试采集，运行时内存布局变化时可能需要重新适配。
 
 导出保存 v3 原始账号进度，包括未知新 ID；网页合并图鉴、文本、分类及排除规则。更新网页目录后可以重新解析已有档案，不必重新采集。
 

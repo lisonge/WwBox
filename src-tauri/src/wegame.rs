@@ -27,8 +27,7 @@ pub struct Plan {
     staging: PathBuf,
     signature: String,
     game_signature: String,
-    base: reqwest::Url,
-    files: Vec<File>,
+    base: Option<reqwest::Url>,
     sdk: Vec<File>,
     reusable: Vec<Option<PathBuf>>,
     ready: bool,
@@ -39,7 +38,7 @@ pub fn is_wegame(game: &Path) -> bool {
         .and_then(|p| storage::read(&p.join("rail_files/rail_game_identify.json")).ok())
         .is_some_and(|v| v["game_id"] == "2002137" || v["game_id"] == 2002137)
 }
-fn hash(path: &Path) -> Result<String> {
+pub(crate) fn hash(path: &Path) -> Result<String> {
     let mut input = fs::File::open(path)?;
     let mut hash = Md5::new();
     let mut buffer = [0u8; 128 * 1024];
@@ -66,6 +65,7 @@ fn game_signature(source: &Path) -> Result<String> {
     .iter()
     .map(|p| {
         let info = fs::metadata(source.join(p))?;
+        ensure!(info.is_file(), "missing game file: {p}");
         Ok(format!(
             "{p}:{}:{}",
             info.len(),
@@ -75,11 +75,22 @@ fn game_signature(source: &Path) -> Result<String> {
     .collect::<Result<Vec<_>>>()
     .map(|p| p.join("|"))
 }
+pub(crate) fn installation(source: &Path, data: &Path) -> PathBuf {
+    let key = format!(
+        "{:X}",
+        Sha256::digest(source.to_string_lossy().to_uppercase().as_bytes())
+    );
+    data.join("WeGame").join(&key[..16])
+}
+
 pub fn inspect(game: &Path, data: &Path, cancel: &AtomicBool) -> Result<Plan> {
     net::check(cancel)?;
     let source = game.parent().context("game directory")?.to_owned();
+    if let Some(files) = crate::auxiliary_sdk::local_files(data, game) {
+        return plan(source, data, None, files, cancel);
+    }
     let (base, files) = official_files()?;
-    plan(source, data, base, files, cancel)
+    plan(source, data, Some(base), files, cancel)
 }
 pub(crate) fn official_files() -> Result<(reqwest::Url, Vec<File>)> {
     let index: Value = serde_json::from_slice(
@@ -116,38 +127,26 @@ pub(crate) fn official_files() -> Result<(reqwest::Url, Vec<File>)> {
 fn plan(
     source: PathBuf,
     data: &Path,
-    base: reqwest::Url,
+    base: Option<reqwest::Url>,
     files: Vec<File>,
     cancel: &AtomicBool,
 ) -> Result<Plan> {
-    for file in &files {
+    net::check(cancel)?;
+    let mut sdk: Vec<_> = files
+        .into_iter()
+        .filter(|f| f.dest.starts_with(&format!("{SDK}/")))
+        .collect();
+    for file in &sdk {
         net::relative(&source, &file.dest)?;
     }
-    let executable = files
-        .iter()
-        .find(|f| f.dest == "Client/Binaries/Win64/Client-Win64-Shipping.exe")
-        .context("official executable")?;
-    ensure!(
-        matches(&net::relative(&source, &executable.dest)?, executable),
-        "wegameVersionMismatch"
-    );
-    let mut sdk: Vec<_> = files
-        .iter()
-        .filter(|f| f.dest.starts_with(&format!("{SDK}/")))
-        .cloned()
-        .collect();
     sdk.sort_by(|a, b| a.dest.cmp(&b.dest));
     ensure!(!sdk.is_empty(), "empty official SDK");
     let game_signature = game_signature(&source)?;
     let signature = format!(
-        "{game_signature}|sdk:{:X}",
-        Sha256::digest(serde_json::to_vec(&sdk)?)
+        "{game_signature}|sdk:{}",
+        crate::auxiliary_sdk::version(&sdk)?
     );
-    let key = format!(
-        "{:X}",
-        Sha256::digest(source.to_string_lossy().to_uppercase().as_bytes())
-    );
-    let installation = data.join("WeGame").join(&key[..16]);
+    let installation = installation(&source, data);
     let root = installation.join("game");
     let previous = fs::read_dir(&installation).ok().and_then(|entries| {
         entries
@@ -169,9 +168,12 @@ fn plan(
         .join(&format!("{:X}", Sha256::digest(signature.as_bytes()))[..16]);
     let ready = fs::read_to_string(root.join("ready.json")).is_ok_and(|s| s == signature)
         && root.join("Wuthering Waves.exe").is_file()
+        && root
+            .join("Client/Binaries/Win64/Client-Win64-Shipping.exe")
+            .is_file()
         && sdk.iter().all(|f| matches(&root.join(&f.dest), f));
     let mut reusable = Vec::new();
-    for file in &sdk {
+    for file in sdk.iter().filter(|_| !ready) {
         net::check(cancel)?;
         reusable.push(
             [
@@ -194,7 +196,6 @@ fn plan(
         signature,
         game_signature,
         base,
-        files,
         sdk,
         reusable,
         ready,
@@ -246,7 +247,11 @@ impl Plan {
             } else {
                 let partial = destination.with_extension("download");
                 let result = net::download(
-                    self.base.join(&file.dest)?.as_str(),
+                    self.base
+                        .as_ref()
+                        .context("missing cached SDK file")?
+                        .join(&file.dest)?
+                        .as_str(),
                     &partial,
                     file.size,
                     cancel,
@@ -282,26 +287,19 @@ impl Plan {
         }
         fs::create_dir_all(&self.root)?;
         let marker = self.root.join("ready.json");
-        let refresh = !fs::read_to_string(&marker)
-            .is_ok_and(|s| s.starts_with(&format!("{}|sdk:", self.game_signature)));
+        let refresh = !self.root.join("Wuthering Waves.exe").is_file()
+            || !self
+                .root
+                .join("Client/Binaries/Win64/Client-Win64-Shipping.exe")
+                .is_file()
+            || !fs::read_to_string(&marker)
+                .is_ok_and(|s| s.starts_with(&format!("{}|sdk:", self.game_signature)));
         if marker.exists() {
             fs::remove_file(&marker)?;
         }
         if refresh {
             copy_tree(&self.source, &self.root, "Engine", false, cancel)?;
             copy_tree(&self.source, &self.root, "Client", true, cancel)?;
-            for file in &self.files {
-                if file.dest.starts_with("Client/Binaries/")
-                    && !file.dest.starts_with(&format!("{SDK}/"))
-                {
-                    let original = net::relative(&self.source, &file.dest)?;
-                    if original.is_file() {
-                        let target = net::relative(&self.root, &file.dest)?;
-                        fs::create_dir_all(target.parent().unwrap())?;
-                        fs::copy(original, target)?;
-                    }
-                }
-            }
             fs::copy(
                 self.source.join("Wuthering Waves.exe"),
                 self.root.join("Wuthering Waves.exe"),
@@ -380,7 +378,7 @@ fn copy_tree(
                 source,
                 root,
                 &format!("{relative}/{}", entry.file_name().to_string_lossy()),
-                preserve || relative == "Client/Saved",
+                preserve && relative != "Client/Binaries",
                 cancel,
             )?;
         }
@@ -451,9 +449,12 @@ mod tests {
             .collect::<Vec<_>>()
         };
         let flag = AtomicBool::new(false);
-        let base = reqwest::Url::parse("https://example.org/").unwrap();
+        let base = Some(reqwest::Url::parse("https://example.invalid/").unwrap());
         assert!(is_wegame(&source.join("Wuthering Waves.exe")));
-        let first = plan(source.clone(), &data, base.clone(), files(), &flag).unwrap();
+        let mut official = files();
+        official[0].md5 = "0".repeat(32);
+        official[0].size += 1;
+        let first = plan(source.clone(), &data, base.clone(), official, &flag).unwrap();
         assert_eq!(first.status().total, 0.0);
         let prepared = first.prepare(&flag, |_, _| {}).unwrap();
         let root = prepared.parent().unwrap();
@@ -463,6 +464,16 @@ mod tests {
         );
         fs::write(root.join("Client/Saved/Config/settings.ini"), "local").unwrap();
         fs::write(root.join(format!("{SDK}/login.dat")), "login").unwrap();
+        let game = source.join("Wuthering Waves.exe");
+        let offline = inspect(&game, &data, &flag).unwrap();
+        assert!(offline.base.is_none());
+        assert_eq!(offline.status().status, SdkPhase::Ready);
+        let shipping = "Client/Binaries/Win64/Client-Win64-Shipping.exe";
+        write(shipping, b"new WeGame build");
+        let refreshed = inspect(&game, &data, &flag).unwrap();
+        assert!(refreshed.base.is_none());
+        refreshed.prepare(&flag, |_, _| {}).unwrap();
+        assert_eq!(fs::read(root.join(shipping)).unwrap(), b"new WeGame build");
         write(&format!("{SDK}/sdk.dll"), b"official-v2");
         let updated = plan(source.clone(), &data, base.clone(), files(), &flag).unwrap();
         assert_eq!(updated.status().status, SdkPhase::Outdated);
@@ -479,9 +490,8 @@ mod tests {
             fs::read_to_string(source.join("Client/Saved/Config/settings.ini")).unwrap(),
             "original"
         );
-        let mut wrong = files();
-        wrong[0].md5 = "0".repeat(32);
-        assert!(plan(source.clone(), &data, base.clone(), wrong, &flag).is_err());
+        fs::write(root.join(format!("{SDK}/sdk.dll")), b"corrupt-sdk").unwrap();
+        assert!(crate::auxiliary_sdk::local_files(&data, &game).is_none());
         let stopped = AtomicBool::new(true);
         assert!(plan(source.clone(), &data, base, files(), &stopped).is_err());
         // Remove the generated junctions themselves before cleaning the test directory.

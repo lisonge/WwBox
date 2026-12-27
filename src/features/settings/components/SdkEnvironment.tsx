@@ -156,7 +156,7 @@ export function SdkSettings() {
                     className={buttonClass}
                     disabled={disabled}
                     data-testid="sdk-check"
-                    onClick={() => void refreshSdk()}
+                    onClick={() => void refreshSdk(true)}
                   >
                     {t(sdkCheckFailed ? 'desktop.sdk.retry' : 'desktop.sdk.checkUpdates')}
                   </WButton>

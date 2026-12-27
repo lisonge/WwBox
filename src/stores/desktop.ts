@@ -29,7 +29,7 @@ interface DesktopStore {
   deleteSdk(): Promise<void>
   sdkResume: boolean
   gameDetected: boolean
-  refreshSdk(): Promise<void>
+  refreshSdk(checkUpdates?: boolean): Promise<void>
   prepareSdk(): Promise<void>
   zoom: number
   adjustZoom(direction: 'in' | 'out' | 'reset'): Promise<void>
@@ -80,7 +80,7 @@ export const useDesktopStore = create<DesktopStore>()(
     sdkDeleting: false,
     sdkResume: false,
     gameDetected: false,
-    async refreshSdk() {
+    async refreshSdk(checkUpdates = false) {
       const gamePath = get().settings.gamePath
       if (get().sdkPreparing || get().sdkChecking || get().sdkDeleting) return
       set({ sdkChecking: true, sdkCheckFailed: false, sdkCheckError: '' })
@@ -91,7 +91,7 @@ export const useDesktopStore = create<DesktopStore>()(
           set({ sdk: null })
           return
         }
-        const sdk = await host.sdkCheck()
+        const sdk = await host.sdkCheck(checkUpdates)
         if (get().settings.gamePath === gamePath) set({ sdk, sdkCheckFailed: false })
       } catch (error) {
         const diagnostic =
@@ -224,7 +224,7 @@ export const useDesktopStore = create<DesktopStore>()(
     notice: null,
     acceptState(state) {
       const previous = get().state
-      useCaptureStore.getState().setRunning(state.busy)
+      useCaptureStore.getState().setRunning(state.busy && !get().sdkPreparing)
       set({
         state: structuredClone(state),
         ...(get().sdkPreparing && state.busy && state.sdkStatus && get().sdk?.status !== 'stopping'

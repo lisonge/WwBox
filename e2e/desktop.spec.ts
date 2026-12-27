@@ -600,9 +600,11 @@ for (const closeDuringPreparation of [false, true]) {
             addEventListener: (_: string, callback: typeof listener) => {
               listener = callback
             },
-            postMessage: (message: { id: string; method: string }) => {
+            postMessage: (message: { id: string; method: string; params?: unknown }) => {
               calls.push(message.method)
               localStorage.setItem('sdk-calls', JSON.stringify(calls))
+              if (message.method === 'sdk.check')
+                localStorage.setItem('sdk-check-updates', String(message.params))
               let result: unknown = null
               if (message.method === 'settings.get') result = settings
               if (message.method === 'state.get') result = state
@@ -624,6 +626,10 @@ for (const closeDuringPreparation of [false, true]) {
               }
               if (message.method === 'export.start') {
                 state = { ...state, stage: 'login', busy: true }
+                queueMicrotask(() => send({ event: 'state', data: state }))
+              }
+              if (message.method === 'export.cancel') {
+                state = { ...state, stage: 'cancelled', busy: false }
                 queueMicrotask(() => send({ event: 'state', data: state }))
               }
               queueMicrotask(() => send({ id: message.id, result }))
@@ -672,6 +678,7 @@ for (const closeDuringPreparation of [false, true]) {
       await expect(page.getByTestId('停止采集')).toBeVisible()
     }
     await expect(page.getByTestId('sdk-state')).toHaveText('准备完毕')
+    expect(await page.evaluate(() => localStorage.getItem('sdk-check-updates'))).toBe('false')
     const callsAfter = await page.evaluate(
       () => JSON.parse(localStorage.getItem('sdk-calls')!) as string[],
     )
@@ -681,6 +688,15 @@ for (const closeDuringPreparation of [false, true]) {
     expect(callsAfter.filter((method) => method === 'export.start')).toHaveLength(
       closeDuringPreparation ? 1 : 0,
     )
+    if (closeDuringPreparation) {
+      await expect(page.getByTestId('close-capture')).toBeDisabled()
+      await page.getByTestId('停止采集').click()
+    } else {
+      await page.getByTestId('sdk-check').click()
+      await expect
+        .poll(() => page.evaluate(() => localStorage.getItem('sdk-check-updates')))
+        .toBe('true')
+    }
     await page.getByTestId('close-capture').click()
     await expect(dialog).toHaveCount(0)
   })
