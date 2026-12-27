@@ -1032,7 +1032,7 @@ test('selected echoes stay removable across cost filters and panel state is rest
     await page.screenshot({ scale: 'css', path: info.outputPath('landscape.png') })
   }
 })
-test('the panel overlays a fixed canvas and restores its position with sharing on the left', async ({
+test('the panel overlays a fixed canvas and restores its position with sharing after navigation', async ({
   page,
 }, info) => {
   await page.goto(mapLink({ stateId: 8, viewport: { center: [3240, -3070], zoom: -1 } }))
@@ -1045,9 +1045,11 @@ test('the panel overlays a fixed canvas and restores its position with sharing o
   const frame = (await map.boundingBox())!
   expect(await canvas.boundingBox()).toEqual(frame)
   const share = (await link.boundingBox())!
+  const region = (await page.getByTestId('cascader-trigger').boundingBox())!
+  expect(share.x).toBeGreaterThan(region.x + region.width)
   await expect(map.locator('[data-icon="scan"]')).toHaveCount(0)
   if (info.project.name === 'mobile') {
-    expect(share.x).toBeLessThan(frame.x + 64)
+    expect(region.x).toBeLessThan(frame.x + 64)
     await expect(toggle).toHaveCount(0)
     await page.getByTestId('map-open').click()
     await expect(panel).toBeInViewport()
@@ -1065,7 +1067,7 @@ test('the panel overlays a fixed canvas and restores its position with sharing o
   })
   const start = (await panel.boundingBox())!
   expect(start.x + start.width).toBeCloseTo(frame.x + frame.width)
-  expect(share.x).toBeLessThan(frame.x + 24)
+  expect(region.x).toBeLessThan(frame.x + 24)
   const handle = page.getByTestId('map-panel-resize')
   await handle.hover()
   await page.mouse.down()

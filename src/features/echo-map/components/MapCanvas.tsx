@@ -118,6 +118,7 @@ export function MapCanvas({ panelRef }: { panelRef: RefObject<HTMLDivElement | n
                 onClick={() => setPanelOpen(true)}
               />
             )}
+            <MapNavigation />
             <Tool
               icon="link"
               data-testid="share-map"
@@ -125,7 +126,6 @@ export function MapCanvas({ panelRef }: { panelRef: RefObject<HTMLDivElement | n
               className="shadow-sm"
               onClick={share}
             />
-            <MapNavigation />
           </div>
         )}
         <div className="flex min-h-0 flex-1 flex-col justify-end gap-1.5">
