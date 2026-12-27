@@ -128,6 +128,7 @@ function intermediate(from: RoutePoint, to: RoutePoint, t: number): ExportNode {
     point: {
       ...from,
       id: `crop:${from.id}:${to.id}:${t}`,
+      cropHeights: from.cropHeights ?? to.cropHeights ?? [from.coordinate.z, to.coordinate.z],
       name: from.name,
       echoId: null,
       members: undefined,

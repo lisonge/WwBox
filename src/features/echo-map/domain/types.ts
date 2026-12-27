@@ -207,6 +207,8 @@ export interface RoutePoint {
   levelId: string | null
   coordinate: GameCoordinate
   mapCoordinate: [number, number]
+  /** Original leg heights for an intermediate point in a cropped export. */
+  cropHeights?: [number, number]
   isTeleportArrival?: true
   connector?: RouteConnector
   endpoint?: { kind: 'connector'; id: string } | { kind: 'boundary'; index: number }

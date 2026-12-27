@@ -1,7 +1,7 @@
 import Feature from 'ol/Feature.js'
 import Point from 'ol/geom/Point.js'
 import MultiLineString from 'ol/geom/MultiLineString.js'
-import { buffer } from 'ol/extent.js'
+import { buffer, intersectsSegment } from 'ol/extent.js'
 import VectorLayer from 'ol/layer/Vector.js'
 import VectorSource from 'ol/source/Vector.js'
 import Icon from 'ol/style/Icon.js'
@@ -11,9 +11,9 @@ import { mapFeaturePointIds } from './point-layers.ts'
 import { portraitMarkerOutline, PORTRAIT_MARKER_CANVAS_SIZE } from './portrait-marker.ts'
 import { createIconOutlineCache } from './icon-outline.ts'
 import type { MapDisplayPoint, RouteResult } from '../domain/types.ts'
-import { buildRouteLegs, hitTestRoute } from '../route/route-legs.ts'
+import { buildRouteLegs, hitTestRoute, type RouteLegDetails } from '../route/route-legs.ts'
 import { routeCrossings } from '../route/route-crossings.ts'
-import { WALK_COLORS } from '../route/walk-colors.ts'
+import { WALK_COLORS, walkElevationColors } from '../route/walk-colors.ts'
 
 const LINE_WIDTH = 2.5
 const MIN_LINE_WIDTH = 1.8
@@ -59,7 +59,7 @@ function boundaryPoint(icon: VisibleIcon | undefined, from: Pixel, towards: Pixe
   return Number.isFinite(nearest) ? [from[0] + dx * nearest, from[1] + dy * nearest] : from
 }
 
-// Only arrow placement and teleport link visibility depend on the unobscured span.
+// Keep both ends of the gradient visible outside the marker artwork.
 function visibleSpan(
   from: Pixel,
   to: Pixel,
@@ -154,6 +154,15 @@ function directionArrows(
   return arrows
 }
 
+function prepareStrokes(legs: RouteLegDetails[]) {
+  const crossings = routeCrossings(legs)
+  return legs.map((leg) => {
+    const { from, to, walkColor = WALK_COLORS[0] } = leg
+    const colors = walkElevationColors(from, to, walkColor)
+    return { from, to, walkColor, colors, hits: crossings.get(leg) }
+  })
+}
+
 export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
   const routeSource = new VectorSource()
   const outlineCache = createIconOutlineCache()
@@ -167,7 +176,7 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
     updateWhileInteracting: true,
   })
   let geometry = buildRouteLegs([])
-  let crossings = routeCrossings(geometry.legs)
+  let strokes = prepareStrokes(geometry.legs)
 
   function renderRoute({ context, frameState, inversePixelTransform }: RenderEvent): void {
     if (
@@ -184,7 +193,7 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
     const scale = Math.max(MIN_ROUTE_SCALE, Math.min(1, 1 / Math.sqrt(resolution)))
     const lineWidth = Math.max(MIN_LINE_WIDTH, LINE_WIDTH * scale)
     const outlineWidth = Math.max(1, ROUTE_OUTLINE_WIDTH * scale)
-    const { legs, boundaryLegs, teleportArrivals } = geometry
+    const { boundaryLegs, teleportArrivals } = geometry
     const extent = buffer(frameState.extent, 64 * resolution)
     const icons: VisibleIcon[] = []
     const iconsByPoint = new Map<string, VisibleIcon>()
@@ -317,38 +326,14 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
       context.stroke()
       context.setLineDash([])
     }
-    const paths = new Map<string, { line: Path2D; arrows: Path2D }>()
+    const track = new Path2D()
+    const lines: { path: Path2D; style: string | CanvasGradient }[] = []
+    const arrowsByColor = new Map<string, Path2D>()
     const arrivalColors = new Map<string, string>()
-    const drawFlight = (
-      start: Pixel,
-      end: Pixel,
-      color: string,
-      fromIcon?: VisibleIcon,
-      toIcon?: VisibleIcon,
-    ) => {
-      let path = paths.get(color)
-      if (!path) {
-        path = { line: new Path2D(), arrows: new Path2D() }
-        paths.set(color, path)
-      }
-      path.line.moveTo(...start)
-      path.line.lineTo(...end)
-      const span = visibleSpan(start, end, fromIcon, toIcon)
-      if (!span) return
-      for (const [left, tip, right] of directionArrows(
-        span,
-        frameState.size,
-        Math.max(0.65, scale),
-      )) {
-        path.arrows.moveTo(...left)
-        path.arrows.lineTo(...tip)
-        path.arrows.lineTo(...right)
-      }
-    }
-    for (const leg of legs) {
-      const { from, to, walkColor = WALK_COLORS[0] } = leg
+    for (const { from, to, walkColor, colors, hits } of strokes) {
       if (from.isTeleportArrival || from.endpoint) arrivalColors.set(from.id, walkColor)
       if (to.endpoint) arrivalColors.set(to.id, walkColor)
+      if (!intersectsSegment(extent, from.mapCoordinate, to.mapCoordinate)) continue
       // Nearby arrivals share their beacon's center. Only a separate arrival has its own ring.
       const fromIcon =
         from.isTeleportArrival && linkedArrivals.has(from.id)
@@ -358,9 +343,37 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
       const first = fromIcon?.center ?? pixel([...from.mapCoordinate])
       const last = toIcon?.center ?? pixel([...to.mapCoordinate])
       if (first[0] === last[0] && first[1] === last[1]) continue
-      const hits = crossings.get(leg)
+      // One gradient spans the whole leg, even when a crossing cuts a gap in it.
+      const path = new Path2D()
+      const span = visibleSpan(first, last, fromIcon, toIcon)
+      let style: string | CanvasGradient = walkColor
+      if (colors && span) {
+        style = context.createLinearGradient(...span[0], ...span[1])
+        style.addColorStop(0, colors[0])
+        style.addColorStop(1, colors[1])
+      }
+      lines.push({ path, style })
+      let arrows = arrowsByColor.get(walkColor)
+      if (!arrows) {
+        arrows = new Path2D()
+        arrowsByColor.set(walkColor, arrows)
+      }
+      const drawFlight = (start: Pixel, end: Pixel, visible: [Pixel, Pixel] | null) => {
+        path.moveTo(...start)
+        path.lineTo(...end)
+        if (!visible) return
+        for (const [left, tip, right] of directionArrows(
+          visible,
+          frameState.size,
+          Math.max(0.65, scale),
+        )) {
+          arrows.moveTo(...left)
+          arrows.lineTo(...tip)
+          arrows.lineTo(...right)
+        }
+      }
       if (!hits || hits.every((hit) => hit.over)) {
-        drawFlight(first, last, walkColor, fromIcon, toIcon)
+        drawFlight(first, last, span)
         continue
       }
       // Cut both the track and the main stroke below the higher walk.
@@ -379,29 +392,40 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
         if (d <= 0 || d >= length) continue
         gaps.push(d)
       }
+      const drawPiece = (start: number, end: number) => {
+        const a = at(start)
+        const b = at(end)
+        drawFlight(
+          a,
+          b,
+          visibleSpan(
+            a,
+            b,
+            start === 0 ? fromIcon : undefined,
+            end === length ? toIcon : undefined,
+          ),
+        )
+      }
       let start = 0
       for (const d of gaps.sort((a, b) => a - b)) {
-        if (d - radius > start)
-          drawFlight(at(start), at(d - radius), walkColor, start === 0 ? fromIcon : undefined)
+        if (d - radius > start) drawPiece(start, d - radius)
         start = d + radius
       }
-      if (start < length)
-        drawFlight(at(start), last, walkColor, start === 0 ? fromIcon : undefined, toIcon)
+      if (start < length) drawPiece(start, length)
     }
     // A single translucent stroke keeps overlapping tracks from darkening each other.
-    const track = new Path2D()
-    for (const { line } of paths.values()) track.addPath(line)
+    for (const { path } of lines) track.addPath(path)
     context.strokeStyle = ROUTE_OUTLINE_COLOR
     context.lineWidth = lineWidth * TRACK_WIDTH_RATIO
     context.globalAlpha = TRACK_OPACITY
     context.stroke(track)
     context.globalAlpha = 1
     context.lineWidth = lineWidth
-    for (const [color, { line }] of paths) {
-      context.strokeStyle = color
-      context.stroke(line)
+    for (const { style, path } of lines) {
+      context.strokeStyle = style
+      context.stroke(path)
     }
-    for (const [color, { arrows }] of paths) {
+    for (const [color, arrows] of arrowsByColor) {
       context.strokeStyle = ROUTE_OUTLINE_COLOR
       context.lineWidth = lineWidth + outlineWidth * 2
       context.stroke(arrows)
@@ -456,7 +480,7 @@ export function createRouteLayer(pointLayers: readonly VectorLayer[] = []) {
   function update(value: RouteResult | RouteResult[] | null): void {
     routeSource.clear(true)
     geometry = buildRouteLegs(Array.isArray(value) ? value : value ? [value] : [])
-    crossings = routeCrossings(geometry.legs)
+    strokes = prepareStrokes(geometry.legs)
     if (!geometry.legs.length) return
     const segments = geometry.legs.map(({ from, to }) => [from.mapCoordinate, to.mapCoordinate])
     routeSource.addFeature(new Feature({ geometry: new MultiLineString(segments) }))

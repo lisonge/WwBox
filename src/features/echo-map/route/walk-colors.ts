@@ -1,10 +1,36 @@
 import { squaredDistanceToSegment } from 'ol/coordinate.js'
+import { asArray } from 'ol/color.js'
 import { boundingExtent, type Extent } from 'ol/extent.js'
 import { getIntersectionPoint } from 'ol/geom/flat/segments.js'
 import type { RoutePlanGroup, RoutePoint, RouteResult } from '../domain/types.ts'
 import { walkingSegments } from './boundary-path.ts'
 
 export const WALK_COLORS = ['#65f1c2', '#ff94ac', '#82caff', '#e0f775']
+const HALF_CONTRAST_METRES = 24
+
+export function walkElevationColors(from: RoutePoint, to: RoutePoint, color: string) {
+  const start = from.coordinate.z
+  const end = to.coordinate.z
+  if (start === end) return null
+
+  // Crops share one ramp, including where the next image repeats part of a leg.
+  const [a, b] = from.cropHeights ?? to.cropHeights ?? [start, end]
+  const low = Math.min(a, b)
+  const range = Math.abs(b - a)
+  const contrast = range / (range + HALF_CONTRAST_METRES)
+  const rgb = asArray(color).slice(0, 3)
+  function shade(z: number) {
+    const t = (z - low) / range
+    const channels = rgb.map((value) => {
+      const dark = value * (1 - 0.74 * contrast)
+      const light = value + (255 - value) * 0.93 * contrast
+      return Math.round(dark + (light - dark) * t)
+    })
+    return `rgb(${channels.join(',')})`
+  }
+  return [shade(start), shade(end)] as const
+}
+
 // 30 CSS pixels at the overview resolution of 8 map units per pixel.
 const NEARBY = 240
 
