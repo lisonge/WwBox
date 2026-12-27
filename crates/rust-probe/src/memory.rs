@@ -1,5 +1,6 @@
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
+mod world_map;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use windows_sys::Win32::{
     Foundation::{CloseHandle, FILETIME, HANDLE},
@@ -10,6 +11,7 @@ use windows_sys::Win32::{
         },
     },
 };
+pub use world_map::{MapFrame, MapUiFrame};
 
 pub struct Process {
     handle: HANDLE,
@@ -70,14 +72,23 @@ impl Process {
                 &mut count,
             )
         };
-        ensure!(
-            ok != 0 && count == size,
-            "ReadProcessMemory {address:x}/{size}: {}",
-            std::io::Error::last_os_error()
-        );
+        let failure = (ok == 0).then(std::io::Error::last_os_error);
+        check_read(size, count, failure)?;
         Ok(bytes)
     }
 }
+
+fn check_read(requested: usize, actual: usize, failure: Option<std::io::Error>) -> Result<()> {
+    if let Some(error) = failure {
+        anyhow::bail!("ReadProcessMemory failed (requested={requested}, actual={actual}): {error}");
+    }
+    ensure!(
+        actual == requested,
+        "ReadProcessMemory byte count mismatch (requested={requested}, actual={actual})"
+    );
+    Ok(())
+}
+
 impl Drop for Process {
     fn drop(&mut self) {
         if self.owned {
@@ -89,6 +100,7 @@ impl Drop for Process {
 }
 #[derive(Clone, Debug)]
 struct Field {
+    is_static: bool,
     offset: u64,
     kind: u8,
     data: u64,
@@ -254,6 +266,7 @@ impl<'a> Reader<'a> {
             let t = self.bytes(value(0), 16)?;
             let offset = i32::from_le_bytes(b[24..28].try_into().unwrap());
             let field = Field {
+                is_static: t[8] & 0x10 != 0,
                 offset: u64::try_from(offset).unwrap_or(0),
                 kind: t[10],
                 data: u64::from_le_bytes(t[..8].try_into().unwrap()),
@@ -343,6 +356,30 @@ impl<'a> Reader<'a> {
             "dictionary count mismatch"
         );
         Ok(out)
+    }
+    pub fn map_scale(&mut self, model: &crate::nettrace::Object) -> Result<f32> {
+        ensure!(
+            model.type_name == crate::nettrace::WORLD_MAP,
+            "Expected WorldMapModel"
+        );
+        let class = self.class(model.address)?;
+        ensure!(
+            self.class_name(class)? == "WorldMapModel",
+            "WorldMapModel changed"
+        );
+        let fields = self.required(class, &["MapScale"])?;
+        let field = &fields["MapScale"];
+        ensure!(
+            !field.is_static && field.kind == 12 && field.offset + 4 <= model.size,
+            "Invalid MapScale metadata"
+        );
+        let value = f32::from_le_bytes(
+            self.bytes(model.address + field.offset, 4)?
+                .try_into()
+                .unwrap(),
+        );
+        ensure!(value.is_finite(), "Non-finite MapScale");
+        Ok(value)
     }
     pub fn snapshot(&mut self, pid: u32, model: u64) -> Result<Snapshot> {
         let c = self.class(model)?;
@@ -459,6 +496,20 @@ impl<'a> Reader<'a> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn read_failures_and_short_reads_are_distinct() {
+        let denied = check_read(8, 0, Some(std::io::Error::from_raw_os_error(5)))
+            .unwrap_err()
+            .to_string();
+        assert!(denied.contains("failed (requested=8, actual=0)"));
+        assert!(denied.contains("os error 5"));
+        assert_eq!(
+            check_read(8, 4, None).unwrap_err().to_string(),
+            "ReadProcessMemory byte count mismatch (requested=8, actual=4)"
+        );
+        check_read(8, 8, None).unwrap();
+    }
     fn fixture() -> serde_json::Value {
         json!({"pid":1,"at":"2020-01-01T00:00:00Z","stage":"snapshot","structurallyValidated":true,"count":2,"modelFinishCount":1,"modelStarCount":10,
         "achievements":[{"id":201196,"previousId":-1,"nextId":-1,"currentProgress":1,"maxProgress":1,"hasGetReward":true,"finishTimeRaw":1},
@@ -492,6 +543,51 @@ mod tests {
             let changed: Snapshot = serde_json::from_value(value).unwrap();
             assert!(first.matches(&changed).is_err());
         }
+    }
+    #[test]
+    fn map_scale_reads_fresh_values_and_rejects_a_replaced_object() {
+        let model = crate::nettrace::Object {
+            type_name: crate::nettrace::WORLD_MAP.into(),
+            address: 100,
+            size: 48,
+            type_id: 2,
+        };
+        let scale = std::cell::Cell::new(1.0f32);
+        let class = std::cell::Cell::new(300u64);
+        let mut reader = Reader::with_reader(|address, size| match (address, size) {
+            (100, 8) => Ok(200u64.to_le_bytes().to_vec()),
+            (200, 8) => Ok(class.get().to_le_bytes().to_vec()),
+            (124, 4) => Ok(scale.get().to_le_bytes().to_vec()),
+            _ => anyhow::bail!("unexpected read"),
+        });
+        reader.names.insert(300, "WorldMapModel".into());
+        reader.names.insert(400, "Other".into());
+        reader.fields.insert(
+            300,
+            HashMap::from([(
+                "MapScale".into(),
+                Field {
+                    is_static: false,
+                    offset: 24,
+                    kind: 12,
+                    data: 0,
+                },
+            )]),
+        );
+        for value in [1.0, 1.25, 1.25, 0.75] {
+            scale.set(value);
+            assert_eq!(reader.map_scale(&model).unwrap(), value);
+        }
+        scale.set(f32::NAN);
+        assert!(reader.map_scale(&model).is_err());
+        class.set(400);
+        assert!(
+            reader
+                .map_scale(&model)
+                .unwrap_err()
+                .to_string()
+                .contains("changed")
+        );
     }
     #[test]
     fn metadata_cache_is_per_reader_and_missing_fields_fail() {

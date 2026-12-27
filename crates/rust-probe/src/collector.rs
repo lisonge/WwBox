@@ -4,7 +4,7 @@ use std::{
     fs,
     os::windows::io::AsRawHandle,
     path::Path,
-    process::{Command, Stdio},
+    process::{Child, Command, Stdio},
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
@@ -19,15 +19,14 @@ pub enum Stage {
     Closing,
 }
 
-/// The game handle stays in this process for the entire collection. Reopening it
-/// with OpenProcess does not grant memory access on the protected game.
-pub fn collect(
+/// Launch and wait for synchronization. The caller controls the child lifetime.
+pub fn start_session(
     executable: &Path,
     quality: &str,
     output: &Path,
-    cancelled: Arc<AtomicBool>,
+    cancelled: &AtomicBool,
     progress: impl Fn(Stage),
-) -> Result<serde_json::Value> {
+) -> Result<Child> {
     game::ensure_not_running()?;
     let root = executable.parent().context("game directory")?;
     game::verify(root)?;
@@ -63,6 +62,21 @@ pub fn collect(
         }
         std::thread::sleep(Duration::from_millis(500));
     }
+    Ok(child)
+}
+
+/// The game handle stays in this process for the entire collection. Reopening it
+/// with OpenProcess does not grant memory access on the protected game.
+pub fn collect(
+    executable: &Path,
+    quality: &str,
+    output: &Path,
+    cancelled: Arc<AtomicBool>,
+    progress: impl Fn(Stage),
+) -> Result<serde_json::Value> {
+    let mut child = start_session(executable, quality, output, &cancelled, &progress)?;
+    let root = executable.parent().context("game directory")?;
+    let process = memory::Process::borrowed(child.as_raw_handle());
     progress(Stage::Reading);
     let export = capture(child.id(), &process, root, output, cancelled.clone())?;
     ensure!(!cancelled.load(Ordering::Relaxed), "cancelled");

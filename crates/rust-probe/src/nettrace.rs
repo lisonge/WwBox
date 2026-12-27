@@ -3,6 +3,9 @@ use anyhow::{Result, bail, ensure};
 use serde::Serialize;
 use std::{collections::HashMap, io::Read};
 
+mod map;
+pub use map::{MapTargets, MapUiTargets};
+
 pub struct Input<R> {
     inner: R,
     pub pos: usize,
@@ -94,6 +97,8 @@ pub struct Heap {
     gc: Option<u32>,
     #[serde(skip)]
     node_index: u32,
+    #[serde(skip)]
+    links: Option<map::Links>,
 }
 #[derive(Clone)]
 struct Metadata {
@@ -162,21 +167,34 @@ impl Heap {
                     let address = p.u64()?;
                     let size = p.u64()?;
                     let ty = p.u64()?;
-                    p.u64()?;
+                    let count = p.u64()?;
+                    if let Some(links) = &mut self.links {
+                        links.node(count)?;
+                    }
                     self.nodes.push((address, size, ty));
                 }
                 ensure!(p.pos == payload.len(), "BulkNode payload length mismatch");
+            }
+            19 if self.gc.is_some() && !self.complete => {
+                if let Some(links) = &mut self.links {
+                    ensure!(
+                        meta.version == 0,
+                        "unsupported BulkEdge version {}",
+                        meta.version
+                    );
+                    links.edges(payload)?;
+                }
             }
             _ => {}
         }
         Ok(false)
     }
-    fn finish(&mut self) -> Result<()> {
+    fn finish(&mut self, model: &str) -> Result<()> {
         self.node_count = self.nodes.len();
         self.type_count = self.types.len();
         for &(address, size, type_id) in &self.nodes {
             if let Some(name) = self.types.get(&type_id)
-                && name == "AchievementModel"
+                && name == model
             {
                 self.objects.push(Object {
                     address,
@@ -191,16 +209,68 @@ impl Heap {
     }
 }
 
+pub(crate) const ACHIEVEMENTS: &str = "AchievementModel";
+pub(crate) const WORLD_MAP: &str = "CSharpScript.Game.Module.WorldMap.WorldMapModel";
+
+#[derive(Clone, Copy)]
+pub(crate) enum Target {
+    Achievements,
+    WorldMap,
+    MapUi,
+}
+impl Target {
+    pub(crate) fn model(self) -> &'static str {
+        match self {
+            Self::Achievements => ACHIEVEMENTS,
+            Self::WorldMap | Self::MapUi => WORLD_MAP,
+        }
+    }
+}
+
+pub fn parse<R: Read>(reader: R, on_complete: impl FnMut()) -> Result<Heap> {
+    parse_model(reader, Target::Achievements, on_complete)
+}
+
+/// A saved trace records object metadata, not the value of MapScale.
+pub fn check_world_map(reader: impl Read) -> Result<()> {
+    let heap = parse_model(reader, Target::WorldMap, || {})?;
+    validate_world_map(&heap)
+}
+
+/// Resolve the world-map UI, if present, in an offline diagnostic snapshot.
+pub fn map_targets(reader: impl Read) -> Result<MapTargets> {
+    let heap = parse_model(reader, Target::MapUi, || {})?;
+    validate_world_map(&heap)?;
+    heap.into_map_targets()
+}
+
+fn validate_world_map(heap: &Heap) -> Result<()> {
+    ensure!(heap.complete, "Incomplete trace");
+    ensure!(
+        heap.objects.len() == 1,
+        "Expected one WorldMapModel, found {}",
+        heap.objects.len()
+    );
+    Ok(())
+}
+
 /// Calls on_complete when the matching full GC ends; the caller must stop the
 /// session on a second pipe and continue draining this stream through its end.
-pub fn parse<R: Read>(reader: R, mut on_complete: impl FnMut()) -> Result<Heap> {
+pub(crate) fn parse_model<R: Read>(
+    reader: R,
+    target: Target,
+    mut on_complete: impl FnMut(),
+) -> Result<Heap> {
     let mut r = Input::new(reader);
     ensure!(r.bytes(8)? == b"Nettrace", "not a NetTrace v4/v5 stream");
     ensure!(
         r.string()? == "!FastSerialization.1",
         "unsupported NetTrace serialization"
     );
-    let mut heap = Heap::default();
+    let mut heap = Heap {
+        links: matches!(target, Target::MapUi).then(map::Links::default),
+        ..Heap::default()
+    };
     let mut metadata = HashMap::<u32, Metadata>::new();
     loop {
         let tag = r.u8()?;
@@ -316,7 +386,7 @@ pub fn parse<R: Read>(reader: R, mut on_complete: impl FnMut()) -> Result<Heap> 
         }
         r.tag(6)?;
     }
-    heap.finish()?;
+    heap.finish(target.model())?;
     Ok(heap)
 }
 
@@ -381,6 +451,14 @@ pub(crate) mod tests {
         fixture_for_pid(compressed, node_index, 123)
     }
     pub(crate) fn fixture_for_pid(compressed: bool, node_index: u32, pid: u32) -> Vec<u8> {
+        fixture_for_graph(compressed, node_index, pid, &[(0x1000, ACHIEVEMENTS, &[])])
+    }
+    pub(super) fn fixture_for_graph(
+        compressed: bool,
+        node_index: u32,
+        pid: u32,
+        objects: &[(u64, &str, &[u64])],
+    ) -> Vec<u8> {
         let mut out = b"Nettrace".to_vec();
         out.extend(20u32.to_le_bytes());
         out.extend(b"!FastSerialization.1");
@@ -391,7 +469,7 @@ pub(crate) mod tests {
         object(&mut out, "Trace", 4, &trace, false);
         let mut metadata = Vec::new();
         let mut events = Vec::new();
-        for (mid, id) in [(1u32, 1u32), (2, 15), (3, 18), (4, 2)] {
+        for (mid, id) in [(1u32, 1u32), (2, 15), (3, 18), (4, 2), (5, 19)] {
             let mut p = mid.to_le_bytes().to_vec();
             p.extend(utf16("Microsoft-Windows-DotNETRuntime"));
             p.extend(id.to_le_bytes());
@@ -403,20 +481,36 @@ pub(crate) mod tests {
         start.extend(2u32.to_le_bytes());
         start.extend([0; 8]);
         events.extend(event(1, &start, compressed));
-        let mut types = 1u32.to_le_bytes().to_vec();
+        let count = (objects.len() as u32).to_le_bytes();
+        let mut types = count.to_vec();
         types.extend([0; 2]);
-        types.extend(0x2000u64.to_le_bytes());
-        types.extend([0; 17]);
-        types.extend(utf16("AchievementModel"));
-        types.extend([0; 4]);
-        events.extend(event(2, &types, compressed));
         let mut nodes = node_index.to_le_bytes().to_vec();
-        nodes.extend(1u32.to_le_bytes());
+        nodes.extend(count);
         nodes.extend([0; 2]);
-        for n in [0x1000u64, 160, 0x2000, 0] {
-            nodes.extend(n.to_le_bytes());
+        let mut edges = Vec::new();
+        for &(address, name, refs) in objects {
+            let ty = address + 0x1000;
+            types.extend(ty.to_le_bytes());
+            types.extend([0; 17]);
+            types.extend(utf16(name));
+            types.extend([0; 4]);
+            for n in [address, 160, ty, refs.len() as u64] {
+                nodes.extend(n.to_le_bytes());
+            }
+            edges.extend_from_slice(refs);
+        }
+        for (i, chunk) in edges.chunks(3).enumerate() {
+            let mut block = (i as u32).to_le_bytes().to_vec();
+            block.extend((chunk.len() as u32).to_le_bytes());
+            block.extend([0; 2]);
+            for addr in chunk {
+                block.extend(addr.to_le_bytes());
+                block.extend([0; 4]);
+            }
+            events.extend(event(5, &block, compressed));
         }
         events.extend(event(3, &nodes, compressed));
+        events.extend(event(2, &types, compressed));
         events.extend(event(4, &7u32.to_le_bytes(), compressed));
         for (name, data) in [("MetadataBlock", metadata), ("EventBlock", events)] {
             let mut block = 20u16.to_le_bytes().to_vec();

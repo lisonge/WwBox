@@ -1,4 +1,4 @@
-use crate::nettrace::{self, Heap};
+use crate::nettrace::{self, Heap, Target};
 use anyhow::{Context, Result, ensure};
 use std::{
     fs::{File, OpenOptions},
@@ -65,7 +65,7 @@ fn stop(pid: u32, id: u64) -> Result<()> {
 }
 struct Tee {
     pipe: File,
-    file: File,
+    file: Option<File>,
 }
 impl Read for Tee {
     fn read(&mut self, b: &mut [u8]) -> std::io::Result<usize> {
@@ -73,7 +73,9 @@ impl Read for Tee {
             Err(e) if matches!(e.raw_os_error(), Some(109 | 233)) => 0,
             result => result?,
         };
-        self.file.write_all(&b[..n])?;
+        if let Some(file) = &mut self.file {
+            file.write_all(&b[..n])?;
+        }
         Ok(n)
     }
 }
@@ -82,6 +84,33 @@ pub fn collect(
     output: &Path,
     timeout: Duration,
     cancelled: Arc<AtomicBool>,
+) -> Result<Heap> {
+    collect_model(pid, Some(output), timeout, cancelled, Target::Achievements)
+}
+
+/// A single in-memory diagnostic capture. Do not persist the heap for scale sampling.
+pub fn world_map(pid: u32, cancelled: Arc<AtomicBool>) -> Result<nettrace::Object> {
+    let mut heap = collect_model(
+        pid,
+        None,
+        Duration::from_secs(60),
+        cancelled,
+        Target::WorldMap,
+    )?;
+    Ok(heap.objects.remove(0))
+}
+
+/// Collect the model and any matching UI from the same in-memory snapshot.
+pub fn map_targets(pid: u32, cancelled: Arc<AtomicBool>) -> Result<nettrace::MapTargets> {
+    collect_model(pid, None, Duration::from_secs(60), cancelled, Target::MapUi)?.into_map_targets()
+}
+
+fn collect_model(
+    pid: u32,
+    output: Option<&Path>,
+    timeout: Duration,
+    cancelled: Arc<AtomicBool>,
+    target: Target,
 ) -> Result<Heap> {
     ensure!(!cancelled.load(Ordering::Relaxed), "cancelled");
     // Match dotnet-gcdump's type cache flush before each heap collection.
@@ -97,11 +126,11 @@ pub fn collect(
         return Err(e.into());
     }
     ensure!(!cancelled.load(Ordering::Relaxed), "cancelled");
-    let file = File::create(output)?;
+    let file = output.map(File::create).transpose()?;
     let (pipe, id) = start(pid, "Microsoft-Windows-DotNETRuntime", 0x1980001, 5)?;
     let (tx, rx) = mpsc::channel();
     let parser = thread::spawn(move || {
-        let result = nettrace::parse(Tee { pipe, file }, || {
+        let result = nettrace::parse_model(Tee { pipe, file }, target, || {
             let _ = tx.send(());
         });
         let _ = tx.send(());
@@ -139,7 +168,8 @@ pub fn collect(
     );
     ensure!(
         heap.objects.len() == 1,
-        "expected one AchievementModel, found {}",
+        "expected one {}, found {}",
+        target.model(),
         heap.objects.len()
     );
     Ok(heap)
