@@ -59,7 +59,7 @@ Debug 使用 `%LOCALAPPDATA%/WwBoxData-dev/` 保存数据，从 EXE 同级的 `f
 
 ## 展示页与原网站
 
-网页、桌面安装包与前端更新包统一使用 `dist/`。展示模式通过 `/achievements/export?showcase=1` 访问同一份产物，模拟流程不会启动游戏或访问本机文件。
+网页、桌面安装包与前端更新包统一使用 `dist/`。展示模式通过 `/achievement/export?showcase=1` 访问同一份产物，模拟流程不会启动游戏或访问本机文件。
 
 原成就档案网站仍由 `deploy-website.yml` 构建部署，可手动运行。CI 不读取或上传本机采集样本、账号档案或诊断数据。两个发布工作流仅在推送对应版本标签时触发，不提供手动运行入口。
 

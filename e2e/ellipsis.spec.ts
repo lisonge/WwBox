@@ -9,7 +9,7 @@ test('desktop capture description wraps and translates without an overflow toolt
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/achievements?mock=1')
+  await page.goto('/achievement?mock=1')
   await openCapture(page)
   const description = page.locator('.desktop-description')
   await expect(description).toHaveText(zh.desktop.captureStatus.ready.body)
@@ -57,7 +57,7 @@ test('sidebar ellipsis tooltip follows actual overflow, resizing and language ch
     }),
   )
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const label = page.locator('.sub-navigation .nav-label').first()
   const sidebar = page.locator('.sidebar')
   const resize = async (width: number) => {

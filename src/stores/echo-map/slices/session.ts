@@ -2,8 +2,8 @@ import { usePreferencesStore } from '../../preferences.ts'
 import { localizeMap } from '#src/features/echo-map/domain/game-text.ts'
 import { tr } from '#src/i18n/index.ts'
 import { wMessage } from '../../message.ts'
-import { isDesktop } from '#src/lib/environment.ts'
-import { readShare, sharePath, webMapUrl } from '#src/features/echo-map/share/index.ts'
+import { shareOrigin } from '#src/lib/environment.ts'
+import { readShare, mapSharePath } from '#src/features/echo-map/share/index.ts'
 import { loadMapDataset } from '#src/features/echo-map/data/load.ts'
 import { relabelRoute } from '#src/features/echo-map/route/route-labels.ts'
 import {
@@ -37,7 +37,7 @@ async function load() {
 export const createSessionSlice: ExplorerSlice<SessionSlice> = (set, get, api) => {
   let loading: Promise<MapDataset> | undefined
   let connection: AbortController | undefined
-  let incoming: Parameters<SessionSlice['connect']>[0]
+  let shareToken: string | undefined
 
   return {
     data: null,
@@ -48,9 +48,9 @@ export const createSessionSlice: ExplorerSlice<SessionSlice> = (set, get, api) =
     resize(compact) {
       if (compact !== get().compact) set(layout(get(), compact))
     },
-    connect(source) {
+    connect(token) {
       const handle = (connection = new AbortController())
-      incoming = source
+      shareToken = token
       const unsubscribe = usePreferencesStore.subscribe(({ language }, previous) => {
         const { data, plan, leg } = get()
         if (!data || language === previous.language) return
@@ -78,12 +78,11 @@ export const createSessionSlice: ExplorerSlice<SessionSlice> = (set, get, api) =
           loading = undefined
         }))
         if (active?.signal.aborted) return
-        const { search, version, payload } = incoming
         const local = parseSession(localStorage.getItem(sessionKey) ?? '', data)
         let saved = local
         let route = false
-        if (version && payload) {
-          const result = readShare(version, payload, data)
+        if (shareToken) {
+          const result = readShare(shareToken, data)
           if (result.error) {
             wMessage.error(tr(result.error))
           } else {
@@ -96,8 +95,6 @@ export const createSessionSlice: ExplorerSlice<SessionSlice> = (set, get, api) =
             }
             route = result.route
           }
-        } else if (new URLSearchParams(search).has('share')) {
-          saved = parseSession(search, data)
         }
         set({ ...saved, data, ...layout(saved, isCompactMap()) })
         if (route) void get().calculate()
@@ -117,8 +114,7 @@ export const createSessionSlice: ExplorerSlice<SessionSlice> = (set, get, api) =
     },
     share() {
       const state = get()
-      const url = new URL(sharePath(state, !!state.plan), isDesktop ? webMapUrl : location.origin)
-      set({ sharedMapUrl: url.href })
+      set({ sharedMapUrl: shareOrigin + mapSharePath(state, !!state.plan) })
     },
     closeShare() {
       set({ sharedMapUrl: null })

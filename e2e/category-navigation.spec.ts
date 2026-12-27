@@ -21,7 +21,7 @@ async function openNavigation(page: import('@playwright/test').Page) {
 test('category scope clears child selection, keeps other filters, and resets scrolling', async ({
   page,
 }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const list = page.getByTestId('成就列表')
   await expect(list).toBeVisible()
   const allCount = await list.getAttribute('data-count')
@@ -96,7 +96,7 @@ test('category and child scope fit ten languages at narrow and wide widths', asy
   page,
 }, testInfo) => {
   test.setTimeout(120000)
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await expect(page.getByTestId('成就列表')).toBeVisible()
   for (const language of ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'de', 'es', 'fr', 'pt', 'th']) {
     await page.evaluate(async (language) => {

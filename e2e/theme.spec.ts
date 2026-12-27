@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { revealToolbarActions, selectValue } from './select-helpers.ts'
-for (const route of ['/achievements', '/settings']) {
+for (const route of ['/achievement', '/settings']) {
   test(`theme modes follow system and persist on ${route}`, async ({ page, context }, testInfo) => {
     await page.emulateMedia({ colorScheme: 'dark' })
     await page.goto(route)
     await expect(
-      page.locator(route === '/achievements' ? '.workspace' : '[data-testid=settings-page]'),
+      page.locator(route === '/achievement' ? '.workspace' : '[data-testid=settings-page]'),
     ).toBeVisible()
     const root = page.locator('html')
     const trigger = page.getByTestId('theme-options')

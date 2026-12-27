@@ -11,7 +11,7 @@ for (const [name, id, count] of [
   test(`${name} completions stay visible until filters change, not when equal values are reapplied`, async ({
     page,
   }) => {
-    await page.goto('/achievements')
+    await page.goto('/achievement')
     const search = page.getByTestId('搜索成就')
     const list = page.getByTestId('成就列表')
     const row = page.getByTestId(`成就卡片 ${id}`)
@@ -81,14 +81,14 @@ test('checkbox preferences persist across tabs while search and versions stay in
   page,
   context,
 }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await setFilters(page)
   await page.reload()
   await expectFilters(page, '200141', '3.7', true)
   await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1')
 
   const other = await context.newPage()
-  await other.goto('/achievements')
+  await other.goto('/achievement')
   await expectFilters(other, '', '全部版本', true)
   await other.getByTestId('搜索成就').fill('another tab')
   await page.reload()
@@ -97,14 +97,14 @@ test('checkbox preferences persist across tabs while search and versions stay in
 
   await page.close()
   const reopened = await context.newPage()
-  await reopened.goto('/achievements')
+  await reopened.goto('/achievement')
   await expectFilters(reopened, '', '全部版本', true)
 })
 
 test('import and account switching retain filters and refresh the completed snapshot', async ({
   page,
 }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await setFilters(page)
   const catalog = await readPreviewResponse(await page.request.get(catalogMetadata.url))
   await page.getByTestId('导入成就 JSON 文件').setInputFiles({

@@ -5,7 +5,7 @@ import { revealToolbarActions } from './select-helpers.ts'
 test('WSvg loads bundled icons once and keeps cloned nodes independent', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await expect(page.locator('.achievement-row').first()).toBeVisible()
   const icons = page.locator('svg.w-svg')
   await expect.poll(() => icons.count()).toBeGreaterThan(10)

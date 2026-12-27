@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   )
 })
 
-for (const route of ['/achievements', '/achievements/export']) {
+for (const route of ['/achievement', '/achievement/export']) {
   test(`external icon link clears pointer focus after returning on ${route}`, async ({
     page,
     context,
@@ -60,7 +60,7 @@ test('restored pointer focus does not reopen a button tooltip', async ({ page })
 })
 
 test('buttons clear pointer focus and preserve keyboard activation', async ({ page }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const trigger = page.getByTestId('版本筛选')
   await trigger.click()
   await expect(trigger).toHaveAttribute('data-expanded', 'true')

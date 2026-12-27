@@ -364,6 +364,11 @@
     }
   },
   "ui": {
+    "shareAchievements": "Compartilhar conquistas",
+    "shareImportTitle": "Importar conquistas compartilhadas",
+    "shareOverwrite": "Já existe um arquivo local para {{name}} ({{existing}}). O link contém apenas o status das conquistas. Ao substituir o arquivo, você perderá o progresso e as datas de conclusão. Substituir?",
+    "shareInvalid": "Link inválido ou incompatível com o catálogo de conquistas",
+    "shareUnsupported": "Versão de link incompatível. Atualize o aplicativo ou recarregue a página",
     "moreActions": "Mais ações",
     "exportTool": {
       "title": "Sobre o WwBox",

@@ -364,6 +364,11 @@
     }
   },
   "ui": {
+    "shareAchievements": "分享成就",
+    "shareImportTitle": "导入分享的成就",
+    "shareOverwrite": "{{name}} 已有本地档案（{{existing}}）。分享链接只有完成状态，覆盖后会丢失原有进度和完成时间。仍要覆盖吗？",
+    "shareInvalid": "成就分享链接无效或与图鉴不匹配",
+    "shareUnsupported": "暂不支持此版本的成就链接，请更新应用或刷新网页",
     "moreActions": "更多操作",
     "exportTool": {
       "title": "呜呜工具箱介绍",

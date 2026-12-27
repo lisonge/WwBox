@@ -49,7 +49,7 @@ pub async fn start_for(website: &str, payload: Value) -> Result<(String, Arc<Ses
     )?;
     ensure!(envelope.len() <= 32 * 1024 * 1024, "export exceeds 32 MB");
     let url = format!(
-        "{website}/achievements#handoff=v1&port={}&key={key}",
+        "{website}/achievement#handoff=v1&port={}&key={key}",
         listener.local_addr()?.port()
     );
     let session = Arc::new(Session {
@@ -245,6 +245,7 @@ mod http_tests {
                 let origin = "http://127.0.0.1:14231";
                 let payload = json!({"schemaVersion":3,"count":2,"uid":"10001"});
                 let (ticket, session) = start_for(origin, payload.clone()).await.unwrap();
+                assert_eq!(url::Url::parse(&ticket).unwrap().path(), "/achievement");
                 let query = url::Url::parse(&format!(
                     "http://localhost/?{}",
                     ticket.split('#').nth(1).unwrap()

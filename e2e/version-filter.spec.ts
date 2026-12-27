@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('4.0 includes the New Federation groups and both new outro skill achievements', async ({
   page,
 }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await page.getByTestId('版本筛选').click()
   await page.locator('[data-version="4.0"]').check()
   const list = page.getByTestId('成就列表')
@@ -27,7 +27,7 @@ test('version filter closes on repeated trigger clicks without changing selectio
   page,
   isMobile,
 }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const trigger = page.getByTestId('版本筛选')
   const popover = page.getByTestId('版本筛选弹层')
   const clickTrigger = () => (isMobile ? trigger.tap() : trigger.click())
@@ -52,7 +52,7 @@ test('version filter closes on repeated trigger clicks without changing selectio
 test('multiple versions filter together with search and show on achievement cards', async ({
   page,
 }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const trigger = page.getByTestId('版本筛选')
   const popover = page.getByTestId('版本筛选弹层')
   const list = page.getByTestId('成就列表')

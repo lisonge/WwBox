@@ -5,7 +5,7 @@ test('exclusive achievements stay together and switching a completion is immedia
 }, testInfo) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const list = page.getByTestId('成就列表')
   const search = page.getByTestId('搜索成就')
   const group = page.getByTestId('exclusive-achievements-200710')

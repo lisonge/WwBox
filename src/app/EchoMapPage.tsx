@@ -18,8 +18,8 @@ export default function EchoMapPage() {
   const { t } = useTranslation()
   const { search } = useLocation(),
     navigate = useNavigate()
-  const { version, payload } = useParams()
-  const initial = useRef({ search, version, payload })
+  const { token } = useParams()
+  const initialToken = useRef(token)
   const { connect, data, failed, reload, resize, panel, compact } = useExplorer(
     useShallow(({ connect, data, failed, reload, resize, panel, compact }) => ({
       connect,
@@ -67,11 +67,10 @@ export default function EchoMapPage() {
       visual?.removeEventListener('resize', measure)
     }
   }, [data, compact, panel])
-  useEffect(() => connect(initial.current), [connect])
+  useEffect(() => connect(initialToken.current), [connect])
   useEffect(() => {
-    if (data && (version || new URLSearchParams(search).has('share')))
-      void navigate(appPath('/map', search), { replace: true })
-  }, [data, version, search, navigate])
+    if (data && token) void navigate(appPath('/map', search), { replace: true })
+  }, [data, token, search, navigate])
   return (
     <div
       ref={shell}

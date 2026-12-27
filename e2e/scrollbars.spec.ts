@@ -6,7 +6,7 @@ test('scrollbar thumb follows the scroll event without ScrollTimeline', async ({
   await page.addInitScript(() => {
     Reflect.deleteProperty(window, 'ScrollTimeline')
   })
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const list = page.getByTestId('成就列表')
   await expect(list.locator('.achievement-row').first()).toBeVisible()
 
@@ -47,7 +47,7 @@ test('custom scrollbar supports wheel, drag and dialog dismissal', async ({ page
     })
   })
   await page.setViewportSize({ width: 900, height: 500 })
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await expect(page.locator('.achievement-row').first()).toBeVisible()
   const list = page.getByTestId('成就列表')
   const scrollbar = list.locator(':scope > .os-scrollbar-vertical')

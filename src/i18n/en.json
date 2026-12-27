@@ -364,6 +364,11 @@
     }
   },
   "ui": {
+    "shareAchievements": "Share achievements",
+    "shareImportTitle": "Import shared achievements",
+    "shareOverwrite": "{{name}} already has a local archive ({{existing}}). The link contains only completion status. Replacing the archive will discard existing progress and completion times. Replace it?",
+    "shareInvalid": "Invalid achievement link or mismatched catalog",
+    "shareUnsupported": "Unsupported achievement link version. Update the app or refresh the page",
     "moreActions": "More actions",
     "exportTool": {
       "title": "About WwBox",

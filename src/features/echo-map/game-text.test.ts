@@ -144,7 +144,7 @@ test('Echo and Sonata IDs and memberships match the game configuration', () => {
   const doll = source.echoes.find((e) => e.id === '6000081')!
   assert.deepEqual(doll.sonataIds, ['12', '10'])
   assert.ok(!source.sonatas.find((s) => s.id === '3')!.c3EchoIds.includes(doll.id))
-  const session = parseSession('?share=1&echo=390077033&set=2', source)
+  const session = parseSession('?echo=390077033&set=2', source)
   assert.equal(serializeSession(session), 'echo=390077033&set=2')
 })
 
@@ -167,10 +167,7 @@ test('the map only targets C1/C3 Sonata members, keeping weekly navigation and p
     map.echoLocations[0].gameCoordinate,
     source.echoLocations.find((p) => p.id === map.echoLocations[0].id)!.gameCoordinate,
   )
-  const session = parseSession(
-    '?share=1&cost=4&cost=3&echo=6000245&set=32&echo=390077033&set=2',
-    map,
-  )
+  const session = parseSession('?cost=4&cost=3&echo=6000245&set=32&echo=390077033&set=2', map)
   assert.equal(serializeSession(session), 'echo=390077033&set=2&cost=3')
   const variants = source.echoes.filter((e) => e.parentId && e.cost !== 4)
   assert.deepEqual(

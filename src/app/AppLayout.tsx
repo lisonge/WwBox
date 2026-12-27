@@ -14,7 +14,7 @@ const navigation = [
   { id: 'home', to: '/', label: 'toolbox.title', icon: 'home-tab', size: 32 },
   {
     id: 'achievements',
-    to: '/achievements',
+    to: '/achievement',
     label: 'toolbox.achievements',
     icon: 'achievement-tab',
     size: 32,

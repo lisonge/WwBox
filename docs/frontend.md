@@ -1,6 +1,6 @@
 # 呜呜工具箱 · 共享 UI
 
-使用 React、TypeScript、Zustand 和 Vite，网页与桌面共用工具箱首页、成就图鉴、采集和设置页面。首页为 `/`，成就档案为 `/achievements`，采集为 `/achievements/export`，设置为 `/settings`。
+使用 React、TypeScript、Zustand 和 Vite，网页与桌面共用工具箱首页、成就图鉴、采集和设置页面。首页为 `/`，成就档案为 `/achievement`，采集为 `/achievement/export`，设置为 `/settings`。
 
 ## 启动
 
@@ -45,9 +45,9 @@ mise exec -- pnpm format:check
 
 `build:ui` 先运行 TypeScript 严格检查，再输出 `dist/`。网页和桌面直接加载随构建发布的 `achievement-catalog.json`，供预览和 v3 账号档案共用。游戏图片直链记录在 `src/data/image-links.json`，字体使用库洛 CDN。将 `dist/` 部署到任意 HTTPS 静态托管服务即可。生产预览地址为 <http://127.0.0.1:14232>。
 
-启动开发服务器后，访问 `/achievements/export?mock=1` 可用浏览器模拟桌面宿主，预览资源档位图标、缩放控件和采集状态。示例目录含 HD 和 UHD 两档资源。
+启动开发服务器后，访问 `/achievement/export?mock=1` 可用浏览器模拟桌面宿主，预览资源档位图标、缩放控件和采集状态。示例目录含 HD 和 UHD 两档资源。
 
-网页和桌面统一运行 `mise exec -- pnpm build:ui`，产物为 `dist/`，Tauri 和前端更新包直接使用同一目录。图片和字体使用 CDN；图鉴 JSON、版本元数据和派生的成就排除清单由 `scripts/generate-catalog-data.ts` 从 `data/achievement-catalog.json` 生成。展示入口为 `/achievements/export?showcase=1`。开发启动和构建会自动生成图鉴，也可运行 `mise exec -- pnpm generate:catalog` 手动生成，无需上传到图床。
+网页和桌面统一运行 `mise exec -- pnpm build:ui`，产物为 `dist/`，Tauri 和前端更新包直接使用同一目录。图片和字体使用 CDN；图鉴 JSON、版本元数据和派生的成就排除清单由 `scripts/generate-catalog-data.ts` 从 `data/achievement-catalog.json` 生成。展示入口为 `/achievement/export?showcase=1`。开发启动和构建会自动生成图鉴，也可运行 `mise exec -- pnpm generate:catalog` 手动生成，无需上传到图床。
 
 浏览器将解压并校验过的图鉴 JSON 对象保存在 IndexedDB。图鉴版本相同时会直接读取缓存。
 

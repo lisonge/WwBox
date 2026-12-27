@@ -48,7 +48,7 @@ test('SVG completion tooltips open, position, dismiss and reopen without errors'
   for (const item of data.achievements) {
     if (item.categoryId === categoryId) item.status = 'completed'
   }
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await page.getByTestId('导入成就 JSON 文件').setInputFiles({
     name: 'achievements.json',
     mimeType: 'application/json',

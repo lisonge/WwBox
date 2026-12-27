@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
 import { readGamePoints } from '../scripts/echo-map/build-points.ts'
+import { mapSharePath } from '../src/features/echo-map/share/index.ts'
+import { initialSession, type Session } from '../src/features/echo-map/domain/session.ts'
 import type { MapPointLocations } from '../src/features/echo-map/domain/types.ts'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
@@ -10,6 +12,10 @@ const tilePattern = 'https://prod-alicdn-community.kurobbs.com/forum/*.webp'
 const wolfTotal = String(
   points.echoLocations.filter((p) => p.members.some((m) => m.echoId === '390077033')).length,
 )
+
+function mapLink(patch: Partial<Session>) {
+  return mapSharePath({ ...initialSession, ...patch }, false)
+}
 
 function hasRouteLines(page: Page) {
   return page.getByTestId('echo-canvas').evaluate((target) => {
@@ -26,11 +32,11 @@ function savedZoom(page: Page) {
   )
 }
 
-test('legacy map shares restore targets and copy the new URL', async ({ page, isMobile }) => {
+test('map shares restore targets and copy the new URL', async ({ page, isMobile }) => {
   await page.addInitScript(() => {
     navigator.clipboard.writeText = async (value) => sessionStorage.setItem('copied', value)
   })
-  await page.goto('/echo-map?share=1&echo=390077033')
+  await page.goto('/map/s/1.AAgF')
   await expect(page).toHaveURL('/map')
   await expect(page.getByTestId('app-nav-echo-map')).toHaveAttribute('data-selected', 'true')
   await page.getByTestId('share-map').click()
@@ -38,7 +44,7 @@ test('legacy map shares restore targets and copy the new URL', async ({ page, is
   await expect(dialog.locator('canvas')).toBeVisible()
   await page.getByTestId('copy-map-link').click()
   const url = new URL(await page.evaluate(() => sessionStorage.getItem('copied')!))
-  expect(url.pathname).toMatch(/^\/map\/1\/[\w-]+$/)
+  expect(url.pathname).toMatch(/^\/map\/s\/1\.[\w-]+$/)
   expect(url.search).toBe('')
   await expect(dialog.locator('a')).toHaveAttribute('href', url.href)
   await page.evaluate(() => localStorage.removeItem('wwbox-map'))
@@ -68,7 +74,7 @@ test('map sharing regenerates a planned route on a fresh device', async ({
   isMobile,
   browser,
 }) => {
-  await page.goto('/map?share=1&echo=390077033&view=1370,-2570,0')
+  await page.goto(mapLink({ echoes: ['390077033'], viewport: { center: [1370, -2570], zoom: 0 } }))
   if (isMobile) await page.getByTestId('map-open').click()
   await page.getByTestId('plan-all').click()
   await expect(page.getByTestId('clear-route')).toBeAttached()
@@ -88,9 +94,21 @@ test('map sharing regenerates a planned route on a fresh device', async ({
   }
 })
 
+test('legacy map query parameters do not import selections', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('wwbox-map', 'echo=390077033'))
+  await page.goto('/map?share=1&echo=6000242')
+  await expect(page.getByTestId('plan-all')).toBeAttached()
+  expect(
+    await page.evaluate(() =>
+      new URLSearchParams(localStorage.getItem('wwbox-map')!).getAll('echo'),
+    ),
+  ).toEqual(['390077033'])
+})
+
 test('unsupported map shares retain local selections', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('wwbox-map', 'echo=390077033'))
-  await page.goto('/map/100/AA')
+  await page.goto('/map/s/100.AA')
+  await expect(page).toHaveURL('/map')
   await expect(page.locator('.w-message')).toContainText('暂不支持')
   await expect(page.getByTestId('plan-all')).toBeAttached()
 })
@@ -125,7 +143,8 @@ test('hovering the panel toggle keeps the map selector open', async ({ page, isM
 test('only C1/C3 Sonata members are selectable and select all respects filters', async ({
   page,
 }, info) => {
-  await page.goto('/map?share=1&set=32&cost=4&echo=6000245')
+  await page.addInitScript(() => localStorage.setItem('wwbox-map', 'set=32&cost=4&echo=6000245'))
+  await page.goto('/map')
   if (info.project.name === 'mobile') await page.getByTestId('map-open').click()
   const list = page.getByTestId('echo-list')
   await expect(list.locator('input')).toHaveCount(163)
@@ -268,7 +287,7 @@ test('the full export pipeline renders a JPEG from the selected echoes', async (
   await page.route('**/echo-map/game-points.json', (route) =>
     route.fulfill({ json: { ...points, echoLocations: [target] } }),
   )
-  await page.goto('/map?share=1&map=8&echo=390077033')
+  await page.goto(mapLink({ stateId: 8, echoes: ['390077033'] }))
   if (info.project.name === 'mobile') await page.getByTestId('map-open').click()
   await page.getByTestId('map-export').click()
   const preview = page.getByTestId('route-preview')
@@ -341,7 +360,7 @@ test('direct export plans privately, pages through images and invalidates them o
  }`,
     }),
   )
-  await page.goto('/map?share=1&echo=390077033')
+  await page.goto(mapLink({ echoes: ['390077033'] }))
   if (info.project.name === 'mobile') await id('map-open').click()
   await id('map-export').click()
   const preview = id('route-preview')
@@ -418,7 +437,7 @@ test('changing targets cancels planning while list filters keep it running', asy
   await page.route('**/route/route.worker.ts*', (route) =>
     route.fulfill({ contentType: 'text/javascript', body: 'self.onmessage = () => {}' }),
   )
-  await page.goto('/map?share=1&echo=390077033')
+  await page.goto(mapLink({ echoes: ['390077033'] }))
   if (info.project.name === 'mobile') await id('map-open').click()
   const pending = page.waitForEvent('worker', (w) => w.url().includes('route.worker'))
   await id('plan-all').click()
@@ -447,7 +466,7 @@ test('closing direct export cancels its worker without starting a map route', as
   await page.route('**/route/route.worker.ts*', (route) =>
     route.fulfill({ contentType: 'text/javascript', body: 'self.onmessage = () => {}' }),
   )
-  await page.goto('/map?share=1&echo=390077033')
+  await page.goto(mapLink({ echoes: ['390077033'] }))
   if (info.project.name === 'mobile') await id('map-open').click()
   const pending = page.waitForEvent('worker', (w) => w.url().includes('route.worker'))
   await id('map-export').click()
@@ -492,7 +511,11 @@ for (const [kind, markId, member, total, counts] of [
     const nest = points.echoLocations.find((p) => p.markId === markId)!
     const { mapX, mapY } = nest.coordinate
     await page.goto(
-      `/map?share=1&map=${nest.stateId}&echo=${nest.members[0].echoId}&view=${mapX},${mapY},0`,
+      mapLink({
+        stateId: nest.stateId,
+        echoes: [nest.members[0].echoId],
+        viewport: { center: [mapX, mapY], zoom: 0 },
+      }),
     )
     const canvas = page.getByTestId('echo-canvas')
     await expect(canvas.locator('canvas').first()).toBeVisible()
@@ -532,7 +555,9 @@ test('all floors show by default and other floors can be hidden for echoes', asy
     data.navigationPoints = data.navigationPoints.filter((p) => p.stateId !== 8)
     await route.fulfill({ json: data })
   })
-  await page.goto('/map?share=1&map=8&echo=390077033&view=1298,-839,0')
+  await page.goto(
+    mapLink({ stateId: 8, echoes: ['390077033'], viewport: { center: [1298, -839], zoom: 0 } }),
+  )
   const canvas = page.getByTestId('echo-canvas')
   await expect(canvas.locator('canvas').first()).toBeVisible()
   const options = page.getByTestId('point-option')
@@ -588,7 +613,14 @@ test('hidden floor routes remain marked and can be shown without replanning', as
       headers: { 'Access-Control-Allow-Origin': '*' },
     }),
   )
-  await page.goto('/map?share=1&map=8&echo=390077033&allFloorEchoes=0&view=3030,-3400,0')
+  await page.goto(
+    mapLink({
+      stateId: 8,
+      echoes: ['390077033'],
+      hideOtherFloorEchoes: true,
+      viewport: { center: [3030, -3400], zoom: 0 },
+    }),
+  )
   if (mobile) await page.getByTestId('map-open').click()
   await page.getByTestId('plan-all').click()
   const panel = page.getByTestId('floor-switcher')
@@ -638,7 +670,7 @@ test('nearby points show separate details and teleport arrival coordinates', asy
     }))
     await route.fulfill({ json: data })
   })
-  await page.goto('/map?share=1&map=8&view=1298,-839,0')
+  await page.goto(mapLink({ stateId: 8, viewport: { center: [1298, -839], zoom: 0 } }))
   const canvas = page.getByTestId('echo-canvas')
   await expect(canvas.locator('canvas').first()).toBeVisible()
   const options = page.getByTestId('point-option')
@@ -675,7 +707,7 @@ test('compact floors keep the selected name visible without blocking the map', a
       headers: { 'Access-Control-Allow-Origin': '*' },
     }),
   )
-  await page.goto('/map?share=1&map=8&view=3240,-3070,-1')
+  await page.goto(mapLink({ stateId: 8, viewport: { center: [3240, -3070], zoom: -1 } }))
   const panel = page.getByTestId('floor-switcher')
   const hint = panel.locator('.w-tooltip:popover-open')
   const rows = panel.locator('[data-floor-group="1"] [data-floor]')
@@ -738,7 +770,7 @@ test('floor groups at overview zoom keep the old selection on failure and retry 
       headers: { 'Access-Control-Allow-Origin': '*' },
     })
   })
-  await page.goto('/map?share=1&map=902&view=2975,-425,-3')
+  await page.goto(mapLink({ stateId: 902, viewport: { center: [2975, -425], zoom: -3 } }))
   await expect(page.locator('[data-floor-group]')).toHaveCount(4)
   const base = page.locator('[data-floor=base]'),
     floor = page.locator('[data-floor="-1/16"]')
@@ -825,7 +857,7 @@ test('selected echoes navigate across regions and maps before and after planning
   const trigger = bar.locator('.w-select')
   const options = bar.locator('.w-select-option')
   if (info.project.name === 'desktop') await page.setViewportSize({ width: 1120, height: 720 })
-  await page.goto('/map?share=1&view=1370,-2570,0.75')
+  await page.goto(mapLink({ viewport: { center: [1370, -2570], zoom: 0.75 } }))
   await openPanel()
   await expect(bar).toHaveCount(0)
   await id('echo-list').getByText('暗鬃狼', { exact: true }).click()
@@ -836,7 +868,7 @@ test('selected echoes navigate across regions and maps before and after planning
     '梦州10',
     '梦枢天罗2',
     '黑海岸2',
-    '拉古那10',
+    '拉古那11',
     '七丘7',
     '新联邦28',
   ])
@@ -879,7 +911,7 @@ test('panning into a selected Echo region updates the distribution label', async
   page,
 }, info) => {
   const mobile = info.project.name === 'mobile'
-  await page.goto('/map?share=1&echo=390077033&view=1600,5161,-3')
+  await page.goto(mapLink({ echoes: ['390077033'], viewport: { center: [1600, 5161], zoom: -3 } }))
   const trigger = page.getByTestId('echo-regions').locator('.w-select')
   await expect(trigger).toHaveText('声骸分布')
   const x = mobile ? 190 : 600
@@ -897,7 +929,9 @@ for (const [echo, region, zoom] of [
   test(`a direct jump to ${region} keeps the current zoom and disappears on arrival`, async ({
     page,
   }, info) => {
-    await page.goto(`/map?share=1&echo=${echo}&view=1370,-2570,${zoom}`)
+    await page.goto(
+      mapLink({ echoes: [echo], viewport: { center: [1370, -2570], zoom: Number(zoom) } }),
+    )
     if (info.project.name === 'mobile') await page.getByTestId('map-open').click()
     const bar = page.getByTestId('echo-regions')
     await expect(bar.locator('button')).toHaveCount(1)
@@ -910,7 +944,7 @@ for (const [echo, region, zoom] of [
 }
 
 test('the last echo stays in place when toggling one or all echoes', async ({ page }, info) => {
-  await page.goto('/map?share=1')
+  await page.goto('/map')
   if (info.project.name === 'mobile') await page.getByTestId('map-open').click()
   const list = page.getByTestId('echo-list')
   const last = list.locator('.w-checkbox').last()
@@ -960,7 +994,7 @@ test('selected echoes stay removable across cost filters and panel state is rest
   page,
 }, info) => {
   const id = (name: string) => page.getByTestId(name)
-  await page.goto('/map?share=1')
+  await page.goto('/map')
   if (info.project.name === 'mobile') await id('map-open').click()
   const wolf = id('echo-list').getByText('暗鬃狼', { exact: true })
   const cost = page.getByText('C1', { exact: true }).first()
@@ -1001,7 +1035,7 @@ test('selected echoes stay removable across cost filters and panel state is rest
 test('the panel overlays a fixed canvas and restores its position with sharing on the left', async ({
   page,
 }, info) => {
-  await page.goto('/map?share=1&map=8&view=3240,-3070,-1')
+  await page.goto(mapLink({ stateId: 8, viewport: { center: [3240, -3070], zoom: -1 } }))
   const map = page.getByTestId('echo-map')
   const canvas = page.getByTestId('echo-canvas')
   const panel = map.locator('[data-map-panel]')

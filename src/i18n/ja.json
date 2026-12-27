@@ -364,6 +364,11 @@
     }
   },
   "ui": {
+    "shareAchievements": "実績を共有",
+    "shareImportTitle": "共有された実績をインポート",
+    "shareOverwrite": "{{name}} には保存済みのデータ（{{existing}}）があります。共有リンクには達成状況のみが含まれます。上書きすると元の進捗と達成日時が失われます。上書きしますか？",
+    "shareInvalid": "実績の共有リンクが無効か、図鑑と一致しません",
+    "shareUnsupported": "未対応のバージョンです。アプリを更新するか、ページを再読み込みしてください",
     "moreActions": "その他の操作",
     "exportTool": {
       "title": "WwBox の紹介",

@@ -5,6 +5,7 @@ import groups from '#src/data/achievement-exclusive-groups.json' with { type: 'j
 import { buildAchievementCatalog, readCatalog } from '#root/build/public-catalog.ts'
 import { createCatalogAchievement } from '#src/features/achievements/lib/model.ts'
 import { exclusionReason } from '#src/features/achievements/lib/exclusions.ts'
+import { currentGameVersion, shareIds } from '#src/features/achievements/share/v1.ts'
 
 export async function generateCatalogData() {
   const catalog = buildAchievementCatalog(await readCatalog())
@@ -22,6 +23,13 @@ export async function generateCatalogData() {
     return reason ? [{ id: item.id, texts: item.texts, reason }] : []
   })
   const destination = new URL(import.meta.resolve('#src/data/catalog-exclusions.json'))
+  const included = new Set(
+    catalog.achievements.filter((item) => item.inMainMenu).map((item) => item.id),
+  )
+  for (const { id } of exclusions) included.delete(id)
+  const index = shareIds(currentGameVersion, false)
+  if (index.some((id) => !included.delete(id)) || included.size || !ids.has(400205))
+    throw new Error('Achievement share index does not match the public catalog')
   await mkdir(new URL('.', destination), { recursive: true })
   await writeFile(destination, JSON.stringify(exclusions, null, 2) + '\n')
   const json = JSON.stringify(catalog)

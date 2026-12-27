@@ -5,7 +5,7 @@ import { readCatalogResponse } from './catalog-helpers.ts'
 test('numeric searches match descriptions while achievement IDs require the complete value', async ({
   page,
 }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const search = page.getByTestId('搜索成就')
   const exactId = page.getByTestId('成就卡片 100101')
   await search.fill('100')
@@ -23,7 +23,7 @@ test('hidden icon explains its status and card search opens without a detail dia
   page,
   context,
 }, testInfo) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await page.getByTestId('搜索成就').fill('100108')
   const card = page.locator('.achievement-card').filter({
     has: page.getByTestId('成就卡片 100108'),
@@ -87,7 +87,7 @@ for (const longTitle of [false, true]) {
         })
       })
     }
-    await page.goto('/achievements')
+    await page.goto('/achievement')
     await page.getByTestId('搜索成就').fill('100108')
     const search = page.getByTestId('search-achievement-online-100108')
     const title = page.getByTestId('查看成就详情 100108')

@@ -8,8 +8,8 @@ for (const language of ['zh-CN', 'en']) {
       (language) => localStorage.setItem('wwbox-language', language),
       language,
     )
-    await page.goto('/achievements?download=1')
-    await expect(page).toHaveURL('/achievements')
+    await page.goto('/achievement?download=1')
+    await expect(page).toHaveURL('/achievement')
     const downloads = page.getByTestId('export-tool-download-dialog')
     await expect(downloads).toBeVisible()
     await expect(downloads.locator('a')).toHaveCount(3)
@@ -40,7 +40,7 @@ test('export introduction opens, links to the video and download, and closes', a
   await context.route('https://github.com/lisonge/WwBox/releases/latest', (route) =>
     route.fulfill({ body: 'Downloads' }),
   )
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const trigger = page.getByTestId('export-tool-intro')
   await expect(page.getByTestId('import-achievement-file')).toBeVisible()
   await expect(trigger.locator('svg')).toHaveAttribute('data-icon', 'scan')
@@ -98,7 +98,7 @@ for (const language of appLanguages) {
       (language) => localStorage.setItem('wwbox-language', language),
       language,
     )
-    await page.goto('/achievements')
+    await page.goto('/achievement')
     await page.getByTestId('export-tool-intro').click()
     await expect(page.getByTestId('export-tool-video')).not.toContainText(/Bilibili|B 站/)
     await page.getByTestId('export-tool-download').click()
@@ -129,7 +129,7 @@ test('compact archive actions and dedicated settings remain usable across widths
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 640 })
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await expect(page.getByTestId('账号档案')).toBeVisible()
   await expect(page.getByTestId('import-achievement-file')).toBeVisible()
   await expect(page.locator('.topbar-records').getByTestId('档案更多操作')).toBeVisible()
@@ -186,7 +186,10 @@ test('compact archive actions and dedicated settings remain usable across widths
   for (const width of [320, 390, 600, 767, 768, 900, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 })
     await expect(page.locator('.w-language-switch')).toHaveCount(0)
-    await expect(page.locator('.topbar-records').getByTestId('档案更多操作')).toBeVisible()
+    const actions = page.locator('.topbar-records')
+    await expect(
+      actions.getByTestId('档案更多操作').or(actions.getByTestId('share-achievements')),
+    ).toBeVisible()
     if (width >= 768) {
       await expect(
         page.locator('.topbar-actions').getByTestId('import-achievement-file'),

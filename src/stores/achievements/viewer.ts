@@ -36,6 +36,8 @@ import {
   type ViewerFilters,
 } from '#src/features/achievements/lib/viewer-filters.ts'
 import { useCaptureStore } from './capture.ts'
+import { decodeV1, sharedArchive } from '#src/features/achievements/share/v1.ts'
+import { parseShareToken } from '#src/lib/share.ts'
 
 const initialFilters: ViewerFilters = {
   query: '',
@@ -92,6 +94,7 @@ interface ViewerStore {
   saveImport(input: ArchiveImport, approvedTime?: string): Promise<void>
   acceptCapture(uid: string): Promise<void>
   importFile(file?: File): Promise<void>
+  importShare(token: string, signal: AbortSignal): Promise<void>
   confirmImport(accept: boolean): Promise<void>
   receive(): Promise<void>
   cancelReceive(): void
@@ -103,8 +106,8 @@ interface ViewerStore {
   connect(): () => void
 }
 type ArchiveImport =
-  | { data: AchievementView; ticket?: never }
-  | { data: AchievementView; ticket: Ticket; transferId: string }
+  | { data: AchievementView; ticket?: never; fromShare?: boolean }
+  | { data: AchievementView; ticket: Ticket; transferId: string; fromShare?: never }
 let initialLoad: AbortController | undefined
 type CompletionEdit = {
   id: number
@@ -197,7 +200,7 @@ export const useViewerStore = create<ViewerStore>()(
     async saveImport(input, approvedTime) {
       if (useCaptureStore.getState().running) return
       if (input.ticket && input.ticket !== get().ticket) return
-      const { conflict } = await saveArchive(input.data, approvedTime)
+      const { conflict } = await saveArchive(input.data, approvedTime, input.fromShare)
       if (conflict) {
         if (!input.ticket || input.ticket === get().ticket)
           set({ pendingImport: { ...input, existingTime: conflict } })
@@ -205,9 +208,36 @@ export const useViewerStore = create<ViewerStore>()(
       }
       set({ pendingImport: null })
       if (input.ticket && input.ticket === get().ticket) set({ receipt: input.transferId })
-      await get().refreshArchives()
+      // A share link redirects to the viewer, which loads the selected archive on mount.
+      if (!input.fromShare || approvedTime) await get().refreshArchives()
       wMessage.success(tr('ui.importSuccess'))
       if (input.ticket) await get().finishReceive(input.ticket, input.transferId)
+    },
+    async importShare(token, signal) {
+      const share = parseShareToken(token)
+      if (!share) {
+        wMessage.error(tr('ui.shareInvalid'))
+        return
+      }
+      let snapshot
+      try {
+        snapshot = share.version === '1' ? decodeV1(share.payload) : null
+      } catch {
+        wMessage.error(tr('ui.shareInvalid'))
+        return
+      }
+      if (!snapshot) {
+        wMessage.error(tr('ui.shareUnsupported'))
+        return
+      }
+      try {
+        if (completionSave) await completionSave
+        const catalog = await loadCatalog()
+        if (signal.aborted) return
+        await get().saveImport({ data: sharedArchive(catalog, snapshot), fromShare: true })
+      } catch (error) {
+        wMessage.error(error instanceof Error ? error.message : tr('ui.importError'))
+      }
     },
     async importFile(file) {
       if (!file || get().receiving || get().pendingImport || (get().busy && !initialLoad)) return

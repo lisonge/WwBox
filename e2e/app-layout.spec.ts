@@ -20,7 +20,7 @@ test('shared navigation survives page changes and keeps content inside the works
   const navigation = page.getByTestId('app-navigation')
   await navigation.evaluate((element) => element.setAttribute('data-instance', 'original'))
   for (const [icon, path] of [
-    ['achievements', '/achievements'],
+    ['achievements', '/achievement'],
     ['settings', '/settings'],
     ['home', '/'],
   ]) {

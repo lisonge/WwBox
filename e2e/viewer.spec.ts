@@ -63,7 +63,7 @@ test('desktop sidebar resizes within the workspace limits and restores only at t
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Requires the docked sidebar')
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const sidebar = page.locator('.sidebar')
   const workspace = page.locator('.workspace')
   const handle = page.locator('.sidebar-resize-handle')
@@ -132,7 +132,7 @@ test('double-clicking the sidebar handle resets and clears the saved width', asy
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Requires the docked sidebar')
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const sidebar = page.locator('.sidebar')
   const handle = page.locator('.sidebar-resize-handle')
   await handle.hover()
@@ -154,7 +154,7 @@ test('double-clicking the sidebar handle resets and clears the saved width', asy
 test('current account, category browsing, filters and detail', async ({ page }, testInfo) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await importSampleAccount(page, 'filters')
   const list = page.getByTestId('成就列表')
   await expect(list).toHaveAttribute('data-count', '1414')
@@ -227,7 +227,7 @@ test('current account, category browsing, filters and detail', async ({ page }, 
 })
 
 test('card stars and progress text match standalone and linked achievements', async ({ page }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await importSampleAccount(page, 'stars')
   const search = page.getByTestId('搜索成就')
   const cases = [
@@ -270,7 +270,7 @@ test('card stars and progress text match standalone and linked achievements', as
 
 test('JSON import is validated and errors preserve the previous snapshot', async ({ page }) => {
   await page.addInitScript(disableFilePickers)
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1414')
   const input = page.getByTestId('导入成就 JSON 文件')
   const fileChooser = page.waitForEvent('filechooser')
@@ -308,14 +308,14 @@ test('JSON import is validated and errors preserve the previous snapshot', async
     await exportButton.click()
   }
   expect((await download).suggestedFilename()).toMatch(
-    /^Wuthering-Waves-Achievements-unknown-\d{8}-\d{6}Z\.json$/,
+    /^Wuthering-Waves-Achievement-unknown-\d{8}-\d{6}Z\.json$/,
   )
 })
 
 test('linked achievements complete predecessors and cancel successors', async ({
   page,
 }, testInfo) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await page.getByTestId('搜索成就').fill('100411')
   const group = page.getByTestId('stage-achievements-100402')
   const rows = group.locator('.achievement-row')
@@ -366,7 +366,7 @@ test('linked achievements complete predecessors and cancel successors', async ({
 })
 
 test('hidden achievements can be filtered with completion and search', async ({ page }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await importSampleAccount(page, 'filters')
   const list = page.getByTestId('成就列表')
   const hiddenOnly = page.getByTestId('只看隐藏成就')
@@ -394,7 +394,7 @@ test('hidden achievements can be filtered with completion and search', async ({ 
 test('hide completed keeps the current results until a filter is reapplied', async ({
   page,
 }, testInfo) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const search = page.getByTestId('搜索成就')
   const list = page.getByTestId('成就列表')
   const row = page.getByTestId('成就卡片 100101')
@@ -443,7 +443,7 @@ test('hide completed keeps the current results until a filter is reapplied', asy
 test('completion updates the list and detail before saving and restores both on write failure', async ({
   page,
 }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const row = page.getByTestId('成就卡片 100101')
   await page.getByTestId('查看成就详情 100101').click()
   const edit = page.getByTestId('编辑成就完成状态')
@@ -478,7 +478,7 @@ test('completion updates the list and detail before saving and restores both on 
 })
 
 test('the card can toggle again before the first change finishes saving', async ({ page }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await page.getByTestId('搜索成就').fill('100101')
   const row = page.getByTestId('成就卡片 100101')
   await expect(row).toBeEnabled()
@@ -542,7 +542,7 @@ test('sidebar shows a check in place of counts for completed categories and grou
   for (const item of data.achievements) {
     if (item.categoryId === categoryId) item.status = 'completed'
   }
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await page.getByTestId('导入成就 JSON 文件').setInputFiles({
     name: 'achievements.json',
     mimeType: 'application/json',
@@ -567,7 +567,7 @@ test('sidebar shows a check in place of counts for completed categories and grou
 
 test('detail dialog completes its exit and can reopen during it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const details = page.getByTestId(/^查看成就详情 /).first()
   const dialog = page.locator('.w-dialog')
   await details.click()
@@ -607,7 +607,7 @@ test('detail dialog completes its exit and can reopen during it', async ({ page 
 
 test('catalog loading can recover before importing current account data', async ({ page }) => {
   await page.route(catalogMetadata.url, (route) => route.fulfill({ status: 404 }))
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await expect(page.locator('.w-message[data-type="error"]')).toContainText('未找到成就档案')
   await page.unroute(catalogMetadata.url)
   await page.route(catalogMetadata.url, async (route) =>

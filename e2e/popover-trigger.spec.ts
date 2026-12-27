@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
+import { revealArchiveActions } from './select-helpers.ts'
 
 test('version filter stays open when clicking successive checkbox labels', async ({ page }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const notice = page.locator('.browser-compatibility-notice')
   if (await notice.isVisible()) await notice.locator('button').click()
   await page.getByTestId('版本筛选').click()
@@ -27,7 +28,7 @@ for (const menu of [
     isMobile,
   }) => {
     if (menu.compact) await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/achievements')
+    await page.goto('/achievement')
     const trigger = page.getByTestId(menu.trigger)
     const panel = page.locator(menu.panel)
     const clickTrigger = () => (isMobile ? trigger.tap() : trigger.click())
@@ -76,7 +77,8 @@ test('archive actions stay open while hovering the menu and its tooltips', async
   isMobile,
 }) => {
   test.skip(isMobile, 'Hover requires a mouse')
-  await page.goto('/achievements')
+  await page.setViewportSize({ width: 600, height: 800 })
+  await page.goto('/achievement')
   const trigger = page.getByTestId('档案更多操作')
   const menu = page.locator('.archive-actions-menu')
   await trigger.hover()
@@ -92,22 +94,22 @@ test('archive actions stay open while hovering the menu and its tooltips', async
   await expect(menu).toHaveCount(0)
 })
 
-test('account actions open from their menu and deletion can be cancelled', async ({ page }) => {
-  await page.goto('/achievements')
+test('archive deletion can be cancelled from both toolbar layouts', async ({ page, isMobile }) => {
+  await page.goto('/achievement')
   const actions = page.locator('.topbar-records')
-  await actions.getByTestId('档案更多操作').click()
+  await revealArchiveActions(page)
   await expect(page.getByTestId('export-achievement-file')).toBeVisible()
   await page.getByTestId('删除档案').click()
   await expect(page.locator('dialog[open]')).toBeVisible()
   await expect(page.locator('.archive-actions-menu')).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(page.locator('dialog[open]')).toHaveCount(0)
-  await expect(actions.getByTestId('档案更多操作')).toBeEnabled()
+  await expect(actions.getByTestId(isMobile ? '档案更多操作' : '删除档案')).toBeEnabled()
   await expect(page.locator('.topbar-actions').getByTestId('import-achievement-file')).toBeVisible()
 })
 
 test('version popup retains focus and dismisses on Escape or outside clicks', async ({ page }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const trigger = page.getByTestId('版本筛选')
   const panel = page.getByTestId('版本筛选弹层')
   await trigger.focus()
@@ -126,7 +128,7 @@ test('version popup retains focus and dismisses on Escape or outside clicks', as
 
 test('version popup animates on entry and remains mounted through exit', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const trigger = page.getByTestId('版本筛选')
   const panel = page.getByTestId('版本筛选弹层')
   const transitions = await trigger.evaluate(async (element) => {

@@ -123,7 +123,7 @@ try {
     await expect(page.getByTestId('toolbox-home')).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.visibilityState)).toBe('visible')
     await page.screenshot({ path: `${directory}/home.png` })
-    await page.getByTestId('app-navigation').locator('a[href="/achievements"]').click()
+    await page.getByTestId('app-navigation').locator('a[href="/achievement"]').click()
     await expect(page.locator('.achievement-row').first()).toBeVisible()
     const browserCommands = execFileSync(
       'powershell.exe',
@@ -269,7 +269,7 @@ try {
     await page.getByTestId('Start capture').click()
     await expect(page.getByTestId('game-settings-card')).toBeVisible()
     await expect(page.getByTestId('capture-dialog')).toBeVisible()
-    await expect(page).toHaveURL(/\/achievements$/)
+    await expect(page).toHaveURL(/\/achievement$/)
     const detected = await invoke<string | null>('game.detect')
     if (detected) {
       const quality = await invoke<{

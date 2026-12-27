@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useSize } from 'ahooks'
+import { useMemo, useRef } from 'react'
 import { catalogExclusions } from '#src/features/achievements/lib/catalog.ts'
 import { summarize } from '#src/features/achievements/lib/data.ts'
 import { contentLanguageCodes } from '#src/i18n/resources.ts'
@@ -37,6 +38,13 @@ export function ViewerHeader({
   onOpenNavigation: () => void
 }) {
   const { t: tr } = useTranslation()
+  const records = useRef<HTMLDivElement>(null)
+  const account = useRef<HTMLButtonElement>(null)
+  const recordsSize = useSize(records)
+  const accountSize = useSize(account)
+  // Leave room for navigation, three touch targets, their gaps and the divider.
+  const inlineActions =
+    !!recordsSize && !!accountSize && recordsSize.width - accountSize.width >= 208
   const { archives, activeKey, busy, receiving, switchAccount, importFile } = useViewerStore(
     useShallow(({ archives, activeKey, busy, receiving, switchAccount, importFile }) => ({
       archives,
@@ -79,7 +87,10 @@ export function ViewerHeader({
           </div>
         )}
       </div>
-      <div className="topbar-records ml-auto flex min-w-0 flex-1 basis-[180px] items-center justify-end gap-2 narrow:basis-0 narrow:justify-start narrow:gap-1">
+      <div
+        ref={records}
+        className="topbar-records ml-auto flex min-w-0 flex-1 basis-[180px] items-center justify-end gap-2 narrow:basis-0 narrow:justify-start narrow:gap-1"
+      >
         <WIconButton
           variant="ghost"
           className="icon-button mobile-menu text-(--color-muted) hover:text-(--color-text) narrow:size-8 sidebar-docked:hidden"
@@ -90,6 +101,7 @@ export function ViewerHeader({
         </WIconButton>
         <WTooltip text={accountTooltip}>
           <WSelect
+            ref={account}
             className="topbar-account w-auto max-w-[420px] narrow:flex-1 narrow:[--select-gap:4px] narrow:[--select-px:6px] narrow:[&_.archive-account-time]:hidden"
             data-testid="账号档案"
             value={activeKey}
@@ -114,7 +126,7 @@ export function ViewerHeader({
               ))}
           </WSelect>
         </WTooltip>
-        <ArchiveActions />
+        <ArchiveActions inline={inlineActions} />
         <WInput
           ref={fileInput}
           type="file"

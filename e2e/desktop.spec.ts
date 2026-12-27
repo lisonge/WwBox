@@ -18,8 +18,8 @@ test.beforeEach(async ({ page }) => {
 test('browser route redirects to achievements and preferences remain available', async ({
   page,
 }) => {
-  await page.goto('/achievements/export')
-  await expect(page).toHaveURL('/achievements')
+  await page.goto('/achievement/export')
+  await expect(page).toHaveURL('/achievement')
   await expect(page.getByTestId('capture-open')).toHaveCount(0)
   await selectValue(page, page.locator('.w-language-switch'), 'en')
   await page.reload()
@@ -390,7 +390,7 @@ test('missing resource tier requires confirmation and cancel preserves selection
 test('SDK can be prepared separately and capture uses the inline settings card', async ({
   page,
 }) => {
-  await page.goto('/achievements?mock=1')
+  await page.goto('/achievement?mock=1')
   await openCapture(page)
   const environment = page.getByTestId('game-settings-card')
   await expect(environment).toContainText('WeGame')
@@ -471,7 +471,7 @@ test('SDK download progress can be reopened and cancelled; check failure can ret
       },
     })
   })
-  await page.goto('/achievements/export')
+  await page.goto('/achievement/export')
   await openCapture(page)
   await expect(page.getByTestId('sdk-state')).toHaveText('需要准备')
   await page.getByTestId('开始采集').click()
@@ -638,7 +638,7 @@ for (const closeDuringPreparation of [false, true]) {
         },
       })
     })
-    await page.goto('/achievements/export')
+    await page.goto('/achievement/export')
     await openCapture(page)
     await expect(page.getByTestId('sdk-state')).toHaveText('未下载')
     if (closeDuringPreparation) await page.getByTestId('开始采集').click()

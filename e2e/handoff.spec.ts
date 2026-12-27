@@ -44,7 +44,7 @@ test('real HTTP handoff persists before acknowledgement and survives refresh', a
         }
       })
       .toBe(true)
-    await page.goto('/achievements')
+    await page.goto('/achievement')
     await expect(page.getByTestId('completed-astrite')).toHaveText('0')
     await expect(page.locator('.nav-overview .nav-count')).toHaveText('0/1406')
     // Desktop can reuse an existing tab: a fragment-only navigation must be handled.
@@ -100,7 +100,7 @@ test('public preview has no account progress and malformed ticket is cleared', a
         a.status === 'unknown' && a.currentProgress === null && a.hasGetReward === null,
     ),
   ).toBe(true)
-  await page.goto('/achievements#handoff=v1&port=99999&key=wrong')
+  await page.goto('/achievement#handoff=v1&port=99999&key=wrong')
   await expect(page.getByText('接收链接无效，请从桌面程序重新发送', { exact: true })).toBeVisible()
   expect(new URL(page.url()).hash).toBe('')
 })
@@ -129,7 +129,7 @@ test('late catalog response cannot replace an imported account', async ({ page }
     await route.continue()
   })
   try {
-    await page.goto('/achievements')
+    await page.goto('/achievement')
     await page.getByTestId('导入成就 JSON 文件').setInputFiles({
       name: 'account.json',
       mimeType: 'application/json',
@@ -166,7 +166,7 @@ test('sequential v3 desktop handoffs select the new UID and download its data', 
     readAccount(secondFixture, '10002'),
   ])
   await page.addInitScript(disableFilePickers)
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   for (const [index, payload] of [accountA, accountB, accountB].entries()) {
     const file = info.outputPath('account-' + index + '.json')
     const ticket = info.outputPath('ticket-' + index + '.txt')

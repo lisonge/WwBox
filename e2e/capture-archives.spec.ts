@@ -91,9 +91,20 @@ const account = (uid: string | null, finished: boolean, capturedAt = '2026-01-01
   ],
 })
 
+test('desktop achievement shares use the public site', async ({ page }) => {
+  await page.goto('/achievement')
+  await expect(page.getByTestId('capture-open')).toBeVisible()
+  await revealArchiveActions(page)
+  await page.getByTestId('share-achievements').click()
+  await expect(page.getByTestId('achievement-share-dialog').locator('a')).toHaveAttribute(
+    'href',
+    'https://ww.songe.li/achievement/s/1.EAAAA',
+  )
+})
+
 test('capture prevents closing until explicit cancel stops it', async ({ page }, info) => {
-  await page.goto('/achievements/export?mock=1')
-  await expect(page).toHaveURL('/achievements?mock=1')
+  await page.goto('/achievement/export?mock=1')
+  await expect(page).toHaveURL('/achievement?mock=1')
   await expect(page.getByTestId('app-navigation').locator('a')).toHaveCount(4)
   const trigger = page.getByTestId('capture-open')
   await expect(page.getByTestId('import-achievement-file')).toHaveCount(0)
@@ -132,7 +143,7 @@ test('capture prevents closing until explicit cancel stops it', async ({ page },
 test('completed capture replaces the matching archive while preserving default and other accounts', async ({
   page,
 }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   for (const uid of [null, '22222', '12345']) {
     await page.getByTestId('导入成就 JSON 文件').setInputFiles({
       name: 'account.json',
@@ -222,7 +233,7 @@ async function mockNativeArchives(page: Page) {
 
 test('native capture selects the committed archive without writing it back', async ({ page }) => {
   await mockNativeArchives(page)
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await expect(page.getByTestId('账号档案')).toBeEnabled()
   await page.getByTestId('app-nav-home').click()
   const reads = await page.evaluate(() => Number(sessionStorage.getItem('native-reads')))
@@ -256,12 +267,12 @@ test('native archive export reports only confirmed saves and allows retry', asyn
   async function exportFile() {
     await revealArchiveActions(page)
     await page.getByTestId('export-achievement-file').click()
-    await expect(page.getByTestId('档案更多操作')).toBeEnabled()
+    await expect(page.locator('.archive-actions button').first()).toBeEnabled()
   }
 
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await exportFile()
-  expect(requests[0].fileName).toMatch(/^Wuthering-Waves-Achievements-unknown-.*\.json$/)
+  expect(requests[0].fileName).toMatch(/^Wuthering-Waves-Achievement-unknown-.*\.json$/)
   expect(JSON.parse(requests[0].data).uid).toBeNull()
   await expect(page.locator('.w-message')).toHaveCount(0)
 
@@ -273,13 +284,13 @@ test('native archive export reports only confirmed saves and allows retry', asyn
   await exportFile()
   await expect(page.locator('.w-message[data-type="success"]')).toHaveText('成就文件已保存')
   expect(requests).toHaveLength(3)
-  expect(requests[2].fileName).toBe('Wuthering-Waves-Achievements-12345-20260102-043456Z.json')
+  expect(requests[2].fileName).toBe('Wuthering-Waves-Achievement-12345-20260102-043456Z.json')
   expect(JSON.parse(requests[2].data)).toEqual(snapshot)
   expect(downloads).toEqual([])
 })
 
 test('capture layout stays stable through stages and failure', async ({ page }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await page.getByTestId('capture-open').click()
   await expect(page.getByTestId('开始采集')).toBeEnabled()
   const bounds = () =>

@@ -34,7 +34,7 @@ export default function HomePage() {
         </div>
         {[
           {
-            to: '/achievements',
+            to: '/achievement',
             label: 'toolbox.achievements',
             description: 'toolbox.achievementsDescription',
           },

@@ -364,6 +364,11 @@
     }
   },
   "ui": {
+    "shareAchievements": "Partager les succès",
+    "shareImportTitle": "Importer les succès partagés",
+    "shareOverwrite": "Une archive locale existe déjà pour {{name}} ({{existing}}). Le lien contient uniquement le statut des succès. Remplacer cette archive effacera la progression et les dates d’obtention. La remplacer ?",
+    "shareInvalid": "Lien de partage invalide ou incompatible avec le catalogue des succès",
+    "shareUnsupported": "Version du lien non prise en charge. Mettez à jour l’application ou actualisez la page",
     "moreActions": "Plus d’actions",
     "exportTool": {
       "title": "À propos de WwBox",

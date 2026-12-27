@@ -79,14 +79,21 @@ export function ViewerImportDialogs() {
       />
       <WConfirmDialog
         open={!!pendingImport}
-        heading={tr('ui.olderArchiveTitle')}
+        heading={tr(pendingImport?.fromShare ? 'ui.shareImportTitle' : 'ui.olderArchiveTitle')}
         message={
-          pendingImport
-            ? tr('ui.olderArchivePrompt', {
-                incoming: formatDate(pendingImport.data.capturedAt),
+          pendingImport?.fromShare
+            ? tr('ui.shareOverwrite', {
+                name: pendingImport.data.uid
+                  ? 'UID ' + pendingImport.data.uid
+                  : tr('common.defaultAccount'),
                 existing: formatDate(pendingImport.existingTime),
               })
-            : ''
+            : pendingImport
+              ? tr('ui.olderArchivePrompt', {
+                  incoming: formatDate(pendingImport.data.capturedAt),
+                  existing: formatDate(pendingImport.existingTime),
+                })
+              : ''
         }
         cancelLabel={tr('ui.keepLocalArchive')}
         confirmLabel={tr('ui.replaceArchive')}

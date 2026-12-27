@@ -458,14 +458,12 @@ test('all floors and fast travel only are the defaults and both switches persist
   for (const hideLocal of [true, false]) {
     for (const hideOtherFloorEchoes of [true, false]) {
       const session = { ...initialSession, hideLocal, hideOtherFloorEchoes }
-      const saved = serializeSession(session)
-      assert.deepEqual(parseSession(saved, d), session)
-      assert.deepEqual(parseSession('?share=1&' + saved, d), session)
+      assert.deepEqual(parseSession(serializeSession(session), d), session)
     }
   }
 })
 
-test('canvas, floor layout and independent panels survive sharing without altering logical zoom', () => {
+test('local sessions preserve canvas, floor layout and independent panels without altering logical zoom', () => {
   const s = {
     ...initialSession,
     stateId: 902,

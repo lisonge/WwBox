@@ -364,6 +364,11 @@
     }
   },
   "ui": {
+    "shareAchievements": "分享成就",
+    "shareImportTitle": "匯入分享的成就",
+    "shareOverwrite": "{{name}} 已有本機檔案（{{existing}}）。分享連結只有完成狀態，覆蓋後會失去原有進度和完成時間。仍要覆蓋嗎？",
+    "shareInvalid": "成就分享連結無效或與圖鑑不符",
+    "shareUnsupported": "暫不支援此版本的成就連結，請更新應用程式或重新整理網頁",
     "moreActions": "更多操作",
     "exportTool": {
       "title": "嗚嗚工具箱介紹",

@@ -17,7 +17,7 @@ for (const language of appLanguages) {
       (language) => localStorage.setItem('wwbox-language', language),
       language,
     )
-    await page.goto('/achievements')
+    await page.goto('/achievement')
     await revealArchiveActions(page)
     await page.getByTestId('import-achievement-file').click()
     const guide = page.getByTestId('achievement-file-dialog')
@@ -52,7 +52,7 @@ for (const language of appLanguages) {
 }
 
 test('selected invalid file closes the guide and reports a format error', async ({ page }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await revealArchiveActions(page)
   await page.getByTestId('import-achievement-file').click()
   const chooser = page.waitForEvent('filechooser')
@@ -67,7 +67,7 @@ test('selected invalid file closes the guide and reports a format error', async 
 test('local file selection imports an account and preserves older archive confirmation', async ({
   page,
 }, testInfo) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const catalog = await readPreviewResponse(await page.request.get(catalogMetadata.url))
   async function selectFile(capturedAt: string) {
     await revealArchiveActions(page)
@@ -98,7 +98,7 @@ test('local file selection imports an account and preserves older archive confir
 test('dialog navigation never automatically focuses controls and preserves explicit keyboard focus', async ({
   page,
 }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await revealArchiveActions(page)
   await page.getByTestId('import-achievement-file').click()
   const guide = page.getByTestId('achievement-file-dialog')

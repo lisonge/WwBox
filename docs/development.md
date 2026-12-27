@@ -10,7 +10,7 @@ mise exec -- pnpm install --frozen-lockfile
 mise exec -- pnpm dev
 ```
 
-开发网站为 `http://127.0.0.1:14231`，`/achievements/export?mock=1` 可预览桌面交互，不启动游戏。
+开发网站为 `http://127.0.0.1:14231`，`/achievement/export?mock=1` 可预览桌面交互，不启动游戏。
 
 ## 本地桌面开发
 
@@ -36,7 +36,7 @@ mise exec -- pnpm build:native
 mise exec -- pnpm build:desktop
 ```
 
-前端产物为 `dist/`，包含页面、版本和十语言原生翻译资源；原生窗口与提示和 React 界面使用同一语言，未匹配时使用英文；字体从库洛 CDN 加载；可以通过 CI artifact 交给后端构建。默认安装包输出为 `src-tauri/target/release/bundle/nsis/WwBox_<版本>_x64-setup.exe`，同时保留 `src-tauri/target/release/wwbox.exe`。setup 在缺少 WebView2 时联网下载引导程序并静默安装运行时。展示模式复用同一份产物，通过 `/achievements/export?showcase=1` 访问，不再单独构建。
+前端产物为 `dist/`，包含页面、版本和十语言原生翻译资源；原生窗口与提示和 React 界面使用同一语言，未匹配时使用英文；字体从库洛 CDN 加载；可以通过 CI artifact 交给后端构建。默认安装包输出为 `src-tauri/target/release/bundle/nsis/WwBox_<版本>_x64-setup.exe`，同时保留 `src-tauri/target/release/wwbox.exe`。setup 在缺少 WebView2 时联网下载引导程序并静默安装运行时。展示模式复用同一份产物，通过 `/achievement/export?showcase=1` 访问，不再单独构建。
 
 展示页和客户端共用工具箱首页、成就与设置页面，展示页通过模拟桥接演示采集进度；浏览器无法读取游戏进程。所有前端产物统一通过根目录的 `pnpm build:ui` 构建。
 

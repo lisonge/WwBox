@@ -27,7 +27,7 @@ export default function SettingsPage() {
   const frontend = useFrontendUpdateStore()
   const frontendChecking = frontend.manualChecking || frontend.state?.status === 'checking'
   const settingsScrollRef = useRef<HTMLDivElement>(null)
-  const fromExport = ['/achievements', '/achievements/export'].includes(
+  const fromExport = ['/achievement', '/achievement/export'].includes(
     new URLSearchParams(search).get('returnTo') ?? '',
   )
   useEffect(() => {
@@ -50,7 +50,7 @@ export default function SettingsPage() {
           {fromExport && (
             <Link
               className={settingsButtonClass}
-              to={appPath('/achievements', search)}
+              to={appPath('/achievement', search)}
               data-testid="return-to-achievements"
             >
               <WSvg name="arrow-left" size={16} />

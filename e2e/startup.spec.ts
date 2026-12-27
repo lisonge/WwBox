@@ -2,12 +2,12 @@ import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json
 import { expect, test } from '@playwright/test'
 import { revealToolbarActions, selectValue } from './select-helpers.ts'
 
-for (const path of ['/achievements', '/settings'])
+for (const path of ['/achievement', '/settings'])
   test(`shows the saved theme and waits for the real toolbar on ${path}`, async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('wwbox-theme', 'dark'))
     const isRouteModule = (url: URL) =>
       url.pathname ===
-      (path === '/achievements' ? '/src/app/AchievementsPage.tsx' : '/src/app/SettingsPage.tsx')
+      (path === '/achievement' ? '/src/app/AchievementsPage.tsx' : '/src/app/SettingsPage.tsx')
     let release!: () => void
     const gate = new Promise<void>((resolve) => {
       release = resolve
@@ -41,7 +41,7 @@ test('the inline script applies the saved background before the entry module run
     (url) => url.pathname === '/src/main.tsx',
     (route) => route.abort(),
   )
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const root = page.locator('html')
   await expect(root).toHaveAttribute('data-theme', 'dark')
   await expect(root).toHaveCSS('background-color', 'rgb(17, 21, 33)')
@@ -54,7 +54,7 @@ test('the catalog is read from IndexedDB until its version changes', async ({ pa
     requests++
     return route.continue()
   })
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const list = page.getByTestId('成就列表')
   await expect(list).toHaveAttribute('data-count', '1414')
   const firstCard = list.locator('.achievement-card').first()

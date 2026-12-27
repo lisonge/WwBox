@@ -21,10 +21,10 @@ test.beforeEach(async ({ page }) => {
 })
 
 for (const { route, locales, expected } of [
-  { route: '/achievements', locales: ['ja-JP', 'en-US'], expected: 'ja' },
-  { route: '/achievements/export', locales: ['ru-RU', 'zh-HK'], expected: 'zh-TW' },
-  { route: '/achievements', locales: ['zh-Hans-HK'], expected: 'zh-CN' },
-  { route: '/achievements', locales: ['ru-RU', 'vi-VN'], expected: 'en' },
+  { route: '/achievement', locales: ['ja-JP', 'en-US'], expected: 'ja' },
+  { route: '/achievement/export', locales: ['ru-RU', 'zh-HK'], expected: 'zh-TW' },
+  { route: '/achievement', locales: ['zh-Hans-HK'], expected: 'zh-CN' },
+  { route: '/achievement', locales: ['ru-RU', 'vi-VN'], expected: 'en' },
 ]) {
   test(`detects ${locales.join(', ')} as ${expected} on ${route}`, async ({ page }) => {
     await page.addInitScript((languages) => {
@@ -41,29 +41,24 @@ for (const { route, locales, expected } of [
   })
 }
 
-for (const route of ['/achievements']) {
+for (const route of ['/achievement']) {
   test(`shared language persists and translates UI on ${route}`, async ({
     page,
     context,
   }, testInfo) => {
     await page.goto(route)
-    await expect(
-      page.locator(route === '/achievements' ? '.app-shell' : '.app-shell'),
-    ).toBeVisible()
+    await expect(page.locator(route === '/achievement' ? '.app-shell' : '.app-shell')).toBeVisible()
     await selectValue(page, page.locator('.w-language-switch'), 'en')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page).toHaveTitle(
-      route === '/achievements' ? 'Wuthering Waves · Achievement Archive' : 'WwBox',
+      route === '/achievement' ? 'Wuthering Waves · Achievement Archive' : 'WwBox',
     )
-    if (route === '/achievements') {
+    if (route === '/achievement') {
       await expect(page.locator('.hide-completed')).toHaveText('Incomplete only')
       await page.getByTestId('app-nav-settings').click()
       await expect(page.locator('.open-source-link')).toBeVisible()
       const openSourceLink = page.locator('.open-source-link')
-      await expect(openSourceLink).toHaveAttribute(
-        'href',
-        'https://github.com/lisonge/WwBox',
-      )
+      await expect(openSourceLink).toHaveAttribute('href', 'https://github.com/lisonge/WwBox')
       await page.keyboard.press('Tab')
       await openSourceLink.focus()
       await expect(openSourceLink).toHaveText('Open source')
@@ -96,14 +91,14 @@ for (const route of ['/achievements']) {
     await page.screenshot({ path: testInfo.outputPath('english.png') })
     await page.getByTestId('app-navigation').locator(`a[href="${route}"]`).click()
     const other = await context.newPage()
-    await other.goto(route === '/achievements' ? '/achievements/export' : '/achievements')
+    await other.goto(route === '/achievement' ? '/achievement/export' : '/achievement')
     await expect(
-      other.locator(route === '/achievements' ? '.app-shell' : '.app-shell'),
+      other.locator(route === '/achievement' ? '.app-shell' : '.app-shell'),
     ).toBeVisible()
     await expect(other.locator('html')).toHaveAttribute('lang', 'en')
     await selectValue(other, other.locator('.w-language-switch'), 'zh-CN')
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
-    if (route === '/achievements') {
+    if (route === '/achievement') {
       await expect(page.locator('.hide-completed')).toHaveText('只看未完成')
       await expect(page.getByTestId('搜索成就')).toHaveValue('100101')
       await expect(page.locator('.achievement-title')).toContainText(['抛瓦'])
@@ -117,20 +112,18 @@ for (const route of ['/achievements']) {
   })
 }
 
-for (const route of ['/achievements']) {
+for (const route of ['/achievement']) {
   test(`all ten UI languages translate and persist on ${route}`, async ({
     page,
     context,
   }, testInfo) => {
     test.setTimeout(90000)
     await page.goto(route)
-    await expect(
-      page.locator(route === '/achievements' ? '.app-shell' : '.app-shell'),
-    ).toBeVisible()
+    await expect(page.locator(route === '/achievement' ? '.app-shell' : '.app-shell')).toBeVisible()
     const other = await context.newPage()
-    await other.goto(route === '/achievements' ? '/achievements/export' : '/achievements')
+    await other.goto(route === '/achievement' ? '/achievement/export' : '/achievement')
     await expect(
-      other.locator(route === '/achievements' ? '.app-shell' : '.app-shell'),
+      other.locator(route === '/achievement' ? '.app-shell' : '.app-shell'),
     ).toBeVisible()
     const picker = page.locator('.w-language-switch')
     await revealToolbarActions(page)
@@ -147,9 +140,9 @@ for (const route of ['/achievements']) {
       await expect(page.locator('html')).toHaveAttribute('lang', language)
       await expect(other.locator('html')).toHaveAttribute('lang', language)
       await expect(page).toHaveTitle(
-        route === '/achievements' ? resource.ui.appTitle : resource.common.desktopTitle,
+        route === '/achievement' ? resource.ui.appTitle : resource.common.desktopTitle,
       )
-      if (route === '/achievements') {
+      if (route === '/achievement') {
         await expect(page.locator('.hide-completed')).toHaveText(resource.ui.hideCompleted)
         if (page.viewportSize()!.width < 768) {
           await page.keyboard.press('Escape')
@@ -219,7 +212,7 @@ for (const route of ['/achievements']) {
       await page.reload()
       await expect(page.locator('html')).toHaveAttribute('lang', language)
       await expect(page).toHaveTitle(
-        route === '/achievements' ? resource.ui.appTitle : resource.common.desktopTitle,
+        route === '/achievement' ? resource.ui.appTitle : resource.common.desktopTitle,
       )
     }
     await other.close()

@@ -879,8 +879,10 @@ mod lifecycle_tests {
             "/",
             "/index.html",
             "/settings",
-            "/achievements",
-            "/achievements/export/",
+            "/achievement",
+            "/achievement/s/1.EAAAA",
+            "/map/s/1.BAgF",
+            "/achievement/export/",
             "/unknown/page",
         ] {
             let (data, mime) = service.asset(route).unwrap();

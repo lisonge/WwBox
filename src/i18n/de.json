@@ -364,6 +364,11 @@
     }
   },
   "ui": {
+    "shareAchievements": "Erfolge teilen",
+    "shareImportTitle": "Geteilte Erfolge importieren",
+    "shareOverwrite": "Für {{name}} gibt es bereits ein lokales Archiv ({{existing}}). Der Link enthält nur den Abschlussstatus. Beim Ersetzen gehen die bisherigen Fortschritte und Abschlusszeiten verloren. Archiv ersetzen?",
+    "shareInvalid": "Der Link ist ungültig oder passt nicht zum Erfolgskatalog",
+    "shareUnsupported": "Nicht unterstützte Linkversion. Aktualisiere die App oder lade die Seite neu",
     "moreActions": "Weitere Aktionen",
     "exportTool": {
       "title": "Über WwBox",

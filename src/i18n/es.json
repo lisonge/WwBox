@@ -364,6 +364,11 @@
     }
   },
   "ui": {
+    "shareAchievements": "Compartir logros",
+    "shareImportTitle": "Importar logros compartidos",
+    "shareOverwrite": "{{name}} ya tiene un archivo local ({{existing}}). El enlace solo incluye el estado de los logros. Al reemplazar el archivo se perderán el progreso y las fechas de obtención. ¿Reemplazarlo?",
+    "shareInvalid": "El enlace no es válido o no coincide con el catálogo de logros",
+    "shareUnsupported": "Versión de enlace no compatible. Actualiza la aplicación o recarga la página",
     "moreActions": "Más acciones",
     "exportTool": {
       "title": "Acerca de WwBox",

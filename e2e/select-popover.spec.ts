@@ -15,11 +15,11 @@ test.beforeEach(async ({ page }) => {
 })
 
 for (const { route, selector } of [
-  { route: '/achievements?mock=1', selector: '[data-testid="resource-quality"]' },
-  { route: '/achievements', selector: '.w-language-switch' },
-  { route: '/achievements', selector: '[data-testid="账号档案"]' },
-  { route: '/achievements/export?mock=1', selector: '[data-testid="resource-quality"]' },
-  { route: '/achievements/export', selector: '.w-language-switch' },
+  { route: '/achievement?mock=1', selector: '[data-testid="resource-quality"]' },
+  { route: '/achievement', selector: '.w-language-switch' },
+  { route: '/achievement', selector: '[data-testid="账号档案"]' },
+  { route: '/achievement/export?mock=1', selector: '[data-testid="resource-quality"]' },
+  { route: '/achievement/export', selector: '.w-language-switch' },
   { route: '/settings', selector: '.w-language-switch' },
 ]) {
   test(`${selector} closes on repeated trigger clicks on ${route}`, async ({ page, isMobile }) => {
@@ -48,7 +48,7 @@ test('popover mounts only for entry, open and exit; supports keyboard and interr
 }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto('/achievements?mock=1')
+  await page.goto('/achievement?mock=1')
   await expect(page.locator('.workspace')).toBeVisible()
   const trigger = page.getByTestId('resource-quality')
   await revealToolbarActions(page)
@@ -107,7 +107,7 @@ test('reduced motion closes without retaining hidden DOM and popover stays withi
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await expect(page.locator('.workspace')).toBeVisible()
   const trigger = page.locator('.w-language-switch')
   await revealToolbarActions(page)

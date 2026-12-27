@@ -30,7 +30,7 @@ test('toolbox starts without achievement data and connects all feature pages', a
   await expect(page).toHaveTitle('设置')
   await expect(page.getByTestId('theme-options')).toBeVisible()
   await page.getByTestId('app-navigation').locator('a[href="/"]').click()
-  await page.getByTestId('app-navigation').locator('a[href="/achievements"]').click()
+  await page.getByTestId('app-navigation').locator('a[href="/achievement"]').click()
   await expect(page.locator('.achievement-row').first()).toBeVisible()
   await page.reload()
   await expect(page.locator('.achievement-row').first()).toBeVisible()

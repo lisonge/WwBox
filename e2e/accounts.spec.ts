@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
 test('legacy full exports and numeric account UIDs are rejected', async ({ page }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const catalog = await readPreviewResponse(await page.request.get(catalogMetadata.url))
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'default')
   for (const payload of [catalog, { ...accountFixture(catalog), uid: 10001 }]) {
@@ -29,7 +29,7 @@ test('compact account uses the same cached PNG as the public catalog', async ({ 
     downloads++
     return route.continue()
   })
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', String(catalog.count))
   await page.getByTestId('导入成就 JSON 文件').setInputFiles({
     name: 'achievements.json',
@@ -71,7 +71,7 @@ test('compact account uses the same cached PNG as the public catalog', async ({ 
 test('UID archives replace matching accounts and anonymous imports share the default account', async ({
   page,
 }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const data = await readPreviewResponse(await page.request.get(catalogMetadata.url))
   async function upload(uid: string | null, stars: number, capturedAt: string) {
     await page.getByTestId('导入成就 JSON 文件').setInputFiles({
@@ -117,7 +117,7 @@ test('UID archives replace matching accounts and anonymous imports share the def
 
 test('WwBox does not import the previous application current archive', async ({ page }) => {
   // Seed before loading the archive app, which holds an IndexedDB connection.
-  await page.goto('/achievements/export')
+  await page.goto('/achievement/export')
   const data = await readPreviewResponse(await page.request.get(catalogMetadata.url))
   await page.evaluate(async (data) => {
     await new Promise<void>((resolve, reject) => {
@@ -151,7 +151,7 @@ test('WwBox does not import the previous application current archive', async ({ 
       }
     })
   }, data)
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await expect(page.getByTestId('completed-astrite')).toHaveText('0')
   await expectOptions(page, '账号档案', 1)
   await expect(page.getByTestId('账号档案')).not.toHaveAttribute('data-value', '')
@@ -160,7 +160,7 @@ test('WwBox does not import the previous application current archive', async ({ 
 test('WwBox creates a fresh default account independently of old anonymous archives', async ({
   page,
 }) => {
-  await page.goto('/achievements/export')
+  await page.goto('/achievement/export')
   const catalog = await readPreviewResponse(await page.request.get(catalogMetadata.url))
   await page.evaluate(async (catalog) => {
     await new Promise<void>((resolve, reject) => {
@@ -182,7 +182,7 @@ test('WwBox creates a fresh default account independently of old anonymous archi
       request.onerror = () => reject(request.error)
     })
   }, catalog)
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const account = page.getByTestId('账号档案')
   await expect(account).toHaveAttribute('data-value', 'default')
   await expect(account).not.toContainText('2021')
@@ -220,10 +220,10 @@ test('web export handles picker cancellation, write failure and a successful ret
   async function exportFile() {
     await revealArchiveActions(page)
     await page.getByTestId('export-achievement-file').click()
-    await expect(page.getByTestId('档案更多操作')).toBeEnabled()
+    await expect(page.locator('.archive-actions button').first()).toBeEnabled()
   }
 
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await exportFile()
   await expect(page.locator('.w-message')).toHaveCount(0)
   await exportFile()
@@ -246,7 +246,7 @@ test('web export handles picker cancellation, write failure and a successful ret
   const saved = await page.evaluate(async () => {
     const directory = await navigator.storage.getDirectory()
     const file = await directory.getFileHandle(
-      'Wuthering-Waves-Achievements-10001-20260102-043456Z.json',
+      'Wuthering-Waves-Achievement-10001-20260102-043456Z.json',
     )
     return (await file.getFile()).text()
   })
@@ -258,7 +258,7 @@ test('edits advance the archive timestamp, older imports need approval, and dele
   page,
 }) => {
   await page.addInitScript(disableFilePickers)
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const catalog = await readPreviewResponse(await page.request.get(catalogMetadata.url))
   const capturedAt = '2020-01-02T00:00:00.000Z'
   const snapshot = { ...catalog, uid: '10001', capturedAt }
@@ -307,7 +307,7 @@ test('edits advance the archive timestamp, older imports need approval, and dele
   const payload = JSON.parse(await readFile((await download.path())!, 'utf8'))
   await expect(page.getByText('成就文件已保存')).toHaveCount(0)
   expect(Date.parse(payload.capturedAt)).toBeGreaterThan(Date.parse(capturedAt))
-  const timestamp = /^Wuthering-Waves-Achievements-10001-(\d{8})-(\d{6})Z\.json$/.exec(
+  const timestamp = /^Wuthering-Waves-Achievement-10001-(\d{8})-(\d{6})Z\.json$/.exec(
     download.suggestedFilename(),
   )
   expect(timestamp?.slice(1).join('')).toBe(

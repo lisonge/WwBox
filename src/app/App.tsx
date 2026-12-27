@@ -6,6 +6,7 @@ import {
   Route,
   Navigate,
   useLocation,
+  replace,
 } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AppLayout } from './AppLayout.tsx'
@@ -47,8 +48,8 @@ function Page({
 }
 
 function LegacyRedirect({ to }: { to: string }) {
-  const { search } = useLocation()
-  return <Navigate to={to + search} replace />
+  const { search, hash } = useLocation()
+  return <Navigate to={{ pathname: to, search, hash }} replace />
 }
 
 const router = createBrowserRouter(
@@ -56,13 +57,22 @@ const router = createBrowserRouter(
     <Route path="/" element={<AppLayout />}>
       <Route index element={<Page component={Home} title="toolbox.title" />} />
       <Route path="map" element={<Page component={EchoMap} title="echoMap.title" />} />
-      <Route
-        path="map/:version/:payload"
-        element={<Page component={EchoMap} title="echoMap.title" />}
-      />
+      <Route path="map/s/:token" element={<Page component={EchoMap} title="echoMap.title" />} />
       <Route path="echo-map" element={<LegacyRedirect to="/map" />} />
-      <Route path="achievements" element={<Page component={Viewer} title="ui.appTitle" />} />
-      <Route path="achievements/export" element={<LegacyRedirect to="/achievements" />} />
+      <Route path="achievement" element={<Page component={Viewer} title="ui.appTitle" />} />
+      <Route
+        path="achievement/s/:token"
+        HydrateFallback={() => null}
+        loader={async ({ params, request }) => {
+          const { useViewerStore } = await import('#src/stores/achievements/viewer.ts')
+          await useViewerStore.getState().importShare(params.token!, request.signal)
+          return replace('/achievement')
+        }}
+        element={null}
+      />
+      <Route path="achievement/export" element={<LegacyRedirect to="/achievement" />} />
+      <Route path="achievements" element={<LegacyRedirect to="/achievement" />} />
+      <Route path="achievements/export" element={<LegacyRedirect to="/achievement" />} />
       <Route path="settings" element={<Page component={Settings} title="toolbox.settings" />} />
       <Route path="*" element={<Page component={NotFound} title="notFound.title" />} />
     </Route>,

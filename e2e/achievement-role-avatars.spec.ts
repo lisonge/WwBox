@@ -17,7 +17,7 @@ test('role avatars and hidden badges have separate positions and preserve card c
     const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
     Math.random = () => (navigation.type === 'reload' ? 0.75 : 0.25)
   })
-  await page.goto('/achievements')
+  await page.goto('/achievement')
 
   const search = page.getByTestId('搜索成就')
   await search.fill('302098')

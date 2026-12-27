@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('stage edits cascade from list and detail, retain new completions and persist together', async ({
   page,
 }) => {
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   await page.getByTestId('搜索成就').fill('100403')
   const group = page.getByTestId('stage-achievements-100402')
   const rows = group.locator('.achievement-row')

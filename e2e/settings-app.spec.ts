@@ -39,7 +39,7 @@ test('settings are expanded and global decoration survives navigation', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.screenshot({ path: testInfo.outputPath('settings-light.png') })
   await openCapture(page)
-  await expect(page).toHaveURL('/achievements?mock=1')
+  await expect(page).toHaveURL('/achievement?mock=1')
   await expect(page.getByTestId('game-settings-card')).toBeVisible()
   await expect(page.locator('#game-path')).toBeVisible()
   await expect(page.locator('.home-butterflies')).toHaveCount(1)

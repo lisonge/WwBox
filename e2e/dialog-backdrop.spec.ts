@@ -20,7 +20,7 @@ test('resource popover does not resize the capture dialog', async ({ page }) => 
 })
 
 test('capture ignores backdrop clicks and still closes with Escape', async ({ page }) => {
-  await page.goto('/achievements?mock=1')
+  await page.goto('/achievement?mock=1')
   await openCapture(page)
   const dialog = page.getByTestId('capture-dialog')
   await page.mouse.click(2, 2)
@@ -31,11 +31,11 @@ test('capture ignores backdrop clicks and still closes with Escape', async ({ pa
 })
 
 test('capture settings stay in the dialog and return to capture after saving', async ({ page }) => {
-  await page.goto('/achievements?mock=1')
+  await page.goto('/achievement?mock=1')
   await openCapture(page)
   const settings = page.getByTestId('capture-dialog')
   await expect(settings).toBeVisible()
-  await expect(page).toHaveURL('/achievements?mock=1')
+  await expect(page).toHaveURL('/achievement?mock=1')
   await page.mouse.click(2, 2)
   await expect(settings).toHaveAttribute('data-state', 'open')
   await settings.locator('#game-path').fill('D:/Capture/Game.exe')
@@ -53,7 +53,7 @@ test('capture settings stay in the dialog and return to capture after saving', a
 
 test('missing game configuration shows a message in capture', async ({ page }) => {
   await page.setViewportSize({ width: 600, height: 420 })
-  await page.goto('/achievements?mock=1')
+  await page.goto('/achievement?mock=1')
   await openCapture(page)
   await page.getByTestId('capture-dialog').locator('#game-path').fill('')
   await page.getByTestId('capture-dialog').locator('#game-path').blur()
@@ -62,5 +62,5 @@ test('missing game configuration shows a message in capture', async ({ page }) =
   await expect(page.getByTestId('game-settings-dialog')).toHaveCount(0)
   await expect(page.getByTestId('capture-dialog')).toHaveAttribute('data-state', 'open')
   await expect(page.locator('.w-message')).toContainText('请选择 Wuthering Waves.exe')
-  await expect(page).toHaveURL('/achievements?mock=1')
+  await expect(page).toHaveURL('/achievement?mock=1')
 })

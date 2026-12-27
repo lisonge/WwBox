@@ -10,7 +10,7 @@ export interface SessionSlice {
   panel: boolean
   compact: boolean
   resize: (compact: boolean) => void
-  connect: (source: { search: string; version?: string; payload?: string }) => () => void
+  connect: (token?: string) => () => void
   reload: () => Promise<void>
   session: (
     patch: Partial<

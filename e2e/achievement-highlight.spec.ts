@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('achievement matches are painted without changing layout', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
-  await page.goto('/achievements')
+  await page.goto('/achievement')
   const search = page.getByTestId('搜索成就')
   const card = page.locator('.achievement-card').filter({
     has: page.getByTestId('成就卡片 100108'),

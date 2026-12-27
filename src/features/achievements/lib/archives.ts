@@ -190,15 +190,16 @@ export async function cacheCatalog(version: string, data: AchievementCatalog): P
   }
 }
 
-export async function saveArchive(data: AchievementView, approvedTime?: string) {
+export async function saveArchive(data: AchievementView, approvedTime?: string, fromShare = false) {
+  function needsApproval(previous: StoredArchive) {
+    return (
+      approvedTime !== previous.capturedAt &&
+      (fromShare || Date.parse(data.capturedAt) < Date.parse(previous.capturedAt))
+    )
+  }
   if (isTauri) {
     const previous = (await nativeRecords())[archiveKey(data.uid)]
-    if (
-      previous &&
-      Date.parse(data.capturedAt) < Date.parse(previous.capturedAt) &&
-      approvedTime !== previous.capturedAt
-    )
-      return { conflict: previous.capturedAt }
+    if (previous && needsApproval(previous)) return { conflict: previous.capturedAt }
     const { host } = await import('#src/platform/bridge.ts')
     await host.archiveWrite(JSON.stringify(exportPayload(data)))
     await setActiveArchive(archiveKey(data.uid))
@@ -207,12 +208,7 @@ export async function saveArchive(data: AchievementView, approvedTime?: string) 
   return withArchives('readwrite', async (accounts, meta) => {
     const key = archiveKey(data.uid)
     const previous = (await read(accounts.get(key))) as StoredArchive | undefined
-    if (
-      previous &&
-      Date.parse(data.capturedAt) < Date.parse(previous.capturedAt) &&
-      approvedTime !== previous.capturedAt
-    )
-      return { conflict: previous.capturedAt } as const
+    if (previous && needsApproval(previous)) return { conflict: previous.capturedAt } as const
 
     accounts.put(exportPayload(data), key)
     meta.put(key, 'active')
@@ -224,7 +220,7 @@ export async function exportArchive(
   data: AchievementView,
 ): Promise<'saved' | 'downloadStarted' | 'cancelled'> {
   const timestamp = fileTimestamp(new Date(data.capturedAt))
-  const fileName = `Wuthering-Waves-Achievements-${data.uid ?? 'unknown'}-${timestamp}.json`
+  const fileName = `Wuthering-Waves-Achievement-${data.uid ?? 'unknown'}-${timestamp}.json`
   const json = JSON.stringify(exportPayload(data), null, 2)
   if (isTauri) {
     const { host } = await import('#src/platform/bridge.ts')

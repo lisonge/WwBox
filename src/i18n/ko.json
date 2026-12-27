@@ -364,6 +364,11 @@
     }
   },
   "ui": {
+    "shareAchievements": "업적 공유",
+    "shareImportTitle": "공유된 업적 가져오기",
+    "shareOverwrite": "{{name}}에 저장된 로컬 기록이 있습니다({{existing}}). 공유 링크에는 달성 여부만 포함됩니다. 덮어쓰면 기존 진행도와 달성 시간이 사라집니다. 덮어쓸까요?",
+    "shareInvalid": "업적 공유 링크가 잘못되었거나 도감과 일치하지 않습니다",
+    "shareUnsupported": "지원하지 않는 업적 링크 버전입니다. 앱을 업데이트하거나 페이지를 새로 고침하세요",
     "moreActions": "더 보기",
     "exportTool": {
       "title": "WwBox 소개",

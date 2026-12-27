@@ -17,7 +17,7 @@ export async function revealToolbarActions(page: Page) {
 
 export async function openCapture(page: Page) {
   if (await page.locator('[data-testid="capture-dialog"][data-state="open"]').isVisible()) return
-  if (new URL(page.url()).pathname !== '/achievements')
+  if (new URL(page.url()).pathname !== '/achievement')
     await page.getByTestId('app-nav-achievements').click()
   await page.getByTestId('capture-open').click()
   await expect(page.getByTestId('capture-dialog')).toBeVisible()
@@ -25,14 +25,15 @@ export async function openCapture(page: Page) {
 
 export async function revealArchiveActions(page: Page) {
   const more = page.getByTestId('档案更多操作')
-  await expect(more).toBeEnabled()
-  if ((await more.getAttribute('data-expanded')) !== 'true') await more.click()
-  await expect(page.locator('.archive-actions-menu')).toBeVisible()
+  await expect(page.locator('.archive-actions button').first()).toBeEnabled()
+  if ((await more.isVisible()) && (await more.getAttribute('data-expanded')) !== 'true')
+    await more.click()
+  await expect(page.getByTestId('share-achievements')).toBeVisible()
 }
 
 export async function selectValue(page: Page, trigger: Locator, value: string) {
   const originalPath = new URL(page.url()).pathname
-  const originalNavigation = originalPath.startsWith('/achievements')
+  const originalNavigation = originalPath.startsWith('/achievement')
     ? 'app-nav-achievements'
     : originalPath === '/'
       ? 'app-nav-home'
