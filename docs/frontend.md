@@ -16,7 +16,7 @@ mise exec -- pnpm dev
 
 打开 `/map`，按合鸣套装和 COST 筛选候选声骸，勾选目标后生成路线或导出路线图。网页和桌面都通过 Web Worker 调用 Rust WASM。点位和多语言文本随界面发布。游戏图标及修正瓦片从库街区 CDN 加载，其他底图瓦片来自库街区官方地图。首次显示和导出图片需要联网。
 
-Git 中的 `data/echo-map/generated/echo-spawns.json` 保存筛选后、合并前的野外实体，`map-points.json` 保存聚落、导航点、楼层连接和地区信息。`dev`、`build:ui` 和 `map:build` 会自动生成 `public/echo-map/game-points.json`，无需安装游戏。只调整合并算法时，可运行 `mise exec -- pnpm map:build:points` 单独生成点位。输入数据和生成代码的 SHA-256 缓存键保存在 `artifacts/echo-map/points-cache.json`，键匹配且产物存在时跳过生成。
+Git 中的 `data/echo-map/source/echo-spawns.json` 保存筛选后、合并前的野外实体，`map-points.json` 保存聚落、导航点、楼层连接和地区信息。开发启动和构建会自动生成 `data/build/game-points.json`，无需安装游戏。只调整合并算法时，可运行 `mise exec -- pnpm map:build:points` 单独生成点位。输入数据和生成代码的 SHA-256 缓存键保存在 `artifacts/echo-map/points-cache.json`，键匹配且产物存在时跳过生成。
 
 运行 `mise exec -- pnpm map:points` 从本机游戏 Client 目录的关卡资源和固定版本的游戏配置更新点位源数据、图标及十种语言的文本。安装位置可通过 `WUWA_CLIENT` 指定，生成图标需要 ffmpeg。`mise exec -- pnpm map:sync` 会同时更新声骸目录和库街区底图配置。已有明文资源可通过 `mise exec -- pnpm map:local` 离线重新生成，覆盖范围和剩余缺口见[本地资源核验](echo-map-local-resources.md)。运行 `mise exec -- pnpm map:validate` 校验地图数据，运行 `mise exec -- pnpm test:map` 检验计算核心及实际路线。
 
@@ -37,17 +37,17 @@ Git 中的 `data/echo-map/generated/echo-spawns.json` 保存筛选后、合并�
 ## 构建和检查
 
 ```powershell
-mise exec -- pnpm build:ui
-mise exec -- pnpm preview
+mise exec -- pnpm build:website
+mise exec -- pnpm preview --outDir dist-web
 mise exec -- pnpm test:ui
 mise exec -- pnpm format:check
 ```
 
-`build:ui` 先运行 TypeScript 严格检查，再输出 `dist/`。网页和桌面直接加载随构建发布的 `achievement-catalog.json`，供预览和 v3 账号档案共用。游戏图片直链记录在 `src/data/image-links.json`，字体使用库洛 CDN。将 `dist/` 部署到任意 HTTPS 静态托管服务即可。生产预览地址为 <http://127.0.0.1:14232>。
+`build:website` 将网站输出到 `dist-web/`。除 `index.html` 外，资源都位于 `assets/`，文件名包含内容哈希。地图、点位和成就图鉴 JSON 按需加载。Netlify 通过 `netlify.toml` 为 `/assets/*` 设置一年强缓存。游戏图片直链记录在 `src/data/image-links.json`，字体使用库洛 CDN。生产预览地址为 <http://127.0.0.1:14232>。
 
 启动开发服务器后，访问 `/achievement/export?mock=1` 可用浏览器模拟桌面宿主，预览资源档位图标、缩放控件和采集状态。示例目录含 HD 和 UHD 两档资源。
 
-网页和桌面统一运行 `mise exec -- pnpm build:ui`，产物为 `dist/`，Tauri 和前端更新包直接使用同一目录。图片和字体使用 CDN；图鉴 JSON、版本元数据和派生的成就排除清单由 `scripts/generate-catalog-data.ts` 从 `data/achievement-catalog.json` 生成。展示入口为 `/achievement/export?showcase=1`。开发启动和构建会自动生成图鉴，也可运行 `mise exec -- pnpm generate:catalog` 手动生成，无需上传到图床。
+桌面端运行 `mise exec -- pnpm build:ui`，产物为 `dist/`，其中还包含 Tauri 和前端更新包使用的版本信息与原生翻译。图鉴 JSON、版本元数据和派生的成就排除清单由 `scripts/generate-catalog-data.ts` 从 `data/achievement-catalog.json` 生成。展示入口为 `/achievement/export?showcase=1`。开发启动和构建会自动生成图鉴，也可运行 `mise exec -- pnpm generate:catalog` 手动生成，无需上传到图床。
 
 浏览器将解压并校验过的图鉴 JSON 对象保存在 IndexedDB。图鉴版本相同时会直接读取缓存。
 

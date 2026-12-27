@@ -1,6 +1,7 @@
-import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
+import catalogUrl from '#root/data/build/achievement-catalog.json?url'
+import catalogMetadata from '#root/data/build/catalog-resource.json' with { type: 'json' }
+import exclusions from '#root/data/build/catalog-exclusions.json' with { type: 'json' }
 import groups from '#src/data/achievement-exclusive-groups.json' with { type: 'json' }
-import exclusions from '#src/data/catalog-exclusions.json' with { type: 'json' }
 import { parseAccount } from './account.ts'
 import { cacheCatalog, readCachedCatalog } from './archives.ts'
 import { parseAccountView, type Achievement } from './data.ts'
@@ -41,7 +42,7 @@ async function fetchCatalog() {
   const version = catalogMetadata.sourceSha256
   const cached = await readCachedCatalog(version)
   if (cached) return cached
-  const response = await fetch(catalogMetadata.url)
+  const response = await fetch(catalogUrl)
   if (!response.ok) throw new Error(tr('ui.noExport'))
   const input = await response.json().catch((cause: unknown) => {
     throw new Error(tr('ui.noExport'), { cause })

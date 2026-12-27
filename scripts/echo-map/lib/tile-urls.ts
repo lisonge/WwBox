@@ -3,7 +3,7 @@ import { mapTileUrlSchema } from '#src/features/echo-map/domain/schema.ts'
 import { projectPath, readJson, writeJson } from './files.ts'
 import { readUploadCredentials, uploadImage, verifyUploadedTile } from './tile-upload.ts'
 
-const manifest = projectPath('data', 'generated', 'tile-urls.json')
+const manifest = projectPath('data', 'source', 'tile-urls.json')
 const tileUrlsSchema = z.record(z.string().regex(/^[a-f0-9]{64}$/), mapTileUrlSchema)
 
 export async function readTileUrls() {

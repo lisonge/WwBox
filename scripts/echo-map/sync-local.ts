@@ -6,7 +6,7 @@ import { gameRevision } from './lib/game-source.ts'
 const databases = process.env.WUWA_MAP_TEXT_DB ?? 'artifacts/map-text/recheck/ConfigDB'
 const textures = process.env.WUWA_MAP_TEXTURES ?? 'artifacts/map-text/g4'
 const expected = await readJson<{ texts: Record<string, string[]> }>(
-  'data/echo-map/generated/game-text.json',
+  'data/echo-map/source/game-text.json',
 )
 if (!existsSync(databases) || !existsSync(textures))
   throw Error('Missing local SQLite or texture directory')
@@ -49,7 +49,7 @@ const markerCounts = {
   supplemental: inputs.filter((i) => i.kind === 'manual-marker').length,
   missing: inputs.filter((i) => i.kind === 'missing-marker').length,
 }
-const actual = await readJson<typeof expected>('data/echo-map/generated/game-text.json')
+const actual = await readJson<typeof expected>('data/echo-map/source/game-text.json')
 const changedIds = Object.keys(actual.texts).filter(
   (id) => JSON.stringify(actual.texts[id]) !== JSON.stringify(expected.texts[id]),
 )

@@ -5,11 +5,11 @@
 /local-assets/
 node_modules/
 /dist/
+/dist-web/
 /test-results/
 /playwright-report/
 /release-config.json
 *.log
 
-/public/achievement-catalog.json
-/public/echo-map/game-points.json
+/data/build/
 /crates/route-planner/target/

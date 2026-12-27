@@ -1,4 +1,4 @@
-import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
+import { catalogUrl } from './catalog-helpers.ts'
 import { expect, test } from '@playwright/test'
 import { buildAchievementCatalog, readCatalog } from '#root/build/public-catalog.ts'
 import de from '#src/i18n/de.json' with { type: 'json' }
@@ -49,7 +49,7 @@ test('sidebar ellipsis tooltip follows actual overflow, resizing and language ch
     'Eine ausführliche Erfolgsgruppe zum Prüfen des vollständigen Textes im Hinweis'
   group.texts['zh-Hans'] = { title: original }
   group.texts.de = { title: translated }
-  await page.route(catalogMetadata.url, (route) =>
+  await page.route(catalogUrl, (route) =>
     route.fulfill({
       contentType: 'application/json',
       headers: { 'Access-Control-Allow-Origin': '*' },

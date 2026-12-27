@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { revealArchiveActions } from './select-helpers.ts'
-import { accountFixture, readPreviewResponse } from './catalog-helpers.ts'
+import { catalogUrl, accountFixture, readPreviewResponse } from './catalog-helpers.ts'
 
 test('a shared UID is imported once, then loads as an editable local archive', async ({
   page,
@@ -11,7 +11,7 @@ test('a shared UID is imported once, then loads as an editable local archive', a
     navigator.clipboard.writeText = async (url) => sessionStorage.setItem('copied', url)
   })
   await page.goto('/achievement')
-  const account = await readPreviewResponse(await request.get('/achievement-catalog.json'))
+  const account = await readPreviewResponse(await request.get(catalogUrl))
   account.uid = '123456789'
   account.achievements.find((a) => a.id === 200711)!.status = 'reward_claimed'
   account.completedCount = 1

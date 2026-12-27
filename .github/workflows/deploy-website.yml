@@ -29,17 +29,17 @@ jobs:
       - run: mise exec -- pnpm install --frozen-lockfile
       - run: mise exec -- pnpm typecheck:research
       - run: mise exec -- rustup target add wasm32-unknown-unknown
-      - run: mise exec -- pnpm build:ui
+      - run: mise exec -- pnpm build:website
       - uses: actions/upload-artifact@v6
         with:
           name: website
-          path: dist/
+          path: dist-web/
           if-no-files-found: error
 
       - name: deploy netlify
         uses: nwtgck/actions-netlify@v4
         with:
-          publish-dir: dist
+          publish-dir: dist-web
           netlify-config-path: netlify.toml
           production-branch: main
           github-token: ${{ secrets.GITHUB_TOKEN }}

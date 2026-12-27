@@ -1,15 +1,15 @@
+import mapUrl from '#root/data/echo-map/source/map-data.json?url'
+import pointsUrl from '#root/data/build/game-points.json?url'
 import { assembleMapDataset, selectMapDataset } from '../domain/map-data.ts'
 import { gameCatalog } from './static-data.ts'
 
-async function fetchPublishedData(filename: string): Promise<unknown> {
-  const response = await fetch('/echo-map/' + filename, { cache: 'no-cache' })
-  if (!response.ok) throw new Error(`Map resource ${filename}: HTTP ${response.status}`)
+async function fetchPublishedData(url: string): Promise<unknown> {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`Map resource ${url}: HTTP ${response.status}`)
   return response.json()
 }
 
 export async function loadMapDataset() {
-  const [base, points] = await Promise.all(
-    ['map-data.json', 'game-points.json'].map(fetchPublishedData),
-  )
+  const [base, points] = await Promise.all([mapUrl, pointsUrl].map(fetchPublishedData))
   return selectMapDataset(assembleMapDataset(base, points, gameCatalog))
 }

@@ -1,9 +1,9 @@
 import { uiVersion } from './desktop/ui-version.ts'
 import { appLanguages, translations } from '#src/i18n/resources.ts'
 import { spawnSync } from 'node:child_process'
-import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, cp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { join } from 'node:path'
+import { join, relative, sep } from 'node:path'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 process.env.UI_VERSION ??= uiVersion()
@@ -19,14 +19,21 @@ function run(args: string[]) {
 run(['node', 'scripts/generate-catalog-data.ts'])
 run(['node', 'scripts/echo-map/build.ts'])
 run(['tsc', '--noEmit'])
-run(['vite', 'build'])
-{
-  const destination = join(root, 'dist')
+const website = process.argv.includes('--website')
+const outDir = website ? 'dist-web' : 'dist'
+run(['vite', 'build', '--outDir', outDir])
+const destination = join(root, outDir)
+for (const entry of await readdir(destination, { recursive: true, withFileTypes: true })) {
+  if (entry.isDirectory()) continue
+  const path = relative(destination, join(entry.parentPath, entry.name)).split(sep).join('/')
+  if (path !== 'index.html' && !/^assets\/.+-[\w-]{8}\.[^/]+$/.test(path))
+    throw new Error(`Expected a hashed asset: ${path}`)
+}
+if (!website) {
   const metadata = {
     ...JSON.parse(await readFile(join(root, 'config/ui-release.json'), 'utf8')),
     version: process.env.UI_VERSION,
   }
-  await mkdir(destination, { recursive: true })
   await writeFile(join(destination, 'version.txt'), metadata.version + '\n')
   await writeFile(join(destination, 'ui.json'), JSON.stringify(metadata))
   const locales: Record<string, unknown> = {}

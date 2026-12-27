@@ -1,5 +1,5 @@
-import catalog from '#root/data/echo-map/generated/game-text.json' with { type: 'json' }
-import bindings from '#root/data/echo-map/generated/map-text-ids.json' with { type: 'json' }
+import catalog from '#root/data/echo-map/source/game-text.json' with { type: 'json' }
+import bindings from '#root/data/echo-map/source/map-text-ids.json' with { type: 'json' }
 import { translations, type AppLanguage } from '#src/i18n/resources.ts'
 import { imageUrl } from '#src/lib/image-cdn.ts'
 import type { MapDataset, LayeredMapDefinition } from './types.ts'

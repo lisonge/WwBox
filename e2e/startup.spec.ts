@@ -1,4 +1,4 @@
-import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
+import { catalogUrl } from './catalog-helpers.ts'
 import { expect, test } from '@playwright/test'
 import { revealToolbarActions, selectValue } from './select-helpers.ts'
 
@@ -50,7 +50,7 @@ test('the inline script applies the saved background before the entry module run
 
 test('the catalog is read from IndexedDB until its version changes', async ({ page }) => {
   let requests = 0
-  await page.route(catalogMetadata.url, (route) => {
+  await page.route(catalogUrl, (route) => {
     requests++
     return route.continue()
   })
@@ -97,7 +97,7 @@ test('the catalog is read from IndexedDB until its version changes', async ({ pa
       format: 2,
       hasArchiveFields: false,
     })
-  await page.route(catalogMetadata.url, (route) => {
+  await page.route(catalogUrl, (route) => {
     requests++
     return route.abort()
   })
@@ -122,8 +122,8 @@ test('the catalog is read from IndexedDB until its version changes', async ({ pa
         }
       }),
   )
-  await page.unroute(catalogMetadata.url)
-  const refreshed = page.waitForResponse(catalogMetadata.url)
+  await page.unroute(catalogUrl)
+  const refreshed = page.waitForResponse(catalogUrl)
   await page.reload()
   expect((await refreshed).ok()).toBe(true)
   await expect(list).toHaveAttribute('data-count', '1414')

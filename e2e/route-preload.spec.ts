@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
-import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
+import { catalogUrl, requestPath } from './catalog-helpers.ts'
 
 test('web routes preload after the first page commits without initializing unopened features', async ({
   page,
 }) => {
   const requested: string[] = []
-  page.on('request', (request) => requested.push(new URL(request.url()).pathname))
+  page.on('request', (request) => requested.push(requestPath(request)))
   let release!: () => void
   const gate = new Promise<void>((resolve) => {
     release = resolve
@@ -32,7 +32,7 @@ test('web routes preload after the first page commits without initializing unope
     await import(path)
   }, '/src/stores/achievements/viewer.ts')
   await expect(page).toHaveURL('/#handoff=invalid')
-  expect(requested).not.toContain(catalogMetadata.url)
+  expect(requested).not.toContain(catalogUrl)
   expect(requested).not.toContain('/src/platform/browser-host.ts')
   expect(
     await page.evaluate(async () => (await indexedDB.databases()).map((db) => db.name)),

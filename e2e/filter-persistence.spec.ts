@@ -1,7 +1,5 @@
-import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
-import { accountFixture } from './catalog-helpers.ts'
+import { catalogUrl, accountFixture, readPreviewResponse } from './catalog-helpers.ts'
 import { expect, test, type Page } from '@playwright/test'
-import { readPreviewResponse } from './catalog-helpers.ts'
 import { selectValue } from './select-helpers.ts'
 
 for (const [name, id, count] of [
@@ -106,7 +104,7 @@ test('import and account switching retain filters and refresh the completed snap
 }) => {
   await page.goto('/achievement')
   await setFilters(page)
-  const catalog = await readPreviewResponse(await page.request.get(catalogMetadata.url))
+  const catalog = await readPreviewResponse(await page.request.get(catalogUrl))
   await page.getByTestId('导入成就 JSON 文件').setInputFiles({
     name: 'achievements.json',
     mimeType: 'application/json',

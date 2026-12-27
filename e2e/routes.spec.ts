@@ -1,4 +1,4 @@
-import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
+import { catalogUrl, requestPath } from './catalog-helpers.ts'
 import { expect, test } from '@playwright/test'
 
 for (const path of ['/achievement', '/achievement/']) {
@@ -64,7 +64,7 @@ test('old achievement paths preserve desktop handoff and query options', async (
 
 test('404 routes load independently and link back to the toolbox', async ({ page }) => {
   const requests: string[] = []
-  page.on('request', (request) => requests.push(new URL(request.url()).pathname))
+  page.on('request', (request) => requests.push(requestPath(request)))
 
   for (const path of [
     '/404',
@@ -84,9 +84,7 @@ test('404 routes load independently and link back to the toolbox', async ({ page
   }
   expect(requests).toContain('/src/app/NotFound.tsx')
   expect(
-    requests.filter(
-      (path) => path === catalogMetadata.url || path === '/src/platform/browser-host.ts',
-    ),
+    requests.filter((path) => path === catalogUrl || path === '/src/platform/browser-host.ts'),
   ).toEqual([])
 
   await page.getByText('返回首页').click()

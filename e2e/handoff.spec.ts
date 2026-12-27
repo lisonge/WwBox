@@ -1,7 +1,11 @@
 import { revealArchiveActions } from './select-helpers.ts'
-import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
 import { createAchievementView, parseCatalog } from '#src/features/achievements/lib/model.ts'
-import { readPreviewResponse, accountFixture, disableFilePickers } from './catalog-helpers.ts'
+import {
+  catalogUrl,
+  readPreviewResponse,
+  accountFixture,
+  disableFilePickers,
+} from './catalog-helpers.ts'
 import { serializeCatalog } from '#root/build/public-catalog.ts'
 import { selectValue, expectOptions } from './select-helpers.ts'
 import { expect, test } from '@playwright/test'
@@ -85,7 +89,7 @@ test('real HTTP handoff persists before acknowledgement and survives refresh', a
 })
 
 test('public preview has no account progress and malformed ticket is cleared', async ({ page }) => {
-  const response = await page.request.get(catalogMetadata.url)
+  const response = await page.request.get(catalogUrl)
   const data = await readPreviewResponse(response)
   expect(data.account).toBeNull()
   expect(data.achievements).toHaveLength(1414)
@@ -124,7 +128,7 @@ test('late catalog response cannot replace an imported account', async ({ page }
   const pending = new Promise<void>((resolve) => {
     release = resolve
   })
-  await page.route(catalogMetadata.url, async (route) => {
+  await page.route(catalogUrl, async (route) => {
     await pending
     await route.continue()
   })
@@ -135,7 +139,7 @@ test('late catalog response cannot replace an imported account', async ({ page }
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(accountFixture(archive))),
     })
-    const response = page.waitForResponse(catalogMetadata.url)
+    const response = page.waitForResponse(catalogUrl)
     release()
     await response
     await expect(page.locator('.w-message[data-type="success"]')).toHaveText('成就档案已导入并保存')

@@ -20,7 +20,7 @@ import { gameCatalog } from '#src/features/echo-map/data/static-data.ts'
 if (gameCatalog.source.gameRevision !== gameRevision)
   throw Error('Refresh Echo catalog with pnpm map:game before generating points')
 const { states } = await readJson<{ states: MapStateDefinition[] }>(
-  projectPath('public', 'data', 'map-data.json'),
+  projectPath('data', 'source', 'map-data.json'),
 )
 const mapIds = new Set(states.map((s) => s.id))
 const { base, tiles } = pointContext(states)
@@ -237,12 +237,12 @@ await writeJson(
   { compact: true },
 )
 await writeJson(
-  projectPath('data', 'generated', 'map-text-ids.json'),
+  projectPath('data', 'source', 'map-text-ids.json'),
   { index, order },
   { compact: true },
 )
-await writeJson(projectPath('data', 'generated', 'echo-spawns.json'), spawnSource, {
+await writeJson(projectPath('data', 'source', 'echo-spawns.json'), spawnSource, {
   compact: true,
 })
-await writeJson(projectPath('data', 'generated', 'map-points.json'), data, { compact: true })
+await writeJson(projectPath('data', 'source', 'map-points.json'), data, { compact: true })
 console.log(summary)

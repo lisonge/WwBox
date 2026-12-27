@@ -1,6 +1,5 @@
-import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
 import { expect, test } from '@playwright/test'
-import { readCatalogResponse } from './catalog-helpers.ts'
+import { catalogUrl, readCatalogResponse } from './catalog-helpers.ts'
 
 test('numeric searches match descriptions while achievement IDs require the complete value', async ({
   page,
@@ -76,7 +75,7 @@ for (const longTitle of [false, true]) {
     context,
   }) => {
     if (longTitle) {
-      await page.route(catalogMetadata.url, async (route) => {
+      await page.route(catalogUrl, async (route) => {
         const data = await readCatalogResponse(await route.fetch())
         const item = data.achievements.find(({ id }) => id === 100108)!
         item.texts['zh-Hans'].title = item.texts['zh-Hans'].title!.repeat(20)

@@ -43,9 +43,7 @@ export async function exportMarkerIcons(marks: { icon?: string; texture: string 
   const sprites = new Map(marks.map((m) => [m.icon, m]))
   const atlas = await extractMarkerAtlas(new Set(sprites.keys()))
   const published = offline
-    ? await readJson<Record<string, string>>(
-        projectPath('data', 'generated', 'marker-sources.json'),
-      )
+    ? await readJson<Record<string, string>>(projectPath('data', 'source', 'marker-sources.json'))
     : {}
   const sources: Record<string, string> = {}
   const icons = new Map<string, string>()
@@ -91,7 +89,7 @@ export async function exportMarkerIcons(marks: { icon?: string; texture: string 
     }),
   )
   await writeJson(
-    projectPath('data', 'generated', 'marker-sources.json'),
+    projectPath('data', 'source', 'marker-sources.json'),
     Object.fromEntries(Object.entries(sources).sort(([a], [b]) => a.localeCompare(b, 'en'))),
     { compact: true },
   )

@@ -7,10 +7,10 @@ import { readTileUrls } from './lib/tile-urls.ts'
 import { assets } from './lib/images.ts'
 import { gameRevision } from './lib/game-source.ts'
 import { pointRegionResolver } from '#src/features/echo-map/domain/point-region.ts'
-import texts from '#root/data/echo-map/generated/game-text.json' with { type: 'json' }
+import texts from '#root/data/echo-map/source/game-text.json' with { type: 'json' }
 import { appLanguages } from '#src/i18n/resources.ts'
 import { gameToMapCoordinate } from '#src/features/echo-map/domain/projection.ts'
-import bindings from '#root/data/echo-map/generated/map-text-ids.json' with { type: 'json' }
+import bindings from '#root/data/echo-map/source/map-text-ids.json' with { type: 'json' }
 const dataset = await readMapDataset()
 assert.equal(dataset.source.gameRevision, gameRevision)
 assert.deepEqual(texts.languages, appLanguages)

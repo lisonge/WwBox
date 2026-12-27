@@ -20,7 +20,7 @@ const normalizedStates = statePayloads.map(({ state, layerData, gravityData }) =
   }
 })
 const states = await buildFloorCoverage(normalizedStates, configuration.resourceHash)
-const file = projectPath('public', 'data', 'map-data.json')
+const file = projectPath('data', 'source', 'map-data.json')
 const { source } = await readJson<{ source: Pick<SourceManifest, 'mapResourceHash' | 'tileUrls'> }>(
   file,
 )

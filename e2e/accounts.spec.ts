@@ -1,13 +1,17 @@
 import { revealArchiveActions } from './select-helpers.ts'
-import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
-import { accountFixture, disableFilePickers, readPreviewResponse } from './catalog-helpers.ts'
+import {
+  catalogUrl,
+  accountFixture,
+  disableFilePickers,
+  readPreviewResponse,
+} from './catalog-helpers.ts'
 import { selectValue, expectOptions } from './select-helpers.ts'
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
 test('legacy full exports and numeric account UIDs are rejected', async ({ page }) => {
   await page.goto('/achievement')
-  const catalog = await readPreviewResponse(await page.request.get(catalogMetadata.url))
+  const catalog = await readPreviewResponse(await page.request.get(catalogUrl))
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'default')
   for (const payload of [catalog, { ...accountFixture(catalog), uid: 10001 }]) {
     await page.getByTestId('导入成就 JSON 文件').setInputFiles({
@@ -21,7 +25,7 @@ test('legacy full exports and numeric account UIDs are rejected', async ({ page 
 })
 
 test('compact account uses the same cached PNG as the public catalog', async ({ page }) => {
-  const path = catalogMetadata.url
+  const path = catalogUrl
   const catalog = await readPreviewResponse(await page.request.get(path))
   const item = catalog.achievements.find((entry) => entry.astrite > 0)!
   let downloads = 0
@@ -72,7 +76,7 @@ test('UID archives replace matching accounts and anonymous imports share the def
   page,
 }) => {
   await page.goto('/achievement')
-  const data = await readPreviewResponse(await page.request.get(catalogMetadata.url))
+  const data = await readPreviewResponse(await page.request.get(catalogUrl))
   async function upload(uid: string | null, stars: number, capturedAt: string) {
     await page.getByTestId('导入成就 JSON 文件').setInputFiles({
       name: 'achievements.json',
@@ -118,7 +122,7 @@ test('UID archives replace matching accounts and anonymous imports share the def
 test('WwBox does not import the previous application current archive', async ({ page }) => {
   // Seed before loading the archive app, which holds an IndexedDB connection.
   await page.goto('/achievement/export')
-  const data = await readPreviewResponse(await page.request.get(catalogMetadata.url))
+  const data = await readPreviewResponse(await page.request.get(catalogUrl))
   await page.evaluate(async (data) => {
     await new Promise<void>((resolve, reject) => {
       const request = indexedDB.deleteDatabase('wuwa-achievement-archive')
@@ -161,7 +165,7 @@ test('WwBox creates a fresh default account independently of old anonymous archi
   page,
 }) => {
   await page.goto('/achievement/export')
-  const catalog = await readPreviewResponse(await page.request.get(catalogMetadata.url))
+  const catalog = await readPreviewResponse(await page.request.get(catalogUrl))
   await page.evaluate(async (catalog) => {
     await new Promise<void>((resolve, reject) => {
       const request = indexedDB.open('wuwa-achievement-archive', 2)
@@ -229,7 +233,7 @@ test('web export handles picker cancellation, write failure and a successful ret
   await exportFile()
   await expect(page.locator('.w-message[data-type="error"]')).toHaveText('无法保存成就文件')
 
-  const catalog = await readPreviewResponse(await page.request.get(catalogMetadata.url))
+  const catalog = await readPreviewResponse(await page.request.get(catalogUrl))
   const snapshot = accountFixture({
     ...catalog,
     uid: '10001',
@@ -259,7 +263,7 @@ test('edits advance the archive timestamp, older imports need approval, and dele
 }) => {
   await page.addInitScript(disableFilePickers)
   await page.goto('/achievement')
-  const catalog = await readPreviewResponse(await page.request.get(catalogMetadata.url))
+  const catalog = await readPreviewResponse(await page.request.get(catalogUrl))
   const capturedAt = '2020-01-02T00:00:00.000Z'
   const snapshot = { ...catalog, uid: '10001', capturedAt }
   const account = page.getByTestId('账号档案')

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { projectPath, readJson, writeJson } from './files.ts'
 
 export const imageRoot = projectPath('local-assets', 'images')
-const manifest = projectPath('data', 'generated', 'image-assets.json')
+const manifest = projectPath('data', 'source', 'image-assets.json')
 type ImageAsset = { sha256: string; url: string }
 export const assets: Record<string, ImageAsset> = existsSync(manifest)
   ? await readJson(manifest)

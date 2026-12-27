@@ -22,7 +22,6 @@ export async function generateCatalogData() {
     const reason = item.inMainMenu ? exclusionReason(createCatalogAchievement(item)) : null
     return reason ? [{ id: item.id, texts: item.texts, reason }] : []
   })
-  const destination = new URL(import.meta.resolve('#src/data/catalog-exclusions.json'))
   const included = new Set(
     catalog.achievements.filter((item) => item.inMainMenu).map((item) => item.id),
   )
@@ -30,16 +29,18 @@ export async function generateCatalogData() {
   const index = shareIds(currentGameVersion, false)
   if (index.some((id) => !included.delete(id)) || included.size || !ids.has(400205))
     throw new Error('Achievement share index does not match the public catalog')
-  await mkdir(new URL('.', destination), { recursive: true })
-  await writeFile(destination, JSON.stringify(exclusions, null, 2) + '\n')
+  const destination = new URL('../data/build/', import.meta.url)
+  await mkdir(destination, { recursive: true })
+  await writeFile(
+    new URL('catalog-exclusions.json', destination),
+    JSON.stringify(exclusions, null, 2) + '\n',
+  )
   const json = JSON.stringify(catalog)
   const sourceSha256 = createHash('sha256').update(json).digest('hex')
-  const resource = new URL('../public/achievement-catalog.json', import.meta.url)
-  await mkdir(new URL('.', resource), { recursive: true })
-  await writeFile(resource, json)
+  await writeFile(new URL('achievement-catalog.json', destination), json)
   await writeFile(
-    new URL('../src/data/catalog-resource.json', import.meta.url),
-    JSON.stringify({ url: '/achievement-catalog.json', sourceSha256 }, null, 2) + '\n',
+    new URL('catalog-resource.json', destination),
+    JSON.stringify({ sourceSha256 }, null, 2) + '\n',
   )
 }
 

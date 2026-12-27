@@ -143,7 +143,7 @@ await Promise.all(
 )
 for (const item of [...echoes, ...sonatas]) item.iconUrl = await publishedImage(item.iconUrl)
 const source = { gameFetchedAt: new Date().toISOString(), gameRevision, textureRevision }
-await writeJson(projectPath('data', 'generated', 'catalog-data.json'), {
+await writeJson(projectPath('data', 'source', 'catalog-data.json'), {
   source,
   echoes,
   sonatas,

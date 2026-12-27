@@ -1,6 +1,14 @@
-import type { APIResponse } from '@playwright/test'
+import type { APIResponse, Request } from '@playwright/test'
 import { createAchievementView, parseCatalog } from '#src/features/achievements/lib/model.ts'
 import { exportPayload, type AchievementView } from '#src/features/achievements/lib/data.ts'
+
+export const catalogUrl = '/data/build/achievement-catalog.json'
+
+// Vite serves the URL module and the JSON data at the same pathname in development.
+export function requestPath(request: Request) {
+  const url = new URL(request.url())
+  return url.pathname + url.search
+}
 
 export function disableFilePickers() {
   Reflect.deleteProperty(window, 'showOpenFilePicker')

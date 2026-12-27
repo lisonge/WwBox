@@ -11,8 +11,8 @@ test('a clean checkout builds points without the client and caches only complete
   t.after(() => rm(root, { recursive: true, force: true }))
   const script = 'scripts/echo-map/build-points.ts'
   const algorithm = 'scripts/echo-map/lib/game/group-echo-spawns.ts'
-  const spawns = 'data/echo-map/generated/echo-spawns.json'
-  const navigation = 'data/echo-map/generated/map-points.json'
+  const spawns = 'data/echo-map/source/echo-spawns.json'
+  const navigation = 'data/echo-map/source/map-points.json'
   for (const path of [
     'package.json',
     script,
@@ -20,14 +20,14 @@ test('a clean checkout builds points without the client and caches only complete
     'scripts/echo-map/lib/game/point-base.ts',
     'scripts/echo-map/lib/files.ts',
     'src/features/echo-map/domain/projection.ts',
-    'public/echo-map/map-data.json',
+    'data/echo-map/source/map-data.json',
     spawns,
     navigation,
   ]) {
     await cp(join(projectPath(), path), join(root, path))
   }
   const build = () => execFileSync(process.execPath, [script], { cwd: root, encoding: 'utf8' })
-  const output = join(root, 'public/echo-map/game-points.json')
+  const output = join(root, 'data/build/game-points.json')
   assert.match(build(), /Generated map points/)
   const original = await readFile(output, 'utf8')
   await utimes(output, 1, 1)

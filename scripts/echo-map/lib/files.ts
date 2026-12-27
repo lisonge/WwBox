@@ -8,7 +8,6 @@ export function projectPath(...parts: string[]): string {
   const path = parts
     .join('/')
     .replace(/^data(?=\/|$)/, 'data/echo-map')
-    .replace(/^public\/data\//, 'public/echo-map/')
     .replace(/^\.local\//, 'artifacts/echo-map/')
   return resolve(projectRoot, path)
 }

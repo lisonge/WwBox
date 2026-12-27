@@ -1,4 +1,4 @@
-import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
+import { catalogUrl, requestPath } from './catalog-helpers.ts'
 import { expect, test } from '@playwright/test'
 
 test('home opens Windows client download sources', async ({ page }) => {
@@ -18,11 +18,11 @@ test('home opens Windows client download sources', async ({ page }) => {
 
 test('toolbox starts without achievement data and connects all feature pages', async ({ page }) => {
   const requests: string[] = []
-  page.on('request', (request) => requests.push(new URL(request.url()).pathname))
+  page.on('request', (request) => requests.push(requestPath(request)))
   await page.goto('/')
   await expect(page.getByTestId('toolbox-home')).toBeVisible()
   await expect(page).toHaveTitle('呜呜工具箱')
-  expect(requests).not.toContain(catalogMetadata.url)
+  expect(requests).not.toContain(catalogUrl)
   expect(
     await page.evaluate(async () => (await indexedDB.databases()).map((db) => db.name)),
   ).not.toContain('wwbox-achievements')

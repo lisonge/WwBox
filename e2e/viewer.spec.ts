@@ -1,13 +1,12 @@
-import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
 import { serializeCatalog } from '#root/build/public-catalog.ts'
 import { parseCatalog, createAchievementView } from '#src/features/achievements/lib/model.ts'
-import { accountFixture, disableFilePickers } from './catalog-helpers.ts'
+import { catalogUrl, accountFixture, disableFilePickers } from './catalog-helpers.ts'
 import { expect, test, type Page } from '@playwright/test'
 
 import { revealArchiveActions } from './select-helpers.ts'
 
 test.beforeEach(async ({ page }) => {
-  await page.route(catalogMetadata.url, async (route) =>
+  await page.route(catalogUrl, async (route) =>
     route.fulfill({
       contentType: 'application/json',
       headers: { 'Access-Control-Allow-Origin': '*' },
@@ -606,11 +605,11 @@ test('detail dialog completes its exit and can reopen during it', async ({ page 
 })
 
 test('catalog loading can recover before importing current account data', async ({ page }) => {
-  await page.route(catalogMetadata.url, (route) => route.fulfill({ status: 404 }))
+  await page.route(catalogUrl, (route) => route.fulfill({ status: 404 }))
   await page.goto('/achievement')
   await expect(page.locator('.w-message[data-type="error"]')).toContainText('未找到成就档案')
-  await page.unroute(catalogMetadata.url)
-  await page.route(catalogMetadata.url, async (route) =>
+  await page.unroute(catalogUrl)
+  await page.route(catalogUrl, async (route) =>
     route.fulfill({
       contentType: 'application/json',
       headers: { 'Access-Control-Allow-Origin': '*' },

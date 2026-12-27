@@ -23,7 +23,7 @@ SQLite 样本的原始来源未得到独立确认。JSON 和 PNG 缓存仍保留
 
 ## 图片发布
 
-声骸、套装和定位点图标生成到 `local-assets/images/echo-map/icons/`。生成器按相对路径和 SHA-256 匹配 `data/echo-map/generated/image-assets.json`，将匹配的库街区 URL 写入目录和点位数据。普通构建只读已提交的数据，无需图片原件、网络上传或登录凭证。
+声骸、套装和定位点图标生成到 `local-assets/images/echo-map/icons/`。生成器按相对路径和 SHA-256 匹配 `data/echo-map/source/image-assets.json`，将匹配的库街区 URL 写入目录和点位数据。普通构建只读已提交的数据，无需图片原件、网络上传或登录凭证。
 
 遇到新增或变更图标时，运行 `mise exec -- pnpm map:images`，再重新运行相应的生成命令。发布脚本扫描地图图标和 `local-assets/images/achievement-icons/` 下的 WebP，复用相同内容的 URL，将新图片转为 PNG 上传并回读校验尺寸、像素和跨域响应头。上传使用本机 `.env` 的 `KURO_TOKEN` 和 `KURO_DEVCODE`。成就图标和角色头像的展示地址分别记录在 `src/data/image-links.json` 和 `src/data/roles.json`。
 
@@ -35,11 +35,11 @@ SQLite 样本的原始来源未得到独立确认。JSON 和 PNG 缓存仍保留
 
 ## 底图瓦片
 
-网页、桌面和路线导出按地图 ID 和原始相对路径查找 `public/echo-map/map-data.json` 中的 `source.tileUrls`，直接加载库街区社区 CDN 上的 WebP。官方资源版本哈希只用于同步和标识原始数据。
+网页、桌面和路线导出按地图 ID 和原始相对路径查找 `data/echo-map/source/map-data.json` 中的 `source.tileUrls`，直接加载库街区社区 CDN 上的 WebP。官方资源版本哈希只用于同步和标识原始数据。
 
 `mise exec -- pnpm map:base` 同步新版本后，运行 `mise exec -- pnpm map:tiles` 发布瓦片，再运行 `mise exec -- pnpm map:points`。发布脚本跳过修正图，将官方 WebP 缓存到 `local-assets/images/echo-map/tiles/<资源哈希>/`。
 
-`data/echo-map/generated/tile-urls.json` 按 WebP 文件的 SHA-256 保存官方瓦片和修正图的库街区链接，保留历次发布的记录。换电脑或清空缓存后，相同内容仍可复用原链接。只有出现新哈希时才需要上传凭证。发布脚本回读校验内容、格式和跨域响应头后更新清单。普通构建离线检查当前瓦片链接是否已收录。
+`data/echo-map/source/tile-urls.json` 按 WebP 文件的 SHA-256 保存官方瓦片和修正图的库街区链接，保留历次发布的记录。换电脑或清空缓存后，相同内容仍可复用原链接。只有出现新哈希时才需要上传凭证。发布脚本回读校验内容、格式和跨域响应头后更新清单。普通构建离线检查当前瓦片链接是否已收录。
 
 底图默认使用库街区资源。`data/echo-map/supplemental/map-tile-overrides.json` 记录修正瓦片的地址和来源。目前六张修正图取自 4.0.8 解包贴图，PNG 原件和压缩后的 WebP 保存在 `local-assets/images/echo-map/tiles/`。地图和路线导出直接加载已上传的 WebP 修正图。
 

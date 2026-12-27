@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { appLanguages, contentLanguageCodes } from '#src/i18n/resources.ts'
-import bindings from '#root/data/echo-map/generated/map-text-ids.json' with { type: 'json' }
-import gameCatalog from '#root/data/echo-map/generated/catalog-data.json' with { type: 'json' }
+import bindings from '#root/data/echo-map/source/map-text-ids.json' with { type: 'json' }
+import gameCatalog from '#root/data/echo-map/source/catalog-data.json' with { type: 'json' }
 import type { MapPointSource } from './build-points.ts'
 import { gameRevision } from './lib/game-source.ts'
 import { readJson, writeJson } from './lib/files.ts'
@@ -15,7 +15,7 @@ const databases = sqliteOnly ? input : process.env.WUWA_MAP_TEXT_DB
 const texts: Record<string, string[]> = {}
 for (const row of [...gameCatalog.echoes, ...gameCatalog.sonatas]) texts[row.textId] = []
 for (const id of Object.values(bindings.index)) texts[id] = []
-const points = await readJson<MapPointSource>('data/echo-map/generated/map-points.json')
+const points = await readJson<MapPointSource>('data/echo-map/source/map-points.json')
 for (const row of [
   ...points.navigationPoints,
   ...points.regionLabels,
@@ -69,5 +69,5 @@ for (const language of appLanguages) {
 await writeJson('artifacts/map-local/text-coverage.json', { requiredIds: ids.size, coverage })
 if (incomplete.length) throw Error('Missing game texts:\n' + incomplete.join('\n'))
 const output = { revision: sqliteOnly ? 'local' : gameRevision, languages: appLanguages, texts }
-await writeJson('data/echo-map/generated/game-text.json', output, { compact: true })
+await writeJson('data/echo-map/source/game-text.json', output, { compact: true })
 console.log('Exported', ids.size, 'game text IDs in', appLanguages.length, 'languages')

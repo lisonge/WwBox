@@ -21,6 +21,7 @@
     "map:build": "node scripts/echo-map/build.ts",
     "build": "pnpm typecheck:research && pnpm build:desktop",
     "build:ui": "node scripts/build-ui.ts",
+    "build:website": "node scripts/build-ui.ts --website",
     "build:native": "tauri build",
     "build:tauri": "pnpm build:native",
     "build:tauri:debug": "tauri build --debug --no-bundle",

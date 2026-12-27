@@ -1,10 +1,10 @@
-import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
+import { catalogUrl } from './catalog-helpers.ts'
 import { buildAchievementCatalog, readCatalog } from '#root/build/public-catalog.ts'
 import { expect, test } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   const body = JSON.stringify(buildAchievementCatalog(await readCatalog()))
-  await page.route(catalogMetadata.url, (route) =>
+  await page.route(catalogUrl, (route) =>
     route.fulfill({
       contentType: 'application/json',
       headers: { 'Access-Control-Allow-Origin': '*' },

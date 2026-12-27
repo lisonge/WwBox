@@ -7,6 +7,7 @@ import type { MapPointLocations } from '../src/features/echo-map/domain/types.ts
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const points = await readGamePoints()
+const pointsUrl = '/data/build/game-points.json'
 const tile = PNG.sync.write(new PNG({ width: 1024, height: 1024, fill: true }))
 const tilePattern = 'https://prod-alicdn-community.kurobbs.com/forum/*.webp'
 const wolfTotal = String(
@@ -284,7 +285,7 @@ test('the full export pipeline renders a JPEG from the selected echoes', async (
   const target = points.echoLocations.find(
     (p) => p.stateId === 8 && p.levelId === null && p.members.some((m) => m.echoId === '390077033'),
   )!
-  await page.route('**/echo-map/game-points.json', (route) =>
+  await page.route(pointsUrl, (route) =>
     route.fulfill({ json: { ...points, echoLocations: [target] } }),
   )
   await page.goto(mapLink({ stateId: 8, echoes: ['390077033'] }))
@@ -541,7 +542,7 @@ for (const [kind, markId, member, total, counts] of [
 test('all floors show by default and other floors can be hidden for echoes', async ({
   page,
 }, info) => {
-  await page.route('**/echo-map/game-points.json', async (route) => {
+  await page.route(pointsUrl, async (route) => {
     const data: MapPointLocations = await (await route.fetch()).json()
     const wolf = data.echoLocations.find((p) => p.members.some((m) => m.echoId === '390077033'))!
     data.echoLocations = ['-1/1', null, '-2/1'].map((levelId, i) => ({
@@ -603,7 +604,7 @@ test('hidden floor routes remain marked and can be shown without replanning', as
     .filter((p) => p.stateId === 8 && p.levelId === '-3/1')
     .map((p) => ({ ...p, members: [{ echoId: '390077033', count: 1 }] }))
   const navigationPoints = points.navigationPoints.filter((p) => p.stateId !== 8)
-  await page.route('**/echo-map/game-points.json', (route) =>
+  await page.route(pointsUrl, (route) =>
     route.fulfill({ json: { ...points, echoLocations, navigationPoints } }),
   )
   await page.route(tilePattern, (route) =>
@@ -653,7 +654,7 @@ test('hidden floor routes remain marked and can be shown without replanning', as
 test('nearby points show separate details and teleport arrival coordinates', async ({
   page,
 }, info) => {
-  await page.route('**/echo-map/game-points.json', async (route) => {
+  await page.route(pointsUrl, async (route) => {
     const res = await route.fetch()
     const data = await res.json()
     data.navigationPoints = ['mark-301203', 'mark-302001'].map((id) => ({
@@ -753,7 +754,7 @@ test('floor groups at overview zoom keep the old selection on failure and retry 
     release = resolve
   })
   let fail = true
-  const { source } = JSON.parse(readFileSync('public/echo-map/map-data.json', 'utf8'))
+  const { source } = JSON.parse(readFileSync('data/echo-map/source/map-data.json', 'utf8'))
   const floorUrls = new Set(
     Object.entries(source.tileUrls)
       .filter(([path]) => path.startsWith('902/16/'))

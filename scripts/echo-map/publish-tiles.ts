@@ -8,7 +8,7 @@ import { imageHash, imageRoot } from './lib/images.ts'
 import { officialTilePaths, officialTileUrl } from './lib/map/tiles.ts'
 import { publishTileImages } from './lib/tile-urls.ts'
 
-const file = projectPath('public', 'data', 'map-data.json')
+const file = projectPath('data', 'source', 'map-data.json')
 const raw = await readJson<ReturnType<typeof mapDataSchema.parse>>(file)
 const map = mapDataSchema.parse(raw)
 const { mapResourceHash, tileWidth } = map.source

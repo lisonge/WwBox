@@ -54,12 +54,12 @@ function mergePoints(
 
 async function buildGamePoints() {
   const root = projectPath()
-  const output = join(root, 'public/echo-map/game-points.json')
+  const output = join(root, 'data/build/game-points.json')
   const cache = join(root, 'artifacts/echo-map/points-cache.json')
   const inputs = [
-    'data/echo-map/generated/echo-spawns.json',
-    'data/echo-map/generated/map-points.json',
-    'public/echo-map/map-data.json',
+    'data/echo-map/source/echo-spawns.json',
+    'data/echo-map/source/map-points.json',
+    'data/echo-map/source/map-data.json',
     'scripts/echo-map/build-points.ts',
     'scripts/echo-map/lib/game/group-echo-spawns.ts',
     'scripts/echo-map/lib/game/point-base.ts',

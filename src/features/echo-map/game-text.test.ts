@@ -5,8 +5,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { appLanguages } from '#src/i18n/resources.ts'
 import { imageCdnRoot } from '#src/lib/image-cdn.ts'
-import bindings from '#root/data/echo-map/generated/map-text-ids.json' with { type: 'json' }
-import catalog from '#root/data/echo-map/generated/game-text.json' with { type: 'json' }
+import bindings from '#root/data/echo-map/source/map-text-ids.json' with { type: 'json' }
+import catalog from '#root/data/echo-map/source/game-text.json' with { type: 'json' }
 import { readMapDataset } from '#root/scripts/echo-map/lib/map-data.ts'
 import { selectMapDataset } from './domain/map-data.ts'
 import { localizeMap, shortFloorName } from './domain/game-text.ts'

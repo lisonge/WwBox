@@ -9,7 +9,7 @@ import { PNG } from 'pngjs'
 import { splitMarkerAtlas } from './lib/map/marker-atlas.ts'
 import { supplementalMarker } from './lib/map/marker-icons.ts'
 import { readMapDataset } from './lib/map-data.ts'
-import sources from '#root/data/echo-map/generated/marker-sources.json' with { type: 'json' }
+import sources from '#root/data/echo-map/source/marker-sources.json' with { type: 'json' }
 
 test('WorldMapIcon locates the same sprite in aligned and staggered columns, rejecting changed pixels', () => {
   const tile = new PNG({ width: 128, height: 128 })

@@ -1,6 +1,5 @@
-import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
 import { expect, test } from '@playwright/test'
-import { readCatalogResponse } from './catalog-helpers.ts'
+import { catalogUrl, readCatalogResponse } from './catalog-helpers.ts'
 
 test('scrollbar thumb follows the scroll event without ScrollTimeline', async ({ page }) => {
   await page.addInitScript(() => {
@@ -34,7 +33,7 @@ test('scrollbar thumb follows the scroll event without ScrollTimeline', async ({
 })
 
 test('custom scrollbar supports wheel, drag and dialog dismissal', async ({ page }) => {
-  await page.route(catalogMetadata.url, async (route) => {
+  await page.route(catalogUrl, async (route) => {
     const response = await route.fetch()
     const data = await readCatalogResponse(response)
     const item = data.achievements.find(({ id }) => id === 100101)!

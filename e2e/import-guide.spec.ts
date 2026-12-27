@@ -1,8 +1,6 @@
-import catalogMetadata from '#src/data/catalog-resource.json' with { type: 'json' }
-import { accountFixture } from './catalog-helpers.ts'
+import { catalogUrl, accountFixture, readPreviewResponse } from './catalog-helpers.ts'
 import { expect, test } from '@playwright/test'
 import { revealArchiveActions } from './select-helpers.ts'
-import { readPreviewResponse } from './catalog-helpers.ts'
 import { appLanguages } from '#src/i18n/resources.ts'
 
 test.beforeEach(async ({ page }) => {
@@ -68,7 +66,7 @@ test('local file selection imports an account and preserves older archive confir
   page,
 }, testInfo) => {
   await page.goto('/achievement')
-  const catalog = await readPreviewResponse(await page.request.get(catalogMetadata.url))
+  const catalog = await readPreviewResponse(await page.request.get(catalogUrl))
   async function selectFile(capturedAt: string) {
     await revealArchiveActions(page)
     await page.getByTestId('import-achievement-file').click()
