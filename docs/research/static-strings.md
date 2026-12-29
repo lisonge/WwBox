@@ -37,7 +37,7 @@ mise exec -- node research/tools/compare-static-strings.ts
 
 ## 核验互斥成就
 
-[互斥成就配置](../../src/data/achievement-exclusive-groups.json) 独立维护，文件内容是整数二维数组。每组最多能完成其中一条。3.8.11 已核实以下七组。
+互斥成就通过[成就图鉴](../../data/achievement-catalog.json)中的 `exclusiveGroupId` 关联，取组内最小成就 ID。每组最多能完成其中一条。3.8.11 已核实以下七组。
 
 | 成就 ID | 任务或互动 | 分支证据 |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ mise exec -- node research/tools/compare-static-strings.ts
 
 核验分组时，用同版本的 `db_achievement.db` 核对成就 ID，再读 `db_condition.db` 的 `conditiongroup` 与 `condition`。上表可用「成就 ID + 101000000」定位条件组。用 `db_flowState.db` 的对话选项和 `db_QuestNodeData.db` 的任务节点确认分支。共用变量的不同取值也可能代表可依次达成的进度，互斥分支也可能使用不同的变量。
 
-核验后的分组直接写入 `src/data/achievement-exclusive-groups.json`。重新生成成就目录时可以单独替换 `data/achievement-catalog.json`。更新任一文件后，运行 `mise exec -- pnpm build:ui`。网页构建要求每组至少有两个正整数 ID，所有 ID 都存在于成就目录，同一 ID 只能出现一次。
+[提取脚本](../../scripts/achievements/rules.ts)识别同一变量的两种取值（0/1 或 1/2），以及任务节点分别写入的成功和失败变量。构建时校验每组至少包含两个成就，且组号为组内最小 ID。
 
 ## 当前边界
 

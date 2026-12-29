@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import { readCatalog, buildAchievementCatalog } from '#root/build/public-catalog.ts'
-import groups from '#src/data/achievement-exclusive-groups.json' with { type: 'json' }
 import { createAchievementView } from './model.ts'
 import {
   getExclusiveAchievements,
@@ -19,13 +18,13 @@ const preview = createAchievementView(catalog)
 
 test('V1 freezes the published 4.0 ID order and scopes complements to the original game version', () => {
   const hash = createHash('sha256')
-    .update(JSON.stringify(shareIds('4.0', true)))
+    .update(JSON.stringify(shareIds(catalog, '4.0', true)))
     .digest('hex')
   assert.equal(hash, '1c27b92890e8967ed81af69a21acf902299f0dfcb20526822715466dd0f50198')
-  const first = decodeV1('EA1oz31DABWF')!
+  const first = decodeV1(catalog, 'EA1oz31DABWF')!
   assert.equal(first.uid, '123456789')
   assert.deepEqual([...first.completed], [100101])
-  const historical = decodeV1('BAABA')!
+  const historical = decodeV1(catalog, 'BAABA')!
   assert.equal(historical.version, '1.0')
   assert.equal(historical.completed.size, 198)
   assert.equal(historical.completed.has(201704), false)
@@ -57,9 +56,9 @@ test('account IDs and completion sets round-trip in either direction independent
     data.achievements.reverse()
     for (const item of data.achievements.slice(0, k))
       item.status = item.hidden ? 'reward_claimed' : 'completed'
-    const encoded = encodeV1(data)
+    const encoded = encodeV1(catalog, data)
     assert.match(encoded, /^[A-Za-z0-9_-]+$/)
-    const snapshot = decodeV1(encoded)!
+    const snapshot = decodeV1(catalog, encoded)!
     assert.equal(snapshot.uid, data.uid)
     assert.deepEqual(
       snapshot.completed,
@@ -67,29 +66,26 @@ test('account IDs and completion sets round-trip in either direction independent
     )
     const saved = exportPayload(sharedArchive(catalog, snapshot))
     assert.equal(saved.completedCount, k)
-    assert.equal(encodeV1(parseAccountView(saved, catalog)), encoded)
+    assert.equal(encodeV1(catalog, parseAccountView(saved, catalog)), encoded)
   }
 })
 
 test('sharing preserves exclusive choices and dynamic catalog membership without exporting account progress', () => {
   for (const include of [false, true]) {
-    const ids = shareIds('4.0', include)
+    const ids = shareIds(catalog, '4.0', include)
     const data = sharedArchive(catalog, {
       ids,
       completed: new Set([200711]),
       uid: '123456789',
     })
-    const snapshot = decodeV1(encodeV1(data))!
+    const snapshot = decodeV1(catalog, encodeV1(catalog, data))!
     const view = sharedArchive(catalog, snapshot)
     assert.deepEqual([...snapshot.completed], [200711])
     assert.equal(
       view.achievements.some((a) => a.id === 400205),
       include,
     )
-    const summary = summarize(
-      view.achievements,
-      getExclusiveAchievements(view.achievements, groups),
-    )
+    const summary = summarize(view.achievements, getExclusiveAchievements(view.achievements))
     assert.equal(summary.total, 1406 + Number(include))
     assert.equal(summary.finished, 1)
     assert.equal(view.account?.starCount, summary.completedAstrite)
@@ -97,7 +93,7 @@ test('sharing preserves exclusive choices and dynamic catalog membership without
 })
 
 test('reject invalid headers, truncation, padding and out-of-range ranks', () => {
-  assert.equal(decodeV1('__AAA'), null)
+  assert.equal(decodeV1(catalog, '__AAA'), null)
   for (const payload of [
     '',
     'EAA',
@@ -109,5 +105,5 @@ test('reject invalid headers, truncation, padding and out-of-range ranks', () =>
     'EAAAB__',
     'EAAAvW',
   ])
-    assert.throws(() => decodeV1(payload), payload)
+    assert.throws(() => decodeV1(catalog, payload), payload)
 })

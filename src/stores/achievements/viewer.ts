@@ -20,13 +20,13 @@ import {
   selectCapturedArchive,
 } from '#src/features/achievements/lib/archives.ts'
 import {
-  exclusiveAchievementGroups,
   getLoadedCatalog,
   loadCatalog,
   loadAccount,
 } from '#src/features/achievements/lib/catalog.ts'
 import {
   editAchievement,
+  getExclusiveAchievements,
   isFinished,
   type AchievementView,
 } from '#src/features/achievements/lib/data.ts'
@@ -219,14 +219,7 @@ export const useViewerStore = create<ViewerStore>()(
         wMessage.error(tr('ui.shareInvalid'))
         return
       }
-      let snapshot
-      try {
-        snapshot = share.version === '1' ? decodeV1(share.payload) : null
-      } catch {
-        wMessage.error(tr('ui.shareInvalid'))
-        return
-      }
-      if (!snapshot) {
+      if (share.version !== '1') {
         wMessage.error(tr('ui.shareUnsupported'))
         return
       }
@@ -234,6 +227,17 @@ export const useViewerStore = create<ViewerStore>()(
         if (completionSave) await completionSave
         const catalog = await loadCatalog()
         if (signal.aborted) return
+        let snapshot
+        try {
+          snapshot = decodeV1(catalog, share.payload)
+        } catch {
+          wMessage.error(tr('ui.shareInvalid'))
+          return
+        }
+        if (!snapshot) {
+          wMessage.error(tr('ui.shareUnsupported'))
+          return
+        }
         await get().saveImport({ data: sharedArchive(catalog, snapshot), fromShare: true })
       } catch (error) {
         wMessage.error(error instanceof Error ? error.message : tr('ui.importError'))
@@ -347,7 +351,9 @@ export const useViewerStore = create<ViewerStore>()(
       if (useCaptureStore.getState().running) return
       const { data, activeKey, busy, receiving, pendingImport } = get()
       if (!data || activeKey !== archiveKey(data.uid) || busy || receiving || pendingImport) return
-      const ids = exclusiveAchievementGroups.find((group) => group.includes(id))
+      const ids = getExclusiveAchievements(data.achievements)
+        .get(id)
+        ?.map((item) => item.id)
       const edit: CompletionEdit = {
         id,
         completed,

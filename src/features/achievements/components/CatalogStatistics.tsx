@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ExcludedCatalogAchievement } from '#src/features/achievements/lib/catalog.ts'
+import type { AchievementView } from '#src/features/achievements/lib/model.ts'
 import { plainText, type Achievement } from '#src/features/achievements/lib/data.ts'
 import {
   getDuplicateAchievementId,
@@ -55,7 +55,7 @@ export function CatalogStatistics({
 }: {
   language: string
   includedTotal: number
-  excludedItems: readonly ExcludedCatalogAchievement[]
+  excludedItems: AchievementView['excludedItems']
   exclusiveGroups: readonly (readonly AchievementText[])[]
   achievableTotal: number
   astrite: number

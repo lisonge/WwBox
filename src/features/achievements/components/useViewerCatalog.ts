@@ -1,7 +1,5 @@
 import { useMemo } from 'react'
 import { useViewerStore } from '#src/stores/achievements/viewer.ts'
-import { exclusiveAchievementGroups } from '#src/features/achievements/lib/catalog.ts'
-import { exclusionReason } from '#src/features/achievements/lib/exclusions.ts'
 import {
   getAchievementStages,
   getAchievementUnits,
@@ -10,15 +8,9 @@ import {
 
 export function useViewerCatalog() {
   const data = useViewerStore((state) => state.data)
-  const mainItems = useMemo(
-    () => data?.achievements.filter((a) => a.inMainMenu && !exclusionReason(a)) ?? [],
-    [data],
-  )
+  const mainItems = useMemo(() => data?.achievements ?? [], [data])
   const stagesById = useMemo(() => getAchievementStages(mainItems), [mainItems])
-  const exclusiveById = useMemo(
-    () => getExclusiveAchievements(mainItems, exclusiveAchievementGroups),
-    [mainItems],
-  )
+  const exclusiveById = useMemo(() => getExclusiveAchievements(mainItems), [mainItems])
   const units = useMemo(
     () => getAchievementUnits(mainItems, exclusiveById),
     [mainItems, exclusiveById],

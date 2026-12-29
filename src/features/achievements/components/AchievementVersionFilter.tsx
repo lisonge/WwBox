@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { achievementVersions } from '#src/features/achievements/lib/achievement-versions.ts'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import { WCheckBox } from '#src/components/ui/WCheckBox.tsx'
 import { WEllipsis } from '#src/components/ui/WEllipsis.tsx'
@@ -18,6 +17,9 @@ export function AchievementVersionFilter({
   onVersionsChange: (versions: string[]) => void
 }) {
   const { t } = useTranslation()
+  const achievementVersions = [...versionCounts.keys()].sort((a, b) =>
+    b.localeCompare(a, 'en', { numeric: true }),
+  )
   const selected = new Set(versions)
   const allVersions = t('ui.allVersions')
 

@@ -47,7 +47,13 @@ mise exec -- pnpm format:check
 
 启动开发服务器后，访问 `/achievement/export?mock=1` 可用浏览器模拟桌面宿主，预览资源档位图标、缩放控件和采集状态。示例目录含 HD 和 UHD 两档资源。
 
-桌面端运行 `mise exec -- pnpm build:ui`，产物为 `dist/`，其中还包含 Tauri 和前端更新包使用的版本信息与原生翻译。图鉴 JSON、版本元数据和派生的成就排除清单由 `scripts/generate-catalog-data.ts` 从 `data/achievement-catalog.json` 生成。展示入口为 `/achievement/export?showcase=1`。开发启动和构建会自动生成图鉴，也可运行 `mise exec -- pnpm generate:catalog` 手动生成，无需上传到图床。
+桌面端运行 `mise exec -- pnpm build:ui`，产物为 `dist/`，其中还包含 Tauri 和前端更新包使用的版本信息与原生翻译。展示入口为 `/achievement/export?showcase=1`。开发启动和构建会自动从 `data/achievement-catalog.json` 生成公开图鉴和缓存哈希，也可运行 `mise exec -- pnpm generate:catalog` 手动生成。
+
+运行 `mise exec -- pnpm achievement:sync` 更新图鉴，无需传版本号。脚本复用热更新检测核对官方版本和本机挂载的补丁（可用 `WUWA_CLIENT` 指定 Client 目录）。检测失败或本机补丁与官方不一致时停止写入，不改动地图检测基线。第三方导出版本与官方不同只会提示警告，图鉴及新增成就的版本取自 `scripts/echo-map/lib/game-source.ts` 固定修订的 `Resource Version`。
+
+脚本从游戏表提取基础数据、多语言文本和互斥关系，结合 `src/data/roles.json` 识别角色需求。已有 ID 保留历史版本（包括空值），新增主菜单成就取资源的主次版本，如 `4.0`。单份快照无法区分跨版本漏掉的新增成就。排除规则仍由 `src/data/achievement-exclusions.json` 单独提供，展示时按账号进度计算。
+
+`mise exec -- pnpm achievement:sync --check` 只比对当前固定快照，不要求它是最新版本，也不写入图鉴。设置 `WUWA_MAP_OFFLINE=1` 可用本地缓存和图鉴记录的版本离线比对。
 
 浏览器将解压并校验过的图鉴 JSON 对象保存在 IndexedDB。图鉴版本相同时会直接读取缓存。
 

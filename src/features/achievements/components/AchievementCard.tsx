@@ -3,7 +3,6 @@ import { useImageUrl } from '#src/lib/useImageUrl.ts'
 import imageLinks from '#src/data/image-links.json' with { type: 'json' }
 import { useTranslation } from 'react-i18next'
 import { getAchievementRoles } from '#src/features/achievements/lib/achievement-roles.ts'
-import { achievementVersionById } from '#src/features/achievements/lib/achievement-versions.ts'
 import {
   getAchievementStars,
   isFinished,
@@ -33,7 +32,7 @@ function AchievementSummary({
   const { t } = useTranslation()
   const title = plainText(item.texts[language]?.title)
   const description = plainText(item.texts[language]?.description)
-  const version = achievementVersionById.get(item.id)
+  const version = item.version
   const titleRef = useAchievementHighlight(title, query)
   const descriptionRef = useAchievementHighlight(description, query)
 
@@ -89,7 +88,7 @@ export function AchievementCard({
 }) {
   const { t: tr } = useTranslation()
   const imageUrl = useImageUrl()
-  const roleRequirement = getAchievementRoles(item.id, language)
+  const roleRequirement = getAchievementRoles(item.roleRequirement, language)
   const completed = isFinished(item)
   const { currentProgress, maxProgress } = item
   const showProgress =

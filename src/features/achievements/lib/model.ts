@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { tr } from '#src/i18n/index.ts'
 import type { AccountData } from './account.ts'
-import { exclusionReason } from './exclusions.ts'
+import { exclusionReason, type ExclusionReason } from './exclusions.ts'
 
 const texts = z.record(
   z.string(),
@@ -15,6 +15,19 @@ const texts = z.record(
 const catalogAchievementSchema = z
   .object({
     id: z.number().int(),
+    version: z
+      .string()
+      .regex(/^\d+\.\d+$/)
+      .nullable(),
+    exclusiveGroupId: z.number().int().positive().optional(),
+    roleRequirement: z
+      .object({
+        roleIds: z.array(z.number().int().positive()).min(1),
+        requirement: z.string().min(1),
+        mode: z.literal(true).optional(),
+      })
+      .strict()
+      .optional(),
     categoryId: z.number().int(),
     groupId: z.number().int(),
     hidden: z.boolean(),
@@ -73,6 +86,7 @@ export type Category = Omit<AchievementCatalog['categories'][number], 'groups'> 
   groups: Group[]
 }
 export interface AchievementView {
+  excludedItems: (Pick<Achievement, 'id' | 'texts'> & { reason: ExclusionReason })[]
   uid: string | null
   capturedAt: string
   count: number
@@ -135,6 +149,7 @@ export function createAchievementView(
   const groups = new Map(
     catalog.categories.flatMap((category) => category.groups.map((group) => [group.id, group])),
   )
+  const excludedItems: AchievementView['excludedItems'] = []
   const achievements = catalog.achievements
     .filter((item) => item.inMainMenu)
     .map((definition): Achievement => {
@@ -180,10 +195,15 @@ export function createAchievementView(
         progressSource: progress ? 'account' : 'catalog-only',
       }
     })
-    .filter((item) => !exclusionReason(item))
+    .filter((item) => {
+      const reason = exclusionReason(item)
+      if (reason) excludedItems.push({ id: item.id, texts: item.texts, reason })
+      return !reason
+    })
   const retainedIds = new Set(achievements.map((item) => item.id))
   return {
     uid: account?.uid ?? null,
+    excludedItems,
     capturedAt: account?.capturedAt ?? catalog.collectedAt,
     count: achievements.length,
     completedCount: account?.completedCount ?? 0,

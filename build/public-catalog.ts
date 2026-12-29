@@ -1,8 +1,11 @@
 import { readFile } from 'node:fs/promises'
-import { parseCatalog } from '#src/features/achievements/lib/model.ts'
+import { parseCatalog, type CatalogAchievement } from '#src/features/achievements/lib/model.ts'
 
 type Texts = Record<string, { title: string | null; description?: string | null }>
-interface Item {
+interface Item extends Pick<
+  CatalogAchievement,
+  'version' | 'exclusiveGroupId' | 'roleRequirement'
+> {
   id: number
   groupId: number
   categoryId: number
@@ -16,7 +19,12 @@ interface Item {
   rewards: { itemId: number; quantity: number }[]
   texts: Texts
 }
-interface Catalog {
+export interface Catalog {
+  schemaVersion: number
+  gameDataVersion: string
+  source: string
+  resourceFingerprint: string | null
+  astriteItem: { id: number; names: Record<string, string | null> }
   collectedAt: string
   languages: string[]
   categories: { id: number; inMainMenu: boolean; texts: Texts }[]
@@ -35,6 +43,9 @@ export function buildAchievementCatalog(c: Catalog) {
     if (nextLink > 0 && !previous.has(nextLink)) previous.set(nextLink, id)
   const achievements = c.achievements.map((a) => ({
     id: a.id,
+    version: a.version,
+    exclusiveGroupId: a.exclusiveGroupId,
+    roleRequirement: a.roleRequirement,
     groupId: a.groupId,
     categoryId: a.categoryId,
     inMainMenu: a.inMainMenu,

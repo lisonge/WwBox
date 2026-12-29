@@ -1,6 +1,5 @@
 import { useSize } from 'ahooks'
 import { useMemo, useRef } from 'react'
-import { catalogExclusions } from '#src/features/achievements/lib/catalog.ts'
 import { summarize } from '#src/features/achievements/lib/data.ts'
 import { contentLanguageCodes } from '#src/i18n/resources.ts'
 import { usePreferencesStore } from '#src/stores/preferences.ts'
@@ -57,10 +56,6 @@ export function ViewerHeader({
   )
   const { data, mainItems, exclusiveById } = catalog
   const language = usePreferencesStore((state) => contentLanguageCodes[state.language])
-  const excludedItems = useMemo(
-    () => catalogExclusions.filter(({ id }) => !mainItems.some((item) => item.id === id)),
-    [mainItems],
-  )
   const exclusiveGroups = useMemo(() => [...new Set(exclusiveById.values())], [exclusiveById])
   const summary = useMemo(() => summarize(mainItems, exclusiveById), [mainItems, exclusiveById])
   const activeArchive = archives.find((archive) => archive.key === activeKey)
@@ -79,7 +74,7 @@ export function ViewerHeader({
             <CatalogStatistics
               language={language}
               includedTotal={mainItems.length}
-              excludedItems={excludedItems}
+              excludedItems={data.excludedItems}
               exclusiveGroups={exclusiveGroups}
               achievableTotal={summary.total}
               astrite={summary.astrite}

@@ -202,15 +202,16 @@ export function progressRatio(item: Achievement): number {
 }
 type ExclusiveAchievements = ReadonlyMap<number, readonly Achievement[]>
 
-export function getExclusiveAchievements(
-  items: Achievement[],
-  groups: readonly (readonly number[])[],
-): ExclusiveAchievements {
-  const byId = new Map(items.map((item) => [item.id, item]))
+export function getExclusiveAchievements(items: Achievement[]): ExclusiveAchievements {
+  const groups = new Map<number, Achievement[]>()
+  for (const item of items) {
+    const id = item.exclusiveGroupId
+    if (id !== undefined) groups.set(id, [...(groups.get(id) ?? []), item])
+  }
   const exclusiveById = new Map<number, Achievement[]>()
-  for (const ids of groups) {
-    const members = ids.flatMap((id) => byId.get(id) ?? [])
+  for (const members of groups.values()) {
     if (members.length < 2) continue
+    members.sort((a, b) => a.id - b.id)
     for (const item of members) exclusiveById.set(item.id, members)
   }
   return exclusiveById

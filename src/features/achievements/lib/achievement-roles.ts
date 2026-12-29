@@ -1,4 +1,4 @@
-import roleRequirements from '#src/data/achievement-role-requirements.json' with { type: 'json' }
+import type { Achievement } from './model.ts'
 import roleData from '#src/data/roles.json' with { type: 'json' }
 
 type Role = {
@@ -7,16 +7,7 @@ type Role = {
   avatarUrl: string
 }
 
-type RoleRequirement = {
-  roleIds: number[]
-  requirement: string
-}
-
 const roles: Partial<Record<number, Role>> = roleData.roles
-const requirements: Partial<Record<number, RoleRequirement>> = {
-  ...roleRequirements.modeAchievements,
-  ...roleRequirements.achievements,
-}
 
 // Pick one gender for the lifetime of the page. The pairs are male and female for each element.
 const useMaleRoverAvatar = Math.random() < 0.5
@@ -29,8 +20,7 @@ const preferredRoverRoleIds = new Map<number, number>(
   ].map(([male, female]) => (useMaleRoverAvatar ? [female, male] : [male, female])),
 )
 
-export function getAchievementRoles(id: number, language: string) {
-  const requirement = requirements[id]
+export function getAchievementRoles(requirement: Achievement['roleRequirement'], language: string) {
   if (!requirement) return
 
   const eligibleRoles = requirement.roleIds.flatMap((roleId) => {
@@ -43,7 +33,7 @@ export function getAchievementRoles(id: number, language: string) {
     (name) => name !== null,
   )
   const value0 = new Intl.ListFormat(language, { type: 'disjunction' }).format(names)
-  const requirementKey = Object.hasOwn(roleRequirements.modeAchievements, id)
+  const requirementKey = requirement.mode
     ? 'ui.achievementModeRole'
     : requirement.requirement === 'interactWithDreamingCharacter'
       ? 'ui.achievementInteractionRole'

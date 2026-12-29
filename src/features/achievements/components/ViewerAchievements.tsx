@@ -5,7 +5,6 @@ import { useViewerStore } from '#src/stores/achievements/viewer.ts'
 import { contentLanguageCodes } from '#src/i18n/resources.ts'
 import { usePreferencesStore } from '#src/stores/preferences.ts'
 
-import { achievementVersionById } from '#src/features/achievements/lib/achievement-versions.ts'
 import { filterAchievements, isFinished } from '#src/features/achievements/lib/data.ts'
 import { AchievementFilters } from './AchievementFilters.tsx'
 import { AchievementList } from './AchievementList.tsx'
@@ -78,7 +77,7 @@ export function ViewerAchievements({
   const versionCounts = useMemo(() => {
     const counts = new Map<string, number>()
     for (const members of units) {
-      const versions = new Set(members.map(({ id }) => achievementVersionById.get(id)))
+      const versions = new Set(members.map(({ version }) => version))
       for (const version of versions) {
         if (version) counts.set(version, (counts.get(version) ?? 0) + 1)
       }
@@ -88,7 +87,7 @@ export function ViewerAchievements({
   const versionItems = useMemo(() => {
     if (!filters.versions.length) return mainItems
     const versions = new Set(filters.versions)
-    return mainItems.filter(({ id }) => versions.has(achievementVersionById.get(id) ?? ''))
+    return mainItems.filter(({ version }) => version && versions.has(version))
   }, [mainItems, filters.versions])
   const matches = useMemo(
     () =>

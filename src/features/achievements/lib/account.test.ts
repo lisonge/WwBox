@@ -55,7 +55,7 @@ test('exclusive options stay adjacent through sorting, searching, and filtering'
     hidden: true,
   }
   const items = [second, unrelated, first]
-  const groups = getExclusiveAchievements(items, [ids])
+  const groups = getExclusiveAchievements(items)
   const filter = (patch: Partial<Filters> = {}) =>
     filterAchievements(
       items,
@@ -84,7 +84,7 @@ test('completion snapshots retain new single, stage and exclusive completions un
   const items = preview.achievements
     .filter((item) => ids.includes(item.id))
     .map((item) => (completedIds.has(item.id) ? { ...item, status: 'completed' as const } : item))
-  const groups = getExclusiveAchievements(items, [[200710, 200711]])
+  const groups = getExclusiveAchievements(items)
   const filter = (snapshot?: ReadonlySet<number>) =>
     filterAchievements(
       items,

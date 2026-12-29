@@ -1,21 +1,10 @@
 import catalogUrl from '#root/data/build/achievement-catalog.json?url'
 import catalogMetadata from '#root/data/build/catalog-resource.json' with { type: 'json' }
-import exclusions from '#root/data/build/catalog-exclusions.json' with { type: 'json' }
-import groups from '#src/data/achievement-exclusive-groups.json' with { type: 'json' }
 import { parseAccount } from './account.ts'
 import { cacheCatalog, readCachedCatalog } from './archives.ts'
-import { parseAccountView, type Achievement } from './data.ts'
+import { parseAccountView } from './data.ts'
 import { parseCatalog, type AchievementCatalog } from './model.ts'
-import type { ExclusionReason } from './exclusions.ts'
 import { tr } from '#src/i18n/index.ts'
-
-export type ExcludedCatalogAchievement = Pick<Achievement, 'id' | 'texts'> & {
-  reason: ExclusionReason
-}
-
-export const exclusiveAchievementGroups: readonly (readonly number[])[] = groups
-export const catalogExclusions: readonly ExcludedCatalogAchievement[] =
-  exclusions as ExcludedCatalogAchievement[]
 
 let catalog: AchievementCatalog | undefined
 let pending: Promise<AchievementCatalog> | undefined

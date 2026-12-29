@@ -48,7 +48,7 @@ function AchievementDetail({
   const completed = isFinished(item)
   const showManualProgress =
     data.uid === null && item.currentProgress === null && item.maxProgress === null
-  const roleRequirement = getAchievementRoles(item.id, language)
+  const roleRequirement = getAchievementRoles(item.roleRequirement, language)
   const title = plainText(item.texts[language]?.title)
   const description = plainText(item.texts[language]?.description)
   const titleRef = useAchievementHighlight(title, query)

@@ -1,24 +1,29 @@
-import versions from '#src/data/achievement-versions.json' with { type: 'json' }
-import { achievementVersions } from '../lib/achievement-versions.ts'
 import { isFinished, type AchievementView } from '../lib/data.ts'
 import { createAchievementView, type AchievementCatalog } from '../lib/model.ts'
 import { tr } from '#src/i18n/index.ts'
 import { rankSelection, unrankSelection } from './combinadic.ts'
 
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
-export const currentGameVersion = achievementVersions[0]
 const dynamicId = 400205
+
+export function gameVersions(catalog: AchievementCatalog) {
+  const versions = new Set<string>()
+  for (const { version } of catalog.achievements) if (version) versions.add(version)
+  return [...versions].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+}
 
 // V1 freezes the version/ID order and exclusions independently of display order.
 // 400205 is present only when the account has progress for it.
-export function shareIds(version: string, includeDynamic: boolean) {
-  const start = achievementVersions.indexOf(version)
-  if (start < 0) throw new Error('Unknown achievement version')
-  return achievementVersions
-    .slice(start)
-    .reverse()
-    .flatMap((key) => versions[key as keyof typeof versions].toSorted((a, b) => a - b))
-    .filter((id) => id !== 200704 && id !== 201541 && (id !== dynamicId || includeDynamic))
+export function shareIds(catalog: AchievementCatalog, version: string, includeDynamic: boolean) {
+  const versions = gameVersions(catalog)
+  const end = versions.indexOf(version)
+  if (end < 0) throw new Error('Unknown achievement version')
+  const groups = new Map(versions.slice(0, end + 1).map((key) => [key, [] as number[]]))
+  for (const { id, version } of catalog.achievements) {
+    if (version && id !== 200704 && id !== 201541 && (id !== dynamicId || includeDynamic))
+      groups.get(version)?.push(id)
+  }
+  return [...groups.values()].flatMap((ids) => ids.sort((a, b) => a - b))
 }
 
 function uint(value: bigint) {
@@ -30,11 +35,12 @@ function uint(value: bigint) {
   return result + alphabet[Number(value)]
 }
 
-export function encodeV1(data: AchievementView) {
+export function encodeV1(catalog: AchievementCatalog, data: AchievementView) {
+  const currentGameVersion = gameVersions(catalog).at(-1)!
   const [major, minor] = currentGameVersion.split('.').map(Number)
   const items = new Map(data.achievements.map((item) => [item.id, isFinished(item)]))
   const dynamic = items.has(dynamicId)
-  const ids = shareIds(currentGameVersion, dynamic)
+  const ids = shareIds(catalog, currentGameVersion, dynamic)
   if (ids.length !== items.size || ids.some((id) => !items.has(id)))
     throw new Error('Achievement share catalog mismatch')
   const completed = ids.map((id) => items.get(id)!)
@@ -58,7 +64,7 @@ export function encodeV1(data: AchievementView) {
   )
 }
 
-export function decodeV1(payload: string) {
+export function decodeV1(catalog: AchievementCatalog, payload: string) {
   let offset = 0
   function digit() {
     const value = alphabet.indexOf(payload[offset++])
@@ -77,11 +83,11 @@ export function decodeV1(payload: string) {
     }
   }
   const version = digit() + '.' + digit()
-  if (!achievementVersions.includes(version)) return null
+  if (!gameVersions(catalog).includes(version)) return null
   const uid = readUint()
   const flags = digit()
   const reverse = !!(flags & 1)
-  const ids = shareIds(version, !!(flags & 2))
+  const ids = shareIds(catalog, version, !!(flags & 2))
   const k = Number(readUint())
   const width = payload.length - offset
   if (flags > 3 || k * 2 + Number(reverse) > ids.length || width > Math.ceil(ids.length / 6))

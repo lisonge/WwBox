@@ -3,6 +3,7 @@ import { tr } from '#src/i18n/index.ts'
 import { shareOrigin } from '#src/lib/environment.ts'
 import { sharePath } from '#src/lib/share.ts'
 import { wMessage } from '#src/stores/message.ts'
+import { getLoadedCatalog } from '#src/features/achievements/lib/catalog.ts'
 import { encodeV1 } from '#src/features/achievements/share/v1.ts'
 import { useViewerStore } from './viewer.ts'
 
@@ -17,9 +18,10 @@ export const useAchievementShare = create<ShareDialog>()((set) => ({
   url: null,
   open() {
     const { data } = useViewerStore.getState()
-    if (!data) return
+    const catalog = getLoadedCatalog()
+    if (!data || !catalog) return
     try {
-      set({ url: shareOrigin + sharePath('/achievement', 1, encodeV1(data)) })
+      set({ url: shareOrigin + sharePath('/achievement', 1, encodeV1(catalog, data)) })
     } catch {
       wMessage.error(tr('ui.shareInvalid'))
     }

@@ -32,7 +32,7 @@
     "publish:test-host": "cargo build --manifest-path crates/transfer/Cargo.toml --bin transfer-test-host && cargo run --manifest-path crates/transfer/Cargo.toml --bin transfer-test-host -- fixtures artifacts/transfer-fixtures",
     "test": "pnpm test:ui && pnpm test:map && pnpm test:rust",
     "test:map": "pnpm map:build && cargo test --manifest-path crates/route-planner/Cargo.toml && node --test src/features/echo-map/*.test.ts scripts/echo-map/*.test.ts",
-    "test:ui": "node --test src/lib/*.test.ts src/features/achievements/lib/*.test.ts",
+    "test:ui": "node --test src/lib/*.test.ts src/features/achievements/lib/*.test.ts scripts/achievements/*.test.ts",
     "test:rust": "cargo test --manifest-path crates/protocol/Cargo.toml && cargo test --manifest-path crates/rust-probe/Cargo.toml && cargo test --manifest-path crates/transfer/Cargo.toml && pnpm test:tauri",
     "test:tauri": "cargo test --manifest-path src-tauri/Cargo.toml",
     "test:tauri:window": "node scripts/desktop/tauri-smoke.ts",
@@ -41,6 +41,7 @@
     "generate:bindings": "node scripts/desktop/bindings.ts",
     "check:bindings": "node scripts/desktop/bindings.ts --check",
     "generate:catalog": "node scripts/generate-catalog-data.ts",
+    "achievement:sync": "node scripts/achievements/collect.ts",
     "typecheck:research": "tsc -p research/tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
