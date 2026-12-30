@@ -70,6 +70,7 @@ for (const language of appLanguages)
         from: 1,
         to: 2,
         current: 1,
+        minimum: 'MINIMUM',
         total: 3,
         achievable: 2,
         received: 1,

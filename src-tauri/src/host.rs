@@ -120,10 +120,8 @@ impl Host {
         })
     }
     pub fn text(&self, group: &str, key: &str) -> String {
-        let settings = self.settings.lock().unwrap();
-        let language = storage::resolved_language(settings.desktop.language);
-        let sources = storage::native_locales();
-        let locale = sources.get(&language).unwrap_or(&sources["en"]);
+        let language = self.settings.lock().unwrap().desktop.language;
+        let locale = storage::native_locale(language);
         locale[group][key].as_str().unwrap_or(key).to_owned()
     }
     pub fn is_busy(&self) -> bool {

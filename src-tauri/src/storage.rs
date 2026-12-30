@@ -277,7 +277,18 @@ mod tests {
     }
 }
 
-pub fn native_locales() -> Value {
+pub fn native_locale(language: wuwa_protocol::Language) -> Value {
+    let language = resolved_language(language);
+    let mut locales = native_locales();
+    let key = if locales.get(&language).is_some() {
+        &language
+    } else {
+        "en"
+    };
+    locales[key].take()
+}
+
+fn native_locales() -> Value {
     #[cfg(debug_assertions)]
     {
         read(&crate::debug_ui::directory().join("native-locales.json"))

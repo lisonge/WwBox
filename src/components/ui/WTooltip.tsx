@@ -32,7 +32,7 @@ export function WTooltip({
       interactive={false}
       openDelay={delay}
       closeDelay={0}
-      popover={pinned ? 'manual' : 'hint'}
+      dismissible={!pinned}
       open={visible}
       onOpenChange={setOpen}
       placement={placement}

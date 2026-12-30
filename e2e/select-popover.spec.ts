@@ -60,7 +60,7 @@ test('popover mounts only for entry, open and exit; supports keyboard and interr
   await trigger.focus()
   await trigger.press('ArrowDown')
   await expect(popover).toHaveCount(1)
-  await expect(popover).toHaveJSProperty('popover', 'auto')
+  await expect(popover).toHaveJSProperty('popover', 'manual')
   await expect(page.locator('.w-select-popover:popover-open')).toHaveCount(1)
   await expect(popover.locator('[data-keyboard-active]')).toHaveCount(1)
   await popover.locator('[data-value="sd"]').hover()

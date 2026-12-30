@@ -1,17 +1,19 @@
 import translations from './i18n/browser-compatibility/messages.json' with { type: 'json' }
 
+declare const __MIN_CHROMIUM_MAJOR__: number
+
 function showBrowserCompatibility() {
   if (window.__WUWA_TAURI__ || window.__WUWA_TEST_HOST__?.webview) return
 
   const ua = navigator.userAgent
   let version: RegExpExecArray | null
   let outdated = false
-  // Fixed support baseline: browser releases available in November 2024.
+  // Chromium follows WebView2. Other engines retain their November 2024 baseline.
   if (/iPhone|iPad|iPod/.test(ua)) {
     version = /OS (\d+)[_.](\d+)/.exec(ua)
     if (version) outdated = +version[1] < 18 || (+version[1] === 18 && +version[2] < 1)
   } else if ((version = /(?:Chrome|Chromium)\/(\d+)/.exec(ua))) {
-    outdated = +version[1] < 131
+    outdated = +version[1] < __MIN_CHROMIUM_MAJOR__
   } else if ((version = /Firefox\/(\d+)/.exec(ua))) {
     outdated = +version[1] < 133
   } else if (/Safari\//.test(ua) && (version = /Version\/(\d+)(?:\.(\d+))?/.exec(ua))) {

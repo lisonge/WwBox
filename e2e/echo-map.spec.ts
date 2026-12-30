@@ -156,7 +156,7 @@ test('only C1/C3 Sonata members are selectable and select all respects filters',
   await expect(page.getByTestId('plan-all')).toHaveCount(0)
   await expect(page.getByText('C4', { exact: true })).toHaveCount(0)
   await page.getByText('合鸣套装', { exact: true }).click()
-  const menu = page.locator('[popover="auto"]:popover-open')
+  const menu = page.locator('.w-popover:popover-open:has(.w-multi-select-values)')
   const sonatas = menu.locator('input[type="checkbox"]')
   const all = sonatas.first()
   await expect(menu.locator('input[type="text"], input[type="search"]')).toHaveCount(0)

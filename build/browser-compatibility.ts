@@ -8,13 +8,16 @@ const watchedFiles = [
   fileURLToPath(new URL('../src/i18n/browser-compatibility/messages.json', import.meta.url)),
 ].map(normalizePath)
 
-async function browserCompatibilityScript(mode: string, dev: boolean) {
+async function browserCompatibilityScript(mode: string, dev: boolean, chromiumMajor: number) {
   const result = await build({
     configFile: false,
     mode,
     publicDir: false,
     logLevel: 'silent',
-    define: { 'import.meta.env.DEV': JSON.stringify(dev) },
+    define: {
+      'import.meta.env.DEV': JSON.stringify(dev),
+      __MIN_CHROMIUM_MAJOR__: JSON.stringify(chromiumMajor),
+    },
     build: {
       write: false,
       target: 'es2015',
@@ -32,14 +35,15 @@ async function browserCompatibilityScript(mode: string, dev: boolean) {
   return script.code
 }
 
-export function browserCompatibility(): Plugin {
+export function browserCompatibility(minimumWebview2Version: string): Plugin {
+  const chromiumMajor = Number(minimumWebview2Version.split('.')[0])
   let mode: string
   let dev: boolean
   let base: string
   let assetsDir: string
   let scriptPath = '@browser-compatibility.js'
   let script: Promise<string> | undefined
-  const getScript = () => (script ??= browserCompatibilityScript(mode, dev))
+  const getScript = () => (script ??= browserCompatibilityScript(mode, dev, chromiumMajor))
   return {
     name: 'browser-compatibility',
     configResolved(config) {

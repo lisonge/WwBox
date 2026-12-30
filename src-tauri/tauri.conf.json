@@ -12,13 +12,8 @@
       "capabilities": [
         {
           "identifier": "desktop",
-          "windows": [
-            "main"
-          ],
-          "permissions": [
-            "core:event:allow-listen",
-            "core:event:allow-unlisten"
-          ]
+          "windows": ["main"],
+          "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
         }
       ]
     }
@@ -26,10 +21,9 @@
   "bundle": {
     "active": true,
     "publisher": "lisonge",
-    "icon": [
-      "icons/app-icon.ico"
-    ],
+    "icon": ["icons/app-icon.ico"],
     "windows": {
+      "minimumWebview2Version": "131.0.0.0",
       "webviewInstallMode": {
         "type": "downloadBootstrapper",
         "silent": true
@@ -59,8 +53,6 @@
         "installerHooks": "windows/installer-hooks.nsh"
       }
     },
-    "targets": [
-      "nsis"
-    ]
+    "targets": ["nsis"]
   }
 }

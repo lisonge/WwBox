@@ -8,6 +8,7 @@ mod net;
 mod retention;
 mod storage;
 mod updates;
+mod webview2;
 mod wegame;
 
 use std::{
@@ -42,6 +43,10 @@ fn main() {
         })
     };
     let data = storage::data_dir().expect("application data directory");
+    // Host::new marks a pending UI update as trying. Only do that if its WebView can run.
+    if !webview2::check_runtime(&data) {
+        return;
+    }
     let window_path = storage::window_state_path(&data, legacy_window_state.as_deref())
         .expect("window state path");
     let window_state = tauri_plugin_window_state::Builder::default()

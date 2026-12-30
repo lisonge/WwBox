@@ -4,7 +4,7 @@
 
 ## 构建与运行
 
-在仓库根目录运行 `mise exec -- pnpm build:desktop`，默认生成 `src-tauri/target/release/bundle/nsis/WwBox_<版本>_x64-setup.exe`，并保留原始 EXE。安装器在缺少 WebView2 时自动联网下载安装。也可先运行 `pnpm build:ui`，再由独立环境运行 `pnpm build:native` 消费前端产物。构建、展示页部署及更新打包见 [开发指南](development.md) 和 [发布说明](releasing.md)。
+在仓库根目录运行 `mise exec -- pnpm build:desktop`，默认生成 `src-tauri/target/release/bundle/nsis/WwBox_<版本>_x64-setup.exe`，并保留原始 EXE。安装器在缺少 WebView2 时联网下载安装，版本过低时尝试调用 Edge Update 升级。桌面端启动时会再次检查，未检测到可用版本或版本过低时会提示下载微软官方 x64 安装程序。也可先运行 `pnpm build:ui`，再由独立环境运行 `pnpm build:native` 消费前端产物。构建、展示页部署及更新打包见 [开发指南](development.md) 和 [发布说明](releasing.md)。
 
 本地开发运行 `mise exec -- pnpm dev:desktop`，直接启动 Debug EXE，不使用 setup；仅构建可运行 `mise exec -- pnpm build:desktop:debug`。
 

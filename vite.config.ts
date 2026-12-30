@@ -12,7 +12,11 @@ export default defineConfig({
     __UI_VERSION__: JSON.stringify(process.env.UI_VERSION ?? uiVersion()),
     __SETUP_VERSION__: JSON.stringify(setup.version),
   },
-  plugins: [react(), tailwindcss(), browserCompatibility()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    browserCompatibility(setup.bundle.windows.minimumWebview2Version),
+  ],
   css: { lightningcss: { exclude: Features.LightDark } },
   server: {
     host: '127.0.0.1',

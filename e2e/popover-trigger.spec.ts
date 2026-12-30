@@ -1,6 +1,55 @@
 import { expect, test } from '@playwright/test'
 import { revealArchiveActions } from './select-helpers.ts'
 
+test('opening a sibling preserves the first popover until an outside click or Escape', async ({
+  page,
+}) => {
+  await page.goto('/achievement')
+  const filter = page.getByTestId('版本筛选')
+  const panel = page.getByTestId('版本筛选弹层')
+  const account = page.getByTestId('账号档案')
+  const options = page.locator('.w-select-popover:popover-open')
+  await filter.click()
+  await account.press('ArrowDown')
+  await expect(options).toBeVisible()
+  await expect(panel).toHaveAttribute('data-state', 'open')
+  await page.keyboard.press('Escape')
+  await expect(options).toHaveCount(0)
+  await expect(panel).toHaveAttribute('data-state', 'open')
+  await account.click()
+  await expect(options).toBeVisible()
+  await expect(panel).toHaveCount(0)
+  await filter.click()
+  await expect(options).toHaveCount(0)
+  await expect(panel).toHaveAttribute('data-state', 'open')
+})
+
+test('clicks inside a nested popover stay inside its parent', async ({ page }) => {
+  await page.route('**/src/main.tsx', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: "import '/e2e/fixtures/nested-popovers.tsx'",
+    }),
+  )
+  await page.goto('/')
+  const parent = page.getByTestId('parent')
+  const child = page.getByTestId('child')
+  await page.getByText('Toggle parent').click()
+  await parent.getByText('Toggle child').click()
+  await child.getByText('Child action').click()
+  await expect(parent).toHaveAttribute('data-state', 'open')
+  await expect(child).toHaveAttribute('data-state', 'open')
+  await parent.getByText('Parent action').click()
+  await expect(child).toHaveCount(0)
+  await expect(parent).toHaveAttribute('data-state', 'open')
+  await parent.getByText('Toggle child').click()
+  await page.keyboard.press('Escape')
+  await expect(child).toHaveCount(0)
+  await expect(parent).toHaveAttribute('data-state', 'open')
+  await page.keyboard.press('Escape')
+  await expect(parent).toHaveCount(0)
+})
+
 test('version filter stays open when clicking successive checkbox labels', async ({ page }) => {
   await page.goto('/achievement')
   const notice = page.locator('.browser-compatibility-notice')

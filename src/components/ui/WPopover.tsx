@@ -1,4 +1,4 @@
-import { useControllableValue } from 'ahooks'
+import { useControllableValue, useLatest } from 'ahooks'
 import {
   cloneElement,
   useCallback,
@@ -8,7 +8,6 @@ import {
   useRef,
   type ComponentProps,
   type DOMAttributes,
-  type KeyboardEvent,
   type PointerEvent,
   type ReactElement,
   type ReactNode,
@@ -28,15 +27,15 @@ export type WPopoverTriggerElement = ReactElement<
     ref?: Ref<TriggerTarget>
     disabled?: boolean
     loading?: boolean
-    popoverTarget?: string
     'data-expanded'?: boolean
   }
 >
 
-type PanelOptions = Omit<ComponentProps<'div'>, 'children' | 'content' | 'ref'> & {
+type PanelOptions = Omit<ComponentProps<'div'>, 'children' | 'content' | 'ref' | 'popover'> & {
   placement?: WPopoverPlacement
   offset?: number
   matchTriggerWidth?: boolean
+  dismissible?: boolean
 }
 
 type AnchoredProps = PanelOptions & {
@@ -164,24 +163,13 @@ function usePopoverTrigger(props: TriggeredProps) {
       if (hover && (!interactive || event.pointerType === 'mouse'))
         scheduleClose(event.relatedTarget)
     },
-    onKeyDown(event: KeyboardEvent<TriggerTarget>) {
-      if (event.key !== 'Escape') return
-      if (!interactive) return close()
-      if (event.defaultPrevented || !open) return
-      event.preventDefault()
-      event.stopPropagation()
-      close()
-      anchorRef.current?.focus({ preventScroll: true })
-    },
   }
 
   return {
     close,
     button: cloneElement(children, {
       ref,
-      // A tooltip can share its anchor with a menu. Preserve the menu's native invoker.
       ...(interactive && { 'data-expanded': open && !disabled }),
-      ...(click && { popoverTarget: id }),
       onPointerEnter(event) {
         original.onPointerEnter?.(event)
         interactionProps.onPointerEnter(event)
@@ -204,15 +192,12 @@ function usePopoverTrigger(props: TriggeredProps) {
       },
       onKeyDown(event) {
         original.onKeyDown?.(event)
-        interactionProps.onKeyDown(event)
+        if (event.key === 'Escape') clearTimeout(timer.current)
       },
       onClick(event) {
         original.onClick?.(event)
         if (!interactive) return close()
         if (!click || event.defaultPrevented) return
-        // The native invoker association prevents light-dismiss before this click.
-        // React owns the toggle, so cancel the button's native toggle action.
-        event.preventDefault()
         changeOpen(!open)
       },
     }),
@@ -227,12 +212,15 @@ function usePopoverTrigger(props: TriggeredProps) {
   }
 }
 
+// Escape dismisses one layer at a time, even when focus stays on a trigger.
+const escapeStack: HTMLDivElement[] = []
+
 function PopoverPanel({
   open,
   placement = 'bottom-start',
   offset = 6,
   matchTriggerWidth = false,
-  popover = 'auto',
+  dismissible = true,
   onOpenChange,
   anchorRef,
   content: children,
@@ -242,12 +230,41 @@ function PopoverPanel({
   const ref = useRef<HTMLDivElement>(null)
   const updatePosition = useRef<(() => void) | null>(null)
   const { present, content } = useOverlayPresence(open, ref, children)
-  const change = useRef(onOpenChange)
-  change.current = onOpenChange
+  const change = useLatest(onOpenChange)
+
+  useLayoutEffect(() => {
+    const element = ref.current
+    if (!open || !dismissible || !element) return
+    escapeStack.push(element)
+    const onClick = (event: MouseEvent) => {
+      // Top-layer popovers remain DOM descendants of their parent panel.
+      const target = event.target
+      if (
+        target instanceof Node &&
+        !element.contains(target) &&
+        !anchorRef.current?.contains(target)
+      )
+        change.current(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || escapeStack.at(-1) !== element) return
+      event.preventDefault()
+      change.current(false)
+      if (element.contains(document.activeElement))
+        anchorRef.current?.focus({ preventScroll: true })
+    }
+    document.addEventListener('click', onClick, true)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('click', onClick, true)
+      document.removeEventListener('keydown', onKeyDown)
+      escapeStack.splice(escapeStack.indexOf(element), 1)
+    }
+  }, [open, dismissible, anchorRef, change])
 
   // A persistent anchor can move when its siblings change without resizing itself.
   useLayoutEffect(() => {
-    if (popover === 'manual' && open) updatePosition.current?.()
+    if (open) updatePosition.current?.()
   })
 
   useLayoutEffect(() => {
@@ -297,11 +314,7 @@ function PopoverPanel({
     }
     if (open) {
       position()
-      if (!element.matches(':popover-open')) {
-        const anchor = anchorRef.current
-        if (anchor instanceof HTMLElement) element.showPopover({ source: anchor })
-        else element.showPopover()
-      }
+      if (!element.matches(':popover-open')) element.showPopover()
       position()
     } else if (element.matches(':popover-open')) element.hidePopover()
     const schedulePosition = () => {
@@ -326,14 +339,14 @@ function PopoverPanel({
       window.visualViewport?.removeEventListener('resize', position)
       window.visualViewport?.removeEventListener('scroll', position)
     }
-  }, [open, anchorRef, present, placement, offset, matchTriggerWidth, popover])
+  }, [open, anchorRef, present, placement, offset, matchTriggerWidth])
 
   if (!present) return null
   return (
     <div
       {...props}
       ref={ref}
-      popover={popover}
+      popover="manual"
       className={`w-popover fixed inset-auto m-0 w-max overflow-hidden rounded-lg border-[length:var(--popover-border-width,1px)] border-(--color-border) bg-[var(--popover-bg,var(--color-surface))] p-[var(--popover-padding,0px)] text-[color:var(--popover-text,var(--color-text))] shadow-[0_8px_28px] shadow-(color:--color-shadow)/20 ${className}`}
       data-state={open ? 'open' : 'closing'}
     >

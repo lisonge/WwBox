@@ -1,15 +1,17 @@
 import { expect, test } from '@playwright/test'
+import setup from '../src-tauri/tauri.conf.json' with { type: 'json' }
 
+const minimum = Number(setup.bundle.windows.minimumWebview2Version.split('.')[0])
 const chrome = (version: number) =>
   `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 Safari/537.36`
 const safari = (version: string) =>
   `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${version} Safari/605.1.15`
 
 for (const [name, userAgent, outdated] of [
-  ['old Chromium', chrome(130), true],
-  ['supported Chromium', chrome(131), false],
-  ['old Edge', chrome(130) + ' Edg/130.0.0.0', true],
-  ['supported Edge', chrome(131) + ' Edg/131.0.0.0', false],
+  ['old Chromium', chrome(minimum - 1), true],
+  ['supported Chromium', chrome(minimum), false],
+  ['old Edge', chrome(minimum - 1) + ` Edg/${minimum - 1}.0.0.0`, true],
+  ['supported Edge', chrome(minimum) + ` Edg/${minimum}.0.0.0`, false],
   ['old Firefox', 'Mozilla/5.0 Gecko/20100101 Firefox/132.0', true],
   ['supported Firefox', 'Mozilla/5.0 Gecko/20100101 Firefox/133.0', false],
   ['old Safari', safari('18.0'), true],
@@ -50,10 +52,13 @@ for (const [name, userAgent, outdated] of [
 }
 
 test('the warning uses the saved language and does not block app startup', async ({ page }) => {
-  await page.addInitScript((ua) => {
-    Object.defineProperty(navigator, 'userAgent', { value: ua })
-    localStorage.setItem('wwbox-language', 'en')
-  }, chrome(130))
+  await page.addInitScript(
+    (ua) => {
+      Object.defineProperty(navigator, 'userAgent', { value: ua })
+      localStorage.setItem('wwbox-language', 'en')
+    },
+    chrome(minimum - 1),
+  )
   await page.goto('/browser-compatibility-test')
   await expect(page.locator('.browser-compatibility-notice')).toContainText(
     'Your browser is outdated',
@@ -64,10 +69,13 @@ test('the warning uses the saved language and does not block app startup', async
 })
 
 test('without dialog API the body div can be dismissed by button and Escape', async ({ page }) => {
-  await page.addInitScript((ua) => {
-    Object.defineProperty(navigator, 'userAgent', { value: ua })
-    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { value: undefined })
-  }, chrome(130))
+  await page.addInitScript(
+    (ua) => {
+      Object.defineProperty(navigator, 'userAgent', { value: ua })
+      Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { value: undefined })
+    },
+    chrome(minimum - 1),
+  )
   await page.route('**/src/main.tsx', (route) => route.abort())
   await page.goto('/achievement')
   const notice = page.locator('body > div.browser-compatibility-notice')
@@ -92,7 +100,7 @@ for (const [savedLanguage, language, title] of [
         Object.defineProperty(navigator, 'userAgent', { value: ua })
         localStorage.setItem('wwbox-language', saved)
       },
-      { ua: chrome(130), saved: savedLanguage },
+      { ua: chrome(minimum - 1), saved: savedLanguage },
     )
     await page.route('**/src/main.tsx', (route) => route.abort())
     await page.goto('/achievement')
@@ -111,10 +119,13 @@ for (const [savedLanguage, language, title] of [
 }
 
 test('desktop WebView2 does not show the browser warning', async ({ page }) => {
-  await page.addInitScript((ua) => {
-    Object.defineProperty(navigator, 'userAgent', { value: ua })
-    Object.defineProperty(window, '__WUWA_TEST_HOST__', { value: { webview: {} } })
-  }, chrome(100))
+  await page.addInitScript(
+    (ua) => {
+      Object.defineProperty(navigator, 'userAgent', { value: ua })
+      Object.defineProperty(window, '__WUWA_TEST_HOST__', { value: { webview: {} } })
+    },
+    chrome(minimum - 1),
+  )
   await page.route('**/src/main.tsx', (route) => route.abort())
   await page.goto('/achievement/export')
   await expect(page.locator('.browser-compatibility-notice')).toHaveCount(0)
@@ -125,7 +136,7 @@ test('the dev query forces the warning on a supported browser and remains dismis
 }) => {
   await page.addInitScript((ua) => {
     Object.defineProperty(navigator, 'userAgent', { value: ua })
-  }, chrome(131))
+  }, chrome(minimum))
   await page.route('**/src/main.tsx', (route) => route.abort())
   await page.goto('/achievement?devBrowserCompatibility=1')
   const notice = page.locator('body > dialog.browser-compatibility-notice')

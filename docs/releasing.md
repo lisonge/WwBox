@@ -35,7 +35,7 @@ UI 更新不提供更新日志，资源就绪后仅提示刷新界面。UI 仅�
 
 推送 `vX.Y.Z` 标签触发 `release-setup.yml`。单个 `windows-latest` job 依次构建内置 UI、运行 Rust 测试、构建 EXE 和 NSIS setup，并发布，无需跨 job 传递 UI artifact。两个发布工作流共用 `scripts/desktop/release.ts`，由 `prepare` 为 setup 校验标签、为 UI 生成时间戳，并准备版本配置，`publish` 发布 npm 包，并仅为桌面端创建 GitHub Release。
 
-版本 Release 提供 `WwBox_X.Y.Z_x64-setup.exe`，首次安装与原生更新共用这个安装包；`wwbox-setup@X.Y.Z` npm 包提供同一个安装程序和更新清单，包含版本、更新说明及 `installer: "nsis"`。setup 使用 `downloadBootstrapper`，仅在缺少 WebView2 时联网下载并安装运行时。安装和卸载程序使用项目图标，支持简体中文、繁体中文、英文、日文、韩文、德文、西班牙文、法文、葡萄牙文和泰文；不显示语言选择弹窗，自动跟随系统语言，不支持的系统语言使用英文。
+版本 Release 提供 `WwBox_X.Y.Z_x64-setup.exe`，首次安装与原生更新共用这个安装包；`wwbox-setup@X.Y.Z` npm 包提供同一个安装程序和更新清单，包含版本、更新说明及 `installer: "nsis"`。setup 使用 `downloadBootstrapper`，首次安装时若缺少 WebView2，会联网下载引导程序并静默安装运行时。已有版本低于 `minimumWebview2Version` 时，setup 会尝试调用 Edge Update 升级。安装和卸载程序使用项目图标，支持简体中文、繁体中文、英文、日文、韩文、德文、西班牙文、法文、葡萄牙文和泰文；不显示语言选择弹窗，自动跟随系统语言，不支持的系统语言使用英文。
 
 正式客户端在应用内检查更新、下载 setup 并显示进度，支持取消和重试。下载完成后校验整个 tgz 的 npm integrity 并解包；用户确认重启且无采集任务时启动 NSIS 的 `/P /UPDATE /R` 升级模式并退出。安装目录使用当前 EXE 所在目录，安装器更新程序和卸载信息，保留快捷方式，成功后重新启动应用。启动安装器失败时保留当前窗口；后续安装错误由安装器处理，不再使用裸 EXE 替换及 `.update-old` 回滚。下载完成不代表安装完成。
 
