@@ -11,6 +11,7 @@ export default function ViewerRoute() {
   const navigate = useNavigate()
   const downloadRequested = new URLSearchParams(location.search).get('download') === '1'
 
+  useEffect(() => useExportToolStore.getState().closeDownload, [])
   useEffect(() => {
     if (!downloadRequested) return
     const params = new URLSearchParams(location.search)
@@ -21,7 +22,7 @@ export default function ViewerRoute() {
       { replace: true },
     )
     if (captureAvailable) useCaptureStore.getState().setOpen(true)
-    else useExportToolStore.getState().openDownload(true)
+    else useExportToolStore.getState().confirmDownload()
   }, [downloadRequested, location, navigate])
 
   return downloadRequested ? null : <Viewer />

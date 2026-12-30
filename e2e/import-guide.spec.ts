@@ -2,8 +2,10 @@ import { catalogUrl, accountFixture, readPreviewResponse } from './catalog-helpe
 import { expect, test } from '@playwright/test'
 import { revealArchiveActions } from './select-helpers.ts'
 import { appLanguages } from '#src/i18n/resources.ts'
+import { mockInstaller } from './installer-helpers.ts'
 
 test.beforeEach(async ({ page }) => {
+  await mockInstaller(page)
   await page.addLocatorHandler(page.locator('.browser-compatibility-notice'), async (notice) => {
     await notice.locator('button').click()
   })
@@ -44,7 +46,10 @@ for (const language of appLanguages) {
     await expect(guide).toHaveCount(0)
     await revealArchiveActions(page)
     await page.getByTestId('import-achievement-file').click()
+    await expect(guide).toBeVisible()
     await page.mouse.click(2, 2)
+    await expect(guide).toBeVisible()
+    await page.keyboard.press('Escape')
     await expect(guide).toHaveCount(0)
   })
 }

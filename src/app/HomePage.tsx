@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
 import imageLinks from '#src/data/image-links.json' with { type: 'json' }
@@ -15,7 +16,8 @@ export default function HomePage() {
   const imageUrl = useImageUrl()
   const { t } = useTranslation()
   const { search } = useLocation()
-  const openDownload = useExportToolStore((state) => state.openDownload)
+  const startDownload = useExportToolStore((state) => state.startDownload)
+  useEffect(() => useExportToolStore.getState().closeDownload, [])
   return (
     <WScrollArea className="h-full">
       <div
@@ -58,7 +60,7 @@ export default function HomePage() {
           {!isDesktop && (
             <WButton
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-(--color-border) px-4 py-2 text-sm font-medium hover:bg-(--color-surface-hover)"
-              onClick={() => openDownload()}
+              onClick={startDownload}
               data-testid="home-download-windows"
             >
               <WSvg name="arrow-down-to-line" size={18} />

@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { revealArchiveActions, revealToolbarActions, selectValue } from './select-helpers.ts'
 import { appLanguages } from '#src/i18n/resources.ts'
+import { mockInstaller } from './installer-helpers.ts'
 
 for (const language of ['zh-CN', 'en']) {
-  test(`download link opens all three sources directly in ${language}`, async ({ page }) => {
+  test(`download link waits for confirmation in ${language}`, async ({ page }) => {
+    const requests = await mockInstaller(page)
     await page.addInitScript(
       (language) => localStorage.setItem('wwbox-language', language),
       language,
@@ -12,18 +14,19 @@ for (const language of ['zh-CN', 'en']) {
     await expect(page).toHaveURL('/achievement')
     const downloads = page.getByTestId('export-tool-download-dialog')
     await expect(downloads).toBeVisible()
-    await expect(downloads.locator('a')).toHaveCount(3)
-    await expect(page.getByTestId('export-tool-download-github')).toBeVisible()
-    await expect(page.getByTestId('export-tool-download-quark')).toBeVisible()
-    await expect(page.getByTestId('export-tool-download-baidu')).toBeVisible()
+    await expect(downloads.locator('a')).toHaveCount(0)
     await expect(page.getByTestId('export-tool-dialog')).toHaveCount(0)
+    expect(requests).toEqual([])
+    const saved = page.waitForEvent('download')
+    await page.getByTestId('installer-start').click()
+    expect((await saved).suggestedFilename()).toBe('WwBox_1.2.3_x64-setup.exe')
     await page.getByTestId('close-export-tool-download-dialog').click()
     await expect(downloads).toHaveCount(0)
     await page.getByTestId('export-tool-intro').click()
     await expect(page.getByTestId('export-tool-dialog')).toBeVisible()
     await expect(downloads).toHaveCount(0)
     await page.getByTestId('export-tool-download').click()
-    await expect(downloads.locator('a')).toHaveCount(language === 'zh-CN' ? 3 : 1)
+    await expect(downloads.getByTestId('installer-save-again')).toBeVisible()
     await page.reload()
     await expect(page.getByTestId('export-tool-intro')).toBeVisible()
     await expect(downloads).toHaveCount(0)
@@ -37,9 +40,7 @@ test('export introduction opens, links to the video and download, and closes', a
   await context.route('https://www.bilibili.com/video/BV1p8sW6TEPJ/', (route) =>
     route.fulfill({ body: 'Video introduction' }),
   )
-  await context.route('https://github.com/lisonge/WwBox/releases/latest', (route) =>
-    route.fulfill({ body: 'Downloads' }),
-  )
+  await mockInstaller(page)
   await page.goto('/achievement')
   const trigger = page.getByTestId('export-tool-intro')
   await expect(page.getByTestId('import-achievement-file')).toBeVisible()
@@ -53,16 +54,11 @@ test('export introduction opens, links to the video and download, and closes', a
   await expect(page.getByTestId('export-tool-video')).toHaveText('观看介绍视频')
   await page.getByTestId('export-tool-download').click()
   const downloads = page.getByTestId('export-tool-download-dialog')
-  await expect(downloads.locator('a')).toHaveCount(3)
-  await expect(downloads).not.toContainText('提取码')
-  const [release] = await Promise.all([
-    page.waitForEvent('popup'),
-    page.getByTestId('export-tool-download-github').click(),
-  ])
-  await expect(release).toHaveURL('https://github.com/lisonge/WwBox/releases/latest')
-  await release.close()
+  await expect(downloads).toContainText('WwBox_1.2.3_x64-setup.exe')
+  await expect(downloads.locator('a')).toHaveCount(1)
+  await expect(page.getByTestId('installer-save-again')).toHaveAttribute('href', /^blob:/)
   await page.screenshot({
-    path: testInfo.outputPath('download-sources.png'),
+    path: testInfo.outputPath('installer-download.png'),
     animations: 'disabled',
   })
   await page.getByTestId('close-export-tool-download-dialog').click()
@@ -93,7 +89,8 @@ test('export introduction opens, links to the video and download, and closes', a
 })
 
 for (const language of appLanguages) {
-  test(`download sources follow the ${language} UI language`, async ({ page }) => {
+  test(`installer registry follows the ${language} UI language`, async ({ page }) => {
+    const requests = await mockInstaller(page)
     await page.addInitScript(
       (language) => localStorage.setItem('wwbox-language', language),
       language,
@@ -103,22 +100,12 @@ for (const language of appLanguages) {
     await expect(page.getByTestId('export-tool-video')).not.toContainText(/Bilibili|B 站/)
     await page.getByTestId('export-tool-download').click()
     const downloads = page.getByTestId('export-tool-download-dialog')
-    const chinese = language === 'zh-CN' || language === 'zh-TW'
-    await expect(downloads.locator('a')).toHaveCount(chinese ? 3 : 1)
-    await expect(page.getByTestId('export-tool-download-github')).toHaveAttribute(
-      'href',
-      'https://github.com/lisonge/WwBox/releases/latest',
-    )
-    if (chinese) {
-      await expect(page.getByTestId('export-tool-download-quark')).toHaveAttribute(
-        'href',
-        'https://pan.quark.cn/s/2174c2b68b2c',
-      )
-      await expect(page.getByTestId('export-tool-download-baidu')).toHaveAttribute(
-        'href',
-        'https://pan.baidu.com/s/1gGEZLyB4nThy8zWKj4DIyw?pwd=w88p',
-      )
-    }
+    await expect(downloads.getByTestId('installer-save-again')).toBeVisible()
+    const registry = language === 'zh-CN' ? 'registry.npmmirror.com' : 'registry.npmjs.org'
+    expect(requests).toEqual([
+      `https://${registry}/wwbox-setup/latest`,
+      `https://${registry}/wwbox-setup/-/wwbox-setup-1.2.3.tgz`,
+    ])
     await page.keyboard.press('Escape')
     await expect(downloads).toHaveCount(0)
     await expect(page.getByTestId('export-tool-dialog')).toBeVisible()
@@ -180,6 +167,8 @@ test('compact archive actions and dedicated settings remain usable across widths
     path: testInfo.outputPath('mobile-dark-introduction.png'),
     animations: 'disabled',
   })
+  // Keep the pointer off the archive menu trigger while resizing the toolbar.
+  await page.mouse.move(2, 2)
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('export-tool-dialog')).toHaveCount(0)
 

@@ -13,8 +13,8 @@ export function ExportToolIntro({
   onOpenChange: (open: boolean) => void
 }) {
   const { t } = useTranslation()
-  const downloading = useExportToolStore((state) => state.downloadSources !== null)
-  const openDownload = useExportToolStore((state) => state.openDownload)
+  const downloading = useExportToolStore((state) => state.download !== null)
+  const startDownload = useExportToolStore((state) => state.startDownload)
 
   return (
     <>
@@ -60,7 +60,7 @@ export function ExportToolIntro({
             </a>
             <WButton
               className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md border border-(--color-border) px-4 py-2.5 text-center font-medium hover:bg-(--color-surface-soft)"
-              onClick={() => openDownload()}
+              onClick={startDownload}
               data-testid="export-tool-download"
             >
               <WSvg name="arrow-down-to-line" size={18} className="shrink-0" />

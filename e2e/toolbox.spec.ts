@@ -1,19 +1,93 @@
 import { catalogUrl, requestPath } from './catalog-helpers.ts'
 import { expect, test } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { installerBytes, mockInstaller } from './installer-helpers.ts'
 
-test('home opens Windows client download sources', async ({ page }) => {
+test('home saves the Windows installer and reuses it until the dialog closes', async ({ page }) => {
+  const requests = await mockInstaller(page)
   await page.goto('/')
+  const saved = page.waitForEvent('download')
   await page.getByTestId('home-download-windows').click()
-  await expect(page.getByTestId('export-tool-download-dialog')).toBeVisible()
-  await expect(page.getByTestId('export-tool-download-github')).toHaveAttribute(
-    'href',
-    'https://github.com/lisonge/WwBox/releases/latest',
-  )
-  await page.getByTestId('close-export-tool-download-dialog').click()
+  const file = await saved
+  expect(file.suggestedFilename()).toBe('WwBox_1.2.3_x64-setup.exe')
+  expect(await readFile(await file.path())).toEqual(installerBytes)
+  const again = page.getByTestId('installer-save-again')
+  const blob = await again.getAttribute('href')
+  const second = page.waitForEvent('download')
+  await again.click()
+  expect(await readFile(await (await second).path())).toEqual(installerBytes)
+  expect(requests).toHaveLength(2)
+  await page.getByTestId('installer-done').click()
   await expect(page.getByTestId('export-tool-download-dialog')).not.toBeVisible()
+  expect(
+    await page.evaluate(
+      (url) =>
+        fetch(url!).then(
+          () => true,
+          () => false,
+        ),
+      blob,
+    ),
+  ).toBe(false)
   await expect(page.getByTestId('toolbox-home')).toContainText(
     '从游戏进程采集数据，筛选未完成成就，追踪收集进度',
   )
+})
+
+test('download failures and integrity mismatches allow retry without saving a bad file', async ({
+  page,
+}) => {
+  await mockInstaller(page)
+  await page.route(
+    '**/wwbox-setup/-/**',
+    (route) =>
+      route.fulfill({
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        body: 'invalid archive',
+      }),
+    { times: 1 },
+  )
+  await page.route('**/wwbox-setup/latest', (route) => route.abort(), { times: 1 })
+  const downloads: string[] = []
+  page.on('download', (file) => downloads.push(file.suggestedFilename()))
+  await page.goto('/')
+  await page.getByTestId('home-download-windows').click()
+  const dialog = page.getByTestId('export-tool-download-dialog')
+  await expect(dialog).toContainText('无法下载安装包')
+  await page.getByTestId('installer-start').click()
+  await expect(dialog).toContainText('安装包校验失败')
+  expect(downloads).toEqual([])
+  await page.getByTestId('installer-start').click()
+  await expect.poll(() => downloads).toEqual(['WwBox_1.2.3_x64-setup.exe'])
+})
+
+test('only the published installer path is accepted', async ({ page }) => {
+  await mockInstaller(page, 'package/other/setup.exe')
+  await page.goto('/')
+  await page.getByTestId('home-download-windows').click()
+  await expect(page.getByTestId('export-tool-download-dialog')).toContainText('安装包校验失败')
+  await expect(page.getByTestId('installer-save-again')).toHaveCount(0)
+})
+
+test('cancelling a pending download aborts the request and allows starting over', async ({
+  page,
+}) => {
+  await mockInstaller(page)
+  await page.route('**/wwbox-setup/-/**', () => {}, { times: 1 })
+  await page.goto('/')
+  const started = page.waitForRequest('**/wwbox-setup/-/**')
+  await page.getByTestId('home-download-windows').click()
+  const request = await started
+  await expect(page.getByTestId('export-tool-download-dialog')).toContainText(
+    'Windows x64 · v1.2.3',
+  )
+  const aborted = page.waitForEvent('requestfailed', (r) => r === request)
+  await page.getByTestId('installer-cancel').click()
+  await aborted
+  await expect(page.getByTestId('export-tool-download-dialog')).toHaveCount(0)
+  const saved = page.waitForEvent('download')
+  await page.getByTestId('home-download-windows').click()
+  expect((await saved).suggestedFilename()).toBe('WwBox_1.2.3_x64-setup.exe')
 })
 
 test('toolbox starts without achievement data and connects all feature pages', async ({ page }) => {

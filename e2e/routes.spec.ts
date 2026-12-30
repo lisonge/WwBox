@@ -23,7 +23,7 @@ for (const path of ['/achievement', '/achievement/']) {
     }
     const downloads = page.getByTestId('export-tool-download-dialog')
     await expect(downloads).toBeVisible()
-    await expect(downloads.locator('a')).toHaveCount(3)
+    await expect(downloads.getByTestId('installer-start')).toBeVisible()
     await page.getByTestId('close-export-tool-download-dialog').click()
     await expect(downloads).toHaveCount(0)
     await page.goto('/missing')
