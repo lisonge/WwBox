@@ -5,6 +5,7 @@ import {
   openGameSettings,
 } from './select-helpers.ts'
 import { expect, test } from '@playwright/test'
+import type { CollectionDiagnostic } from '#src/platform/bridge.ts'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() =>
@@ -223,8 +224,12 @@ test('desktop bridge preserves progress while switching language and supports ca
   await expect(page.getByText('请登录并进入游戏，成就同步后会自动开始采集')).toBeVisible()
   await expect(page.getByTestId('停止采集')).toBeEnabled()
   await expect(page.locator('.desktop-export-toggle svg')).toHaveAttribute('data-icon', 'stop')
+  await expect(page.getByTestId('close-capture')).toBeDisabled()
+  await page.getByTestId('停止采集').click()
   await revealToolbarActions(page)
   await openGameSettings(page)
+  // Simulate a host capture already in progress while settings are visible.
+  await emitStage('login', true)
   await expect(page.getByTestId('游戏路径')).toBeDisabled()
   await expect(logsButton).toBeDisabled()
   await selectValue(page, page.locator('.w-language-switch'), 'en')
@@ -285,14 +290,16 @@ test('desktop bridge preserves progress while switching language and supports ca
       detail: 'Missing Mono field AchievementMap',
     },
   }
-  const emitFailure = () =>
+  const emitFailure = (diagnostic: CollectionDiagnostic = failed.collectionDiagnostic) =>
     page.evaluate(
       (detail) => window.dispatchEvent(new CustomEvent('test-collection-state', { detail })),
-      failed,
+      { ...failed, collectionDiagnostic: diagnostic },
     )
   await emitFailure()
   await expect(notice).toContainText('Required field AchievementMap is missing')
   await expect(notice).toContainText('Locating and reading the achievement model')
+  const detail = notice.getByTestId('collection-diagnostics-detail')
+  await expect(detail).toHaveText(failed.collectionDiagnostic.detail)
   await expect(notice).not.toContainText(failed.collectionDiagnostic.directory)
   await page.evaluate(() => localStorage.removeItem('collection-diagnostic-action'))
   await notice.getByText('Export logs', { exact: true }).click()
@@ -316,6 +323,53 @@ test('desktop bridge preserves progress while switching language and supports ca
   await emitFailure()
   await expect(notice).toHaveCount(0)
   await expect(page.getByTestId('Start capture')).toBeEnabled()
+
+  const readFailure = {
+    ...failed.collectionDiagnostic,
+    id: 'read-failure',
+    code: 'memoryRead',
+    field: null,
+    nativeErrorCode: 5,
+    detail:
+      'read achievement model (attempt 1, snapshot 2): ReadProcessMemory failed (requested=8, actual=0): Access is denied. (os error 5)',
+  }
+  await emitFailure(readFailure)
+  await expect(notice).toContainText('The game process memory could not be read')
+  await expect(notice).toContainText('Stage: Locating and reading the achievement model')
+  await expect(notice).toContainText('Error code: memoryRead')
+  await expect(notice).toContainText('System error code: 5')
+  await expect(detail).toHaveText(readFailure.detail)
+  await notice.getByTestId('capture-notice-acknowledge').click()
+  await expect(notice).toHaveCount(0)
+
+  const invalidModel = {
+    ...failed.collectionDiagnostic,
+    id: 'invalid-model',
+    code: 'invalidModel',
+    phase: 'validation',
+    field: null,
+    detail: 'read achievement model (attempt 1, snapshot 1): missing field AchievementMap',
+  }
+  await emitFailure(invalidModel)
+  await expect(notice).toContainText('The achievement model failed structural validation')
+  await expect(notice).toContainText('Stage: Validating the achievement snapshots')
+  await expect(notice).toContainText('Error code: invalidModel')
+  await expect(notice).not.toContainText('System error code')
+  await expect(detail).toHaveText(invalidModel.detail)
+  await notice.getByTestId('capture-notice-acknowledge').click()
+  await expect(notice).toHaveCount(0)
+
+  const unstable = {
+    ...invalidModel,
+    id: 'unstable-snapshot',
+    code: 'unstable',
+    attempts: 8,
+    detail: 'no stable snapshot after 8 attempts: achievement snapshots differ',
+  }
+  await emitFailure(unstable)
+  await expect(notice).toContainText('No stable snapshot was captured after 8 attempts')
+  await expect(notice).toContainText('Error code: unstable')
+  await expect(detail).toHaveText(unstable.detail)
 })
 
 // Unified archive replacement, persistence and deletion are covered by accounts.spec.ts and capture-archives.spec.ts.

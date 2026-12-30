@@ -44,7 +44,7 @@ export function DesktopCaptureNotice() {
             : t(`${noticeCopy}.body`)}
         </div>
         {diagnostic && (
-          <div className="mt-3 grid gap-1 text-[13px] wrap-anywhere">
+          <div className="mt-3 grid gap-1 text-[13px] wrap-anywhere select-text">
             <div>
               {t(`${diagnosticCopy}.stage`, {
                 stage: t(`${diagnosticCopy}.phase.${diagnostic.phase}`),
@@ -54,15 +54,13 @@ export function DesktopCaptureNotice() {
             {diagnostic.nativeErrorCode !== null && (
               <div>{t(`${diagnosticCopy}.nativeCode`, { code: diagnostic.nativeErrorCode })}</div>
             )}
-            {[
-              'unexpected',
-              'invalidModel',
-              'heapFailed',
-              'unstable',
-              'memoryRead',
-              'saveFailed',
-            ].includes(diagnostic.code) && (
-              <div data-testid="collection-diagnostics-detail">{diagnostic.detail}</div>
+            {diagnostic.detail && (
+              <div
+                className="mt-2 rounded-md bg-(--color-surface-soft) px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap"
+                data-testid="collection-diagnostics-detail"
+              >
+                {diagnostic.detail}
+              </div>
             )}
           </div>
         )}

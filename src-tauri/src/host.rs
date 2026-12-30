@@ -13,20 +13,55 @@ use std::{
 use tauri::Manager;
 use tauri_specta::Event;
 use wuwa_protocol::*;
+use wuwa_rust_probe::{ModelRead, UnstableCapture, memory::MemoryReadError};
 
-fn capture_error_code(error: &anyhow::Error) -> &'static str {
-    match error.to_string().as_str() {
-        "open game runtime" => match error.downcast_ref::<std::io::Error>() {
-            Some(e) if e.kind() == std::io::ErrorKind::NotFound => "runtimeMissing",
-            _ => "runtimeUnreadable",
-        },
-        "login timed out" => "loginTimeout",
-        "no UID in current game session" => "accountUnknown",
-        "account changed in current game session" | "account changed" => "accountChanged",
-        "game resources changed" => "resourcesChanged",
-        "collect achievement heap" => "heapFailed",
-        "read achievement model" => "invalidModel",
-        _ => "unexpected",
+fn capture_diagnostic(
+    error: &anyhow::Error,
+    stage: CollectionStage,
+    directory: Option<&Path>,
+) -> CollectionDiagnostic {
+    let model = error.downcast_ref::<ModelRead>();
+    let unstable = error.downcast_ref::<UnstableCapture>();
+    let io_error = error.downcast_ref::<std::io::Error>();
+    let (code, phase) = if error.is::<MemoryReadError>() {
+        ("memoryRead", "model")
+    } else if unstable.is_some() {
+        ("unstable", "validation")
+    } else if model.is_some() {
+        ("invalidModel", "validation")
+    } else {
+        let phase = match stage.as_str() {
+            "starting" => "launch",
+            "login" => "login",
+            "reading" => "heap",
+            "closing" => "close",
+            _ => "preflight",
+        };
+        let code = match error.to_string().as_str() {
+            "open game runtime" => match io_error {
+                Some(e) if e.kind() == std::io::ErrorKind::NotFound => "runtimeMissing",
+                _ => "runtimeUnreadable",
+            },
+            "login timed out" => "loginTimeout",
+            "no UID in current game session" => "accountUnknown",
+            "account changed in current game session" | "account changed" => "accountChanged",
+            "game resources changed" => "resourcesChanged",
+            "collect achievement heap" => "heapFailed",
+            _ => "unexpected",
+        };
+        (code, phase)
+    };
+    CollectionDiagnostic {
+        id: uuid::Uuid::new_v4().simple().to_string(),
+        code: code.into(),
+        phase: phase.into(),
+        directory: directory.map(|p| p.to_string_lossy().into_owned()),
+        detail: format!("{error:#}"),
+        field: None,
+        attempts: unstable
+            .map(|failure| failure.attempts)
+            .or_else(|| model.map(|read| read.attempt)),
+        native_error_code: io_error.and_then(std::io::Error::raw_os_error),
     }
 }
 
@@ -169,13 +204,6 @@ impl Host {
     }
     fn finish(&self, result: Result<()>, cancel: &AtomicBool, diagnostic_dir: Option<&Path>) {
         let current_stage = self.state.lock().unwrap().stage;
-        let phase = match current_stage.as_str() {
-            "starting" => "launch",
-            "login" => "login",
-            "reading" => "heap",
-            "closing" => "close",
-            _ => "preflight",
-        };
         let stage = if cancel.load(Ordering::Relaxed) {
             CollectionStage::Cancelled
         } else if result.is_ok() {
@@ -197,17 +225,7 @@ impl Host {
             .err()
             .filter(|_| stage == CollectionStage::Failed)
             .map(|error| {
-                let code = capture_error_code(&error);
-                let value = CollectionDiagnostic {
-                    id: uuid::Uuid::new_v4().simple().to_string(),
-                    code: code.into(),
-                    phase: phase.into(),
-                    directory: diagnostic_dir.map(|p| p.to_string_lossy().into_owned()),
-                    detail: format!("{error:#}"),
-                    field: None,
-                    attempts: None,
-                    native_error_code: None,
-                };
+                let value = capture_diagnostic(&error, current_stage, diagnostic_dir);
                 if let Some(dir) = diagnostic_dir {
                     let _ = storage::write(
                         &dir.join("diagnostic.json"),
@@ -1320,4 +1338,93 @@ fn export_logs(dir: &Path, game: &Path, destination: &Path) -> Result<()> {
     zip.write_all(b"Tauri / Rust; no .NET runtime dependency\n")?;
     zip.finish()?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Read;
+    use wuwa_rust_probe::memory::{Process, Reader};
+
+    #[test]
+    fn exported_logs_include_capture_warnings_without_raw_snapshots() {
+        let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        let run = root.join("diagnostics/rust-test");
+        fs::create_dir_all(run.join("attempt-1")).unwrap();
+        let warning = "Warning: read achievement model (attempt 1, snapshot 1): achievement 42: invalid CurrentProgress=-7; using null";
+        fs::write(run.join("capture.log"), warning).unwrap();
+        fs::write(run.join("attempt-1/first-memory.json"), "{}").unwrap();
+        fs::write(run.join("attempt-1/heap.nettrace"), []).unwrap();
+        let path = root.join("logs.zip");
+        export_logs(&root, &root.join("game/game.exe"), &path).unwrap();
+        let mut zip = zip::ZipArchive::new(fs::File::open(&path).unwrap()).unwrap();
+        let mut text = String::new();
+        zip.by_name("diagnostics/rust-test/capture.log")
+            .unwrap()
+            .read_to_string(&mut text)
+            .unwrap();
+        assert_eq!(text, warning);
+        assert!(!zip.file_names().any(|name| name.contains("attempt-1")));
+        drop(zip);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn memory_read_keeps_the_system_error_through_snapshot_context() {
+        // An invalid handle exercises the Windows failure path without opening a game process.
+        let process = Process::borrowed(std::ptr::null_mut());
+        let error = Reader::new(&process)
+            .snapshot(1, 1)
+            .context(ModelRead {
+                attempt: 3,
+                snapshot: 2,
+            })
+            .unwrap_err();
+        let diagnostic = capture_diagnostic(&error, CollectionStage::Reading, None);
+        assert_eq!(diagnostic.code, "memoryRead");
+        assert_eq!(diagnostic.phase, "model");
+        assert_eq!(diagnostic.attempts, Some(3));
+        let native = diagnostic.native_error_code.unwrap();
+        assert!(diagnostic.detail.contains("attempt 3, snapshot 2"));
+        assert!(diagnostic.detail.contains("ReadProcessMemory failed"));
+        assert!(diagnostic.detail.contains(&format!("os error {native}")));
+    }
+
+    #[test]
+    fn exhausted_retries_keep_the_last_reason_and_attempt_count() {
+        let error = anyhow::anyhow!("empty dictionary")
+            .context("AchievementMap")
+            .context(ModelRead {
+                attempt: 8,
+                snapshot: 1,
+            })
+            .context(UnstableCapture { attempts: 8 });
+        let diagnostic = capture_diagnostic(&error, CollectionStage::Reading, None);
+        assert_eq!(diagnostic.code, "unstable");
+        assert_eq!(diagnostic.phase, "validation");
+        assert_eq!(diagnostic.attempts, Some(8));
+        assert!(
+            diagnostic
+                .detail
+                .ends_with("AchievementMap: empty dictionary")
+        );
+    }
+
+    #[test]
+    fn model_validation_and_heap_failures_have_distinct_phases() {
+        let model = anyhow::anyhow!("missing field AchievementMap").context(ModelRead {
+            attempt: 1,
+            snapshot: 1,
+        });
+        let diagnostic = capture_diagnostic(&model, CollectionStage::Reading, None);
+        assert_eq!(diagnostic.code, "invalidModel");
+        assert_eq!(diagnostic.phase, "validation");
+        assert_eq!(diagnostic.native_error_code, None);
+        assert!(diagnostic.detail.contains("missing field AchievementMap"));
+
+        let heap = anyhow::anyhow!("incomplete heap capture").context("collect achievement heap");
+        let diagnostic = capture_diagnostic(&heap, CollectionStage::Reading, None);
+        assert_eq!(diagnostic.code, "heapFailed");
+        assert_eq!(diagnostic.phase, "heap");
+    }
 }
