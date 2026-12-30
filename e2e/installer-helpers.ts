@@ -40,7 +40,6 @@ export async function mockInstaller(page: Page, path = 'package/dist/setup.exe')
       json: {
         name: 'wwbox-setup',
         version,
-        updateManifest: { schemaVersion: 2, version, installer: 'nsis' },
         dist: { tarball, integrity },
       },
     })

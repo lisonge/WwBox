@@ -36,14 +36,11 @@ export async function downloadInstaller(
     language === 'zh-CN' ? 'https://registry.npmmirror.com' : 'https://registry.npmjs.org'
   const metadata = await fetch(`${registry}/wwbox-setup/latest`, { signal })
   if (!metadata.ok) throw new Error(`Installer metadata returned HTTP ${metadata.status}`)
-  const { name, version, updateManifest, dist } = await metadata.json()
+  const { name, version, dist } = await metadata.json()
   if (
     name !== 'wwbox-setup' ||
     typeof version !== 'string' ||
     !/^\d+\.\d+\.\d+$/.test(version) ||
-    updateManifest?.schemaVersion !== 2 ||
-    updateManifest.version !== version ||
-    updateManifest.installer !== 'nsis' ||
     typeof dist?.tarball !== 'string' ||
     !dist.tarball.startsWith(`${registry}/wwbox-setup/-/`) ||
     !dist.integrity?.startsWith('sha512-')
