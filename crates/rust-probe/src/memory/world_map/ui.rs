@@ -191,7 +191,7 @@ mod tests {
                 (216, 8) => linked.get(),
                 (616, 8) => 0f64.to_bits(),
                 (716, 8) => (-3.5f64).to_bits(),
-                (624 | 724, 8) => 25f64.to_bits(),
+                (624 | 724 | 824, 8) => 25f64.to_bits(),
                 (816, 8) => f64::NAN.to_bits(),
                 _ => panic!("Unexpected read {a}/{n}"),
             };
