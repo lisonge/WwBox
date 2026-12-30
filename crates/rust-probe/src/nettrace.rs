@@ -1,7 +1,10 @@
 //! Windows x64 NetTrace v4/v5 subset. Format references are in README.md.
 use anyhow::{Result, bail, ensure};
 use serde::Serialize;
-use std::{collections::HashMap, io::Read};
+use std::{
+    collections::{BTreeMap, HashMap},
+    io::Read,
+};
 
 mod map;
 pub use map::{MapTargets, MapUiTargets};
@@ -88,7 +91,7 @@ pub struct Heap {
     pub node_count: usize,
     pub type_count: usize,
     pub objects: Vec<Object>,
-    pub events: HashMap<u32, usize>,
+    pub events: BTreeMap<u32, usize>,
     #[serde(skip)]
     types: HashMap<u64, String>,
     #[serde(skip)]
@@ -522,6 +525,14 @@ pub(crate) mod tests {
         out.push(1);
         out
     }
+    #[test]
+    fn heap_events_serialize_in_numeric_id_order() {
+        let mut heap = Heap::default();
+        heap.events.extend([(15, 4), (2, 3), (1, 7)]);
+        let text = serde_json::to_string(&heap).unwrap();
+        assert!(text.contains(r#""events":{"1":7,"2":3,"15":4}"#));
+    }
+
     #[test]
     fn compressed_and_uncompressed_resolve_identically() {
         for compressed in [false, true] {

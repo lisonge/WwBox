@@ -2,6 +2,7 @@ use super::{Field, Reader};
 use crate::nettrace::Object;
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};
+use std::collections::HashMap;
 mod ui;
 pub use ui::MapUiFrame;
 
@@ -32,6 +33,32 @@ impl MapFrame {
     pub fn columns() -> impl Iterator<Item = &'static str> {
         COLUMNS.iter().map(|(label, _)| *label)
     }
+}
+
+fn field_label(name: &str) -> &str {
+    name.strip_prefix('<')
+        .and_then(|s| s.strip_suffix(">k__BackingField"))
+        .unwrap_or(name)
+        .trim_start_matches('_')
+}
+
+// Prefer X, <X>k__BackingField, _X, then m_X. The raw name breaks ties
+// and keeps the first reported read error stable across hash seeds.
+fn ordered_fields(fields: &HashMap<String, Field>) -> Vec<(&str, &Field)> {
+    let mut entries: Vec<_> = fields
+        .iter()
+        .map(|(name, field)| (name.as_str(), field))
+        .collect();
+    entries.sort_unstable_by_key(|&(name, _)| {
+        let priority = match field_label(name).as_bytes() {
+            [b'm' | b'M', b'_', ..] => 3,
+            _ if name.starts_with('_') => 2,
+            _ if name.starts_with('<') => 1,
+            _ => 0,
+        };
+        (priority, name)
+    });
+    entries
 }
 
 impl Reader<'_> {
@@ -127,15 +154,11 @@ impl Reader<'_> {
                 let name = self.class_name(class)?;
                 let fields = self.fields(class)?;
                 let mut result = json!({"type":name});
-                for (key, member) in fields {
+                for (key, member) in ordered_fields(&fields) {
                     if member.is_static || member.offset < 16 {
                         continue;
                     }
-                    let label = key
-                        .strip_prefix('<')
-                        .and_then(|s| s.strip_suffix(">k__BackingField"))
-                        .unwrap_or(&key);
-                    let label = label.trim_start_matches('_');
+                    let label = field_label(key);
                     if matches!(
                         label.to_ascii_lowercase().as_str(),
                         "x" | "y"
@@ -166,10 +189,12 @@ impl Reader<'_> {
                             | "mapid"
                             | "worldmapid"
                     ) {
-                        result[label] = self
-                            .map_value(object + member.offset, &member, depth + 1)
-                            .unwrap_or_else(|e| json!({"error":e.to_string()}));
-                    } else {
+                        if result.get(label).is_none() {
+                            result[label] = self
+                                .map_value(object + member.offset, member, depth + 1)
+                                .unwrap_or_else(|e| json!({"error":e.to_string()}));
+                        }
+                    } else if result["other_fields"].get(label).is_none() {
                         // Record shape only for opaque wrappers. Never dereference native handles.
                         result["other_fields"][label] = json!(member.kind);
                     }
@@ -212,6 +237,7 @@ mod tests {
                 (700, 8) => 800u64.to_le_bytes().to_vec(),
                 (616, 4) => 0f32.to_le_bytes().to_vec(),
                 (620, 4) => (-82.5f32).to_le_bytes().to_vec(),
+                (624, 4) => 99f32.to_le_bytes().to_vec(),
                 _ => panic!("Unexpected read {a}/{n}"),
             })
         });
@@ -240,6 +266,7 @@ mod tests {
             800,
             HashMap::from([
                 ("X".into(), field(16, 12, 0)),
+                ("_X".into(), field(24, 12, 0)),
                 ("Y".into(), field(20, 12, 0)),
             ]),
         );

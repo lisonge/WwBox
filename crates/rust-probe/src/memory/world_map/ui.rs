@@ -1,4 +1,4 @@
-use super::{Field, Object, Reader};
+use super::{Field, Object, Reader, field_label, ordered_fields};
 use crate::nettrace::MapUiTargets;
 use anyhow::{Result, ensure};
 use serde_json::{Value, json};
@@ -20,13 +20,6 @@ impl MapUiFrame {
 
 fn observed(value: Result<Value>) -> Value {
     value.unwrap_or_else(|e| json!({"error": e.to_string()}))
-}
-
-fn label(name: &str) -> &str {
-    name.strip_prefix('<')
-        .and_then(|s| s.strip_suffix(">k__BackingField"))
-        .unwrap_or(name)
-        .trim_start_matches('_')
 }
 
 fn reference(field: &Field, owner: &Object) -> bool {
@@ -68,15 +61,22 @@ impl Reader<'_> {
         let class = self.checked_class(&ui.entity)?;
         let base = self.checked_class(&ui.base)?;
         let mut known = false;
-        for field in self
-            .fields(class)?
-            .values()
-            .filter(|f| reference(f, &ui.entity))
-        {
-            if self.pointer(ui.entity.address + field.offset)? == ui.base.address {
-                return Ok(Value::Bool(true));
+        let mut first_error = None;
+        let fields = self.fields(class)?;
+        for (_, field) in ordered_fields(&fields) {
+            if !reference(field, &ui.entity) {
+                continue;
             }
-            known |= field.data == base;
+            match self.pointer(ui.entity.address + field.offset) {
+                Ok(address) if address == ui.base.address => return Ok(Value::Bool(true)),
+                Ok(_) => known |= field.data == base,
+                Err(error) => {
+                    first_error.get_or_insert(error);
+                }
+            }
+        }
+        if let Some(error) = first_error {
+            return Err(error);
         }
         Ok(if known {
             Value::Bool(false)
@@ -92,12 +92,12 @@ impl Reader<'_> {
         let mut named = 0;
         let mut matched = Vec::new();
         let vector_class = vectors.first().and_then(|v| self.checked_class(v).ok());
-        for (name, field) in fields {
+        for (name, field) in ordered_fields(&fields) {
             if field.is_static || field.offset < 16 || field.offset >= owner.size {
                 continue;
             }
             let at = owner.address + field.offset;
-            if reference(&field, owner) {
+            if reference(field, owner) {
                 let ptr = self.pointer(at)?;
                 let target = vectors.iter().find(|v| v.address == ptr);
                 if target.is_none() && Some(field.data) != vector_class {
@@ -106,7 +106,7 @@ impl Reader<'_> {
                 // Re-read the field on each tick so replacement vectors are followed.
                 named += 1;
                 matched.push(ptr);
-                result[&name] = if ptr == 0 {
+                result[name] = if ptr == 0 {
                     Value::Null
                 } else {
                     observed(self.vector_value(ptr, vectors[0].size))
@@ -114,7 +114,7 @@ impl Reader<'_> {
             } else if matches!(field.kind, 12 | 13)
                 && field.offset + if field.kind == 12 { 4 } else { 8 } <= owner.size
             {
-                result[&name] = observed(self.map_value(at, &field, 0));
+                result[name] = observed(self.map_value(at, field, 0));
             }
         }
         // Inherited fields can be absent from the class's own field table.
@@ -134,17 +134,20 @@ impl Reader<'_> {
         ensure!(self.class_name(class)? == "Vector2D", "Vector2D changed");
         let fields = self.fields(class)?;
         let mut result = json!({});
-        for (name, field) in &fields {
+        for (name, field) in ordered_fields(&fields) {
             if field.is_static || field.offset < 16 || !matches!(field.kind, 8 | 9 | 12 | 13) {
                 continue;
             }
-            let width = if field.kind == 13 { 8 } else { 4 };
-            ensure!(field.offset + width <= size, "Invalid vector field");
-            let key = match label(name).to_ascii_lowercase().as_str() {
+            let key = match field_label(name).to_ascii_lowercase().as_str() {
                 "x" | "m_x" => "x",
                 "y" | "m_y" => "y",
                 _ => name,
             };
+            if result.get(key).is_some() {
+                continue;
+            }
+            let width = if field.kind == 13 { 8 } else { 4 };
+            ensure!(field.offset + width <= size, "Invalid vector field");
             result[key] = self.map_value(address + field.offset, field, 0)?;
         }
         if result.get("x").is_none() || result.get("y").is_none() {
@@ -177,6 +180,89 @@ mod tests {
         }
     }
 
+    fn fixture_targets() -> MapUiTargets {
+        MapUiTargets {
+            movement: obj(100, "WorldMapMoveComponent"),
+            entity: obj(200, "WorldMapUiEntity"),
+            view: obj(300, "WorldMapView"),
+            tiles: obj(400, "MapTileMgr"),
+            base: obj(500, "BaseMap"),
+            vectors: std::array::from_fn(|_| vec![obj(600, "Vector2D")]),
+            properties: vec![obj(800, "Vector2D"), obj(700, "Vector2D")],
+        }
+    }
+
+    #[test]
+    fn valid_link_wins_over_read_errors_and_unresolved_errors_are_stable() {
+        let ui = fixture_targets();
+        let linked = Cell::new(500u64);
+        let mut reader = Reader::with_reader(|a, n| {
+            let word = match (a, n) {
+                (200 | 201 | 500 | 501, 8) => a + 1,
+                (216, 8) => linked.get(),
+                (224 | 232, 8) => anyhow::bail!("Failed at {a}"),
+                _ => panic!("Unexpected read {a}/{n}"),
+            };
+            Ok(word.to_le_bytes().to_vec())
+        });
+        reader.names.insert(202, ui.entity.type_name.clone());
+        reader.names.insert(502, ui.base.type_name.clone());
+        reader.fields.insert(
+            202,
+            HashMap::from([
+                ("Z".into(), field(32, 18, 0)),
+                ("Map".into(), field(16, 18, 502)),
+                ("A".into(), field(24, 18, 0)),
+            ]),
+        );
+        assert_eq!(reader.ui_linked(&ui).unwrap(), true);
+        linked.set(0);
+        assert_eq!(
+            reader.ui_linked(&ui).unwrap_err().to_string(),
+            "Failed at 224"
+        );
+        reader.fields.get_mut(&202).unwrap().clear();
+        assert!(reader.ui_linked(&ui).unwrap().is_null());
+    }
+
+    #[test]
+    fn vector_reads_only_the_preferred_alias_per_axis() {
+        let reads = Cell::new(0);
+        let mut reader = Reader::with_reader(|a, n| {
+            let word = match (a, n) {
+                (600 | 601, 8) => a + 1,
+                (616 | 624 | 632 | 640 | 648 | 656, 8) => {
+                    reads.set(reads.get() + 1);
+                    (a as f64).to_bits()
+                }
+                _ => panic!("Unexpected read {a}/{n}"),
+            };
+            Ok(word.to_le_bytes().to_vec())
+        });
+        reader.names.insert(602, "Vector2D".into());
+        let aliases = [
+            ("X", 40),
+            ("x", 48),
+            ("<X>k__BackingField", 32),
+            ("_X", 24),
+            ("m_X", 16),
+        ];
+        let mut fields = HashMap::from([("Y".into(), field(56, 13, 0))]);
+        for (name, offset) in aliases.into_iter().rev() {
+            fields.insert(name.into(), field(offset, 13, 0));
+        }
+        reader.fields.insert(602, fields);
+        for (name, offset) in aliases {
+            reads.set(0);
+            assert_eq!(
+                reader.vector_value(600, 64).unwrap(),
+                json!({"x":(600 + offset) as f64,"y":656.0})
+            );
+            assert_eq!(reads.get(), 2);
+            reader.fields.get_mut(&602).unwrap().remove(name);
+        }
+    }
+
     #[test]
     fn separates_live_fields_from_snapshot_vectors_and_stops_on_detach() {
         let linked = Cell::new(500u64);
@@ -197,23 +283,14 @@ mod tests {
             };
             Ok(word.to_le_bytes().to_vec())
         });
-        let vector = obj(600, "Vector2D");
-        let targets = MapUiTargets {
-            movement: obj(100, "WorldMapMoveComponent"),
-            entity: obj(200, "WorldMapUiEntity"),
-            view: obj(300, "WorldMapView"),
-            tiles: obj(400, "MapTileMgr"),
-            base: obj(500, "BaseMap"),
-            vectors: std::array::from_fn(|_| vec![vector.clone()]),
-            properties: vec![obj(800, "Vector2D"), obj(700, "Vector2D")],
-        };
+        let targets = fixture_targets();
         for owner in [
             &targets.movement,
             &targets.entity,
             &targets.view,
             &targets.tiles,
             &targets.base,
-            &vector,
+            &targets.vectors[0][0],
         ] {
             reader
                 .names
