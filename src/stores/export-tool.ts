@@ -1,9 +1,11 @@
 import { create } from 'zustand'
+import { tr } from '#src/i18n/index.ts'
 import {
   downloadInstaller,
   InvalidInstaller,
   type InstallerProgress,
 } from '#src/lib/installer-download.ts'
+import { wMessage } from './message.ts'
 import { usePreferencesStore } from './preferences.ts'
 
 type Download =
@@ -16,6 +18,7 @@ interface ExportToolStore {
   download: Download | null
   confirmDownload(): void
   startDownload(): Promise<void>
+  saveInstaller(): void
   closeDownload(): void
 }
 
@@ -41,16 +44,22 @@ export const useExportToolStore = create<ExportToolStore>((set, get) => {
         if (signal.aborted) return
         const url = URL.createObjectURL(blob)
         set({ download: { status: 'ready', name, url } })
-        const link = document.createElement('a')
-        link.href = url
-        link.download = name
-        link.click()
+        get().saveInstaller()
       } catch (error) {
         if (!signal.aborted)
           set({ download: { status: 'failed', invalid: error instanceof InvalidInstaller } })
       } finally {
         if (!signal.aborted) job = undefined
       }
+    },
+    saveInstaller() {
+      const { download } = get()
+      if (download?.status !== 'ready') return
+      const link = document.createElement('a')
+      link.href = download.url
+      link.download = download.name
+      link.click()
+      wMessage.info(tr('ui.downloadStarted'))
     },
     closeDownload() {
       job?.abort()

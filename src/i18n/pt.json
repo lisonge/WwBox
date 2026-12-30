@@ -381,6 +381,7 @@
       "start": "Baixar agora",
       "preparing": "Buscando a versão mais recente…",
       "verifying": "Verificando e extraindo o instalador…",
+      "ready": "Instalador pronto",
       "invalid": "Não foi possível verificar o instalador. Baixe-o novamente",
       "failed": "Não foi possível baixar o instalador. Verifique sua conexão",
       "saveAgain": "Salvar novamente",

@@ -11,18 +11,28 @@ test('home saves the Windows installer and reuses it until the dialog closes', a
   const file = await saved
   expect(file.suggestedFilename()).toBe('WwBox_1.2.3_x64-setup.exe')
   expect(await readFile(await file.path())).toEqual(installerBytes)
-  const again = page.getByTestId('installer-save-again')
-  const blob = await again.getAttribute('href')
+  const blob = file.url()
+  expect(blob).toMatch(/^blob:/)
+  const message = page.locator('.w-message[data-type="info"]')
+  await expect(message).toBeVisible()
+  await expect(message).toHaveText('已开始下载')
+  await message.locator('.w-message-close').click()
+  await expect(message).toHaveCount(0)
   const second = page.waitForEvent('download')
-  await again.click()
-  expect(await readFile(await (await second).path())).toEqual(installerBytes)
+  await page.getByTestId('installer-save-again').click()
+  const repeated = await second
+  expect(repeated.url()).toBe(blob)
+  expect(repeated.suggestedFilename()).toBe(file.suggestedFilename())
+  expect(await readFile(await repeated.path())).toEqual(installerBytes)
+  await expect(message).toBeVisible()
+  await expect(message).toHaveText('已开始下载')
   expect(requests).toHaveLength(2)
   await page.getByTestId('installer-done').click()
   await expect(page.getByTestId('export-tool-download-dialog')).not.toBeVisible()
   expect(
     await page.evaluate(
       (url) =>
-        fetch(url!).then(
+        fetch(url).then(
           () => true,
           () => false,
         ),
@@ -54,11 +64,15 @@ test('download failures and integrity mismatches allow retry without saving a ba
   await page.getByTestId('home-download-windows').click()
   const dialog = page.getByTestId('export-tool-download-dialog')
   await expect(dialog).toContainText('无法下载安装包')
+  const height = await dialog.evaluate((el) => el.clientHeight)
   await page.getByTestId('installer-start').click()
   await expect(dialog).toContainText('安装包校验失败')
+  await expect(page.locator('.w-message')).toHaveCount(0)
   expect(downloads).toEqual([])
   await page.getByTestId('installer-start').click()
   await expect.poll(() => downloads).toEqual(['WwBox_1.2.3_x64-setup.exe'])
+  await expect(dialog).toContainText('安装包已就绪')
+  expect(await dialog.evaluate((el) => el.clientHeight)).toBe(height)
 })
 
 test('only the published installer path is accepted', async ({ page }) => {
@@ -78,16 +92,18 @@ test('cancelling a pending download aborts the request and allows starting over'
   const started = page.waitForRequest('**/wwbox-setup/-/**')
   await page.getByTestId('home-download-windows').click()
   const request = await started
-  await expect(page.getByTestId('export-tool-download-dialog')).toContainText(
-    'Windows x64 · v1.2.3',
-  )
+  const dialog = page.getByTestId('export-tool-download-dialog')
+  await expect(dialog).toContainText('Windows x64 · v1.2.3')
+  const height = await dialog.evaluate((el) => el.clientHeight)
   const aborted = page.waitForEvent('requestfailed', (r) => r === request)
   await page.getByTestId('installer-cancel').click()
   await aborted
-  await expect(page.getByTestId('export-tool-download-dialog')).toHaveCount(0)
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('.w-message')).toHaveCount(0)
   const saved = page.waitForEvent('download')
   await page.getByTestId('home-download-windows').click()
   expect((await saved).suggestedFilename()).toBe('WwBox_1.2.3_x64-setup.exe')
+  expect(await dialog.evaluate((el) => el.clientHeight)).toBe(height)
 })
 
 test('toolbox starts without achievement data and connects all feature pages', async ({ page }) => {

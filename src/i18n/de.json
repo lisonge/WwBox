@@ -381,6 +381,7 @@
       "start": "Jetzt herunterladen",
       "preparing": "Neueste Version wird ermittelt…",
       "verifying": "Installationsdatei wird geprüft und entpackt…",
+      "ready": "Installationsdatei ist bereit",
       "invalid": "Prüfung fehlgeschlagen. Lade die Installationsdatei erneut herunter",
       "failed": "Download fehlgeschlagen. Prüfe deine Internetverbindung",
       "saveAgain": "Erneut speichern",

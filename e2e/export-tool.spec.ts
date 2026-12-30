@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { revealArchiveActions, revealToolbarActions, selectValue } from './select-helpers.ts'
-import { appLanguages } from '#src/i18n/resources.ts'
+import { appLanguages, translations } from '#src/i18n/resources.ts'
 import { mockInstaller } from './installer-helpers.ts'
 
-for (const language of ['zh-CN', 'en']) {
+for (const language of ['zh-CN', 'en', 'fr']) {
   test(`download link waits for confirmation in ${language}`, async ({ page }) => {
     const requests = await mockInstaller(page)
     await page.addInitScript(
@@ -14,12 +14,14 @@ for (const language of ['zh-CN', 'en']) {
     await expect(page).toHaveURL('/achievement')
     const downloads = page.getByTestId('export-tool-download-dialog')
     await expect(downloads).toBeVisible()
+    const height = await downloads.evaluate((el) => el.clientHeight)
     await expect(downloads.locator('a')).toHaveCount(0)
     await expect(page.getByTestId('export-tool-dialog')).toHaveCount(0)
     expect(requests).toEqual([])
     const saved = page.waitForEvent('download')
     await page.getByTestId('installer-start').click()
     expect((await saved).suggestedFilename()).toBe('WwBox_1.2.3_x64-setup.exe')
+    expect(await downloads.evaluate((el) => el.clientHeight)).toBe(height)
     await page.getByTestId('close-export-tool-download-dialog').click()
     await expect(downloads).toHaveCount(0)
     await page.getByTestId('export-tool-intro').click()
@@ -54,9 +56,10 @@ test('export introduction opens, links to the video and download, and closes', a
   await expect(page.getByTestId('export-tool-video')).toHaveText('观看介绍视频')
   await page.getByTestId('export-tool-download').click()
   const downloads = page.getByTestId('export-tool-download-dialog')
+  await expect(downloads).toContainText('安装包已就绪')
   await expect(downloads).toContainText('WwBox_1.2.3_x64-setup.exe')
-  await expect(downloads.locator('a')).toHaveCount(1)
-  await expect(page.getByTestId('installer-save-again')).toHaveAttribute('href', /^blob:/)
+  await expect(downloads.getByTestId('installer-save-again')).toBeVisible()
+  await expect(downloads.locator('.w-message[data-type="info"]')).toHaveText('已开始下载')
   await page.screenshot({
     path: testInfo.outputPath('installer-download.png'),
     animations: 'disabled',
@@ -101,6 +104,10 @@ for (const language of appLanguages) {
     await page.getByTestId('export-tool-download').click()
     const downloads = page.getByTestId('export-tool-download-dialog')
     await expect(downloads.getByTestId('installer-save-again')).toBeVisible()
+    await expect(downloads).toContainText(translations[language].ui.exportTool.ready)
+    await expect(downloads.locator('.w-message')).toHaveText(
+      translations[language].ui.downloadStarted,
+    )
     const registry = language === 'zh-CN' ? 'registry.npmmirror.com' : 'registry.npmjs.org'
     expect(requests).toEqual([
       `https://${registry}/wwbox-setup/latest`,
