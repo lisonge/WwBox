@@ -177,6 +177,7 @@ test('quest capture accepts a pasted path and retries in the same dialog after a
   await path.fill('"D:/Games/Wuthering Waves.exe"')
   await start.click()
   await expect(page.getByText(/账号或任务记录不一致/)).toBeVisible()
+  await expect(page.getByTestId('quest-older-dialog')).toHaveCount(0)
   await expect(path).toHaveValue('D:/Games/Wuthering Waves.exe')
   await expect(page.getByTestId('quest-account')).toHaveAttribute('data-value', 'default')
   await page.evaluate(() => sessionStorage.removeItem('localQuests'))
@@ -214,8 +215,14 @@ test('quest capture compares game timestamps per UID and keeps newer progress', 
   await capture('123', '2026-01-01T00:00:00.000Z', two)
   await expect(count).toHaveText('2/499')
   await capture('123', '2026-01-01T07:59:59.999+08:00', one, true)
-  await expect(page.getByText('本地游戏记录早于 UID 123 的已有存档，已保留原进度')).toBeVisible()
+  const prompt = page.getByTestId('quest-older-dialog')
+  await expect(prompt).toContainText('本地游戏记录早于 UID 123 的已有存档')
+  await expect(prompt).toContainText('进入游戏世界后重新采集')
+  await expect(prompt).toContainText('覆盖可能导致部分任务进度回退')
+  await page.keyboard.press('Escape')
+  await expect(prompt).toBeHidden()
   await expect(page.getByTestId('quest-capture-start')).toBeEnabled()
+  await expect(page.getByTestId('quest-capture-dialog')).toBeVisible()
   await page.reload()
   await expect(count).toHaveText('2/499')
   await capture('456', '2025-01-01T00:00:00Z', one)
@@ -225,6 +232,58 @@ test('quest capture compares game timestamps per UID and keeps newer progress', 
   await expect(count).toHaveText('1/499')
   await capture('123', '2026-01-01T00:00:00.001Z', two)
   await expect(count).toHaveText('2/499')
+})
+
+test('older quest capture can be retried or explicitly saved with manual completions', async ({
+  page,
+}) => {
+  await page.addInitScript(() => sessionStorage.setItem('questPath', 'detect'))
+  await page.goto('/quest')
+  const open = page.getByTestId('capture-open')
+  const dialog = page.getByTestId('quest-capture-dialog')
+  const start = page.getByTestId('quest-capture-start')
+  const prompt = page.getByTestId('quest-older-dialog')
+  const count = page.getByTestId('quest-navigation').locator('.nav-count')
+  const two = [239850000, 256850002, 164750000, 194750002]
+  const one = [239850000, 256850002]
+  const record = (capturedAt: string, finishedQuestIds: number[]) =>
+    page.evaluate((data) => sessionStorage.setItem('localQuests', JSON.stringify(data)), {
+      capturedAt,
+      finishedQuestIds,
+    })
+
+  await record('2026-02-01T00:00:00Z', two)
+  await open.click()
+  await expect(dialog).toContainText('建议先登录游戏')
+  await start.click()
+  await expect(count).toHaveText('2/499')
+  await page.locator('[data-quest-id] input').first().check()
+  await expect(count).toHaveText('3/499')
+
+  await record('2025-01-01T00:00:00Z', one)
+  await open.click()
+  await start.click()
+  await expect(prompt).toContainText(/已有存档2026.*3本次采集202[45].*2/)
+  await page.getByTestId('quest-capture-back').click()
+  await expect(dialog.locator('#game-path')).toHaveValue('D:/Games/Wuthering Waves.exe')
+  await expect(count).toHaveText('3/499')
+
+  await record('2027-02-01T00:00:00Z', two)
+  await start.click()
+  await expect(dialog).toBeHidden()
+  await record('2026-02-01T00:00:00Z', one)
+  await open.click()
+  await start.click()
+  await expect(prompt).toContainText(/已有存档2027.*3本次采集2026.*2/)
+  // Confirm exactly the record previewed, even if the game has since written another one.
+  await record('2028-02-01T00:00:00Z', two)
+  await page.getByTestId('quest-capture-overwrite').click()
+  await expect(prompt).toBeHidden()
+  await expect(dialog).toBeHidden()
+  await expect(count).toHaveText('2/499')
+  await page.reload()
+  await expect(count).toHaveText('2/499')
+  await expect(page.getByTestId('quest-account')).toContainText('123456789')
 })
 
 test('desktop achievement shares use the public site', async ({ page }) => {

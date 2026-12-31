@@ -7,7 +7,7 @@ import {
   setActiveArchive,
   withArchives,
 } from '#src/features/achievements/lib/archives.ts'
-import { markQuest, parseQuestArchive, rawProgress, type QuestFile } from './progress.ts'
+import { markQuest, parseQuestArchive, questIds, rawProgress, type QuestFile } from './progress.ts'
 import { loadQuestCatalog } from './catalog.ts'
 import type { LocalQuests } from '#src/platform/generated/bindings.ts'
 
@@ -78,31 +78,55 @@ export async function deleteQuestArchive(key: string) {
   })
 }
 
+type QuestCapture = Extract<LocalQuests, { status: 'ready' }>
+export type OlderCapture = {
+  capture: QuestCapture
+  existingAt: string
+  existingCount: number
+  incomingCount: number
+}
 type Edit =
-  | { capture: Extract<LocalQuests, { status: 'ready' }> }
+  | { capture: QuestCapture; replace: boolean }
   | { id: number; complete: boolean }
   | { data: QuestFile; replace: boolean }
+type EditResult = { file: QuestFile | null; older?: OlderCapture }
+
 function applyEdit(
   key: string,
   previous: QuestFile | undefined,
   edit: Edit,
   catalog: Awaited<ReturnType<typeof loadQuestCatalog>>,
-) {
+): EditResult {
   if ('capture' in edit) {
     const { uid, capturedAt, finishedQuestIds } = edit.capture
     const prior = previous && rawProgress(previous)
-    if (prior?.capturedAt && Date.parse(capturedAt) < Date.parse(prior.capturedAt)) return null
     // Match native recapture: keep manual completions, drop manual unchecks.
     const manual = prior?.manualOverrides ?? {}
-    return {
-      kind: 'quest-progress' as const,
-      schemaVersion: 2 as const,
+    const file: QuestFile = {
+      kind: 'quest-progress',
+      schemaVersion: 2,
       uid,
       capturedAt,
       updatedAt: capturedAt,
       finishedQuestIds,
       manualOverrides: Object.fromEntries(Object.entries(manual).filter(([, done]) => done)),
     }
+    if (
+      !edit.replace &&
+      prior?.capturedAt &&
+      Date.parse(capturedAt) < Date.parse(prior.capturedAt)
+    ) {
+      return {
+        file: null,
+        older: {
+          capture: edit.capture,
+          existingAt: prior.capturedAt,
+          existingCount: questIds(prior, catalog.quests).length,
+          incomingCount: questIds(file, catalog.quests).length,
+        },
+      }
+    }
+    return { file }
   }
   if ('id' in edit) {
     const data: QuestFile = previous ?? {
@@ -111,11 +135,13 @@ function applyEdit(
       uid: uidOf(key),
       ids: [],
     }
-    return markQuest(
-      data,
-      catalog.quests.find((q) => q.id === edit.id)!,
-      edit.complete,
-    )
+    return {
+      file: markQuest(
+        data,
+        catalog.quests.find((q) => q.id === edit.id)!,
+        edit.complete,
+      ),
+    }
   }
   if (
     !edit.replace &&
@@ -124,11 +150,11 @@ function applyEdit(
       ? previous.ids.length
       : previous.finishedQuestIds.length || Object.keys(previous.manualOverrides).length)
   )
-    return null
-  return { ...edit.data, updatedAt: edit.data.updatedAt ?? new Date().toISOString() }
+    return { file: null }
+  return { file: { ...edit.data, updatedAt: edit.data.updatedAt ?? new Date().toISOString() } }
 }
 
-export async function writeQuestProgress(key: string, edit: Edit) {
+export async function writeQuestProgress(key: string, edit: Edit): Promise<EditResult> {
   const catalog = await loadQuestCatalog()
   const update = (stored: unknown) =>
     applyEdit(
@@ -140,17 +166,17 @@ export async function writeQuestProgress(key: string, edit: Edit) {
   if (native) {
     const { host } = await import('#src/platform/bridge.ts')
     const next = update(new Map(await nativeFiles()).get(key))
-    if (!next) return null
-    const data = rawProgress(next)
+    if (!next.file) return next
+    const data = rawProgress(next.file)
     await host.questArchiveWrite(JSON.stringify(data))
     if ('data' in edit) await setActiveArchive(key)
-    return data
+    return { file: data }
   }
   return withArchives('readwrite', async (_, meta) => {
     const stored = await read(meta.get(prefix + key))
     const next = update(stored)
-    if (next) {
-      meta.put(next, prefix + key)
+    if (next.file) {
+      meta.put(next.file, prefix + key)
       if ('data' in edit) meta.put(key, 'active')
     }
     return next

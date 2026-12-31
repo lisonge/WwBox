@@ -10,6 +10,7 @@ import { shallow } from 'zustand/vanilla/shallow'
 import { defaultArchiveKey, archiveKey } from '#src/features/achievements/lib/archives.ts'
 import {
   deleteQuestArchive,
+  type OlderCapture,
   readQuestArchives,
   writeQuestProgress,
 } from '#src/features/quests/archives.ts'
@@ -61,7 +62,9 @@ interface State extends ArchivePage {
   captureOpen: boolean
   setCaptureOpen(open: boolean): void
   capturing: boolean
-  captureLocal(): Promise<void>
+  olderCapture?: OlderCapture
+  cancelOverwrite(): void
+  captureLocal(replace?: boolean): Promise<void>
   file?: QuestFile
   importShare(token: string): Promise<void>
   saveImport(data: QuestArchive, replace?: boolean): Promise<void>
@@ -82,6 +85,20 @@ function snapshot({ activeKey, archives, ids }: State): QuestArchive {
 
 const pendingEdits: { id: number; complete: boolean }[] = []
 let progressSave: Promise<void> | undefined
+
+async function readLocalCapture() {
+  const { useDesktopStore } = await import('./desktop.ts')
+  if (!(await useDesktopStore.getState().saveGameSettings())) return
+  const gamePath = useDesktopStore.getState().savedGamePath
+  if (!gamePath) {
+    wMessage.info(tr('desktop.gamePlaceholder'))
+    return
+  }
+  const { host } = await import('#src/platform/bridge.ts')
+  const capture = await host.questLocalRead({ gamePath })
+  if (capture.status === 'ready') return capture
+  wMessage.error(tr(`quests.capture.${capture.status}`))
+}
 
 export const useQuestStore = createArchiveStore<State>('quests', viewSchema, (set, get) => ({
   archives: [],
@@ -171,9 +188,9 @@ export const useQuestStore = createArchiveStore<State>('quests', viewSchema, (se
       try {
         while (pendingEdits.length) {
           const edit = pendingEdits.shift()!
-          const saved = await writeQuestProgress(activeKey, edit).catch(() => {
+          const { file: saved } = await writeQuestProgress(activeKey, edit).catch(() => {
             wMessage.error(tr('ui.storageSaveError'))
-            return null
+            return { file: null }
           })
 
           // Keep later clicks visible while reconciling with the committed archive.
@@ -211,31 +228,22 @@ export const useQuestStore = createArchiveStore<State>('quests', viewSchema, (se
     }
   },
   cancelImport: () => set({ pending: undefined }),
-  setCaptureOpen: (captureOpen) => set({ captureOpen }),
-  async captureLocal() {
+  setCaptureOpen: (captureOpen) => set({ captureOpen, olderCapture: undefined }),
+  cancelOverwrite: () => set({ olderCapture: undefined }),
+  async captureLocal(replace = false) {
     if (get().busy || get().capturing || useCaptureStore.getState().running) return
     set({ busy: true, capturing: true })
     try {
       if (progressSave) await progressSave
-      const { useDesktopStore } = await import('./desktop.ts')
-      if (!(await useDesktopStore.getState().saveGameSettings())) return
-      const gamePath = useDesktopStore.getState().savedGamePath
-      if (!gamePath) {
-        wMessage.info(tr('desktop.gamePlaceholder'))
-        return
-      }
-      const { host } = await import('#src/platform/bridge.ts')
-      const capture = await host.questLocalRead({ gamePath })
-      if (capture.status !== 'ready') {
-        wMessage.error(tr(`quests.capture.${capture.status}`))
-        return
-      }
+      const capture = replace ? get().olderCapture?.capture : await readLocalCapture()
+      if (!capture) return
       const key = archiveKey(capture.uid)
-      const saved = await writeQuestProgress(key, { capture })
-      if (!saved) {
-        wMessage.info(tr('quests.capture.older', { uid: capture.uid }))
+      const { older } = await writeQuestProgress(key, { capture, replace })
+      if (older) {
+        set({ olderCapture: older })
         return
       }
+      set({ olderCapture: undefined })
       await get().load(key)
       if (get().catalog) {
         set({ captureOpen: false })
@@ -252,7 +260,7 @@ export const useQuestStore = createArchiveStore<State>('quests', viewSchema, (se
     set({ busy: true })
     try {
       if (progressSave) await progressSave
-      const saved = await writeQuestProgress(archiveKey(data.uid), {
+      const { file: saved } = await writeQuestProgress(archiveKey(data.uid), {
         data,
         replace,
       })
