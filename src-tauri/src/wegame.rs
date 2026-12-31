@@ -1,26 +1,21 @@
+mod manifest;
+pub mod sdk;
+
 use crate::{net, storage};
 use anyhow::{Context, Result, ensure};
-use md5::Md5;
-use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+#[cfg(test)]
+use manifest::hash;
+use manifest::{File, SDK, installation, matches, official_files};
+use serde_json::json;
 use sha2::{Digest, Sha256};
 use std::{
     fs,
-    io::Read,
     os::windows::fs::MetadataExt,
     path::{Path, PathBuf},
     sync::atomic::AtomicBool,
 };
 use wuwa_protocol::{CollectionStage, SdkPhase, SdkStatus};
 
-pub(crate) const SDK: &str = "Client/Binaries/Win64/ThirdParty/KrPcSdk_Mainland";
-const INDEX: &str = "https://prod-cn-alicdn-gamestarter.kurogame.com/launcher/game/10003_oLNgHF1CESo51DGHN2odtp40e3oI1HfZ/G152/official/index.json";
-#[derive(Clone, Deserialize, Serialize)]
-pub(crate) struct File {
-    pub(crate) dest: String,
-    pub(crate) size: u64,
-    pub(crate) md5: String,
-}
 pub struct Plan {
     source: PathBuf,
     root: PathBuf,
@@ -37,23 +32,6 @@ pub fn is_wegame(game: &Path) -> bool {
     game.parent()
         .and_then(|p| storage::read(&p.join("rail_files/rail_game_identify.json")).ok())
         .is_some_and(|v| v["game_id"] == "2002137" || v["game_id"] == 2002137)
-}
-pub(crate) fn hash(path: &Path) -> Result<String> {
-    let mut input = fs::File::open(path)?;
-    let mut hash = Md5::new();
-    let mut buffer = [0u8; 128 * 1024];
-    loop {
-        let n = input.read(&mut buffer)?;
-        if n == 0 {
-            break;
-        }
-        hash.update(&buffer[..n]);
-    }
-    Ok(format!("{:x}", hash.finalize()))
-}
-pub(crate) fn matches(path: &Path, file: &File) -> bool {
-    fs::metadata(path).is_ok_and(|m| m.is_file() && m.len() == file.size)
-        && hash(path).is_ok_and(|h| h.eq_ignore_ascii_case(&file.md5))
 }
 fn game_signature(source: &Path) -> Result<String> {
     [
@@ -75,53 +53,14 @@ fn game_signature(source: &Path) -> Result<String> {
     .collect::<Result<Vec<_>>>()
     .map(|p| p.join("|"))
 }
-pub(crate) fn installation(source: &Path, data: &Path) -> PathBuf {
-    let key = format!(
-        "{:X}",
-        Sha256::digest(source.to_string_lossy().to_uppercase().as_bytes())
-    );
-    data.join("WeGame").join(&key[..16])
-}
-
 pub fn inspect(game: &Path, data: &Path, cancel: &AtomicBool) -> Result<Plan> {
     net::check(cancel)?;
     let source = game.parent().context("game directory")?.to_owned();
-    if let Some(files) = crate::auxiliary_sdk::local_files(data, game) {
+    if let Some(files) = sdk::local_files(data, game) {
         return plan(source, data, None, files, cancel);
     }
     let (base, files) = official_files()?;
     plan(source, data, Some(base), files, cancel)
-}
-pub(crate) fn official_files() -> Result<(reqwest::Url, Vec<File>)> {
-    let index: Value = serde_json::from_slice(
-        &net::bytes(INDEX, 8 * 1024 * 1024).context("fetch official index")?,
-    )
-    .context("parse official index")?;
-    let cdn = reqwest::Url::parse(
-        index["cdnList"][0]["url"]
-            .as_str()
-            .context("official CDN")?,
-    )?;
-    let pack = &index["resourcePacks"]["common"];
-    let bytes = net::bytes(
-        cdn.join(pack["indexFile"].as_str().context("official manifest")?)?
-            .as_str(),
-        32 * 1024 * 1024,
-    )
-    .context("fetch official resource manifest")?;
-    ensure!(
-        format!("{:x}", Md5::digest(&bytes))
-            .eq_ignore_ascii_case(pack["indexFileMd5"].as_str().context("official checksum")?),
-        "official manifest checksum mismatch"
-    );
-    let manifest: Value =
-        serde_json::from_slice(&bytes).context("parse official resource manifest")?;
-    let files: Vec<File> = serde_json::from_value(manifest["resource"].clone())
-        .context("parse official resource entries")?;
-    Ok((
-        cdn.join(pack["baseUrl"].as_str().context("official base URL")?)?,
-        files,
-    ))
 }
 
 fn plan(
@@ -142,10 +81,7 @@ fn plan(
     sdk.sort_by(|a, b| a.dest.cmp(&b.dest));
     ensure!(!sdk.is_empty(), "empty official SDK");
     let game_signature = game_signature(&source)?;
-    let signature = format!(
-        "{game_signature}|sdk:{}",
-        crate::auxiliary_sdk::version(&sdk)?
-    );
+    let signature = format!("{game_signature}|sdk:{}", sdk::version(&sdk)?);
     let installation = installation(&source, data);
     let root = installation.join("game");
     let previous = fs::read_dir(&installation).ok().and_then(|entries| {
@@ -491,7 +427,7 @@ mod tests {
             "original"
         );
         fs::write(root.join(format!("{SDK}/sdk.dll")), b"corrupt-sdk").unwrap();
-        assert!(crate::auxiliary_sdk::local_files(&data, &game).is_none());
+        assert!(sdk::local_files(&data, &game).is_none());
         let stopped = AtomicBool::new(true);
         assert!(plan(source.clone(), &data, base, files(), &stopped).is_err());
         // Remove the generated junctions themselves before cleaning the test directory.

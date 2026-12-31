@@ -1,3 +1,4 @@
+use crate::CaptureError;
 use anyhow::{Context, Result, ensure};
 use base64::Engine;
 use regex::Regex;
@@ -11,6 +12,15 @@ use std::{
 };
 
 pub fn ensure_not_running() -> Result<()> {
+    let mut found = false;
+    for_each_process(|_, name| {
+        found |= name.eq_ignore_ascii_case("Client-Win64-Shipping.exe");
+    })?;
+    ensure!(!found, "game is already running; close it before launch");
+    Ok(())
+}
+
+pub fn for_each_process(mut visit: impl FnMut(u32, &str)) -> Result<()> {
     use windows_sys::Win32::{
         Foundation::{CloseHandle, INVALID_HANDLE_VALUE},
         System::Diagnostics::ToolHelp::*,
@@ -23,7 +33,6 @@ pub fn ensure_not_running() -> Result<()> {
         );
         let mut entry: PROCESSENTRY32W = std::mem::zeroed();
         entry.dwSize = std::mem::size_of_val(&entry) as u32;
-        let mut found = false;
         let mut ok = Process32FirstW(snapshot, &mut entry);
         while ok != 0 {
             let n = entry
@@ -31,16 +40,13 @@ pub fn ensure_not_running() -> Result<()> {
                 .iter()
                 .position(|&v| v == 0)
                 .unwrap_or(entry.szExeFile.len());
-            if String::from_utf16_lossy(&entry.szExeFile[..n])
-                .eq_ignore_ascii_case("Client-Win64-Shipping.exe")
-            {
-                found = true;
-                break;
-            }
+            visit(
+                entry.th32ProcessID,
+                &String::from_utf16_lossy(&entry.szExeFile[..n]),
+            );
             ok = Process32NextW(snapshot, &mut entry);
         }
         CloseHandle(snapshot);
-        ensure!(!found, "game is already running; close it before launch");
     }
     Ok(())
 }
@@ -88,7 +94,8 @@ pub fn package_type(root: &Path, quality: &str) -> Result<Option<String>> {
     Ok(package)
 }
 pub fn verify(root: &Path) -> Result<()> {
-    fs::File::open(root.join("Client/Binaries/Win64/coreclr.dll")).context("open game runtime")?;
+    fs::File::open(root.join("Client/Binaries/Win64/coreclr.dll"))
+        .context(CaptureError::OpenRuntime)?;
     Ok(())
 }
 pub fn log(root: &Path) -> Result<String> {
@@ -130,6 +137,13 @@ pub fn synchronized(text: &str, since: &str) -> bool {
     text.lines()
         .any(|line| SYNC.is_match(line) && current_session(line, since))
 }
+pub fn quests_synchronized(text: &str, since: &str) -> bool {
+    text.lines().any(|line| {
+        line.contains("finishedQuests: [")
+            && line.trim_end().ends_with("]]")
+            && current_session(line, since)
+    })
+}
 pub fn uid(text: &str, since: &str) -> Result<String> {
     static UID: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"(?i)(?:设置\s*当前|\b(?:set\s*)?current)\s*uid\s*[:：=]?\s*(?:\[\s*uid\s*[:：=]\s*)?([1-9][0-9]*)(?:\]|\s|$)").unwrap()
@@ -141,12 +155,12 @@ pub fn uid(text: &str, since: &str) -> Result<String> {
         {
             ensure!(
                 uid.as_deref().is_none_or(|v| v == &c[1]),
-                "account changed in current game session"
+                CaptureError::SessionChanged
             );
             uid = Some(c[1].to_owned());
         }
     }
-    uid.context("no UID in current game session")
+    uid.context(CaptureError::AccountUnknown)
 }
 fn pak_files(path: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
     if !path.exists() {
@@ -208,6 +222,17 @@ pub fn fingerprint(root: &Path) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn quest_sync_requires_a_complete_current_session_record() {
+        let since = "2026.12.08-12.00.00:000";
+        assert!(!quests_synchronized(
+            "[2026.12.08-11.00.00:000] [finishedQuests: [1]]",
+            since
+        ));
+        let line = "[2026.12.08-12.00.01:000] [finishedQuests: [1";
+        assert!(!quests_synchronized(line, since));
+        assert!(quests_synchronized(&format!("{line}]]"), since));
+    }
     #[test]
     fn uid_is_current_session_only_and_rejects_account_switch() {
         let since = "2026.12.08-12.00.00:000";

@@ -1,4 +1,5 @@
-use crate::{net, retention, storage, wegame};
+use super::manifest;
+use crate::{net, retention, storage};
 use anyhow::{Context, Result, ensure};
 use serde_json::json;
 use sha2::{Digest, Sha256};
@@ -9,7 +10,7 @@ use std::{
 };
 use wuwa_protocol::{SdkPhase, SdkStatus};
 
-pub(crate) fn version(files: &[wegame::File]) -> Result<String> {
+pub(super) fn version(files: &[manifest::File]) -> Result<String> {
     Ok(format!("{:X}", Sha256::digest(serde_json::to_vec(files)?)))
 }
 
@@ -31,19 +32,19 @@ fn verified_files(
     root: &Path,
     mut names: Vec<String>,
     expected: &str,
-) -> Result<Vec<wegame::File>> {
+) -> Result<Vec<manifest::File>> {
     ensure!(!names.is_empty(), "empty local SDK");
     names.sort();
     let mut files = Vec::with_capacity(names.len());
     for dest in names {
         ensure!(
-            dest.starts_with(&format!("{}/", wegame::SDK)),
+            dest.starts_with(&format!("{}/", manifest::SDK)),
             "invalid SDK path"
         );
         let path = net::relative(root, &dest)?;
-        files.push(wegame::File {
+        files.push(manifest::File {
             size: fs::metadata(&path)?.len(),
-            md5: wegame::hash(&path)?,
+            md5: manifest::hash(&path)?,
             dest,
         });
     }
@@ -57,7 +58,7 @@ fn verified_files(
     Ok(files)
 }
 
-fn cached_files(data: &Path) -> Result<Vec<wegame::File>> {
+fn cached_files(data: &Path) -> Result<Vec<manifest::File>> {
     let cache = data.join("AuxiliarySdk");
     let marker = storage::read(&cache.join("ready.json"))?;
     let expected = marker["version"].as_str().context("missing SDK version")?;
@@ -66,17 +67,17 @@ fn cached_files(data: &Path) -> Result<Vec<wegame::File>> {
         serde_json::from_value(files.clone())?
     } else {
         let mut names = Vec::new();
-        collect_names(&root, wegame::SDK, &mut names)?;
+        collect_names(&root, manifest::SDK, &mut names)?;
         names
     };
     verified_files(&root, names, expected)
 }
 
-pub(crate) fn local_files(data: &Path, game: &Path) -> Option<Vec<wegame::File>> {
+pub(super) fn local_files(data: &Path, game: &Path) -> Option<Vec<manifest::File>> {
     if let Ok(files) = cached_files(data) {
         return Some(files);
     }
-    let root = wegame::installation(game.parent()?, data).join("game");
+    let root = manifest::installation(game.parent()?, data).join("game");
     let marker = fs::read_to_string(root.join("ready.json")).ok()?;
     let (_, expected) = marker.rsplit_once("|sdk:")?;
     let names = serde_json::from_slice(&fs::read(root.join("sdk-files.json")).ok()?).ok()?;
@@ -97,16 +98,16 @@ pub fn check(data: &Path, game: &Path, check_updates: bool) -> Result<SdkStatus>
 pub struct Package {
     root: PathBuf,
     base: reqwest::Url,
-    files: Vec<wegame::File>,
+    files: Vec<manifest::File>,
     version: String,
 }
 
 impl Package {
     pub fn inspect(data: &Path) -> Result<Self> {
-        let (base, files) = wegame::official_files()?;
+        let (base, files) = manifest::official_files()?;
         let mut files: Vec<_> = files
             .into_iter()
-            .filter(|f| f.dest.starts_with(&format!("{}/", wegame::SDK)))
+            .filter(|f| f.dest.starts_with(&format!("{}/", manifest::SDK)))
             .collect();
         ensure!(!files.is_empty(), "empty official SDK");
         files.sort_by(|a, b| a.dest.cmp(&b.dest));
@@ -129,9 +130,9 @@ impl Package {
         let mut ready = current == Some(self.version.as_str());
         let mut total = 0;
         for file in &self.files {
-            let installed = wegame::matches(&self.root.join("files").join(&file.dest), file);
+            let installed = manifest::matches(&self.root.join("files").join(&file.dest), file);
             ready &= installed;
-            if !installed && !wegame::matches(&self.root.join("staging").join(&file.dest), file) {
+            if !installed && !manifest::matches(&self.root.join("staging").join(&file.dest), file) {
                 total += file.size;
             }
         }
@@ -166,7 +167,7 @@ impl Package {
             net::check(cancel)?;
             let installed = net::relative(&self.root.join("files"), &file.dest)?;
             let staged = net::relative(&self.root.join("staging"), &file.dest)?;
-            if wegame::matches(&installed, file) || wegame::matches(&staged, file) {
+            if manifest::matches(&installed, file) || manifest::matches(&staged, file) {
                 continue;
             }
             let partial = staged.with_extension("download");
@@ -184,7 +185,7 @@ impl Package {
                 },
             )?;
             ensure!(
-                wegame::matches(&partial, file),
+                manifest::matches(&partial, file),
                 "official SDK checksum mismatch"
             );
             if staged.exists() {
@@ -197,7 +198,7 @@ impl Package {
         progress(SdkStatus::progress(SdkPhase::Preparing, received, total));
         for file in &self.files {
             let target = net::relative(&self.root.join("files"), &file.dest)?;
-            if !wegame::matches(&target, file) {
+            if !manifest::matches(&target, file) {
                 fs::create_dir_all(target.parent().unwrap())?;
                 fs::copy(
                     net::relative(&self.root.join("staging"), &file.dest)?,
@@ -238,11 +239,11 @@ pub fn has_files(data: &Path) -> Result<bool> {
             }
             if child.file_name().is_some_and(|v| v == "staging") {
                 for stage in fs::read_dir(child)? {
-                    if contains_files(&stage?.path().join(wegame::SDK))? {
+                    if contains_files(&stage?.path().join(manifest::SDK))? {
                         return Ok(true);
                     }
                 }
-            } else if contains_files(&child.join(wegame::SDK))? {
+            } else if contains_files(&child.join(manifest::SDK))? {
                 return Ok(true);
             }
         }
@@ -304,7 +305,7 @@ fn remove_prepared_sdk(root: &Path) -> Result<()> {
     if !plain_directory(root) {
         return Ok(());
     }
-    for part in wegame::SDK.split('/') {
+    for part in manifest::SDK.split('/') {
         sdk.push(part);
         if sdk.exists() && !plain_directory(&sdk) {
             return Ok(());
@@ -343,8 +344,8 @@ mod tests {
         assert!(has_files(&root).unwrap());
         fs::remove_file(partial).unwrap();
         assert!(!has_files(&root).unwrap());
-        fs::create_dir_all(legacy.join(wegame::SDK)).unwrap();
-        fs::write(legacy.join(wegame::SDK).join("sdk.dll"), "sdk").unwrap();
+        fs::create_dir_all(legacy.join(manifest::SDK)).unwrap();
+        fs::write(legacy.join(manifest::SDK).join("sdk.dll"), "sdk").unwrap();
         assert!(has_files(&root).unwrap());
         delete_files(&root).unwrap();
         assert!(!has_files(&root).unwrap());
@@ -362,8 +363,8 @@ mod tests {
                 .as_nanos()
         ));
         let root = data.join("AuxiliarySdk");
-        let file = wegame::File {
-            dest: format!("{}/sdk.dll", wegame::SDK),
+        let file = manifest::File {
+            dest: format!("{}/sdk.dll", manifest::SDK),
             size: 3,
             md5: format!("{:x}", md5::Md5::digest(b"sdk")),
         };
@@ -410,8 +411,8 @@ mod tests {
         let original = root.join("original");
         fs::create_dir_all(&original).unwrap();
         fs::write(original.join("resource.pak"), "keep").unwrap();
-        fs::create_dir_all(game.join(wegame::SDK)).unwrap();
-        fs::write(game.join(wegame::SDK).join("sdk.dll"), "remove").unwrap();
+        fs::create_dir_all(game.join(manifest::SDK)).unwrap();
+        fs::write(game.join(manifest::SDK).join("sdk.dll"), "remove").unwrap();
         fs::write(game.join("login.ini"), "keep").unwrap();
         fs::write(game.join("ready.json"), "remove").unwrap();
         fs::create_dir_all(data.join("AuxiliarySdk")).unwrap();
@@ -419,7 +420,7 @@ mod tests {
         junction::create(&original, game.join("Client/Content")).unwrap();
         delete_files(&data).unwrap();
         assert!(!data.join("AuxiliarySdk").exists());
-        assert!(!game.join(wegame::SDK).exists());
+        assert!(!game.join(manifest::SDK).exists());
         assert!(!game.join("ready.json").exists());
         assert_eq!(
             fs::read_to_string(original.join("resource.pak")).unwrap(),

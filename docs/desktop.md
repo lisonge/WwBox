@@ -8,7 +8,7 @@
 
 本地开发运行 `mise exec -- pnpm dev:desktop`，直接启动 Debug EXE，不使用 setup；仅构建可运行 `mise exec -- pnpm build:desktop:debug`。
 
-双击程序、选择游戏路径并开始采集，登录游戏后等待同步。程序保留原始启动句柄，通过 GC 诊断定位对象，再读取两次成就快照。保存成功后关闭自己启动的游戏，失败或取消会保留游戏。程序通过 `-krpkg` 传入启动器记录的包体类型，支持 SD 精简包。没有记录时省略该参数。
+双击程序、选择游戏路径并开始采集，登录游戏后等待同步。程序采集成就和任务进度，关闭自己启动的游戏后分别保存采集到的档案。关闭失败时保留原有档案。程序通过 `-krpkg` 传入启动器记录的包体类型，支持 SD 精简包。没有记录时省略该参数。
 
 库洛游戏启动器可选择根目录的 `launcher.exe` 或版本目录中的 `launcher_main.exe`、`launcher.exe`。自动档位优先采用已安装资源中启动器选中的档位。运行 `mise exec -- cargo test --manifest-path src-tauri/Cargo.toml installed_game_preflight -- --ignored --nocapture` 可只读检查本机游戏路径、运行时文件是否可读、自动档位和包体类型，无需启动游戏。
 
@@ -23,7 +23,8 @@
 正式版数据位于 `%LOCALAPPDATA%/WwBoxData/`，Debug 位于 `%LOCALAPPDATA%/WwBoxData-dev/`，两者独立。窗口位置、大小与最大化状态保存在各自目录的 `.window-state.json` 中；正式版首次使用时复制原先共享的窗口状态，Debug 不导入。两版使用不同的单实例标识，可同时运行。不再读取或迁移 `%USERPROFILE%` 下的旧数据。Debug 的 `WUWA_TAURI_DATA_DIR` 覆盖路径继续用于隔离测试，不触发迁移：
 
 - `settings.json`：游戏路径、资源档位、语言、主题和缩放。
-- `accounts/<UID>.json`：每个 UID 最新快照，读回验证后原子替换。
+- `accounts/<UID>.json`：成就档案。
+- `quests/<UID>.json`：任务档案。
 - `diagnostics/`：采集日志和原始诊断文件；最多保留 5 个会话、1 GiB，始终保留最新会话。
 - `TauriWebView2/`：WebView2 数据。
 - `WeGame/`：独立游戏环境与 SDK 下载缓存。
@@ -32,12 +33,12 @@
 
 Release EXE 自带离线可用的页面。字体从库洛 CDN 加载，加载期间或失败时使用系统字体。前端资源和安装包分别通过 wwbox-ui、wwbox-setup npm 包分发，下载后校验整个 tgz 的 npm integrity，仅简体中文使用 npmmirror，其余语言使用 npm 官方源。GitHub Release 保留桌面安装包下载。版本和能力协商阻止不兼容前端被应用，资源更新不要求重新安装 EXE。正式版启动时比较内置与已下载的兼容 UI，选用较新版本，相同版本优先内置 UI。Release 支持在线更新，原生更新在应用内下载 setup 并交给安装器升级。Debug 从 EXE 同级的 `frontend/` 加载界面，不检查或下载这两类更新。发布配置见 [构建与发布](releasing.md)。
 
-发送到网页通过 Rust 回环 HTTP 服务完成，验证 Origin、Host、密钥及接收确认。用户在网页确认导入后保存档案，也可手动另存 JSON。网页目标为 `https://ww.songe.li/achievement`。
+在成就或任务页面复制分享链接，用浏览器打开即可导入完成状态。
 
 ## 数据校验与开发对照
 
 采集前检查 `coreclr.dll` 能否打开，采集时校验对象结构、UID、两次快照及采集前后资源指纹。游戏更新后可以直接尝试采集，运行时内存布局变化时可能需要重新适配。
 
-导出保存 v3 原始账号进度，包括未知新 ID；网页合并图鉴、文本、分类及排除规则。更新网页目录后可以重新解析已有档案，不必重新采集。
+本地档案保存 v3 原始账号进度，包括未知新 ID；网页合并图鉴、文本、分类及排除规则。更新网页目录后可以重新解析已有档案，不必重新采集。
 
-验证命令见 [开发指南](development.md)，离线采集记录重放见 [采集库说明](rust-probe/README.md)。官方 SD 客户端此前已完成真实采集对照；更新流程有兼容性、前端回退、下载包完整性及 Debug 隔离测试，仍需在正式 Release 发布后完成真实网络升级验收。
+验证命令见 [开发指南](development.md)，离线采集记录重放见 [采集库说明](../crates/rust-probe/README.md)。官方 SD 客户端此前已完成真实采集对照；更新流程有兼容性、前端回退、下载包完整性及 Debug 隔离测试，仍需在正式 Release 发布后完成真实网络升级验收。

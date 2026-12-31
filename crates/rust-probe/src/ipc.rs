@@ -85,6 +85,21 @@ pub fn collect(
     timeout: Duration,
     cancelled: Arc<AtomicBool>,
 ) -> Result<Heap> {
+    let heap = collect_account(pid, output, timeout, cancelled)?;
+    ensure!(
+        heap.objects.len() == 1,
+        "expected one AchievementModel, found {}",
+        heap.objects.len()
+    );
+    Ok(heap)
+}
+
+pub(crate) fn collect_account(
+    pid: u32,
+    output: &Path,
+    timeout: Duration,
+    cancelled: Arc<AtomicBool>,
+) -> Result<Heap> {
     collect_model(pid, Some(output), timeout, cancelled, Target::Achievements)
 }
 
@@ -167,7 +182,7 @@ fn collect_model(
         "incomplete heap capture"
     );
     ensure!(
-        heap.objects.len() == 1,
+        matches!(target, Target::Achievements) || heap.objects.len() == 1,
         "expected one {}, found {}",
         target.model(),
         heap.objects.len()

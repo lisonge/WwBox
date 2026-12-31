@@ -1,4 +1,4 @@
-use crate::{capture, game, memory};
+use crate::{AccountCapture, CaptureError, capture_account, game, memory};
 use anyhow::{Context, Result, ensure};
 use std::{
     fs,
@@ -16,7 +16,6 @@ pub enum Stage {
     Starting,
     Login,
     Reading,
-    Closing,
 }
 
 /// Launch and wait for synchronization. The caller controls the child lifetime.
@@ -49,13 +48,10 @@ pub fn start_session(
     progress(Stage::Login);
     loop {
         ensure!(!cancelled.load(Ordering::Relaxed), "cancelled");
-        ensure!(
-            child.try_wait()?.is_none(),
-            "game exited before synchronization"
-        );
+        ensure!(child.try_wait()?.is_none(), CaptureError::GameExited);
         ensure!(
             started.elapsed() < Duration::from_secs(900),
-            "login timed out"
+            CaptureError::LoginTimeout
         );
         if game::log(root).is_ok_and(|log| game::synchronized(&log, &since)) {
             break;
@@ -65,25 +61,35 @@ pub fn start_session(
     Ok(child)
 }
 
-/// The game handle stays in this process for the entire collection. Reopening it
-/// with OpenProcess does not grant memory access on the protected game.
+/// Keep the original child handle until the host requests closure.
+/// Dropping a pending capture leaves the game running.
+#[must_use]
+pub struct PendingCapture {
+    child: Child,
+    account: AccountCapture,
+}
+
+impl PendingCapture {
+    pub fn close(mut self) -> Result<AccountCapture> {
+        if self.child.try_wait()?.is_none() {
+            self.child.kill().context(CaptureError::CloseFailed)?;
+            self.child.wait().context(CaptureError::CloseFailed)?;
+        }
+        Ok(self.account)
+    }
+}
+
 pub fn collect(
     executable: &Path,
     quality: &str,
     output: &Path,
     cancelled: Arc<AtomicBool>,
     progress: impl Fn(Stage),
-) -> Result<serde_json::Value> {
-    let mut child = start_session(executable, quality, output, &cancelled, &progress)?;
+) -> Result<PendingCapture> {
+    let child = start_session(executable, quality, output, &cancelled, &progress)?;
     let root = executable.parent().context("game directory")?;
     let process = memory::Process::borrowed(child.as_raw_handle());
     progress(Stage::Reading);
-    let export = capture(child.id(), &process, root, output, cancelled.clone())?;
-    ensure!(!cancelled.load(Ordering::Relaxed), "cancelled");
-    progress(Stage::Closing);
-    if child.try_wait()?.is_none() {
-        child.kill().context("closeFailed")?;
-        child.wait().context("closeFailed")?;
-    }
-    Ok(export)
+    let account = capture_account(child.id(), &process, root, output, cancelled, true)?;
+    Ok(PendingCapture { child, account })
 }

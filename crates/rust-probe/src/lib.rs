@@ -1,3 +1,5 @@
+mod error;
+pub use error::CaptureError;
 mod collation;
 pub mod collector;
 pub mod game;
@@ -105,65 +107,183 @@ pub fn capture(
     out: &Path,
     cancelled: Arc<AtomicBool>,
 ) -> Result<serde_json::Value> {
+    capture_account(pid, process, root, out, cancelled, false)?
+        .achievements
+        .context("missing achievement capture")
+}
+
+pub struct AccountCapture {
+    pub uid: String,
+    pub captured_at: String,
+    pub fingerprint: String,
+    pub achievements: Option<serde_json::Value>,
+    pub finished_quests: Option<Vec<i32>>,
+}
+
+fn stable_quests(
+    first: Result<std::collections::BTreeSet<i32>>,
+    second: Result<std::collections::BTreeSet<i32>>,
+) -> Result<Vec<i32>> {
+    let first = first?;
+    ensure!(
+        first == second?,
+        memory::UnstableSnapshot("finished quests changed")
+    );
+    Ok(first.into_iter().collect())
+}
+
+pub(crate) fn capture_account(
+    pid: u32,
+    process: &memory::Process,
+    root: &Path,
+    out: &Path,
+    cancelled: Arc<AtomicBool>,
+    include_quests: bool,
+) -> Result<AccountCapture> {
     game::verify(root)?;
     let since = process.started()?;
     let uid = game::uid(&game::log(root)?, &since)?;
     let fingerprint = game::fingerprint(root)?;
     fs::create_dir_all(out)?;
     let mut log = fs::File::create(out.join("capture.log"))?;
-    let (second, attempt) = retry_capture(&mut log, Duration::from_secs(2), |attempt, log| {
+
+    let mut quests_ready = false;
+    if include_quests {
+        let start = std::time::Instant::now();
+        loop {
+            ensure!(!cancelled.load(Ordering::Relaxed), "cancelled");
+            if game::quests_synchronized(&game::log(root)?, &since) {
+                quests_ready = true;
+                break;
+            }
+            if start.elapsed() >= Duration::from_secs(12) {
+                writeln!(
+                    log,
+                    "Quest sync marker missing, retaining previous quest archive"
+                )?;
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(250));
+        }
+    }
+    let mut stable_ids = None;
+    let result = retry_capture(&mut log, Duration::from_secs(2), |attempt, log| {
         ensure!(!cancelled.load(Ordering::Relaxed), "cancelled");
         let run = out.join(format!("attempt-{attempt}"));
         fs::create_dir_all(&run)?;
-        let heap = ipc::collect(
+        let heap = ipc::collect_account(
             pid,
             &run.join("heap.nettrace"),
             Duration::from_secs(60),
             cancelled.clone(),
         )
-        .context("collect achievement heap")?;
+        .context(CaptureError::HeapFailed)?;
         fs::write(run.join("objects.json"), serde_json::to_vec_pretty(&heap)?)?;
-        let mut read = |snapshot| {
-            read_snapshot(
-                memory::Reader::new(process),
-                pid,
-                heap.objects[0].address,
-                &run,
-                ModelRead { attempt, snapshot },
-                log,
-            )
+        let address = if quests_ready {
+            match heap.quest_model() {
+                Ok(addr) => Some(addr),
+                Err(error) => {
+                    writeln!(log, "Quest model unavailable: {error:#}")?;
+                    None
+                }
+            }
+        } else {
+            None
         };
-        let first = read(1)?;
+        let mut read = |snapshot| {
+            let achievement = match heap.objects.as_slice() {
+                [object] => read_snapshot(
+                    memory::Reader::new(process),
+                    pid,
+                    object.address,
+                    &run,
+                    ModelRead { attempt, snapshot },
+                    log,
+                ),
+                objects => Err(anyhow::anyhow!(
+                    "expected one AchievementModel, found {}",
+                    objects.len()
+                )),
+            };
+            let quests = address.map(|addr| memory::Reader::new(process).finished_quests(addr));
+            (achievement, quests)
+        };
+        let (a, q1) = read(1);
         std::thread::sleep(Duration::from_millis(1500));
         ensure!(!cancelled.load(Ordering::Relaxed), "cancelled");
-        let second = read(2)?;
-        first.matches(&second)?;
+        let (b, q2) = read(2);
+        if let (Some(first), Some(second)) = (q1, q2) {
+            match stable_quests(first, second) {
+                Ok(ids) => {
+                    writeln!(log, "Stable quest snapshots: {} finished", ids.len())?;
+                    stable_ids = Some(ids);
+                }
+                Err(error) => writeln!(log, "Quest snapshots unavailable: {error:#}")?,
+            }
+        }
+        let second = b?;
+        a?.matches(&second)?;
         Ok((second, attempt))
-    })?;
+    });
+    ensure!(!cancelled.load(Ordering::Relaxed), "cancelled");
+    let achievement = match result {
+        Ok(pair) => Some(pair),
+        Err(error) if stable_ids.is_some() => {
+            writeln!(log, "Achievement capture failed: {error:#}")?;
+            None
+        }
+        Err(error) => return Err(error),
+    };
     ensure!(
         fingerprint == game::fingerprint(root)?,
-        "game resources changed"
+        CaptureError::ResourcesChanged
     );
     ensure!(
         uid == game::uid(&game::log(root)?, &since)?,
-        "account changed"
+        CaptureError::AccountChanged
     );
     ensure!(!cancelled.load(Ordering::Relaxed), "cancelled");
-    let export = second.export(&uid, &fingerprint);
-    let temporary = out.join("achievements.tmp");
-    fs::write(&temporary, serde_json::to_vec_pretty(&export)?)?;
-    fs::rename(temporary, out.join("achievements.json"))?;
-    println!(
-        "Exported {} achievements; attempt {attempt}.",
-        second.count()
-    );
-    Ok(export)
+    let achievements = if let Some((second, attempt)) = achievement {
+        let export = second.export(&uid, &fingerprint);
+        let temporary = out.join("achievements.tmp");
+        fs::write(&temporary, serde_json::to_vec_pretty(&export)?)?;
+        fs::rename(temporary, out.join("achievements.json"))?;
+        println!(
+            "Exported {} achievements; attempt {attempt}.",
+            second.count()
+        );
+        Some(export)
+    } else {
+        None
+    };
+    let captured_at = achievements
+        .as_ref()
+        .and_then(|a| a["capturedAt"].as_str())
+        .map(str::to_owned)
+        .unwrap_or_else(|| chrono::Utc::now().to_rfc3339());
+    Ok(AccountCapture {
+        uid,
+        captured_at,
+        fingerprint,
+        achievements,
+        finished_quests: stable_ids,
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use memory::UnstableSnapshot;
+
+    #[test]
+    fn only_matching_quest_snapshots_are_accepted() {
+        assert_eq!(
+            stable_quests(Ok([2, 1].into()), Ok([1, 2].into())).unwrap(),
+            vec![1, 2]
+        );
+        assert!(stable_quests(Ok([1].into()), Ok([2].into())).is_err());
+        assert!(stable_quests(Ok([1].into()), Err(anyhow::anyhow!("missing"))).is_err());
+    }
 
     #[test]
     fn retries_only_snapshot_instability_and_logs_recovery() {

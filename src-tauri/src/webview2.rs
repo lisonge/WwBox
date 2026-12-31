@@ -44,16 +44,13 @@ pub fn check_runtime(data: &Path) -> bool {
     let Some(issue) = runtime_issue(version.as_deref(), MINIMUM) else {
         return true;
     };
-    let language = storage::settings(data)
-        .ok()
-        .and_then(|settings| serde_json::from_value(settings["language"].clone()).ok())
-        .unwrap_or(Language::Auto);
+    let language = storage::saved_language(data);
     show_prompt(issue, language);
     false
 }
 
 fn show_prompt(issue: Issue<'_>, language: Language) {
-    let locale = storage::native_locale(language);
+    let locale = crate::locale::native_locale(language);
     let title = locale["common"]["desktopTitle"].as_str().unwrap();
     let text = |key: &str| locale["native"][key].as_str().unwrap();
     let reason = match issue {

@@ -111,6 +111,18 @@ struct Metadata {
 }
 
 impl Heap {
+    pub(crate) fn quest_model(&self) -> Result<u64> {
+        let mut models = self
+            .nodes
+            .iter()
+            .filter(|n| self.types.get(&n.2).is_some_and(|s| s == "QuestNewModel"));
+        let addr = models
+            .next()
+            .ok_or_else(|| anyhow::anyhow!("missing QuestNewModel"))?
+            .0;
+        ensure!(models.next().is_none(), "multiple QuestNewModels");
+        Ok(addr)
+    }
     fn event(&mut self, meta: &Metadata, payload: &[u8]) -> Result<bool> {
         if meta.provider != "Microsoft-Windows-DotNETRuntime" {
             return Ok(false);

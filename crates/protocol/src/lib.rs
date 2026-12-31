@@ -16,6 +16,7 @@ wire_enum!(Language { Auto=>"auto", ZhCn=>"zh-CN", ZhTw=>"zh-TW", En=>"en", Ja=>
 wire_enum!(Theme { Auto=>"auto", Light=>"light", Dark=>"dark" });
 wire_enum!(ZoomDirection { In=>"in", Out=>"out", Reset=>"reset" });
 wire_enum!(CaptureResult { Sd=>"sd", Hd=>"hd", Uhd=>"uhd", QualityRequired=>"qualityRequired" });
+wire_enum!(CaptureProgram { Game=>"game", Launcher=>"launcher", WeGame=>"wegame" });
 wire_enum!(CollectionStage { WeGamePreparing=>"wegamePreparing", WeGameDownloading=>"wegameDownloading", WeGameLinking=>"wegameLinking", Preparing=>"preparing", Starting=>"starting", Login=>"login", Reading=>"reading", Closing=>"closing", Stopping=>"stopping", GameExited=>"gameExited", CloseFailed=>"closeFailed", Failed=>"failed", Ready=>"ready", Completed=>"completed", Cancelled=>"cancelled", SdkReady=>"sdkReady" });
 wire_enum!(SdkPhase { Checking=>"checking", Failed=>"failed", Stopping=>"stopping", Missing=>"missing", Outdated=>"outdated", Ready=>"ready", Downloading=>"downloading", Preparing=>"preparing", Incompatible=>"incompatible", NotApplicable=>"notApplicable" });
 wire_enum!(FrontendPhase { Idle=>"idle", Checking=>"checking", Downloading=>"downloading", Ready=>"ready", Current=>"current", Failed=>"failed" });
@@ -92,11 +93,12 @@ pub struct ZoomRequest {
 pub struct GamePathRequest {
     pub game_path: String,
 }
-#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
-pub struct ArchiveExportRequest {
-    pub file_name: String,
-    pub data: String,
+pub struct GameQualityRequest {
+    pub game_path: String,
+    #[serde(default)]
+    pub check_running: bool,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 pub struct VersionRequest {
@@ -114,6 +116,8 @@ pub struct GameQuality {
     pub selected: Option<ResourceTier>,
     pub local_tiers: Vec<ResourceTier>,
     pub wegame: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub running_programs: Vec<CaptureProgram>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -165,12 +169,21 @@ impl SdkStatus {
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
+pub struct CaptureReceipt {
+    pub uid: String,
+    pub achievements: bool,
+    pub quests: bool,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
 pub struct DesktopState {
     pub stage: CollectionStage,
     pub busy: bool,
     pub error: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub history: Option<Vec<HistoryEntry>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub capture_result: Option<CaptureReceipt>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sdk_status: Option<SdkStatus>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

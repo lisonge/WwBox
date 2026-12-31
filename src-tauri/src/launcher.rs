@@ -1,11 +1,15 @@
-use serde_json::{Value, json};
+mod running;
+pub use running::running_programs;
+use serde_json::Value;
 use std::{
     fs,
     path::{Path, PathBuf},
 };
+use wuwa_protocol::{GameQuality, ResourceTier};
 use wuwa_rust_probe::game::launcher_cache;
 
 const GAME_EXE: &str = "Wuthering Waves.exe";
+const LAUNCHERS: [&str; 3] = ["launcher.exe", "launcher_main.exe", "KRLauncher.exe"];
 const SHIPPING: &str = "Client/Binaries/Win64/Client-Win64-Shipping.exe";
 
 pub fn valid(path: &Path) -> bool {
@@ -15,7 +19,13 @@ pub fn valid(path: &Path) -> bool {
         && path.parent().is_some_and(|r| r.join(SHIPPING).is_file())
 }
 
-fn selected_tier(launcher: &Path) -> Option<String> {
+fn tier(name: &str) -> Option<ResourceTier> {
+    [ResourceTier::Sd, ResourceTier::Hd, ResourceTier::Uhd]
+        .into_iter()
+        .find(|t| t.as_str().eq_ignore_ascii_case(name))
+}
+
+fn selected_tier(launcher: &Path) -> Option<ResourceTier> {
     let state = launcher_cache(launcher, "platform_ui_state.bin")?;
     let active = &state["activeGameScope"];
     let recent = &state["recentGames"]["Aki"];
@@ -26,8 +36,7 @@ fn selected_tier(launcher: &Path) -> Option<String> {
     scopes
         .into_iter()
         .flatten()
-        .filter_map(|s| s["bundleName"].as_str().map(str::to_lowercase))
-        .find(|s| ["sd", "hd", "uhd"].contains(&s.as_str()))
+        .find_map(|s| tier(s["bundleName"].as_str()?))
 }
 
 fn cached_game(launcher: &Path) -> Option<PathBuf> {
@@ -38,7 +47,7 @@ fn cached_game(launcher: &Path) -> Option<PathBuf> {
         resources.sort_by_key(|r| {
             !r["bundleName"]
                 .as_str()
-                .is_some_and(|s| s.eq_ignore_ascii_case(&tier))
+                .is_some_and(|s| s.eq_ignore_ascii_case(tier.as_str()))
         });
     }
     resources
@@ -82,10 +91,7 @@ pub fn resolve(path: &Path) -> Option<PathBuf> {
         let game = root.ancestors().nth(3)?.join(GAME_EXE);
         return valid(&game).then_some(game);
     }
-    if ["launcher.exe", "launcher_main.exe", "KRLauncher.exe"]
-        .iter()
-        .any(|exe| name.eq_ignore_ascii_case(exe))
-    {
+    if LAUNCHERS.iter().any(|exe| name.eq_ignore_ascii_case(exe)) {
         return launcher_game(root);
     }
     None
@@ -206,26 +212,29 @@ pub fn detect(saved: &str) -> Option<String> {
     detect_path(saved).map(|p| p.to_string_lossy().into_owned())
 }
 
-fn manifest_tier(root: &Path) -> Option<String> {
+fn manifest_tier(root: &Path) -> Option<ResourceTier> {
     let manifest = crate::storage::read(&root.join("launcherDownloadConfig.json")).ok()?;
     let mut tiers = manifest["bundles"]
         .as_object()?
         .keys()
-        .map(|s| s.to_ascii_lowercase())
-        .filter(|s| ["sd", "hd", "uhd"].contains(&s.as_str()));
+        .filter_map(|s| tier(s));
     let tier = tiers.next()?;
     tiers.next().is_none().then_some(tier)
 }
 
-pub fn quality(path: &Path) -> Option<Value> {
+pub fn quality(path: &Path) -> Option<GameQuality> {
     if !valid(path) {
         return None;
     }
     let root = path.parent()?;
-    let tiers: Vec<_> = ["hd", "sd", "uhd"]
+    let tiers: Vec<_> = [ResourceTier::Hd, ResourceTier::Sd, ResourceTier::Uhd]
         .into_iter()
         .filter(|tier| {
-            fs::read_dir(root.join("Client/Content").join(tier.to_uppercase())).is_ok_and(|files| {
+            fs::read_dir(
+                root.join("Client/Content")
+                    .join(tier.as_str().to_uppercase()),
+            )
+            .is_ok_and(|files| {
                 files.flatten().any(|f| {
                     f.path().extension().is_some_and(|e| e == "pak")
                         && f.path().with_extension("sig").is_file()
@@ -236,19 +245,23 @@ pub fn quality(path: &Path) -> Option<Value> {
         .collect();
     let preferred = root.parent().and_then(selected_tier);
     let selected = if let Some(first) = tiers.first() {
-        preferred
-            .filter(|s| tiers.contains(&s.as_str()))
-            .or_else(|| Some(first.to_string()))
+        preferred.filter(|s| tiers.contains(s)).or(Some(*first))
     } else {
         manifest_tier(root).or(preferred)
     };
-    Some(json!({"selected":selected,"localTiers":tiers,"wegame":crate::wegame::is_wegame(path)}))
+    Some(GameQuality {
+        selected,
+        local_tiers: tiers,
+        wegame: crate::wegame::is_wegame(path),
+        running_programs: vec![],
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use base64::Engine;
+    use serde_json::json;
 
     fn install(dir: &Path) -> PathBuf {
         let game = dir.join(GAME_EXE);
@@ -394,19 +407,19 @@ mod tests {
                 "activeGameScope":{"gameIdentity":"Aki","bundleName":"UHD"}
             }),
         );
-        assert_eq!(quality(&game).unwrap()["selected"], "uhd");
+        assert_eq!(quality(&game).unwrap().selected, Some(ResourceTier::Uhd));
         fs::write(
             root.join("game/launcherDownloadConfig.json"),
             br#"{"appId":"10003","bundles":{"SD":{"version":"4.0.0"}}}"#,
         )
         .unwrap();
-        assert_eq!(quality(&game).unwrap()["selected"], "sd");
+        assert_eq!(quality(&game).unwrap().selected, Some(ResourceTier::Sd));
         fs::create_dir_all(root.join("game/Client/Content/SD")).unwrap();
         fs::write(root.join("game/Client/Content/SD/data.pak"), b"data").unwrap();
         fs::write(root.join("game/Client/Content/SD/data.sig"), b"sig").unwrap();
         let detected = quality(&game).unwrap();
-        assert_eq!(detected["selected"], "sd");
-        assert_eq!(detected["localTiers"], json!(["sd"]));
+        assert_eq!(detected.selected, Some(ResourceTier::Sd));
+        assert_eq!(detected.local_tiers, [ResourceTier::Sd]);
         fs::remove_dir_all(root).unwrap();
     }
 
@@ -418,10 +431,10 @@ mod tests {
         let root = path.parent().unwrap();
         game::verify(root).unwrap();
         let quality = quality(&path).unwrap();
-        let tier = quality["selected"].as_str().expect("automatic quality");
+        let tier = quality.selected.expect("automatic quality").as_str();
         let package = game::package_type(root, tier).unwrap();
         println!(
-            "Game: {} | quality: {quality} | package: {package:?}",
+            "Game: {} | quality: {quality:?} | package: {package:?}",
             path.display()
         );
     }

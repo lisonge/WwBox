@@ -1,9 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-mod auxiliary_sdk;
+mod capture;
+mod commands;
 #[cfg(debug_assertions)]
 mod debug_ui;
+mod events;
 mod host;
 mod launcher;
+mod locale;
 mod net;
 mod retention;
 mod storage;
@@ -22,12 +25,12 @@ fn main() {
         .skip_while(|arg| arg != "--export-bindings")
         .nth(1)
     {
-        host::bindings()
+        commands::bindings()
             .export(specta_typescript::Typescript::default(), path)
             .expect("export bindings");
         return;
     }
-    let bindings = host::bindings();
+    let bindings = commands::bindings();
     #[cfg(debug_assertions)]
     let mut context = tauri::generate_context!(assets = debug_ui::DebugAssets::new());
     #[cfg(not(debug_assertions))]
@@ -96,12 +99,12 @@ fn main() {
                 .data_directory(host.dir.join("TauriWebView2"))
                 .initialization_script("window.__WUWA_TAURI__ = true;")
                 .on_web_resource_request(move |request, response| {
-                    if state.frontend.uses_downloaded() {
-                        if let Some((data, mime)) = state.frontend.asset(request.uri().path()) {
-                            *response.status_mut() = tauri::http::StatusCode::OK;
-                            *response.body_mut() = Cow::Owned(data);
-                            response.headers_mut().insert("content-type", mime.parse().unwrap());
-                        }
+                    if state.frontend.uses_downloaded()
+                        && let Some((data, mime)) = state.frontend.asset(request.uri().path())
+                    {
+                        *response.status_mut() = tauri::http::StatusCode::OK;
+                        *response.body_mut() = Cow::Owned(data);
+                        response.headers_mut().insert("content-type", mime.parse().unwrap());
                     }
                     response.headers_mut().remove("content-length");
                     response.headers_mut().insert("cache-control", "no-store".parse().unwrap());
@@ -136,7 +139,7 @@ fn main() {
                     tauri::webview::NewWindowResponse::Deny
                 })
                 .build()?;
-            window.set_background_color(Some(host::window_background(window.theme()? == tauri::Theme::Dark)))?;
+            window.set_background_color(Some(commands::window_background(window.theme()? == tauri::Theme::Dark)))?;
             window.set_zoom(
                 host.settings.lock().unwrap().zoom
                     .clamp(0.25, 5.0),

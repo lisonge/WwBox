@@ -379,6 +379,43 @@ impl<'a> Reader<'a> {
         Ok(Some(value))
     }
     fn entries(&mut self, dictionary: u64, maximum: i32) -> Result<Vec<(i32, u64)>> {
+        self.dictionary(dictionary, maximum, 8, |reader, addr, key| {
+            let address = reader.pointer(addr)?;
+            ensure!(address != 0, "null dictionary entry for key {key}");
+            Ok(address)
+        })
+    }
+    pub(crate) fn finished_quests(&mut self, model: u64) -> Result<BTreeSet<i32>> {
+        let class = self.class(model)?;
+        ensure!(
+            self.class_name(class)? == "QuestNewModel",
+            "quest model moved"
+        );
+        let offset = self.required(class, &["FinishedQuests"])?["FinishedQuests"].offset;
+        let dict = self.pointer(model + offset)?;
+        let flags = self.dictionary(dict, 20000, 1, |reader, addr, key| {
+            let flag = reader.bytes(addr, 1)?[0];
+            ensure!(key > 0 && flag <= 1, "invalid quest flag");
+            Ok(flag == 1)
+        })?;
+        ensure!(
+            self.pointer(model + offset)? == dict,
+            UnstableSnapshot("quest dictionary replaced")
+        );
+        let ids: BTreeSet<_> = flags
+            .into_iter()
+            .filter_map(|(id, done)| done.then_some(id))
+            .collect();
+        ensure!(!ids.is_empty(), "empty finished quest list");
+        Ok(ids)
+    }
+    fn dictionary<T>(
+        &mut self,
+        dictionary: u64,
+        maximum: i32,
+        value_size: u64,
+        mut decode: impl FnMut(&mut Self, u64, i32) -> Result<T>,
+    ) -> Result<Vec<(i32, T)>> {
         let c = self.class(dictionary)?;
         let f = self.required(c, &["_count", "_freeCount", "_version", "_entries"])?;
         let count = self.integer(dictionary + f["_count"].offset)?;
@@ -401,16 +438,21 @@ impl<'a> Reader<'a> {
         );
         let mut out = Vec::new();
         let mut keys = HashSet::new();
+        for (name, width) in [("key", 4), ("next", 4), ("value", value_size)] {
+            let offset = ef[name].offset;
+            ensure!(
+                offset >= 16 && offset + width <= 16 + stride as u64,
+                "invalid dictionary field {name}"
+            );
+        }
         for i in 0..count {
             let e = array + 32 + i as u64 * stride as u64;
             if self.integer(e + ef["next"].offset - 16)? < -1 {
                 continue;
             }
             let key = self.integer(e + ef["key"].offset - 16)?;
-            let address = self.pointer(e + ef["value"].offset - 16)?;
             ensure!(keys.insert(key), "duplicate dictionary key {key}");
-            ensure!(address != 0, "null dictionary entry for key {key}");
-            out.push((key, address));
+            out.push((key, decode(self, e + ef["value"].offset - 16, key)?));
         }
         ensure!(
             version == self.integer(dictionary + f["_version"].offset)?
