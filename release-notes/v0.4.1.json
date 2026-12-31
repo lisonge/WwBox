@@ -1,0 +1,12 @@
+{
+  "zh-CN": "- 采集时工具箱不再自动置顶，避免遮挡游戏窗口\n- 启动鸣潮时显示已等待的时间，游戏窗口出现后才提示登录",
+  "zh-TW": "- 擷取進度時工具箱不再自動置頂，避免遮住遊戲視窗\n- 啟動鳴潮時會顯示已等待的時間，遊戲視窗出現後才提示登入",
+  "en": "- WwBox no longer stays on top of the game window during capture\n- WwBox now shows how long you’ve been waiting for Wuthering Waves to start and prompts you to sign in only after the game window appears",
+  "ja": "- 進捗の取得中にゲーム画面を隠さないよう、ツールボックスの最前面表示を解除しました\n- 『鳴潮』の起動中に待ち時間を表示し、ゲームウィンドウが開いてからログインを案内するようにしました",
+  "ko": "- 진행도 수집 중에 게임 창을 가리지 않도록 도구 상자 창이 항상 맨 위에 표시되지 않게 했습니다\n- 명조 실행 중에는 대기 시간을 표시하고 게임 창이 열린 후에 로그인을 안내합니다",
+  "de": "- WwBox bleibt beim Erfassen des Fortschritts nicht mehr im Vordergrund und verdeckt so das Spielfenster nicht mehr\n- Beim Start von Wuthering Waves zeigt WwBox die bisherige Wartezeit an und fordert erst zur Anmeldung auf, wenn das Spielfenster erscheint",
+  "es": "- WwBox ya no se mantiene en primer plano durante la captura para evitar que tape la ventana del juego\n- Al iniciar Wuthering Waves, WwBox muestra el tiempo de espera transcurrido y solo te pide que inicies sesión cuando aparece la ventana del juego",
+  "fr": "- WwBox ne reste plus au premier plan pendant la collecte pour éviter de masquer la fenêtre du jeu\n- Au lancement de Wuthering Waves, WwBox affiche le temps d’attente écoulé et ne vous invite à vous connecter qu’une fois la fenêtre du jeu ouverte",
+  "pt": "- O WwBox não fica mais em primeiro plano durante a coleta para evitar que cubra a janela do jogo\n- Ao iniciar o Wuthering Waves, o WwBox mostra o tempo de espera decorrido e só pede que você faça login quando a janela do jogo aparece",
+  "th": "- ระหว่างเก็บข้อมูล WwBox จะไม่ปักหมุดหน้าต่างไว้ด้านหน้าสุดโดยอัตโนมัติอีกต่อไป เพื่อไม่ให้บังหน้าต่างเกม\n- ขณะเปิด Wuthering Waves ระบบจะแสดงระยะเวลาที่รอและแจ้งให้เข้าสู่ระบบเมื่อหน้าต่างเกมปรากฏแล้วเท่านั้น"
+}
