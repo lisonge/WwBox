@@ -1,7 +1,14 @@
 {
   "quests": {
     "progress": "Questfortschritt",
-    "description": "Daten aus dem Spielprozess erfassen, offene Quests filtern und Questbelohnungen prüfen",
+    "description": "Lokalen Questfortschritt lesen, offene Quests filtern und Belohnungen ansehen",
+    "capture": {
+      "older": "Die lokalen Spieldaten sind älter als der Spielstand für UID {{uid}}. Der Fortschritt bleibt unverändert",
+      "title": "Questfortschritt erfassen",
+      "conflict": "Konto oder Questdaten stimmen nicht überein. Melde dich mit der gewünschten Figur erneut an und versuche es nach der Synchronisierung erneut",
+      "unavailable": "Unvollständige Questdaten. Prüfe den Spielpfad, betritt mit der gewünschten Figur die Spielwelt und versuche es erneut",
+      "saved": "Questfortschritt für UID {{uid}} aktualisiert"
+    },
     "search": "Quests suchen",
     "version": "Version",
     "stars": "Nur mit Astrit",

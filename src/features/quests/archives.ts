@@ -9,6 +9,7 @@ import {
 } from '#src/features/achievements/lib/archives.ts'
 import { markQuest, parseQuestArchive, rawProgress, type QuestFile } from './progress.ts'
 import { loadQuestCatalog } from './catalog.ts'
+import type { LocalQuests } from '#src/platform/generated/bindings.ts'
 
 const prefix = 'quests:'
 const native = isTauri || isMockHost
@@ -77,13 +78,32 @@ export async function deleteQuestArchive(key: string) {
   })
 }
 
-type Edit = { id: number; complete: boolean } | { data: QuestFile; replace: boolean }
+type Edit =
+  | { capture: Extract<LocalQuests, { status: 'ready' }> }
+  | { id: number; complete: boolean }
+  | { data: QuestFile; replace: boolean }
 function applyEdit(
   key: string,
   previous: QuestFile | undefined,
   edit: Edit,
   catalog: Awaited<ReturnType<typeof loadQuestCatalog>>,
 ) {
+  if ('capture' in edit) {
+    const { uid, capturedAt, finishedQuestIds } = edit.capture
+    const prior = previous && rawProgress(previous)
+    if (prior?.capturedAt && Date.parse(capturedAt) < Date.parse(prior.capturedAt)) return null
+    // Match native recapture: keep manual completions, drop manual unchecks.
+    const manual = prior?.manualOverrides ?? {}
+    return {
+      kind: 'quest-progress' as const,
+      schemaVersion: 2 as const,
+      uid,
+      capturedAt,
+      updatedAt: capturedAt,
+      finishedQuestIds,
+      manualOverrides: Object.fromEntries(Object.entries(manual).filter(([, done]) => done)),
+    }
+  }
   if ('id' in edit) {
     const data: QuestFile = previous ?? {
       kind: 'quest-progress',

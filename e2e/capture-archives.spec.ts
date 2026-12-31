@@ -39,18 +39,38 @@ test.beforeEach(async ({ page }) => {
           addEventListener: (_: string, callback: typeof listener) => {
             listener = callback
           },
-          postMessage(message: { id: string; method: string }) {
+          postMessage(message: { id: string; method: string; params?: { gamePath?: string } }) {
             const calls = JSON.parse(sessionStorage.getItem('calls') ?? '[]')
             sessionStorage.setItem('calls', JSON.stringify([...calls, message.method]))
             let result: unknown = null
             if (message.method === 'settings.get')
-              result = { gamePath: 'C:/Game.exe', language: 'zh-CN', quality: 'auto' }
+              result = {
+                gamePath: sessionStorage.getItem('questPath') ? '' : 'C:/Game.exe',
+                language: 'zh-CN',
+                quality: 'auto',
+              }
             if (message.method === 'state.get') result = state
             if (message.method === 'zoom.get') result = 100
             if (message.method === 'update.check') result = { status: 'checked', release: null }
             if (message.method === 'game.quality')
               result = { selected: 'hd', localTiers: ['hd'], wegame: false }
             if (message.method === 'archives.read') result = JSON.stringify(records)
+            const recovery = sessionStorage.getItem('questPath')
+            if (recovery) {
+              const gamePath = 'D:/Games/Wuthering Waves.exe'
+              if (message.method === 'game.detect' && recovery === 'detect') result = gamePath
+              if (message.method === 'game.choose' && recovery === 'choose') result = gamePath
+              if (message.method === 'settings.save' && message.params?.gamePath === gamePath)
+                result = message.params
+              if (message.method === 'quest.localRead' && message.params?.gamePath === gamePath)
+                result = {
+                  status: 'ready',
+                  uid: '123456789',
+                  capturedAt: '2027-01-01T00:00:00Z',
+                  finishedQuestIds: [164750000],
+                  ...JSON.parse(sessionStorage.getItem('localQuests') ?? '{}'),
+                }
+            }
             if (message.method === 'export.start') {
               state = { ...state, stage: 'reading', busy: true }
               queueMicrotask(emit)
@@ -89,6 +109,122 @@ const account = (uid: string | null, finished: boolean, capturedAt = '2026-01-01
       finishTimeRaw: finished ? 1 : null,
     },
   ],
+})
+
+for (const recovery of ['detect', 'choose', 'cancel']) {
+  test('quest capture path recovery: ' + recovery, async ({ page }) => {
+    await page.addInitScript((value) => sessionStorage.setItem('questPath', value), recovery)
+    await page.goto('/quest')
+    await page.getByTestId('capture-open').click()
+    const dialog = page.getByTestId('quest-capture-dialog')
+    const start = page.getByTestId('quest-capture-start')
+    const path = dialog.locator('#game-path')
+    await expect(path).toBeEnabled()
+    if (recovery !== 'detect') {
+      await expect(path).toHaveValue('')
+      await dialog.getByTestId('打开系统文件选择器').click()
+    }
+    if (recovery === 'cancel') {
+      await expect(path).toHaveValue('')
+      await expect(dialog).toBeVisible()
+      await start.click()
+      await expect(page.getByText('请选择 Wuthering Waves.exe')).toBeVisible()
+      await expect(dialog).toBeVisible()
+      await page.keyboard.press('Escape')
+    } else {
+      await expect(path).toHaveValue('D:/Games/Wuthering Waves.exe')
+      expect(await page.evaluate(() => sessionStorage.getItem('calls'))).not.toContain(
+        'quest.localRead',
+      )
+      await start.click()
+    }
+    await expect(dialog).toBeHidden()
+    const calls: string[] = await page.evaluate(() => JSON.parse(sessionStorage.getItem('calls')!))
+    const actions = calls.filter((method) =>
+      [
+        'game.detect',
+        'game.choose',
+        'settings.save',
+        'quest.localRead',
+        'export.start',
+        'sdk.prepare',
+      ].includes(method),
+    )
+    expect(actions).toEqual([
+      'game.detect',
+      ...(recovery === 'detect' ? [] : ['game.choose']),
+      ...(recovery === 'cancel' ? [] : ['settings.save', 'quest.localRead']),
+    ])
+    await expect(page.getByTestId('quest-account')).toHaveAttribute(
+      'data-value',
+      recovery === 'cancel' ? 'default' : 'uid:123456789',
+    )
+  })
+}
+
+test('quest capture accepts a pasted path and retries in the same dialog after a conflict', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem('questPath', 'paste')
+    sessionStorage.setItem('localQuests', JSON.stringify({ status: 'conflict' }))
+  })
+  await page.goto('/quest')
+  await page.getByTestId('capture-open').click()
+  const dialog = page.getByTestId('quest-capture-dialog')
+  const path = dialog.locator('#game-path')
+  const start = page.getByTestId('quest-capture-start')
+  await path.fill('"D:/Games/Wuthering Waves.exe"')
+  await start.click()
+  await expect(page.getByText(/账号或任务记录不一致/)).toBeVisible()
+  await expect(path).toHaveValue('D:/Games/Wuthering Waves.exe')
+  await expect(page.getByTestId('quest-account')).toHaveAttribute('data-value', 'default')
+  await page.evaluate(() => sessionStorage.removeItem('localQuests'))
+  await start.click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByTestId('quest-account')).toHaveAttribute('data-value', 'uid:123456789')
+})
+
+test('quest capture compares game timestamps per UID and keeps newer progress', async ({
+  page,
+}) => {
+  await page.goto('/quest')
+  const button = page.getByTestId('capture-open')
+  const count = page.getByTestId('quest-navigation').locator('.nav-count')
+  const account = page.getByTestId('quest-account')
+  async function capture(
+    uid: string,
+    capturedAt: string,
+    finishedQuestIds: number[],
+    older = false,
+  ) {
+    await page.evaluate(
+      (record) => {
+        sessionStorage.setItem('questPath', 'detect')
+        sessionStorage.setItem('localQuests', JSON.stringify(record))
+      },
+      { uid, capturedAt, finishedQuestIds },
+    )
+    await button.click()
+    await page.getByTestId('quest-capture-start').click()
+    await expect(page.getByTestId('quest-capture-dialog')).toBeVisible({ visible: older })
+  }
+  const one = [239850000, 256850002]
+  const two = [...one, 164750000, 194750002]
+  await capture('123', '2026-01-01T00:00:00.000Z', two)
+  await expect(count).toHaveText('2/499')
+  await capture('123', '2026-01-01T07:59:59.999+08:00', one, true)
+  await expect(page.getByText('本地游戏记录早于 UID 123 的已有存档，已保留原进度')).toBeVisible()
+  await expect(page.getByTestId('quest-capture-start')).toBeEnabled()
+  await page.reload()
+  await expect(count).toHaveText('2/499')
+  await capture('456', '2025-01-01T00:00:00Z', one)
+  await expect(account).toHaveAttribute('data-value', 'uid:456')
+  await capture('123', '2026-01-01T08:00:00+08:00', one)
+  await expect(account).toHaveAttribute('data-value', 'uid:123')
+  await expect(count).toHaveText('1/499')
+  await capture('123', '2026-01-01T00:00:00.001Z', two)
+  await expect(count).toHaveText('2/499')
 })
 
 test('desktop achievement shares use the public site', async ({ page }) => {

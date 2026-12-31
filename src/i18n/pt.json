@@ -1,7 +1,14 @@
 {
   "quests": {
     "progress": "Progresso das missões",
-    "description": "Colete dados do processo do jogo, filtre missões pendentes e confira as recompensas das missões",
+    "description": "Leia o progresso local, filtre missões pendentes e confira as recompensas",
+    "capture": {
+      "older": "Os dados locais são mais antigos que o progresso salvo do UID {{uid}}. O progresso foi mantido",
+      "title": "Obter progresso das missões",
+      "conflict": "A conta ou as missões não coincidem. Entre de novo com o personagem desejado e tente novamente após a sincronização",
+      "unavailable": "Dados de missões incompletos. Confira o caminho do jogo, entre no mundo com o personagem desejado e tente de novo",
+      "saved": "Missões atualizadas para o UID {{uid}}"
+    },
     "search": "Buscar missões",
     "version": "Versão",
     "stars": "Só com astritas",

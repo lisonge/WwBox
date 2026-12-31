@@ -25,6 +25,15 @@ export function createMockHost(emit: (message: HostMessage) => void, demo = fals
     throw new Error(tr('common.previewOnly'))
   }
   const handlers: Handlers = {
+    questLocalRead: ({ gamePath }) =>
+      gamePath && demo
+        ? {
+            status: 'ready',
+            uid: '123456789',
+            capturedAt: new Date().toISOString(),
+            finishedQuestIds: [164750000, 194750002, 239850000, 256850002],
+          }
+        : { status: 'unavailable' },
     questArchivesRead: () => JSON.stringify(questRecords),
     questArchiveWrite: (raw) => {
       const data = JSON.parse(raw)

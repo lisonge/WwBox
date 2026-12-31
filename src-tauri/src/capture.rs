@@ -1,5 +1,6 @@
 pub mod diagnostic;
 mod environment;
+pub mod local_quests;
 mod operation;
 
 use crate::{

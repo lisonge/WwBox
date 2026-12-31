@@ -27,6 +27,7 @@ export const commands = {
 	sdkDelete: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("sdk_delete")),
 	exportStart: () => typedError<CaptureResult | null, HostError_Serialize>(__TAURI_INVOKE("export_start")),
 	exportCancel: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("export_cancel")),
+	questLocalRead: (request: GamePathRequest) => typedError<LocalQuests, HostError_Serialize>(__TAURI_INVOKE("quest_local_read", { request })),
 	archivesRead: () => typedError<string, HostError_Serialize>(__TAURI_INVOKE("archives_read")),
 	questArchivesRead: () => typedError<string, HostError_Serialize>(__TAURI_INVOKE("quest_archives_read")),
 	questArchiveWrite: (data: string) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("quest_archive_write", { data })),
@@ -235,6 +236,8 @@ export type HostInfo = {
 };
 
 export type Language = "auto" | "zh-CN" | "zh-TW" | "en" | "ja" | "ko" | "de" | "es" | "fr" | "pt" | "th";
+
+export type LocalQuests = { status: "unavailable" } | { status: "conflict" } | { status: "ready"; uid: string; capturedAt: string; finishedQuestIds: number[] };
 
 export type PreferencesRequest = {
 	language: Language,

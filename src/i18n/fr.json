@@ -1,7 +1,14 @@
 {
   "quests": {
     "progress": "Progression des quêtes",
-    "description": "Collectez les données du processus du jeu, filtrez les quêtes inachevées et consultez leurs récompenses",
+    "description": "Lire la progression locale, filtrer les quêtes en cours et voir les récompenses",
+    "capture": {
+      "older": "Les données locales sont plus anciennes que la sauvegarde de l’UID {{uid}}. Votre progression a été conservée",
+      "title": "Relever la progression des quêtes",
+      "conflict": "Le compte ou les quêtes ne correspondent pas. Reconnectez le personnage souhaité et réessayez après la synchronisation",
+      "unavailable": "Données de quêtes incomplètes. Vérifiez le chemin du jeu, entrez dans le monde avec le personnage souhaité et réessayez",
+      "saved": "Quêtes mises à jour pour l’UID {{uid}}"
+    },
     "search": "Rechercher une quête",
     "version": "Version",
     "stars": "Avec astrites uniquement",

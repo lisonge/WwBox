@@ -79,6 +79,7 @@ pub fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             sdk::sdk_delete,
             capture::export_start,
             capture::export_cancel,
+            capture::quest_local_read,
             archives::archives_read,
             archives::quest_archives_read,
             archives::quest_archive_write,

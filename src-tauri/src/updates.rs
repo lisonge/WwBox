@@ -52,6 +52,7 @@ pub fn capabilities() -> BTreeMap<String, u32> {
     [
         "achievement.capture",
         "quest.capture",
+        "quest.local",
         "achievement.archives",
         "wegame",
         "frontend.update",

@@ -173,23 +173,22 @@ pub fn quests_synchronized(text: &str, since: &str) -> bool {
             && current_session(line, since)
     })
 }
-pub fn uid(text: &str, since: &str) -> Result<String> {
+
+pub fn current_uid<'a>(line: &'a str, since: &str) -> Option<&'a str> {
     static UID: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"(?i)(?:设置\s*当前|\b(?:set\s*)?current)\s*uid\s*[:：=]?\s*(?:\[\s*uid\s*[:：=]\s*)?([1-9][0-9]*)(?:\]|\s|$)").unwrap()
     });
+    let id = UID.captures(line)?.get(1)?.as_str();
+    current_session(line, since).then_some(id)
+}
+
+pub fn uid(text: &str, since: &str) -> Result<String> {
     let mut uid = None;
-    for line in text.lines() {
-        if let Some(c) = UID.captures(line)
-            && current_session(line, since)
-        {
-            ensure!(
-                uid.as_deref().is_none_or(|v| v == &c[1]),
-                CaptureError::SessionChanged
-            );
-            uid = Some(c[1].to_owned());
-        }
+    for id in text.lines().filter_map(|line| current_uid(line, since)) {
+        ensure!(uid.is_none_or(|v| v == id), CaptureError::SessionChanged);
+        uid = Some(id);
     }
-    uid.context(CaptureError::AccountUnknown)
+    uid.map(str::to_owned).context(CaptureError::AccountUnknown)
 }
 fn pak_files(path: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
     if !path.exists() {

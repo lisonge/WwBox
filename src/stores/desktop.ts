@@ -54,7 +54,7 @@ interface DesktopStore {
   refreshQuality(checkRunning?: boolean): Promise<CaptureProgram[]>
   setQuality(value: ResourceTier | 'auto'): Promise<void>
   setGamePath(path: string): void
-  detectPath(): Promise<void>
+  detectPath(mode?: 'auto' | 'manual'): Promise<void>
   choosePath(): Promise<void>
   startExport(sdkPrepared?: boolean): Promise<void>
   cancelExport(): Promise<void>
@@ -410,10 +410,14 @@ export const useDesktopStore = create<DesktopStore>()(
       clearTimeout(gameSaveTimer)
       gameSaveTimer = setTimeout(() => void get().saveGameSettings(), 500)
     },
-    detectPath: () =>
+    detectPath: (mode = 'manual') =>
       get().act(async () => {
+        if (mode === 'auto' && hasGameSettingsDraft(get())) return
         const path = await host.gameDetect()
-        if (!path) throw new Error(tr('desktop.notFound'))
+        if (!path) {
+          if (mode === 'auto') return
+          throw new Error(tr('desktop.notFound'))
+        }
         get().setGamePath(path)
         await get().saveGameSettings()
       }),

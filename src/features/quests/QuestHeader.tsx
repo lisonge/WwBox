@@ -3,31 +3,45 @@ import { CaptureButton } from '#src/components/shared/CaptureButton.tsx'
 import { ExportToolDownloadDialog } from '#src/components/shared/ExportToolDownloadDialog.tsx'
 import { ExportToolIntro } from '#src/features/achievements/components/ExportToolIntro.tsx'
 import { useCaptureStore, captureAvailable } from '#src/stores/achievements/capture.ts'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArchiveToolbar, ArchiveButtons } from '#src/components/shared/ArchiveToolbar.tsx'
 import { ShareLinkDialog } from '#src/components/shared/ShareLinkDialog.tsx'
 import { WConfirmDialog } from '#src/components/ui/WConfirmDialog.tsx'
 import { useQuestStore, useQuestShare } from '#src/stores/quests.ts'
 
+const QuestCaptureDialog = lazy(() => import('./QuestCaptureDialog.tsx'))
+
 export function QuestHeader({ onOpenNavigation }: { onOpenNavigation: () => void }) {
   const { t } = useTranslation()
   const running = useCaptureStore((s) => s.running)
   const [toolOpen, setToolOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
-  const { archives, activeKey, busy, load, saveImport, pending, cancelImport, deleteProgress } =
-    useQuestStore(
-      useShallow((s) => ({
-        archives: s.archives,
-        activeKey: s.activeKey,
-        busy: s.busy,
-        load: s.load,
-        saveImport: s.saveImport,
-        pending: s.pending,
-        cancelImport: s.cancelImport,
-        deleteProgress: s.deleteProgress,
-      })),
-    )
+  const {
+    archives,
+    activeKey,
+    busy,
+    capturing,
+    setCaptureOpen,
+    load,
+    saveImport,
+    pending,
+    cancelImport,
+    deleteProgress,
+  } = useQuestStore(
+    useShallow((s) => ({
+      archives: s.archives,
+      activeKey: s.activeKey,
+      busy: s.busy,
+      capturing: s.capturing,
+      setCaptureOpen: s.setCaptureOpen,
+      load: s.load,
+      saveImport: s.saveImport,
+      pending: s.pending,
+      cancelImport: s.cancelImport,
+      deleteProgress: s.deleteProgress,
+    })),
+  )
   const { url, open, close, copy } = useQuestShare()
   const account = (uid?: string | null) => (uid ? 'UID ' + uid : t('common.defaultAccount'))
   const uid = archives.find((a) => a.key === activeKey)?.uid
@@ -57,9 +71,18 @@ export function QuestHeader({ onOpenNavigation }: { onOpenNavigation: () => void
         )}
       />
       <div className="topbar-actions ml-auto flex shrink-0">
-        <CaptureButton onOpenTool={() => setToolOpen(true)} />
+        <CaptureButton
+          onOpenTool={() => setToolOpen(true)}
+          onCapture={() => setCaptureOpen(true)}
+          loading={capturing}
+          disabled={captureAvailable && (busy || running)}
+        />
       </div>
-      {!captureAvailable && (
+      {captureAvailable ? (
+        <Suspense fallback={null}>
+          <QuestCaptureDialog />
+        </Suspense>
+      ) : (
         <>
           <ExportToolIntro open={toolOpen} onOpenChange={setToolOpen} />
           <ExportToolDownloadDialog />

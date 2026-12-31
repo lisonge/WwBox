@@ -1,6 +1,29 @@
 use crate::capture::diagnostic::{document, export_logs};
+use crate::capture::local_quests::{self, LocalQuests};
 use std::path::PathBuf;
 use wuwa_protocol::*;
+
+#[tauri::command]
+#[specta::specta]
+pub async fn quest_local_read(
+    window: tauri::WebviewWindow,
+    request: GamePathRequest,
+) -> Result<LocalQuests, HostError> {
+    super::run_async(&window, async |host| {
+        host.require_idle()?;
+        let game = PathBuf::from(request.game_path);
+        if !crate::launcher::valid(&game) {
+            return Err(HostError::new(ErrorCode::InvalidGamePath).into());
+        }
+        Ok(
+            tauri::async_runtime::spawn_blocking(move || {
+                local_quests::read(game.parent().unwrap())
+            })
+            .await?,
+        )
+    })
+    .await
+}
 
 #[tauri::command]
 #[specta::specta]

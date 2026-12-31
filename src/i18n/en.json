@@ -1,7 +1,14 @@
 {
   "quests": {
     "progress": "Quest progress",
-    "description": "Collect data from the game process, filter incomplete quests, and check quest rewards",
+    "description": "Read local quest progress, filter unfinished quests and view rewards",
+    "capture": {
+      "older": "The local game record is older than the save for UID {{uid}}. Your progress was kept",
+      "title": "Capture quest progress",
+      "conflict": "Account or quest records disagree. Sign in again with the intended character and retry after syncing",
+      "unavailable": "No complete quest record found. Check the game path, enter the world with the intended character, then try again",
+      "saved": "Updated quest progress for UID {{uid}}"
+    },
     "search": "Search quests",
     "version": "Version",
     "stars": "With Astrite only",
