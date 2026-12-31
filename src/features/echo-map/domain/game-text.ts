@@ -52,6 +52,24 @@ function floorGroupName(names: string[], language: AppLanguage) {
   )
 }
 
+export function localizeTiles(
+  source: Pick<MapDataset, 'source' | 'language'>,
+  language: AppLanguage,
+) {
+  const changeCdn = ((source.language ?? 'zh-CN') === 'zh-CN') !== (language === 'zh-CN')
+  return changeCdn
+    ? {
+        ...source.source,
+        tileUrls: Object.fromEntries(
+          Object.entries(source.source.tileUrls).map(([key, url]) => [
+            key,
+            imageUrl(url, language, 'tiles'),
+          ]),
+        ),
+      }
+    : source.source
+}
+
 export function localizeMap(source: MapDataset, language: AppLanguage): MapDataset {
   if (source.language === language) return source
   function translate<T extends { id: string | number; name: string }>(kind: string, row: T) {
@@ -82,24 +100,13 @@ export function localizeMap(source: MapDataset, language: AppLanguage): MapDatas
   const names = new Map(echoes.map((e) => [e.id, e.name]))
   const navigationPoints = source.navigationPoints.map((p) => ({
     ...p,
-    iconUrl: imageUrl(p.iconUrl, language, 'icons'),
+    iconUrl: imageUrl(p.iconUrl, language, 'png-icons'),
     typeName: gameText(p.textId, language),
   }))
   const marks = new Map(navigationPoints.map((p) => [p.id, p.typeName]))
-  const changeCdn = ((source.language ?? 'zh-CN') === 'zh-CN') !== (language === 'zh-CN')
   return {
     ...source,
-    source: changeCdn
-      ? {
-          ...source.source,
-          tileUrls: Object.fromEntries(
-            Object.entries(source.source.tileUrls).map(([key, url]) => [
-              key,
-              imageUrl(url, language, 'tiles'),
-            ]),
-          ),
-        }
-      : source.source,
+    source: localizeTiles(source, language),
     echoLocations: source.echoLocations.map((p) => ({
       ...p,
       typeName: p.markId
@@ -112,7 +119,7 @@ export function localizeMap(source: MapDataset, language: AppLanguage): MapDatas
     echoes,
     sonatas: source.sonatas.map((row) => ({
       ...translate('sonata', row),
-      iconUrl: imageUrl(row.iconUrl, language, 'icons'),
+      iconUrl: imageUrl(row.iconUrl, language, 'png-icons'),
     })),
     regionLabels: source.regionLabels.map((row) => translate('region', row)),
     mapNavigation: source.mapNavigation.map((row) => ({

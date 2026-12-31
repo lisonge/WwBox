@@ -149,7 +149,7 @@ export function AchievementCard({
                 <img
                   key={id}
                   data-role-id={id}
-                  src={imageUrl(avatarUrl)}
+                  src={imageUrl(avatarUrl, 'icons')}
                   width={24}
                   height={24}
                   className="size-6 rounded-sm bg-(--color-surface-soft) object-contain group-data-[completed=true]/card:opacity-35 group-data-[completed=true]/card:saturate-45 narrow:size-5"

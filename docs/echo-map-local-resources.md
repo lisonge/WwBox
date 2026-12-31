@@ -25,13 +25,15 @@ SQLite 样本的原始来源未得到独立确认。JSON 和 PNG 缓存仍保留
 
 声骸、套装和定位点图标生成到 `local-assets/images/echo-map/icons/`。生成器按相对路径和 SHA-256 匹配 `data/echo-map/source/image-assets.json`，将匹配的库街区 URL 写入目录和点位数据。普通构建只读已提交的数据，无需图片原件、网络上传或登录凭证。
 
-遇到新增或变更图标时，运行 `mise exec -- pnpm map:images`，再重新运行相应的生成命令。发布脚本扫描地图图标和 `local-assets/images/achievement-icons/` 下的 WebP，复用相同内容的 URL，将新图片转为 PNG 上传并回读校验尺寸、像素和跨域响应头。上传使用本机 `.env` 的 `KURO_TOKEN` 和 `KURO_DEVCODE`。成就图标和角色头像的展示地址分别记录在 `src/data/image-links.json` 和 `src/data/roles.json`。
+地图或成就图标变更后，运行 `mise exec -- pnpm map:images`，再重新运行相应的生成命令。声骸头像使用 96px WebP Q80，合鸣、导航和成就图标仍以 PNG 上传。上传使用本机 `.env` 的 `KURO_TOKEN` 和 `KURO_DEVCODE`，复用相同内容的 URL 并回读校验。
+
+物品或角色头像变更后，运行 `mise exec -- pnpm item:images`。普通物品使用 64px WebP Q80，与地图共用的声骸头像沿用 96px 版本。角色头像通过游戏角色表的 `SkinId` 复用默认时装的物品图标。`item:images` 和 `item:sync` 都会刷新 `src/data/roles.json` 的头像链接，后者只读取已发布的图标清单。
 
 ## 海外图片发布
 
 简体中文界面使用库街区 CDN，其他语言从 jsDelivr 加载 `lisonge/WwBox` 的图片。自动模式按解析后的界面语言选择。网页和桌面共用 `src/data/image-revision.json` 记录的完整提交哈希。
 
-更新库街区图片和本地资源清单后，运行 `mise exec -- pnpm images:publish`。脚本读取本地地图图标 WebP，按库街区链接缓存其他图片，在 GitHub 的 `images` 分支发布 `images/`、`icons/` 和 `tiles/` 三个目录。内容有变化时用新的无父提交覆盖分支，没有变化时复用原提交。提交哈希随应用代码一起发布。旧提交不再由分支保留，未被 jsDelivr 缓存的旧链接可能失效。
+更新库街区图片和本地资源清单后，运行 `mise exec -- pnpm images:publish`。脚本读取本地地图和物品图标 WebP，角色头像与物品共用 `icons/` 中的同一个文件。其他图片按库街区链接缓存，在 GitHub 的 `images` 分支发布 `images/`、`icons/` 和 `tiles/` 三个目录。内容有变化时用新的无父提交覆盖分支，没有变化时复用原提交。提交哈希随应用代码一起发布。旧提交不再由分支保留，未被 jsDelivr 缓存的旧链接可能失效。
 
 ## 底图瓦片
 

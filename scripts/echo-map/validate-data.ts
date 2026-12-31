@@ -1,5 +1,9 @@
 import { mapTileOverrides } from '#src/features/echo-map/data/official-asset-urls.ts'
-import { gameIconUrlSchema, mapTileOverridesSchema } from '#src/features/echo-map/domain/schema.ts'
+import {
+  gameIconUrlSchema,
+  mapTileOverridesSchema,
+  webpUrlSchema,
+} from '#src/features/echo-map/domain/schema.ts'
 import assert from 'node:assert/strict'
 import { readMapDataset } from './lib/map-data.ts'
 import { officialTilePaths } from './lib/map/tiles.ts'
@@ -11,7 +15,7 @@ import texts from '#root/data/echo-map/source/game-text.json' with { type: 'json
 import { appLanguages } from '#src/i18n/resources.ts'
 import { gameToMapCoordinate } from '#src/features/echo-map/domain/projection.ts'
 import bindings from '#root/data/echo-map/source/map-text-ids.json' with { type: 'json' }
-const dataset = await readMapDataset()
+export const dataset = await readMapDataset()
 assert.equal(dataset.source.gameRevision, gameRevision)
 assert.deepEqual(texts.languages, appLanguages)
 const {
@@ -36,6 +40,8 @@ for (const path of officialTilePaths(states)) {
 for (const [path, { sha256, url }] of Object.entries(assets)) {
   assert.match(sha256, /^[a-f0-9]{64}$/)
   if (path.startsWith('echo-map/tiles/')) assert.equal(tileUrls[sha256], url, path)
+  else if (path.startsWith('echo-map/icons/echo/') || path.startsWith('item-icons/'))
+    published.add(webpUrlSchema.parse(url))
   else published.add(gameIconUrlSchema.parse(url))
 }
 for (const [id, entry] of Object.entries(mapTileOverridesSchema.parse(mapTileOverrides))) {

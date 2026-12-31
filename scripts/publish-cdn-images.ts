@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import { imagePath, type ImageFolder } from '#src/lib/image-path.ts'
 import links from '#src/data/image-links.json' with { type: 'json' }
 import roles from '#src/data/roles.json' with { type: 'json' }
+import type { ItemCatalog } from './items/collect.ts'
 import { mapTileOverrides } from '#src/features/echo-map/data/official-asset-urls.ts'
 import { readMapDataset } from './echo-map/lib/map-data.ts'
 import { assets, imageHash, imageRoot } from './echo-map/lib/images.ts'
@@ -19,7 +20,12 @@ function include(url: string, folder: ImageFolder) {
   files.set(imagePath(url, folder), url)
 }
 for (const url of Object.values(links)) include(url, 'images')
-for (const role of Object.values(roles.roles)) include(role.avatarUrl, 'images')
+for (const role of Object.values(roles.roles)) include(role.avatarUrl, 'icons')
+const itemCatalog: ItemCatalog = JSON.parse(
+  await readFile(new URL('../data/item-catalog.json', import.meta.url), 'utf8'),
+)
+for (const item of Object.values(itemCatalog.items))
+  if (item.iconUrl) include(item.iconUrl, 'icons')
 for (const row of [...map.echoes, ...map.sonatas, ...map.navigationPoints])
   if (row.iconUrl) include(row.iconUrl, 'icons')
 for (const path of officialTilePaths(map.states)) include(map.source.tileUrls[path], 'tiles')
@@ -27,7 +33,7 @@ for (const { url } of Object.values(mapTileOverrides)) include(url, 'tiles')
 
 const icons = new Map(
   Object.entries(assets)
-    .filter(([file]) => file.startsWith('echo-map/icons/'))
+    .filter(([file]) => file.startsWith('echo-map/icons/') || file.startsWith('item-icons/'))
     .map(([file, item]) => [item.url, { file, sha256: item.sha256 }]),
 )
 const pending = files.entries()

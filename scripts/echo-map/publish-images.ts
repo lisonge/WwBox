@@ -32,7 +32,10 @@ async function toPng(file: string) {
   return stdout
 }
 
-const files = globSync(['echo-map/icons/*/*.webp', 'achievement-icons/*.webp'], { cwd: root })
+const files = globSync(['echo-map/icons/*/*.webp', 'achievement-icons/*.webp'], {
+  cwd: root,
+  exclude: ['achievement-icons/role-*.webp'],
+})
   .map((file) => file.replaceAll('\\', '/'))
   .sort()
 if (!files.length) throw Error('No local game images to publish')
@@ -57,8 +60,9 @@ if (tasks.size) {
   await Promise.all(
     Array.from({ length: 2 }, async () => {
       for (const [sha256, { file, paths }] of jobs) {
-        const bytes = await toPng(file)
-        const url = await uploadImage(bytes, 'png', credentials, cache)
+        const webp = paths[0].startsWith('echo-map/icons/echo/')
+        const bytes = webp ? await readFile(file) : await toPng(file)
+        const url = await uploadImage(bytes, webp ? 'webp' : 'png', credentials, cache)
         for (const path of paths) assets[path] = { sha256, url }
         if (++completed % 25 === 0) console.log('Verified', completed, '/', tasks.size)
       }

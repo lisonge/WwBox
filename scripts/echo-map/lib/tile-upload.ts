@@ -5,9 +5,9 @@ import { parseEnv } from 'node:util'
 import { PNG } from 'pngjs'
 import { z } from 'zod'
 import { projectPath, writeJson } from './files.ts'
-import { gameIconUrlSchema, mapTileUrlSchema } from '#src/features/echo-map/domain/schema.ts'
+import { gameIconUrlSchema, webpUrlSchema } from '#src/features/echo-map/domain/schema.ts'
 
-const kuroImageUrlSchema = z.union([gameIconUrlSchema, mapTileUrlSchema])
+const kuroImageUrlSchema = z.union([gameIconUrlSchema, webpUrlSchema])
 
 export async function readUploadCredentials(
   path = projectPath('.env'),
@@ -83,7 +83,7 @@ export async function uploadImage(
   request: typeof fetch = fetch,
 ): Promise<string> {
   if (format === 'png') PNG.sync.read(bytes)
-  const urlSchema = format === 'webp' ? mapTileUrlSchema : gameIconUrlSchema
+  const urlSchema = format === 'webp' ? webpUrlSchema : gameIconUrlSchema
   const hash = createHash('sha256').update(bytes).digest('hex')
   await mkdir(cache, { recursive: true })
   const path = join(cache, `${hash}.json`)

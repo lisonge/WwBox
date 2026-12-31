@@ -9,7 +9,7 @@ export const gravityTypeSchema = z.union([z.literal(1), z.literal(2)])
 export const gameIconUrlSchema = z
   .string()
   .regex(/^https:\/\/prod-alicdn-community\.kurobbs\.com\/forum\/[\w-]+\.png$/u)
-export const mapTileUrlSchema = z
+export const webpUrlSchema = z
   .string()
   .regex(/^https:\/\/prod-alicdn-community\.kurobbs\.com\/forum\/[\w-]+\.webp$/u)
 export const gameCoordinateSchema = z.object({
@@ -77,7 +77,7 @@ const gameCatalogueShape = {
       z.object({
         id: z.string().regex(/^[1-9]\d*$/u),
         name: z.string().min(1),
-        iconUrl: gameIconUrlSchema,
+        iconUrl: webpUrlSchema,
         sonataIds: z.tuple([z.string().min(1)]).rest(z.string().min(1)),
         cost: z.literal(echoCosts),
         parentId: z.string().min(1).optional(),
@@ -235,7 +235,7 @@ const mapDatasetObjectSchema = z.object({
     textureRevision: z.string(),
     mapFetchedAt: z.string(),
     mapResourceHash: z.string().min(1),
-    tileUrls: z.record(z.string(), mapTileUrlSchema),
+    tileUrls: z.record(z.string(), webpUrlSchema),
     tileWidth: z.number().int().positive(),
     coordinateRate: z.number().positive(),
     coordinateScaleBase: z.number().positive(),
@@ -407,7 +407,7 @@ export const mapCatalogDataSchema = mapDatasetObjectSchema
 export const mapTileOverridesSchema = z.record(
   z.string().regex(/^\d+_-?\d+_-?\d+$/u),
   z.object({
-    url: mapTileUrlSchema,
+    url: webpUrlSchema,
     source: z.url({ protocol: /^https$/ }),
   }),
 )

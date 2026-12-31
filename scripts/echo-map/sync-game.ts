@@ -1,5 +1,4 @@
-import { promisify } from 'node:util'
-import { execFile } from 'node:child_process'
+import { encodeIcon } from './lib/encode-icon.ts'
 import { existsSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -105,7 +104,6 @@ const sonatas: SonataEffect[] = groups
   })
 for (const id of selected)
   if (!sonatas.some((s) => s.id === id)) throw Error('Unknown FetterGroup ' + id)
-const ffmpeg = promisify(execFile)
 const files = [...new Set(textures.values())]
 if (!process.argv[3]) {
   const inputs = files.values()
@@ -123,21 +121,10 @@ await Promise.all(
       recordInput('texture', path, file, textureRoot + path)
       const output = join(imageRoot, url)
       await mkdir(dirname(output), { recursive: true })
-      await ffmpeg('ffmpeg', [
-        '-nostdin',
-        '-loglevel',
-        'error',
-        '-y',
-        '-i',
-        file,
-        '-frames:v',
-        '1',
-        '-c:v',
-        'libwebp',
-        '-lossless',
-        '1',
+      await writeFile(
         output,
-      ])
+        await encodeIcon(file, url.startsWith('echo-map/icons/echo/') ? 'echo' : 'sonata'),
+      )
     }
   }),
 )

@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { buildAchievementCatalog, readCatalog, type Catalog } from '#root/build/public-catalog.ts'
 import { createAchievementView } from '#src/features/achievements/lib/model.ts'
 import { gameVersions, shareIds } from '#src/features/achievements/share/v1.ts'
+import { buildQuestCatalog } from '#root/build/quest-catalog.ts'
 
 export function validateCatalog(source: Catalog) {
   const catalog = buildAchievementCatalog(source)
@@ -25,15 +26,19 @@ export function validateCatalog(source: Catalog) {
 }
 
 export async function generateCatalogData() {
-  const catalog = validateCatalog(await readCatalog())
+  const source = await readCatalog()
+  const catalog = validateCatalog(source)
   const destination = new URL('../data/build/', import.meta.url)
   await mkdir(destination, { recursive: true })
+  const quests = JSON.stringify(await buildQuestCatalog(source))
+  await writeFile(new URL('quest-catalog.json', destination), quests)
+  const questSha256 = createHash('sha256').update(quests).digest('hex')
   const json = JSON.stringify(catalog)
   const sourceSha256 = createHash('sha256').update(json).digest('hex')
   await writeFile(new URL('achievement-catalog.json', destination), json)
   await writeFile(
     new URL('catalog-resource.json', destination),
-    JSON.stringify({ sourceSha256 }, null, 2) + '\n',
+    JSON.stringify({ sourceSha256, questSha256 }, null, 2) + '\n',
   )
 }
 
