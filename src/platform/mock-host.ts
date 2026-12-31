@@ -88,8 +88,9 @@ export function createMockHost(emit: (message: HostMessage) => void, demo = fals
     },
     sdkCheck: () => ({
       installed: sdkReady,
-      installedVersion: sdkReady ? 'mock-sdk-1' : undefined,
-      availableVersion: 'mock-sdk-1',
+      installedVersion: sdkReady ? '4.0.0' : undefined,
+      installedBytes: sdkReady ? 1482047245 : undefined,
+      availableVersion: '4.0.0',
       status: sdkReady ? 'ready' : 'missing',
       received: 0,
       total: sdkReady ? 0 : 292000000,
@@ -102,7 +103,7 @@ export function createMockHost(emit: (message: HostMessage) => void, demo = fals
     gameDetect: () => gamePath,
     gameQuality: (params) =>
       params.gamePath.trim() === gamePath
-        ? { selected: 'hd', localTiers: tiers, wegame: true }
+        ? { selected: 'hd', localTiers: tiers, channel: 'wegame', wegame: true }
         : null,
     exportStart: () => {
       if (

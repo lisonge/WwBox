@@ -1,6 +1,5 @@
 import { useInterval, useUpdate } from 'ahooks'
 import { useTranslation } from 'react-i18next'
-import { useShallow } from 'zustand/react/shallow'
 import { useDesktopStore } from '#src/stores/desktop.ts'
 import { useCaptureStore } from '#src/stores/achievements/capture.ts'
 
@@ -26,59 +25,102 @@ function LaunchElapsed({ startedAt }: { startedAt: number }) {
 export function DesktopCapture() {
   const { t } = useTranslation()
   const running = useCaptureStore((state) => state.running)
-  const launchStartedAt = useDesktopStore((state) => state.launchStartedAt)
-  const { loaded, state, pending, notice, sdkPreparing, startExport, cancelExport } =
-    useDesktopStore(
-      useShallow(({ loaded, state, pending, notice, sdkPreparing, startExport, cancelExport }) => ({
-        loaded,
-        state,
-        pending,
-        notice,
-        sdkPreparing,
-        startExport,
-        cancelExport,
-      })),
-    )
+  const {
+    loaded,
+    state,
+    pending,
+    notice,
+    launchStartedAt,
+    sdk,
+    sdkChecked,
+    sdkChecking,
+    sdkCheckFailed,
+    sdkPreparing,
+    sdkDeleting,
+    settings,
+    startExport,
+    cancelExport,
+    refreshSdk,
+  } = useDesktopStore()
   const exportRunning = state.busy && !sdkPreparing
-  const status = `desktop.captureStatus.${exportRunning ? state.stage : 'ready'}`
-  const exportAction = t(exportRunning ? 'desktop.cancel' : 'desktop.start')
+  const status = `desktop.captureStatus.${state.stage}`
+  const retryCheck = sdkCheckFailed || sdk?.status === 'incompatible'
+  const prepare = sdk && sdk.status !== 'ready' && sdk.status !== 'notApplicable'
+  const action = exportRunning
+    ? 'desktop.cancel'
+    : sdkPreparing
+      ? sdk?.status === 'downloading'
+        ? 'desktop.sdk.cancelDownload'
+        : 'desktop.sdk.stopPreparing'
+      : retryCheck
+        ? 'desktop.sdk.retry'
+        : !prepare
+          ? 'desktop.start'
+          : sdk.status === 'failed'
+            ? 'desktop.sdk.retryPreparation'
+            : sdk.status === 'outdated'
+              ? 'desktop.sdk.updateStart'
+              : sdk.total
+                ? 'desktop.sdk.downloadStart'
+                : 'desktop.sdk.prepareStart'
+  const disabled = sdkPreparing
+    ? sdk?.status === 'stopping'
+    : !loaded ||
+      pending ||
+      !!notice ||
+      sdkDeleting ||
+      (running && !state.busy) ||
+      (exportRunning
+        ? state.stage === 'closing' || state.stage === 'stopping'
+        : sdkChecking || (!sdkChecked && !!settings.gamePath.trim()))
+  const stopping = exportRunning || sdkPreparing
   return (
-    <div className="ui-section desktop-card flex flex-col gap-3 rounded-xl border border-(--color-border) bg-(--color-surface) p-4">
-      <div>
-        <div className="ui-p desktop-stage m-0 flex flex-wrap items-center gap-x-2 text-[16px] leading-normal">
-          <span className="inline-flex min-w-0 items-center gap-2">
-            <WSvg
-              name={exportRunning ? 'loader-circle' : 'check'}
-              size="1em"
-              className={`text-(--color-accent) ${exportRunning ? 'animate-spin [animation-duration:900ms]' : ''}`}
-            />
-            <WEllipsis className="min-w-0">{t(`${status}.title`)}</WEllipsis>
-          </span>
-          {launchStartedAt !== null && <LaunchElapsed startedAt={launchStartedAt} />}
-        </div>
-        <div className="desktop-description mt-1 text-[13px] leading-normal wrap-anywhere text-(--color-muted)">
-          {t(`${status}.body`)}
-        </div>
+    <div className="desktop-card flex flex-col gap-3 mt-3">
+      <div
+        className="flex min-h-10 items-center px-1 text-[13px] leading-5 text-(--color-muted) max-sm:min-h-15"
+        data-testid="capture-launch-hint"
+      >
+        {exportRunning ? (
+          <div className="min-w-0">
+            <div className="desktop-stage flex items-center gap-2 font-medium text-(--color-text)">
+              <WSvg
+                name="loader-circle"
+                size={15}
+                className="shrink-0 animate-spin text-(--color-accent)"
+              />
+              <WEllipsis className="min-w-0">{t(`${status}.title`)}</WEllipsis>
+              {launchStartedAt !== null && <LaunchElapsed startedAt={launchStartedAt} />}
+            </div>
+            <div className="desktop-description wrap-anywhere">{t(`${status}.body`)}</div>
+          </div>
+        ) : (
+          <div className="flex items-start gap-2">
+            <WSvg name="info" size={15} className="mt-0.5 shrink-0" />
+            <span className="desktop-description wrap-anywhere">{t('capture.launchHint')}</span>
+          </div>
+        )}
       </div>
       <WButton
         className="desktop-export-toggle inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-(--color-accent) bg-(--color-accent) px-3 py-2 text-sm font-medium text-(--color-on-accent) enabled:hover:bg-(--color-accent-hover) data-running:bg-(--color-surface) data-running:text-(--color-accent) data-running:enabled:hover:bg-(--color-surface-hover)"
-        disabled={
-          !loaded ||
-          pending ||
-          (running && !state.busy) ||
-          !!notice ||
-          state.stage === 'closing' ||
-          state.stage === 'stopping'
+        disabled={disabled}
+        data-testid={
+          exportRunning
+            ? t(action)
+            : sdkPreparing
+              ? 'sdk-cancel'
+              : retryCheck
+                ? 'sdk-check'
+                : prepare
+                  ? 'sdk-prepare'
+                  : t(action)
         }
-        data-testid={exportAction}
         data-running={exportRunning || undefined}
-        onClick={async () => {
-          if (exportRunning) await cancelExport()
-          else await startExport()
-        }}
+        onClick={() =>
+          stopping ? cancelExport() : retryCheck ? refreshSdk('verify') : startExport()
+        }
       >
-        <WSvg name={exportRunning ? 'stop' : 'play'} size={18} />
-        {exportAction}
+        <WSvg name={stopping ? 'stop' : retryCheck ? 'search' : 'play'} size={18} />
+        {t(action)}
       </WButton>
     </div>
   )

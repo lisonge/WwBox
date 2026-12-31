@@ -6,7 +6,7 @@
       "older": "Les données locales sont plus anciennes que la sauvegarde de l’UID {{uid}}. Votre progression a été conservée",
       "title": "Relever la progression des quêtes",
       "conflict": "Le compte ou les quêtes ne correspondent pas. Reconnectez le personnage souhaité et réessayez après la synchronisation",
-      "unavailable": "Données de quêtes incomplètes. Vérifiez le chemin du jeu, entrez dans le monde avec le personnage souhaité et réessayez",
+      "unavailable": "Données de quêtes incomplètes. Vérifiez le chemin d’installation du jeu, entrez dans le monde avec le personnage souhaité et réessayez",
       "saved": "Quêtes mises à jour pour l’UID {{uid}}"
     },
     "search": "Rechercher une quête",
@@ -218,9 +218,9 @@
     "cancel": "Arrêter la collecte",
     "browser": "Ouvrir la page de réception",
     "settings": "Paramètres",
-    "game": "Chemin du jeu",
+    "game": "Chemin d’installation du jeu",
     "choose": "Choisir l’exécutable du jeu",
-    "detect": "Détecter automatiquement le chemin du jeu",
+    "detect": "Détecter automatiquement le chemin d’installation du jeu",
     "gamePlaceholder": "Sélectionnez Wuthering Waves.exe",
     "notFound": "Jeu introuvable. Choisissez Wuthering Waves.exe manuellement",
     "resend": "Envoyer une exportation existante",
@@ -228,12 +228,12 @@
     "unavailable": "Ouvrez cette page dans l’application de bureau",
     "captureStatus": {
       "ready": {
-        "title": "Prêt",
+        "title": "Environnement de collecte prêt",
         "body": "Connectez-vous et entrez en jeu. La collecte démarrera automatiquement"
       },
       "preparing": {
         "title": "Préparation de la collecte",
-        "body": "Vérification du chemin du jeu et de l’environnement d’exécution"
+        "body": "Vérification du chemin d’installation du jeu et de l’environnement d’exécution"
       },
       "starting": {
         "title": "Démarrage de Wuthering Waves",
@@ -257,16 +257,16 @@
         "body": "Veuillez patienter"
       },
       "wegamePreparing": {
-        "title": "Préparation de la capture WeGame",
-        "body": "Vérification du SDK officiel et de la version du jeu"
+        "title": "Préparation de l’environnement de collecte",
+        "body": "La collecte des succès utilise un client distinct qui partage les ressources locales du jeu et ne télécharge que les fichiers manquants"
       },
       "wegameDownloading": {
-        "title": "Téléchargement du SDK officiel",
-        "body": "Les fichiers vérifiés sont réutilisés ; vous pouvez annuler et réessayer"
+        "title": "Téléchargement",
+        "body": "Les composants seront configurés après le téléchargement ; fermer cette fenêtre ne l’interrompra pas"
       },
       "wegameLinking": {
-        "title": "Création d’un environnement de capture indépendant",
-        "body": "Ressources partagées, SDK et données de connexion séparés"
+        "title": "Préparation de l’environnement de collecte",
+        "body": "Configuration des composants requis ; vous pourrez ensuite démarrer la collecte"
       }
     },
     "captureDiagnostics": {
@@ -291,7 +291,7 @@
         "unexpected": "La collecte n’a pas pu être menée à terme",
         "exporterBusy": "Une autre collecte est déjà en cours",
         "gameRunning": "Quittez Wuthering Waves et relancez la collecte",
-        "gameMissing": "Sélectionnez un chemin valide vers Wuthering Waves",
+        "gameMissing": "Sélectionnez un chemin d’installation valide pour Wuthering Waves",
         "runtimeMissing": "Le fichier coreclr.dll du jeu est manquant",
         "runtimeUnreadable": "Impossible de lire le fichier coreclr.dll du jeu",
         "unsupportedRuntime": "L’environnement d’exécution du jeu ne correspond pas à la version prise en charge",
@@ -337,20 +337,21 @@
     "failed": "L’opération a échoué. Réessayez",
     "loading": "Connexion à l’application de bureau…",
     "wegame": "WeGame",
-    "wegameHint": "Utilise un SDK officiel indépendant et des ressources partagées ; connectez-vous avec votre compte KURO",
     "sdk": {
       "channel": "Canal du jeu",
-      "official": "Officiel",
+      "official": "Chine continentale",
+      "wegame": "Chine continentale (WeGame)",
+      "bilibili": "Chine continentale (Bilibili)",
+      "global": "Monde",
+      "bilibiliMissing": "Les fichiers de connexion Bilibili sont manquants. Vérifiez le chemin d’installation ou réparez le jeu.",
       "unknown": "Inconnu",
-      "label": "SDK auxiliaire",
-      "details": "État du SDK et détails du téléchargement",
+      "label": "Environnement de collecte",
       "title": "Préparation de la collecte requise",
-      "description": "La version WeGame exige des composants de connexion supplémentaires. Téléchargez-les pour lancer le jeu et collecter vos données de progression",
-      "size": "Environ {{total}} Mo à télécharger",
+      "size": "Environ {{total}} Mio à télécharger",
       "checking": "Vérification",
       "checkFailed": "Échec de vérification",
-      "missing": "Non téléchargé",
-      "outdated": "Préparation nécessaire",
+      "missing": "Non préparé",
+      "outdated": "Mise à jour requise",
       "downloading": "Téléchargement",
       "preparing": "Préparation",
       "ready": "Prêt",
@@ -359,24 +360,19 @@
       "prepare": "Télécharger et préparer",
       "cancelDownload": "Annuler le téléchargement",
       "stopPreparing": "Arrêter la préparation",
-      "versionMismatch": "Le programme du jeu diffère de la version officielle ; sa compatibilité reste à confirmer. Vérifiez les mises à jour du jeu ou réessayez plus tard",
-      "incompatible": "Compatibilité non confirmée",
-      "readyTitle": "Prêt pour la capture",
+      "incompatible": "Sélectionnez un chemin d’installation valide pour Wuthering Waves",
+      "readyTitle": "Environnement de collecte prêt",
       "readyDescription": "Cliquez sur « Démarrer la collecte » pour lancer le jeu. La collecte démarre automatiquement dès votre entrée en jeu",
       "compatibilityTitle": "Préparation de la collecte momentanément impossible",
       "checkingTitle": "Vérification de l’environnement de collecte",
-      "checkingDescription": "Vérification des composants de connexion et des téléchargements requis, veuillez patienter",
       "checkFailedTitle": "Impossible de vérifier l’environnement",
-      "checkFailedDescription": "Impossible de récupérer les informations des composants ; vérifiez votre connexion et réessayez",
       "updateTitle": "Mise à jour de l’environnement requise",
-      "updateDescription": "Une mise à jour des composants de connexion est disponible ; installez-la pour continuer",
       "update": "Mettre à jour",
       "preparingTitle": "Préparation de l’environnement de collecte",
       "downloadDescription": "Les composants seront configurés après le téléchargement ; fermer cette fenêtre ne l’interrompra pas",
       "downloadResumeDescription": "La collecte démarrera automatiquement après la préparation ; fermer cette fenêtre n’interrompra pas le téléchargement",
       "preparingDescription": "Configuration des composants requis ; vous pourrez ensuite démarrer la collecte",
       "prepareResumeDescription": "Configuration des composants requis ; la collecte démarrera automatiquement ensuite",
-      "downloadTitle": "Téléchargement des composants de connexion",
       "failed": "Échec de la préparation",
       "cancelled": "Interrompue",
       "stopping": "Arrêt en cours",
@@ -386,14 +382,17 @@
       "stoppingDescription": "Arrêt de la tâche en cours, veuillez patienter",
       "retryPreparation": "Réessayer",
       "continuedDescription": "La préparation est terminée et la collecte a repris ; poursuivez dans le jeu",
-      "usageHint": "Seule la collecte WeGame nécessite le SDK ; les autres canaux peuvent aussi le télécharger et le gérer",
+      "usageHint": "La collecte des succès utilise un client distinct qui partage les ressources locales du jeu et ne télécharge que les fichiers manquants",
       "checkUpdates": "Rechercher des mises à jour",
-      "download": "Télécharger",
+      "download": "Préparer",
       "delete": "Supprimer",
-      "deleteConfirm": "Supprimer le SDK ? Les fichiers du jeu, les paramètres de connexion et les archives des comptes seront conservés",
-      "resourceVersion": "Version des ressources {{version}}",
+      "deleteConfirm": "Supprimer l’environnement et le cache des anciens composants de connexion ? Les fichiers du jeu, les paramètres de connexion et les archives des comptes seront conservés",
       "availableVersion": "Version disponible {{version}}",
-      "transferProgress": "{{received}} / {{total}} MB"
+      "transferProgress": "{{received}} / {{total}} Mio",
+      "downloadStart": "Télécharger et lancer la collecte",
+      "updateStart": "Mettre à jour et lancer la collecte",
+      "prepareStart": "Préparer et lancer la collecte",
+      "storage": "{{size}} Gio"
     },
     "frontend": {
       "version": "Version de l’interface {{version}}",
@@ -630,7 +629,7 @@
     "gameSummary": "Configuration actuelle du jeu",
     "edit": "Modifier les paramètres",
     "configure": "Configurer le jeu",
-    "notConfigured": "Aucun chemin de jeu configuré",
+    "notConfigured": "Aucun chemin d’installation du jeu configuré",
     "frontendVersion": "Version des ressources du frontend"
   },
   "capture": {

@@ -6,7 +6,7 @@
       "older": "ローカルのゲーム記録が UID {{uid}} の保存済みデータより古いため、現在の進捗を維持しました",
       "title": "任務進捗を取得",
       "conflict": "アカウントまたは任務記録が一致しません。対象のキャラクターで再ログインし、同期後に再度取得してください",
-      "unavailable": "完全な任務記録がありません。ゲームのパスを確認し、対象のキャラクターでゲーム世界に入ってから再度取得してください",
+      "unavailable": "完全な任務記録がありません。ゲームのインストール先を確認し、対象のキャラクターでゲーム世界に入ってから再度取得してください",
       "saved": "UID {{uid}} の任務進捗を更新しました"
     },
     "search": "任務を検索",
@@ -218,9 +218,9 @@
     "cancel": "取得を停止",
     "browser": "受信ページを開く",
     "settings": "設定",
-    "game": "ゲームのパス",
+    "game": "ゲームのインストール先",
     "choose": "ゲームの実行ファイルを選択",
-    "detect": "ゲームのパスを自動検出",
+    "detect": "ゲームのインストール先を自動検出",
     "gamePlaceholder": "Wuthering Waves.exe を選択",
     "notFound": "ゲームが見つかりません。Wuthering Waves.exe を手動で選択してください",
     "resend": "既存のエクスポートを送信",
@@ -228,12 +228,12 @@
     "unavailable": "デスクトップアプリでこのページを開いてください",
     "captureStatus": {
       "ready": {
-        "title": "準備完了",
+        "title": "収集環境の準備が完了しました",
         "body": "鳴潮の起動後にログインしてゲームに入ると、進捗が自動で取得されます"
       },
       "preparing": {
         "title": "取得を準備中",
-        "body": "ゲームのパスと実行環境を確認しています"
+        "body": "ゲームのインストール先と実行環境を確認しています"
       },
       "starting": {
         "title": "鳴潮を起動中",
@@ -257,16 +257,16 @@
         "body": "しばらくお待ちください"
       },
       "wegamePreparing": {
-        "title": "WeGame の収集環境を準備中",
-        "body": "公式 SDK とゲームのバージョンを確認中"
+        "title": "収集環境を準備中",
+        "body": "実績収集には専用のクライアントを使用します。ローカルのゲームリソースを共有し、不足しているファイルのみダウンロードします"
       },
       "wegameDownloading": {
-        "title": "公式 SDK をダウンロード中",
-        "body": "検証済みのファイルは再利用されます。キャンセル後に再試行できます"
+        "title": "ダウンロード中",
+        "body": "ダウンロード後に自動設定します。このウィンドウを閉じてもダウンロードは続行します"
       },
       "wegameLinking": {
-        "title": "独立した収集環境を作成中",
-        "body": "ゲームリソースを共有し、SDK とログインデータは個別に保存します"
+        "title": "収集環境を準備中",
+        "body": "必要なコンポーネントを設定しています。完了後に収集を開始できます"
       }
     },
     "captureDiagnostics": {
@@ -291,7 +291,7 @@
         "unexpected": "取得を完了できませんでした",
         "exporterBusy": "別の取得処理が実行中です",
         "gameRunning": "鳴潮を終了してから取得をやり直してください",
-        "gameMissing": "有効な鳴潮のパスを選択してください",
+        "gameMissing": "有効な鳴潮のインストール先を選択してください",
         "runtimeMissing": "ゲームのランタイム coreclr.dll が見つかりません",
         "runtimeUnreadable": "ゲームのランタイム coreclr.dll を読み取れませんでした",
         "unsupportedRuntime": "ゲームのランタイムが対応バージョンと一致しません",
@@ -337,20 +337,21 @@
     "failed": "操作に失敗しました。もう一度お試しください",
     "loading": "デスクトップに接続中…",
     "wegame": "WeGame",
-    "wegameHint": "独立した公式 SDK と共有リソースを使用します。KURO アカウントでログインしてください",
     "sdk": {
       "channel": "ゲーム配信元",
-      "official": "公式",
+      "official": "中国版",
+      "wegame": "中国版（WeGame）",
+      "bilibili": "中国版（Bilibili）",
+      "global": "グローバル版",
+      "bilibiliMissing": "Bilibili のログインに必要なファイルがありません。インストール先を確認するか、ゲームを修復してください",
       "unknown": "不明",
-      "label": "補助 SDK",
-      "details": "SDK の状態とダウンロード詳細",
+      "label": "収集環境",
       "title": "収集環境の準備が必要です",
-      "description": "WeGame 版には追加のログインコンポーネントが必要です。ダウンロード後にゲームを起動して進捗を取得できます",
-      "size": "約 {{total}} MB のダウンロード",
+      "size": "約 {{total}} MiB のダウンロード",
       "checking": "確認中",
       "checkFailed": "確認失敗",
-      "missing": "未ダウンロード",
-      "outdated": "準備が必要",
+      "missing": "未準備",
+      "outdated": "更新が必要",
       "downloading": "ダウンロード中",
       "preparing": "準備中",
       "ready": "準備完了",
@@ -359,24 +360,19 @@
       "prepare": "ダウンロードして準備",
       "cancelDownload": "ダウンロードをキャンセル",
       "stopPreparing": "準備を中断",
-      "versionMismatch": "ゲームの実行ファイルが公式版と異なるため、互換性を確認できません。ゲームの更新を確認するか、後でもう一度お試しください",
-      "incompatible": "互換性未確認",
-      "readyTitle": "収集の準備ができました",
+      "incompatible": "有効な鳴潮のインストール先を選択してください",
+      "readyTitle": "収集環境の準備が完了しました",
       "readyDescription": "「取得を開始」を押すとゲームが起動し、ゲームに入ると自動で進捗を取得します",
       "compatibilityTitle": "収集環境をまだ準備できません",
       "checkingTitle": "収集環境を確認中",
-      "checkingDescription": "必要なログインコンポーネントとダウンロード内容を確認しています。しばらくお待ちください",
       "checkFailedTitle": "収集環境を確認できません",
-      "checkFailedDescription": "ログインコンポーネントの情報を取得できませんでした。ネットワークを確認して再試行してください",
       "updateTitle": "収集環境の更新が必要です",
-      "updateDescription": "ログインコンポーネントの更新があります。更新後に収集を続行できます",
       "update": "更新",
       "preparingTitle": "収集環境を準備中",
       "downloadDescription": "ダウンロード後に自動設定します。このウィンドウを閉じてもダウンロードは続行します",
       "downloadResumeDescription": "準備完了後に自動で収集を開始します。このウィンドウを閉じてもダウンロードは続行します",
       "preparingDescription": "必要なコンポーネントを設定しています。完了後に収集を開始できます",
       "prepareResumeDescription": "必要なコンポーネントを設定しています。準備完了後に自動で収集を開始します",
-      "downloadTitle": "ログインコンポーネントをダウンロード中",
       "failed": "準備失敗",
       "cancelled": "中断済み",
       "stopping": "中断中",
@@ -386,14 +382,17 @@
       "stoppingDescription": "現在の処理を停止しています。しばらくお待ちください",
       "retryPreparation": "再試行",
       "continuedDescription": "準備が完了し、収集処理を再開しました。ゲーム内で操作を続けてください",
-      "usageHint": "補助 SDK は WeGame の収集にのみ必要です。他のチャネルでもダウンロード・管理できます",
+      "usageHint": "実績収集には専用のクライアントを使用します。ローカルのゲームリソースを共有し、不足しているファイルのみダウンロードします",
       "checkUpdates": "更新を確認",
-      "download": "ダウンロード",
+      "download": "準備",
       "delete": "削除",
-      "deleteConfirm": "SDK を削除しますか？ゲームファイル、ログイン設定、アカウントの記録は保持されます",
-      "resourceVersion": "リソースバージョン {{version}}",
+      "deleteConfirm": "収集環境と旧ログインコンポーネントのキャッシュを削除しますか？ゲームファイル、ログイン設定、アカウントの記録は保持されます",
       "availableVersion": "利用可能なバージョン {{version}}",
-      "transferProgress": "{{received}} / {{total}} MB"
+      "transferProgress": "{{received}} / {{total}} MiB",
+      "downloadStart": "ダウンロードして収集開始",
+      "updateStart": "更新して収集開始",
+      "prepareStart": "準備して収集開始",
+      "storage": "{{size}} GiB"
     },
     "frontend": {
       "version": "UI バージョン {{version}}",
@@ -630,7 +629,7 @@
     "gameSummary": "現在のゲーム設定",
     "edit": "設定を変更",
     "configure": "ゲームを設定",
-    "notConfigured": "ゲームのパスが未設定です",
+    "notConfigured": "ゲームのインストール先が未設定です",
     "frontendVersion": "フロントエンドリソースのバージョン"
   },
   "capture": {

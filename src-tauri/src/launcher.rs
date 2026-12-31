@@ -5,12 +5,69 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-use wuwa_protocol::{GameQuality, ResourceTier};
+use wuwa_protocol::{GameChannel, GameQuality, ResourceTier};
 use wuwa_rust_probe::game::launcher_cache;
 
 const GAME_EXE: &str = "Wuthering Waves.exe";
 const LAUNCHERS: [&str; 3] = ["launcher.exe", "launcher_main.exe", "KRLauncher.exe"];
 const SHIPPING: &str = "Client/Binaries/Win64/Client-Win64-Shipping.exe";
+
+pub fn is_wegame(game: &Path) -> bool {
+    game.parent()
+        .and_then(|p| crate::storage::read(&p.join("rail_files/rail_game_identify.json")).ok())
+        .is_some_and(|v| v["game_id"] == "2002137" || v["game_id"] == 2002137)
+}
+
+pub const MAINLAND_SDK: &str = "Client/Binaries/Win64/ThirdParty/KrPcSdk_Mainland";
+pub const BILIBILI_RES: &str = "KRSDKRes/Bilibili";
+
+pub fn channel(game: &Path) -> GameChannel {
+    let Some(root) = game.parent() else {
+        return GameChannel::Unknown;
+    };
+    if is_wegame(game) {
+        return GameChannel::WeGame;
+    }
+    let manifest = crate::storage::read(&root.join("launcherDownloadConfig.json")).ok();
+    let app_id = manifest.as_ref().and_then(|v| {
+        let id = &v["appId"];
+        id.as_u64().or_else(|| id.as_str()?.parse().ok())
+    });
+    match app_id {
+        Some(10004) => return GameChannel::Bilibili,
+        Some(50004) => return GameChannel::Global,
+        _ => {}
+    }
+    let sdk = root.join(MAINLAND_SDK);
+    if sdk.join(BILIBILI_RES).is_dir() {
+        return GameChannel::Bilibili;
+    }
+    if root
+        .join("Client/Binaries/Win64/ThirdParty/KrPcSdk_Global")
+        .is_dir()
+    {
+        return GameChannel::Global;
+    }
+    // Store installations can omit the launcher manifest, particularly Steam Fullpackage.
+    if root.join(".egstore").is_dir()
+        || root.parent().is_some_and(|p| p.join(".egstore").is_dir())
+        || root.join("steam_api64.dll").is_file()
+        || root.join("Client/Binaries/Win64/steam_api64.dll").is_file()
+        || root.ancestors().any(|p| {
+            p.file_name().is_some_and(|n| {
+                n.eq_ignore_ascii_case("steamapps")
+                    || n.eq_ignore_ascii_case("Epic Games")
+                    || n.eq_ignore_ascii_case("WutheringWavesj3oFh")
+            })
+        })
+    {
+        return GameChannel::Global;
+    }
+    if app_id == Some(10003) || sdk.is_dir() {
+        return GameChannel::Official;
+    }
+    GameChannel::Unknown
+}
 
 pub fn valid(path: &Path) -> bool {
     path.file_name()
@@ -249,10 +306,12 @@ pub fn quality(path: &Path) -> Option<GameQuality> {
     } else {
         manifest_tier(root).or(preferred)
     };
+    let channel = channel(path);
     Some(GameQuality {
+        channel,
         selected,
         local_tiers: tiers,
-        wegame: crate::wegame::is_wegame(path),
+        wegame: channel == GameChannel::WeGame,
         running_programs: vec![],
     })
 }

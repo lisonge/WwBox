@@ -787,8 +787,6 @@ test('one capture from achievements refreshes both archives and selects the game
   await page.goto('/achievement?showcase=1')
   await page.getByTestId('capture-open').click()
   await page.getByTestId('sdk-prepare').click()
-  await expect(page.getByTestId('sdk-state')).toHaveText('准备完毕')
-  await page.getByTestId('开始采集').click()
   await expect(page.getByTestId('capture-open')).toHaveAttribute('data-running', 'true')
   await expect(page.locator('#game-path')).toBeDisabled()
   await expect(page.getByTestId('capture-dialog')).toBeHidden({ timeout: 15000 })

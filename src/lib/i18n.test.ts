@@ -75,6 +75,7 @@ for (const language of appLanguages)
         current: 1,
         minimum: 'MINIMUM',
         total: 3,
+        size: 1.38,
         achievable: 2,
         received: 1,
         percent: 50,

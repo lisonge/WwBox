@@ -51,6 +51,7 @@ fn registry(language: &str) -> &'static str {
 pub fn capabilities() -> BTreeMap<String, u32> {
     [
         "achievement.capture",
+        "capture.environment",
         "quest.capture",
         "quest.local",
         "achievement.archives",

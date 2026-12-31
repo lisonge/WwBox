@@ -3,11 +3,7 @@ mod environment;
 pub mod local_quests;
 mod operation;
 
-use crate::{
-    host::Host,
-    launcher, storage,
-    wegame::{self, sdk},
-};
+use crate::{capture_client, host::Host, launcher, storage};
 use anyhow::{Context, Result, ensure};
 pub use operation::Operations;
 use operation::Task;
@@ -91,17 +87,15 @@ impl Host {
         output: &Path,
         flag: Arc<AtomicBool>,
     ) -> Result<()> {
-        let environment = environment::snapshot(&self.info(), &self.native, &game, Some(quality));
+        let mut environment =
+            environment::snapshot(&self.info(), &self.native, &game, Some(quality));
+        if capture_client::applicable(&self.dir, &game) {
+            environment["captureClientVersion"] = serde_json::json!(capture_client::VERSION);
+        }
         if let Err(error) = storage::write(&output.join("environment.json"), &environment) {
             eprintln!("Failed to save capture environment: {error:#}");
         }
-        let game = if wegame::is_wegame(&game) {
-            self.progress(CollectionStage::WeGamePreparing, None);
-            wegame::inspect(&game, &self.dir, &flag)?
-                .prepare(&flag, |stage, status| self.progress(stage, Some(status)))?
-        } else {
-            game
-        };
+        let game = capture_client::launch_path(&self.dir, &game, &flag)?;
         let pending = collector::collect(&game, quality.as_str(), output, flag.clone(), |stage| {
             if !flag.load(Ordering::Relaxed) {
                 self.progress(
@@ -128,23 +122,30 @@ impl Host {
     }
 
     pub async fn prepare_sdk(self: &Arc<Self>) -> Result<bool> {
+        let game = PathBuf::from(&self.settings.lock().unwrap().desktop.game_path);
         let task = self.begin(Task::PrepareSdk)?;
         let host = self.clone();
         self.run_task(task, None, move |flag| {
-            sdk::Package::inspect(&host.dir)?.prepare(&flag, |status| {
-                host.progress(CollectionStage::WeGamePreparing, Some(status))
+            capture_client::prepare(&host.dir, &game, &flag, |status| {
+                let stage = if status.status == wuwa_protocol::SdkPhase::Downloading {
+                    CollectionStage::WeGameDownloading
+                } else {
+                    CollectionStage::WeGamePreparing
+                };
+                host.progress(stage, Some(status))
             })
         })
         .await
     }
 
     pub async fn delete_sdk(self: &Arc<Self>) -> Result<()> {
+        let game = PathBuf::from(&self.settings.lock().unwrap().desktop.game_path);
         let task = self.begin(Task::DeleteSdk)?;
         let dir = self.dir.clone();
         let success = self
-            .run_task(task, None, move |_| sdk::delete(&dir))
+            .run_task(task, None, move |_| capture_client::delete(&dir, &game))
             .await?;
-        ensure!(success, "SDK deletion failed");
+        ensure!(success, "Capture environment deletion failed");
         Ok(())
     }
 }

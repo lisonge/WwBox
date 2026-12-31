@@ -6,7 +6,7 @@
       "older": "로컬 게임 기록이 UID {{uid}}의 저장 데이터보다 오래되어 기존 진행도를 유지했습니다",
       "title": "임무 진행도 가져오기",
       "conflict": "계정 또는 임무 기록이 일치하지 않습니다. 해당 캐릭터로 다시 접속하고 동기화 후 다시 시도하세요",
-      "unavailable": "완전한 임무 기록이 없습니다. 경로를 확인하고 해당 캐릭터로 게임 월드에 진입한 뒤 다시 시도하세요",
+      "unavailable": "완전한 임무 기록이 없습니다. 게임 설치 경로를 확인하고 해당 캐릭터로 게임 월드에 진입한 뒤 다시 시도하세요",
       "saved": "UID {{uid}}의 임무 진행도를 업데이트했습니다"
     },
     "search": "임무 검색",
@@ -218,9 +218,9 @@
     "cancel": "수집 중지",
     "browser": "수신 페이지 열기",
     "settings": "설정",
-    "game": "게임 경로",
+    "game": "게임 설치 경로",
     "choose": "게임 실행 파일 선택",
-    "detect": "게임 경로 자동 감지",
+    "detect": "게임 설치 경로 자동 감지",
     "gamePlaceholder": "Wuthering Waves.exe 선택",
     "notFound": "게임을 찾지 못했습니다. Wuthering Waves.exe를 직접 선택해 주세요",
     "resend": "기존 내보내기 전송",
@@ -228,12 +228,12 @@
     "unavailable": "데스크톱 앱에서 이 페이지를 열어 주세요",
     "captureStatus": {
       "ready": {
-        "title": "준비 완료",
+        "title": "수집 환경 준비 완료",
         "body": "명조가 실행되면 로그인하고 게임에 입장하세요. 진행도가 자동으로 수집됩니다"
       },
       "preparing": {
         "title": "수집 준비 중",
-        "body": "게임 경로와 실행 환경을 확인하고 있습니다"
+        "body": "게임 설치 경로와 실행 환경을 확인하고 있습니다"
       },
       "starting": {
         "title": "명조 시작 중",
@@ -257,16 +257,16 @@
         "body": "잠시 기다려 주세요"
       },
       "wegamePreparing": {
-        "title": "WeGame 수집 환경 준비 중",
-        "body": "공식 SDK 및 설치된 게임 버전 확인 중"
+        "title": "수집 환경 준비 중",
+        "body": "업적 수집은 로컬 게임 리소스를 공유하는 별도 클라이언트를 사용하며 부족한 파일만 다운로드합니다"
       },
       "wegameDownloading": {
-        "title": "공식 SDK 다운로드 중",
-        "body": "검증된 파일은 재사용됩니다. 취소 후 다시 시도할 수 있습니다"
+        "title": "다운로드 중",
+        "body": "다운로드 후 자동으로 구성합니다. 이 창을 닫아도 다운로드는 계속됩니다"
       },
       "wegameLinking": {
-        "title": "독립 수집 환경 생성 중",
-        "body": "게임 리소스는 공유하고 SDK 및 로그인 데이터는 별도로 저장합니다"
+        "title": "수집 환경 준비 중",
+        "body": "필요한 구성 요소를 설정하고 있습니다. 완료 후 수집을 시작할 수 있습니다"
       }
     },
     "captureDiagnostics": {
@@ -291,7 +291,7 @@
         "unexpected": "수집을 완료할 수 없습니다",
         "exporterBusy": "다른 수집 작업이 실행 중입니다",
         "gameRunning": "명조를 종료한 후 다시 수집해 주세요",
-        "gameMissing": "올바른 명조 게임 경로를 선택해 주세요",
+        "gameMissing": "올바른 명조 게임 설치 경로를 선택해 주세요",
         "runtimeMissing": "게임 런타임 coreclr.dll을 찾을 수 없습니다",
         "runtimeUnreadable": "게임 런타임 coreclr.dll을 읽을 수 없습니다",
         "unsupportedRuntime": "게임 런타임이 지원 버전과 일치하지 않습니다",
@@ -337,20 +337,21 @@
     "failed": "작업에 실패했습니다. 다시 시도해 주세요",
     "loading": "데스크톱에 연결 중…",
     "wegame": "WeGame",
-    "wegameHint": "독립 공식 SDK와 공유 리소스를 사용합니다. KURO 계정으로 로그인하세요",
     "sdk": {
       "channel": "게임 채널",
-      "official": "공식",
+      "official": "중국 서버",
+      "wegame": "중국 서버 (WeGame)",
+      "bilibili": "중국 서버 (Bilibili)",
+      "global": "글로벌 서버",
+      "bilibiliMissing": "Bilibili 로그인 파일이 없습니다. 설치 경로를 확인하거나 게임을 복구하세요.",
       "unknown": "알 수 없음",
-      "label": "보조 SDK",
-      "details": "SDK 상태 및 다운로드 정보",
+      "label": "수집 환경",
       "title": "수집 환경 준비 필요",
-      "description": "WeGame 버전에는 추가 로그인 구성 요소가 필요합니다. 다운로드한 후 게임을 실행하고 진행도를 수집할 수 있습니다",
-      "size": "약 {{total}} MB 다운로드 필요",
+      "size": "약 {{total}} MiB 다운로드 필요",
       "checking": "확인 중",
       "checkFailed": "확인 실패",
-      "missing": "미다운로드",
-      "outdated": "준비 필요",
+      "missing": "준비되지 않음",
+      "outdated": "업데이트 필요",
       "downloading": "다운로드 중",
       "preparing": "준비 중",
       "ready": "준비 완료",
@@ -359,24 +360,19 @@
       "prepare": "다운로드 및 준비",
       "cancelDownload": "다운로드 취소",
       "stopPreparing": "준비 중단",
-      "versionMismatch": "게임 실행 파일이 공식 버전과 달라 호환성을 확인할 수 없습니다. 게임 업데이트를 확인하거나 나중에 다시 시도하세요",
-      "incompatible": "호환성 미확인",
-      "readyTitle": "수집 준비 완료",
+      "incompatible": "올바른 명조 게임 설치 경로를 선택해 주세요",
+      "readyTitle": "수집 환경 준비 완료",
       "readyDescription": "‘수집 시작’을 누르면 게임이 실행되고 게임에 진입하면 자동으로 진행도를 수집합니다",
       "compatibilityTitle": "아직 수집 환경을 준비할 수 없음",
       "checkingTitle": "수집 환경 확인 중",
-      "checkingDescription": "필요한 로그인 구성 요소와 다운로드 항목을 확인하고 있습니다. 잠시 기다려 주세요",
       "checkFailedTitle": "수집 환경을 확인할 수 없음",
-      "checkFailedDescription": "로그인 구성 요소 정보를 가져오지 못했습니다. 네트워크 연결을 확인하고 다시 시도하세요",
       "updateTitle": "수집 환경 업데이트 필요",
-      "updateDescription": "로그인 구성 요소 업데이트가 있습니다. 업데이트 후 수집을 계속할 수 있습니다",
       "update": "업데이트",
       "preparingTitle": "수집 환경 준비 중",
       "downloadDescription": "다운로드 후 자동으로 구성합니다. 이 창을 닫아도 다운로드는 계속됩니다",
       "downloadResumeDescription": "준비가 완료되면 자동으로 수집을 시작합니다. 이 창을 닫아도 다운로드는 계속됩니다",
       "preparingDescription": "필요한 구성 요소를 설정하고 있습니다. 완료 후 수집을 시작할 수 있습니다",
       "prepareResumeDescription": "필요한 구성 요소를 설정하고 있습니다. 준비 완료 후 자동으로 수집을 시작합니다",
-      "downloadTitle": "로그인 구성 요소 다운로드 중",
       "failed": "준비 실패",
       "cancelled": "중단됨",
       "stopping": "중단 중",
@@ -386,14 +382,17 @@
       "stoppingDescription": "현재 작업을 중단하고 있습니다. 잠시 기다려 주세요",
       "retryPreparation": "다시 시도",
       "continuedDescription": "준비가 완료되어 수집을 계속합니다. 게임에서 다음 작업을 진행하세요",
-      "usageHint": "보조 SDK는 WeGame 수집에만 필요하며 다른 채널에서도 다운로드하고 관리할 수 있습니다",
+      "usageHint": "업적 수집은 로컬 게임 리소스를 공유하는 별도 클라이언트를 사용하며 부족한 파일만 다운로드합니다",
       "checkUpdates": "업데이트 확인",
-      "download": "다운로드",
+      "download": "준비",
       "delete": "삭제",
-      "deleteConfirm": "SDK를 삭제할까요? 게임 파일, 로그인 설정 및 계정 기록은 유지됩니다",
-      "resourceVersion": "리소스 버전 {{version}}",
+      "deleteConfirm": "수집 환경과 이전 로그인 구성 요소 캐시를 삭제할까요? 게임 파일, 로그인 설정 및 계정 기록은 유지됩니다",
       "availableVersion": "사용 가능한 버전 {{version}}",
-      "transferProgress": "{{received}} / {{total}} MB"
+      "transferProgress": "{{received}} / {{total}} MiB",
+      "downloadStart": "다운로드 후 수집 시작",
+      "updateStart": "업데이트 후 수집 시작",
+      "prepareStart": "준비 후 수집 시작",
+      "storage": "{{size}} GiB"
     },
     "frontend": {
       "version": "UI 버전 {{version}}",
@@ -630,7 +629,7 @@
     "gameSummary": "현재 게임 설정",
     "edit": "설정 변경",
     "configure": "게임 설정",
-    "notConfigured": "게임 경로가 설정되지 않았습니다",
+    "notConfigured": "게임 설치 경로가 설정되지 않았습니다",
     "frontendVersion": "프런트엔드 리소스 버전"
   },
   "capture": {

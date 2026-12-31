@@ -52,42 +52,6 @@ fn read_response(response: reqwest::blocking::Response, limit: u64) -> Result<Ve
     ensure!(data.len() as u64 <= limit, "response too large");
     Ok(data)
 }
-pub fn download(
-    url: &str,
-    destination: &Path,
-    size: u64,
-    cancel: &AtomicBool,
-    progress: impl Fn(u64),
-) -> Result<()> {
-    check(cancel)?;
-    fs::create_dir_all(destination.parent().context("download directory")?)?;
-    let mut input = client()?
-        .get(url)
-        .send()
-        .context("send download request")?
-        .error_for_status()
-        .context("download HTTP status")?;
-    let mut output = fs::File::create(destination)?;
-    let mut buffer = [0u8; 128 * 1024];
-    let mut received = 0;
-    loop {
-        check(cancel)?;
-        let count = input
-            .read(&mut buffer)
-            .context("decode download response body")?;
-        if count == 0 {
-            break;
-        }
-        received += count as u64;
-        ensure!(received <= size, "download exceeds declared size");
-        output.write_all(&buffer[..count])?;
-        progress(received);
-    }
-    ensure!(received == size, "incomplete download");
-    output.sync_all()?;
-    Ok(())
-}
-
 pub fn download_package(
     url: &str,
     destination: &Path,

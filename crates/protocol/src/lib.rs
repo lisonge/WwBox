@@ -10,6 +10,7 @@ macro_rules! wire_enum {
         impl $name { pub fn as_str(self) -> &'static str { match self { $(Self::$variant => $wire),+ } } }
     };
 }
+wire_enum!(GameChannel { Official=>"official", WeGame=>"wegame", Bilibili=>"bilibili", Global=>"global", Unknown=>"unknown" });
 wire_enum!(ResourceTier { Sd=>"sd", Hd=>"hd", Uhd=>"uhd" });
 wire_enum!(Quality { Auto=>"auto", Sd=>"sd", Hd=>"hd", Uhd=>"uhd" });
 wire_enum!(Language { Auto=>"auto", ZhCn=>"zh-CN", ZhTw=>"zh-TW", En=>"en", Ja=>"ja", Ko=>"ko", De=>"de", Es=>"es", Fr=>"fr", Pt=>"pt", Th=>"th" });
@@ -113,6 +114,7 @@ pub struct UpdateDownloadRequest {
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct GameQuality {
+    pub channel: GameChannel,
     pub selected: Option<ResourceTier>,
     pub local_tiers: Vec<ResourceTier>,
     pub wegame: bool,
@@ -146,6 +148,8 @@ pub struct CollectionDiagnostic {
 #[serde(rename_all = "camelCase")]
 pub struct SdkStatus {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub installed_bytes: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub installed_version: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub available_version: Option<String>,
@@ -162,6 +166,7 @@ impl SdkStatus {
             received: received as f64,
             total: total as f64,
             installed: None,
+            installed_bytes: None,
             installed_version: None,
             available_version: None,
         }

@@ -156,6 +156,8 @@ export type FrontendStatus_Serialize = {
 	received?: number | null,
 };
 
+export type GameChannel = "official" | "wegame" | "bilibili" | "global" | "unknown";
+
 export type GamePathRequest = {
 	gamePath: string,
 };
@@ -175,6 +177,7 @@ export type GameQualityRequest_Serialize = {
 };
 
 export type GameQuality_Deserialize = {
+	channel: GameChannel,
 	selected?: ResourceTier | null,
 	localTiers: ResourceTier[],
 	wegame: boolean,
@@ -182,6 +185,7 @@ export type GameQuality_Deserialize = {
 };
 
 export type GameQuality_Serialize = {
+	channel: GameChannel,
 	selected: ResourceTier | null,
 	localTiers: ResourceTier[],
 	wegame: boolean,
@@ -253,6 +257,7 @@ export type SdkPhase = "checking" | "failed" | "stopping" | "missing" | "outdate
 export type SdkStatus = SdkStatus_Serialize | SdkStatus_Deserialize;
 
 export type SdkStatus_Deserialize = {
+	installedBytes?: number | null,
 	installedVersion?: string | null,
 	availableVersion?: string | null,
 	installed?: boolean | null,
@@ -262,6 +267,7 @@ export type SdkStatus_Deserialize = {
 };
 
 export type SdkStatus_Serialize = {
+	installedBytes?: number | null,
 	installedVersion?: string,
 	availableVersion?: string,
 	installed?: boolean,

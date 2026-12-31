@@ -46,7 +46,7 @@ test('capture settings stay in the dialog and return to capture after saving', a
   await expect(page.getByTestId('capture-dialog')).toHaveAttribute('data-state', 'open')
   await expect(settings.locator('#game-path')).toHaveValue('D:/Capture/Game.exe')
   await expect(page.getByText('关闭介绍', { exact: true })).toHaveCount(0)
-  await page.getByTestId('开始采集').click()
+  await page.getByTestId('sdk-prepare').click()
   await expect(page.getByTestId('停止采集')).toBeEnabled()
   await page.getByTestId('停止采集').click()
 })

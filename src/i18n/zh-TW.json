@@ -6,7 +6,7 @@
       "older": "本機遊戲紀錄早於 UID {{uid}} 的現有存檔，已保留原進度",
       "title": "擷取任務進度",
       "conflict": "帳號或任務紀錄不一致。請用目標角色重新進入遊戲，等待同步後再擷取",
-      "unavailable": "找不到完整任務紀錄。請確認遊戲路徑，用目標角色進入遊戲世界後再擷取",
+      "unavailable": "找不到完整任務紀錄。請確認遊戲安裝路徑，用目標角色進入遊戲世界後再擷取",
       "saved": "已更新 UID {{uid}} 的任務進度"
     },
     "search": "搜尋任務",
@@ -218,9 +218,9 @@
     "cancel": "停止擷取",
     "browser": "開啟接收頁面",
     "settings": "設定",
-    "game": "遊戲路徑",
+    "game": "遊戲安裝路徑",
     "choose": "選擇遊戲執行檔",
-    "detect": "自動偵測遊戲路徑",
+    "detect": "自動偵測遊戲安裝路徑",
     "gamePlaceholder": "請選擇 Wuthering Waves.exe",
     "notFound": "未偵測到遊戲，請手動選擇 Wuthering Waves.exe",
     "resend": "傳送現有匯出",
@@ -228,12 +228,12 @@
     "unavailable": "請在桌面用戶端中開啟此頁面",
     "captureStatus": {
       "ready": {
-        "title": "準備就緒",
+        "title": "採集環境已就緒",
         "body": "鳴潮啟動後，請登入並進入遊戲，工具箱會自動擷取進度"
       },
       "preparing": {
         "title": "正在準備擷取",
-        "body": "正在檢查遊戲路徑和執行環境"
+        "body": "正在檢查遊戲安裝路徑和執行環境"
       },
       "starting": {
         "title": "正在啟動鳴潮",
@@ -257,16 +257,16 @@
         "body": "請稍候"
       },
       "wegamePreparing": {
-        "title": "準備 WeGame 擷取環境",
-        "body": "正在檢查官方 SDK 和已安裝遊戲版本"
+        "title": "正在準備採集環境",
+        "body": "成就採集使用獨立用戶端，共用本機遊戲資源，僅下載缺少的檔案"
       },
       "wegameDownloading": {
-        "title": "下載官方 SDK",
-        "body": "已驗證元件會重用，可取消後重試"
+        "title": "下載中",
+        "body": "下載完成後將自動設定所需元件，關閉此視窗不會中斷下載"
       },
       "wegameLinking": {
-        "title": "建立獨立擷取環境",
-        "body": "共用遊戲資源，獨立儲存 SDK 和登入資料"
+        "title": "正在準備採集環境",
+        "body": "正在設定所需元件，完成後即可開始採集"
       }
     },
     "captureDiagnostics": {
@@ -291,7 +291,7 @@
         "unexpected": "無法完成這次擷取",
         "exporterBusy": "已有擷取工作正在執行",
         "gameRunning": "請關閉正在執行的鳴潮，再重新擷取",
-        "gameMissing": "請選擇有效的鳴潮遊戲路徑",
+        "gameMissing": "請選擇有效的鳴潮遊戲安裝路徑",
         "runtimeMissing": "找不到遊戲執行階段 coreclr.dll",
         "runtimeUnreadable": "無法讀取遊戲執行階段 coreclr.dll",
         "unsupportedRuntime": "目前的遊戲執行階段與支援版本不相符",
@@ -337,46 +337,42 @@
     "failed": "操作未完成，請重試",
     "loading": "正在連線至用戶端…",
     "wegame": "WeGame",
-    "wegameHint": "擷取使用獨立官方 SDK，共用遊戲資源；請使用庫洛帳號登入",
     "sdk": {
       "channel": "遊戲通路",
-      "official": "官方通路",
+      "official": "國服",
+      "wegame": "國服（WeGame）",
+      "bilibili": "國服（嗶哩嗶哩）",
+      "global": "國際服",
+      "bilibiliMissing": "缺少嗶哩嗶哩登入元件，請檢查遊戲安裝路徑或修復遊戲",
       "unknown": "未識別",
-      "label": "輔助 SDK",
-      "details": "查看 SDK 狀態與下載詳情",
+      "label": "採集環境",
       "title": "需要準備採集環境",
-      "description": "WeGame 版需要額外的登入元件，下載後即可啟動遊戲並擷取進度",
-      "size": "需下載約 {{total}} MB",
+      "size": "需下載約 {{total}} MiB",
       "checking": "檢查中",
       "checkFailed": "檢查失敗",
-      "missing": "未下載",
-      "outdated": "需要準備",
+      "missing": "尚未準備",
+      "outdated": "需要更新",
       "downloading": "下載中",
       "preparing": "準備中",
-      "ready": "準備完成",
+      "ready": "已就緒",
       "close": "關閉",
       "retry": "重新檢查",
       "prepare": "下載並準備",
       "cancelDownload": "取消下載",
       "stopPreparing": "中斷準備",
-      "versionMismatch": "目前遊戲程式與官方版本不一致，暫時無法確認相容性，請檢查遊戲更新或稍後重試",
-      "incompatible": "相容性待確認",
-      "readyTitle": "擷取環境已就緒",
+      "incompatible": "請選擇有效的鳴潮遊戲安裝路徑",
+      "readyTitle": "採集環境已就緒",
       "readyDescription": "點選「開始擷取」啟動遊戲，進入遊戲後會自動擷取進度",
       "compatibilityTitle": "暫時無法準備採集環境",
       "checkingTitle": "正在檢查採集環境",
-      "checkingDescription": "正在確認所需登入元件和下載內容，請稍候",
       "checkFailedTitle": "無法檢查採集環境",
-      "checkFailedDescription": "未能取得登入元件資訊，請檢查網路後重試",
       "updateTitle": "需要更新採集環境",
-      "updateDescription": "所需登入元件已有更新，完成更新後即可繼續採集",
       "update": "更新",
       "preparingTitle": "正在準備採集環境",
       "downloadDescription": "下載完成後將自動設定所需元件，關閉此視窗不會中斷下載",
       "downloadResumeDescription": "準備完成後將自動開始採集，關閉此視窗不會中斷下載",
       "preparingDescription": "正在設定所需元件，完成後即可開始採集",
       "prepareResumeDescription": "正在設定所需元件，準備完成後將自動開始採集",
-      "downloadTitle": "正在下載登入元件",
       "failed": "準備失敗",
       "cancelled": "已中斷",
       "stopping": "正在中斷",
@@ -386,14 +382,17 @@
       "stoppingDescription": "正在停止目前任務，請稍候",
       "retryPreparation": "重試",
       "continuedDescription": "準備已完成，採集流程已繼續，請在遊戲中完成後續操作",
-      "usageHint": "僅 WeGame 擷取需要輔助 SDK，其他渠道也可下載和管理",
+      "usageHint": "成就採集使用獨立用戶端，共用本機遊戲資源，僅下載缺少的檔案",
       "checkUpdates": "檢查更新",
-      "download": "下載",
+      "download": "準備",
       "delete": "刪除",
-      "deleteConfirm": "刪除工具箱管理的輔助 SDK？遊戲檔案、登入設定和帳號檔案將保留",
-      "resourceVersion": "資源版本 {{version}}",
+      "deleteConfirm": "刪除採集環境和舊版登入元件快取？遊戲檔案、登入設定和帳號存檔將保留",
       "availableVersion": "可用資源版本 {{version}}",
-      "transferProgress": "{{received}} / {{total}} MB"
+      "transferProgress": "{{received}} / {{total}} MiB",
+      "downloadStart": "下載並開始採集",
+      "updateStart": "更新並開始採集",
+      "prepareStart": "準備並開始採集",
+      "storage": "{{size}} GiB"
     },
     "frontend": {
       "version": "介面版本 {{version}}",
@@ -630,7 +629,7 @@
     "gameSummary": "目前遊戲設定",
     "edit": "修改設定",
     "configure": "設定遊戲",
-    "notConfigured": "尚未設定遊戲路徑",
+    "notConfigured": "尚未設定遊戲安裝路徑",
     "frontendVersion": "前端資源版本"
   },
   "capture": {

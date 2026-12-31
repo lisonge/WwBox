@@ -6,7 +6,7 @@
       "older": "Los datos locales son anteriores a la partida guardada del UID {{uid}}. Se conservó el progreso",
       "title": "Obtener progreso de misiones",
       "conflict": "La cuenta o las misiones no coinciden. Vuelve a entrar con el personaje correcto e inténtalo tras la sincronización",
-      "unavailable": "Faltan datos de misiones. Comprueba la ruta, entra en el mundo con el personaje correcto y vuelve a intentarlo",
+      "unavailable": "Faltan datos de misiones. Comprueba la ruta de instalación del juego, entra en el mundo con el personaje correcto y vuelve a intentarlo",
       "saved": "Misiones actualizadas para el UID {{uid}}"
     },
     "search": "Buscar misiones",
@@ -218,9 +218,9 @@
     "cancel": "Detener captura",
     "browser": "Abrir página de recepción",
     "settings": "Ajustes",
-    "game": "Ruta del juego",
+    "game": "Ruta de instalación del juego",
     "choose": "Seleccionar ejecutable del juego",
-    "detect": "Detectar la ruta del juego automáticamente",
+    "detect": "Detectar la ruta de instalación del juego automáticamente",
     "gamePlaceholder": "Selecciona Wuthering Waves.exe",
     "notFound": "No se encontró el juego. Selecciona Wuthering Waves.exe manualmente",
     "resend": "Enviar exportación existente",
@@ -228,12 +228,12 @@
     "unavailable": "Abre esta página en la aplicación de escritorio",
     "captureStatus": {
       "ready": {
-        "title": "Listo",
+        "title": "Entorno de captura listo",
         "body": "Inicia sesión y entra en el juego. La captura comenzará automáticamente"
       },
       "preparing": {
         "title": "Preparando la captura",
-        "body": "Comprobando la ruta del juego y el entorno de ejecución"
+        "body": "Comprobando la ruta de instalación del juego y el entorno de ejecución"
       },
       "starting": {
         "title": "Iniciando Wuthering Waves",
@@ -257,16 +257,16 @@
         "body": "Espera un momento"
       },
       "wegamePreparing": {
-        "title": "Preparando captura de WeGame",
-        "body": "Comprobando el SDK oficial y la versión instalada"
+        "title": "Preparando el entorno de recopilación",
+        "body": "La captura de logros usa un cliente independiente que comparte los recursos locales y solo descarga los archivos que faltan"
       },
       "wegameDownloading": {
-        "title": "Descargando SDK oficial",
-        "body": "Los archivos verificados se reutilizan; puedes cancelar y reintentar"
+        "title": "Descargando",
+        "body": "Los componentes se configurarán tras la descarga; cerrar esta ventana no la interrumpirá"
       },
       "wegameLinking": {
-        "title": "Creando entorno de captura independiente",
-        "body": "Recursos compartidos, SDK y datos de acceso separados"
+        "title": "Preparando el entorno de recopilación",
+        "body": "Configurando los componentes necesarios; podrás iniciar la recopilación al terminar"
       }
     },
     "captureDiagnostics": {
@@ -291,7 +291,7 @@
         "unexpected": "No se pudo completar la captura",
         "exporterBusy": "Ya hay otra captura en curso",
         "gameRunning": "Cierra Wuthering Waves e inicia otra captura",
-        "gameMissing": "Selecciona una ruta válida de Wuthering Waves",
+        "gameMissing": "Selecciona una ruta de instalación válida de Wuthering Waves",
         "runtimeMissing": "Falta el archivo coreclr.dll del entorno de ejecución del juego",
         "runtimeUnreadable": "No se pudo leer el archivo coreclr.dll del juego",
         "unsupportedRuntime": "El entorno de ejecución del juego no coincide con la versión compatible",
@@ -337,20 +337,21 @@
     "failed": "La operación falló. Inténtalo de nuevo",
     "loading": "Conectando con el escritorio…",
     "wegame": "WeGame",
-    "wegameHint": "Usa un SDK oficial independiente y recursos compartidos; inicia sesión con tu cuenta KURO",
     "sdk": {
       "channel": "Canal del juego",
-      "official": "Oficial",
+      "official": "China continental",
+      "wegame": "China continental (WeGame)",
+      "bilibili": "China continental (Bilibili)",
+      "global": "Global",
+      "bilibiliMissing": "Faltan archivos de inicio de sesión de Bilibili. Comprueba la ruta de instalación o repara el juego.",
       "unknown": "Desconocido",
-      "label": "SDK auxiliar",
-      "details": "Estado del SDK y detalles de descarga",
+      "label": "Entorno de captura",
       "title": "Es necesario preparar la recopilación",
-      "description": "La versión de WeGame requiere componentes adicionales de inicio de sesión. Descárgalos para abrir el juego y capturar tu progreso",
-      "size": "Descarga de unos {{total}} MB",
+      "size": "Descarga de unos {{total}} MiB",
       "checking": "Comprobando",
       "checkFailed": "Comprobación fallida",
-      "missing": "Sin descargar",
-      "outdated": "Preparación necesaria",
+      "missing": "Sin preparar",
+      "outdated": "Actualización necesaria",
       "downloading": "Descargando",
       "preparing": "Preparando",
       "ready": "Listo",
@@ -359,24 +360,19 @@
       "prepare": "Descargar y preparar",
       "cancelDownload": "Cancelar descarga",
       "stopPreparing": "Detener preparación",
-      "versionMismatch": "El ejecutable difiere de la versión oficial y aún no se puede confirmar la compatibilidad; busca actualizaciones del juego o inténtalo más tarde",
-      "incompatible": "Compatibilidad sin confirmar",
-      "readyTitle": "Listo para capturar",
+      "incompatible": "Selecciona una ruta de instalación válida de Wuthering Waves",
+      "readyTitle": "Entorno de captura listo",
       "readyDescription": "Pulsa «Iniciar captura» para abrir el juego. Tu progreso se capturará automáticamente al entrar",
       "compatibilityTitle": "Aún no se puede preparar la recopilación",
       "checkingTitle": "Comprobando el entorno de recopilación",
-      "checkingDescription": "Comprobando los componentes de inicio de sesión y las descargas necesarias, espera un momento",
       "checkFailedTitle": "No se pudo comprobar el entorno",
-      "checkFailedDescription": "No se pudo obtener información de los componentes; comprueba la conexión e inténtalo de nuevo",
       "updateTitle": "Es necesario actualizar el entorno",
-      "updateDescription": "Hay una actualización de los componentes de inicio de sesión; actualízalos para continuar",
       "update": "Actualizar",
       "preparingTitle": "Preparando el entorno de recopilación",
       "downloadDescription": "Los componentes se configurarán tras la descarga; cerrar esta ventana no la interrumpirá",
       "downloadResumeDescription": "La recopilación comenzará automáticamente tras la preparación; cerrar esta ventana no interrumpirá la descarga",
       "preparingDescription": "Configurando los componentes necesarios; podrás iniciar la recopilación al terminar",
       "prepareResumeDescription": "Configurando los componentes necesarios; la recopilación comenzará automáticamente al terminar",
-      "downloadTitle": "Descargando componentes de inicio de sesión",
       "failed": "Preparación fallida",
       "cancelled": "Interrumpida",
       "stopping": "Deteniendo",
@@ -386,14 +382,17 @@
       "stoppingDescription": "Deteniendo la tarea actual, espera un momento",
       "retryPreparation": "Reintentar",
       "continuedDescription": "La preparación terminó y la recopilación ha continuado; sigue los pasos en el juego",
-      "usageHint": "Solo la captura de WeGame necesita el SDK; también se puede descargar y gestionar en otros canales",
+      "usageHint": "La captura de logros usa un cliente independiente que comparte los recursos locales y solo descarga los archivos que faltan",
       "checkUpdates": "Buscar actualizaciones",
-      "download": "Descargar",
+      "download": "Preparar",
       "delete": "Eliminar",
-      "deleteConfirm": "¿Eliminar el SDK? Se conservarán los archivos del juego, la configuración de inicio de sesión y los archivos de las cuentas",
-      "resourceVersion": "Versión de recursos {{version}}",
+      "deleteConfirm": "¿Eliminar el entorno y la caché de los componentes de inicio de sesión anteriores? Se conservarán los archivos del juego, los ajustes de inicio de sesión y los archivos de cuenta",
       "availableVersion": "Versión disponible {{version}}",
-      "transferProgress": "{{received}} / {{total}} MB"
+      "transferProgress": "{{received}} / {{total}} MiB",
+      "downloadStart": "Descargar e iniciar captura",
+      "updateStart": "Actualizar e iniciar captura",
+      "prepareStart": "Preparar e iniciar captura",
+      "storage": "{{size}} GiB"
     },
     "frontend": {
       "version": "Versión de interfaz {{version}}",
@@ -630,7 +629,7 @@
     "gameSummary": "Configuración actual del juego",
     "edit": "Editar ajustes",
     "configure": "Configurar juego",
-    "notConfigured": "No se ha configurado la ruta del juego",
+    "notConfigured": "No se ha configurado la ruta de instalación del juego",
     "frontendVersion": "Versión de recursos del frontend"
   },
   "capture": {

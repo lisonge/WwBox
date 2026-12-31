@@ -1,4 +1,4 @@
-use crate::wegame::sdk;
+use crate::capture_client;
 use std::path::PathBuf;
 use wuwa_protocol::*;
 
@@ -7,7 +7,8 @@ use wuwa_protocol::*;
 pub async fn sdk_has_files(window: tauri::WebviewWindow) -> Result<bool, HostError> {
     super::run_async(&window, async |host| {
         let dir = host.dir.clone();
-        tauri::async_runtime::spawn_blocking(move || sdk::has_files(&dir)).await?
+        let game = PathBuf::from(&host.settings.lock().unwrap().desktop.game_path);
+        tauri::async_runtime::spawn_blocking(move || capture_client::has_files(&dir, &game)).await?
     })
     .await
 }
@@ -22,7 +23,7 @@ pub async fn sdk_check(
         let dir = host.dir.clone();
         let game = PathBuf::from(&host.settings.lock().unwrap().desktop.game_path);
         tauri::async_runtime::spawn_blocking(move || {
-            sdk::check(&dir, &game, check_updates.unwrap_or(false))
+            capture_client::check(&dir, &game, check_updates.unwrap_or(false))
         })
         .await?
     })

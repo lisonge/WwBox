@@ -3,7 +3,7 @@ use std::{fs, io, os::windows::fs::MetadataExt, path::Path};
 fn linked(info: &fs::Metadata) -> bool {
     info.file_attributes() & 0x400 != 0
 }
-fn size(path: &Path) -> io::Result<u64> {
+pub(crate) fn size(path: &Path) -> io::Result<u64> {
     let info = fs::symlink_metadata(path)?;
     if linked(&info) {
         return Ok(0);

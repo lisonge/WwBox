@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod capture;
+mod capture_client;
 mod commands;
 #[cfg(debug_assertions)]
 mod debug_ui;
@@ -12,7 +13,6 @@ mod retention;
 mod storage;
 mod updates;
 mod webview2;
-mod wegame;
 
 use std::{
     borrow::Cow,

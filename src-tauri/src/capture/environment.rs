@@ -1,4 +1,4 @@
-use crate::{launcher, storage, updates::Native, wegame};
+use crate::{launcher, storage, updates::Native};
 use semver::Version;
 use serde_json::{Value, json};
 use std::{fs, os::windows::ffi::OsStrExt, path::Path, ptr::null_mut};
@@ -191,7 +191,8 @@ fn game_info(game: &Path, quality: Option<ResourceTier>) -> Option<Value> {
         });
     let binaries = root.join("Client/Binaries/Win64");
     Some(json!({
-        "weGame": wegame::is_wegame(game),
+        "channel": launcher::channel(game),
+        "weGame": launcher::is_wegame(game),
         "quality": tier,
         "packageType": tier.and_then(|t| game::package_type(root, t.as_str()).ok().flatten()),
         "launcherBundleVersion": bundle,

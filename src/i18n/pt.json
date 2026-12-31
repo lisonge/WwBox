@@ -6,7 +6,7 @@
       "older": "Os dados locais são mais antigos que o progresso salvo do UID {{uid}}. O progresso foi mantido",
       "title": "Obter progresso das missões",
       "conflict": "A conta ou as missões não coincidem. Entre de novo com o personagem desejado e tente novamente após a sincronização",
-      "unavailable": "Dados de missões incompletos. Confira o caminho do jogo, entre no mundo com o personagem desejado e tente de novo",
+      "unavailable": "Dados de missões incompletos. Confira o caminho de instalação do jogo, entre no mundo com o personagem desejado e tente de novo",
       "saved": "Missões atualizadas para o UID {{uid}}"
     },
     "search": "Buscar missões",
@@ -218,9 +218,9 @@
     "cancel": "Parar captura",
     "browser": "Abrir página de recebimento",
     "settings": "Configurações",
-    "game": "Caminho do jogo",
+    "game": "Caminho de instalação do jogo",
     "choose": "Selecionar executável do jogo",
-    "detect": "Detectar caminho do jogo automaticamente",
+    "detect": "Detectar caminho de instalação do jogo automaticamente",
     "gamePlaceholder": "Selecione Wuthering Waves.exe",
     "notFound": "Jogo não encontrado. Selecione Wuthering Waves.exe manualmente",
     "resend": "Enviar exportação existente",
@@ -228,12 +228,12 @@
     "unavailable": "Abra esta página no aplicativo para desktop",
     "captureStatus": {
       "ready": {
-        "title": "Pronto",
+        "title": "Ambiente de coleta pronto",
         "body": "Faça login e entre no jogo. A captura começará automaticamente"
       },
       "preparing": {
         "title": "Preparando a captura",
-        "body": "Verificando o caminho do jogo e o ambiente de execução"
+        "body": "Verificando o caminho de instalação do jogo e o ambiente de execução"
       },
       "starting": {
         "title": "Iniciando Wuthering Waves",
@@ -257,16 +257,16 @@
         "body": "Aguarde um momento"
       },
       "wegamePreparing": {
-        "title": "Preparando captura do WeGame",
-        "body": "Verificando o SDK oficial e a versão instalada"
+        "title": "Preparando o ambiente de coleta",
+        "body": "A coleta de conquistas usa um cliente separado que compartilha os recursos locais do jogo e baixa apenas os arquivos ausentes"
       },
       "wegameDownloading": {
-        "title": "Baixando SDK oficial",
-        "body": "Arquivos verificados são reutilizados; você pode cancelar e tentar novamente"
+        "title": "Baixando",
+        "body": "Os componentes serão configurados após o download; fechar esta janela não interromperá o download"
       },
       "wegameLinking": {
-        "title": "Criando ambiente de captura independente",
-        "body": "Recursos compartilhados, SDK e dados de acesso separados"
+        "title": "Preparando o ambiente de coleta",
+        "body": "Configurando os componentes necessários; você poderá iniciar a coleta ao concluir"
       }
     },
     "captureDiagnostics": {
@@ -291,7 +291,7 @@
         "unexpected": "Não foi possível concluir a coleta",
         "exporterBusy": "Já há outra coleta em andamento",
         "gameRunning": "Feche Wuthering Waves e inicie uma nova coleta",
-        "gameMissing": "Selecione um caminho válido para Wuthering Waves",
+        "gameMissing": "Selecione um caminho de instalação válido para Wuthering Waves",
         "runtimeMissing": "O arquivo coreclr.dll do jogo está ausente",
         "runtimeUnreadable": "Não foi possível ler o arquivo coreclr.dll do jogo",
         "unsupportedRuntime": "O runtime do jogo não corresponde à versão compatível",
@@ -337,20 +337,21 @@
     "failed": "A operação falhou. Tente novamente",
     "loading": "Conectando ao desktop…",
     "wegame": "WeGame",
-    "wegameHint": "Usa um SDK oficial independente e recursos compartilhados; entre com sua conta KURO",
     "sdk": {
       "channel": "Canal do jogo",
-      "official": "Oficial",
+      "official": "China continental",
+      "wegame": "China continental (WeGame)",
+      "bilibili": "China continental (Bilibili)",
+      "global": "Global",
+      "bilibiliMissing": "Faltam arquivos de login da Bilibili. Verifique o caminho de instalação ou repare o jogo.",
       "unknown": "Desconhecido",
-      "label": "SDK auxiliar",
-      "details": "Estado do SDK e detalhes do download",
+      "label": "Ambiente de coleta",
       "title": "É necessário preparar a coleta",
-      "description": "A versão do WeGame requer componentes adicionais de login. Baixe-os para abrir o jogo e capturar seu progresso",
-      "size": "Cerca de {{total}} MB para baixar",
+      "size": "Cerca de {{total}} MiB para baixar",
       "checking": "Verificando",
       "checkFailed": "Falha na verificação",
-      "missing": "Não baixado",
-      "outdated": "Preparação necessária",
+      "missing": "Não preparado",
+      "outdated": "Atualização necessária",
       "downloading": "Baixando",
       "preparing": "Preparando",
       "ready": "Pronto",
@@ -359,24 +360,19 @@
       "prepare": "Baixar e preparar",
       "cancelDownload": "Cancelar download",
       "stopPreparing": "Interromper preparação",
-      "versionMismatch": "O executável difere da versão oficial e a compatibilidade ainda não foi confirmada; verifique atualizações do jogo ou tente mais tarde",
-      "incompatible": "Compatibilidade não confirmada",
-      "readyTitle": "Pronto para capturar",
+      "incompatible": "Selecione um caminho de instalação válido para Wuthering Waves",
+      "readyTitle": "Ambiente de coleta pronto",
       "readyDescription": "Clique em “Iniciar captura” para abrir o jogo. Seu progresso será capturado automaticamente quando você entrar no jogo",
       "compatibilityTitle": "Ainda não é possível preparar a coleta",
       "checkingTitle": "Verificando o ambiente de coleta",
-      "checkingDescription": "Verificando os componentes de login e downloads necessários, aguarde",
       "checkFailedTitle": "Não foi possível verificar o ambiente",
-      "checkFailedDescription": "Não foi possível obter informações dos componentes; verifique a conexão e tente novamente",
       "updateTitle": "É necessário atualizar o ambiente",
-      "updateDescription": "Há uma atualização dos componentes de login; atualize-os para continuar",
       "update": "Atualizar",
       "preparingTitle": "Preparando o ambiente de coleta",
       "downloadDescription": "Os componentes serão configurados após o download; fechar esta janela não interromperá o download",
       "downloadResumeDescription": "A coleta começará automaticamente após a preparação; fechar esta janela não interromperá o download",
       "preparingDescription": "Configurando os componentes necessários; você poderá iniciar a coleta ao concluir",
       "prepareResumeDescription": "Configurando os componentes necessários; a coleta começará automaticamente ao concluir",
-      "downloadTitle": "Baixando componentes de login",
       "failed": "Falha na preparação",
       "cancelled": "Interrompida",
       "stopping": "Interrompendo",
@@ -386,14 +382,17 @@
       "stoppingDescription": "Interrompendo a tarefa atual, aguarde",
       "retryPreparation": "Tentar novamente",
       "continuedDescription": "A preparação terminou e a coleta foi retomada; continue no jogo",
-      "usageHint": "Somente a coleta WeGame requer o SDK; outros canais também podem baixá-lo e gerenciá-lo",
+      "usageHint": "A coleta de conquistas usa um cliente separado que compartilha os recursos locais do jogo e baixa apenas os arquivos ausentes",
       "checkUpdates": "Verificar atualizações",
-      "download": "Baixar",
+      "download": "Preparar",
       "delete": "Excluir",
-      "deleteConfirm": "Excluir o SDK? Os arquivos do jogo, as configurações de login e os arquivos das contas serão mantidos",
-      "resourceVersion": "Versão dos recursos {{version}}",
+      "deleteConfirm": "Excluir o ambiente de coleta e o cache dos componentes de login antigos? Os arquivos do jogo, as configurações de login e os arquivos de conta serão mantidos",
       "availableVersion": "Versão disponível {{version}}",
-      "transferProgress": "{{received}} / {{total}} MB"
+      "transferProgress": "{{received}} / {{total}} MiB",
+      "downloadStart": "Baixar e iniciar coleta",
+      "updateStart": "Atualizar e iniciar coleta",
+      "prepareStart": "Preparar e iniciar coleta",
+      "storage": "{{size}} GiB"
     },
     "frontend": {
       "version": "Versão da interface {{version}}",
@@ -630,7 +629,7 @@
     "gameSummary": "Configuração atual do jogo",
     "edit": "Editar configurações",
     "configure": "Configurar jogo",
-    "notConfigured": "Nenhum caminho de jogo configurado",
+    "notConfigured": "Nenhum caminho de instalação do jogo configurado",
     "frontendVersion": "Versão dos recursos do frontend"
   },
   "capture": {

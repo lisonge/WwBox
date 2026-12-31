@@ -6,7 +6,7 @@
       "older": "Die lokalen Spieldaten sind älter als der Spielstand für UID {{uid}}. Der Fortschritt bleibt unverändert",
       "title": "Questfortschritt erfassen",
       "conflict": "Konto oder Questdaten stimmen nicht überein. Melde dich mit der gewünschten Figur erneut an und versuche es nach der Synchronisierung erneut",
-      "unavailable": "Unvollständige Questdaten. Prüfe den Spielpfad, betritt mit der gewünschten Figur die Spielwelt und versuche es erneut",
+      "unavailable": "Unvollständige Questdaten. Prüfe den Installationspfad des Spiels, betritt mit der gewünschten Figur die Spielwelt und versuche es erneut",
       "saved": "Questfortschritt für UID {{uid}} aktualisiert"
     },
     "search": "Quests suchen",
@@ -218,9 +218,9 @@
     "cancel": "Erfassung stoppen",
     "browser": "Empfangsseite öffnen",
     "settings": "Einstellungen",
-    "game": "Spielpfad",
+    "game": "Installationspfad des Spiels",
     "choose": "Programmdatei des Spiels auswählen",
-    "detect": "Spielpfad automatisch erkennen",
+    "detect": "Installationspfad des Spiels automatisch erkennen",
     "gamePlaceholder": "Wuthering Waves.exe auswählen",
     "notFound": "Spiel nicht gefunden. Bitte Wuthering Waves.exe manuell auswählen",
     "resend": "Vorhandenen Export senden",
@@ -228,12 +228,12 @@
     "unavailable": "Bitte diese Seite in der Desktop-App öffnen",
     "captureStatus": {
       "ready": {
-        "title": "Bereit",
+        "title": "Erfassungsumgebung bereit",
         "body": "Melde dich an und betritt das Spiel. Die Erfassung startet automatisch"
       },
       "preparing": {
         "title": "Erfassung wird vorbereitet",
-        "body": "Spielpfad und Laufzeitumgebung werden geprüft"
+        "body": "Installationspfad des Spiels und Laufzeitumgebung werden geprüft"
       },
       "starting": {
         "title": "Wuthering Waves wird gestartet",
@@ -257,16 +257,16 @@
         "body": "Bitte warten"
       },
       "wegamePreparing": {
-        "title": "WeGame-Erfassung wird vorbereitet",
-        "body": "Offizielles SDK und Spielversion werden geprüft"
+        "title": "Erfassung wird eingerichtet",
+        "body": "Für die Erfassung von Erfolgen nutzt ein separater Client lokale Spielressourcen und lädt nur fehlende Dateien herunter"
       },
       "wegameDownloading": {
-        "title": "Offizielles SDK wird heruntergeladen",
-        "body": "Geprüfte Dateien werden wiederverwendet; Abbrechen und Wiederholen ist möglich"
+        "title": "Download läuft",
+        "body": "Nach dem Download werden die Komponenten automatisch eingerichtet; das Schließen dieses Fensters unterbricht den Download nicht"
       },
       "wegameLinking": {
-        "title": "Separate Erfassungsumgebung wird erstellt",
-        "body": "Spielressourcen werden geteilt, SDK und Anmeldedaten separat gespeichert"
+        "title": "Erfassung wird eingerichtet",
+        "body": "Die Komponenten werden eingerichtet; danach kannst du die Erfassung starten"
       }
     },
     "captureDiagnostics": {
@@ -291,7 +291,7 @@
         "unexpected": "Die Erfassung konnte nicht abgeschlossen werden",
         "exporterBusy": "Eine andere Erfassung läuft bereits",
         "gameRunning": "Beende Wuthering Waves und starte eine neue Erfassung",
-        "gameMissing": "Wähle einen gültigen Spielpfad für Wuthering Waves",
+        "gameMissing": "Wähle einen gültigen Installationspfad für Wuthering Waves",
         "runtimeMissing": "Die Laufzeitdatei coreclr.dll fehlt",
         "runtimeUnreadable": "Die Laufzeitdatei coreclr.dll konnte nicht gelesen werden",
         "unsupportedRuntime": "Die Spiel-Laufzeit entspricht nicht der unterstützten Version",
@@ -337,20 +337,21 @@
     "failed": "Vorgang fehlgeschlagen. Bitte erneut versuchen",
     "loading": "Verbindung zur Desktop-App wird hergestellt…",
     "wegame": "WeGame",
-    "wegameHint": "Verwendet ein separates offizielles SDK mit gemeinsamen Ressourcen; mit KURO-Konto anmelden",
     "sdk": {
       "channel": "Spielkanal",
-      "official": "Offiziell",
+      "official": "Festlandchina",
+      "wegame": "Festlandchina (WeGame)",
+      "bilibili": "Festlandchina (Bilibili)",
+      "global": "Global",
+      "bilibiliMissing": "Bilibili-Anmeldedateien fehlen. Prüfe den Installationspfad oder repariere das Spiel.",
       "unknown": "Unbekannt",
-      "label": "Hilfs-SDK",
-      "details": "SDK-Status und Downloaddetails",
+      "label": "Erfassungsumgebung",
       "title": "Erfassung muss eingerichtet werden",
-      "description": "Die WeGame-Version benötigt zusätzliche Anmeldekomponenten. Lade sie herunter, um das Spiel zu starten und deinen Fortschritt zu erfassen",
-      "size": "Etwa {{total}} MB herunterladen",
+      "size": "Etwa {{total}} MiB herunterladen",
       "checking": "Prüfung läuft",
       "checkFailed": "Prüfung fehlgeschlagen",
-      "missing": "Nicht heruntergeladen",
-      "outdated": "Vorbereitung nötig",
+      "missing": "Nicht eingerichtet",
+      "outdated": "Update erforderlich",
       "downloading": "Download läuft",
       "preparing": "Vorbereitung läuft",
       "ready": "Bereit",
@@ -359,24 +360,19 @@
       "prepare": "Herunterladen und einrichten",
       "cancelDownload": "Download abbrechen",
       "stopPreparing": "Vorbereitung abbrechen",
-      "versionMismatch": "Die Spieldatei weicht von der offiziellen Version ab; die Kompatibilität ist noch unbestätigt. Prüfe Spielupdates oder versuche es später erneut",
-      "incompatible": "Kompatibilität ungeklärt",
-      "readyTitle": "Bereit zur Erfassung",
+      "incompatible": "Wähle einen gültigen Installationspfad für Wuthering Waves",
+      "readyTitle": "Erfassungsumgebung bereit",
       "readyDescription": "Klicke auf „Erfassung starten“, um das Spiel zu starten. Sobald du im Spiel bist, wird dein Fortschritt automatisch erfasst",
       "compatibilityTitle": "Erfassung kann noch nicht eingerichtet werden",
       "checkingTitle": "Erfassungseinrichtung wird geprüft",
-      "checkingDescription": "Benötigte Anmeldekomponenten und Downloads werden geprüft, bitte warten",
       "checkFailedTitle": "Erfassungseinrichtung konnte nicht geprüft werden",
-      "checkFailedDescription": "Informationen zu den Anmeldekomponenten konnten nicht geladen werden; prüfe die Verbindung und versuche es erneut",
       "updateTitle": "Erfassungseinrichtung muss aktualisiert werden",
-      "updateDescription": "Für die Anmeldekomponenten ist ein Update verfügbar; aktualisiere sie, um fortzufahren",
       "update": "Aktualisieren",
       "preparingTitle": "Erfassung wird eingerichtet",
       "downloadDescription": "Nach dem Download werden die Komponenten automatisch eingerichtet; das Schließen dieses Fensters unterbricht den Download nicht",
       "downloadResumeDescription": "Nach der Einrichtung startet die Erfassung automatisch; das Schließen dieses Fensters unterbricht den Download nicht",
       "preparingDescription": "Die Komponenten werden eingerichtet; danach kannst du die Erfassung starten",
       "prepareResumeDescription": "Die Komponenten werden eingerichtet; danach startet die Erfassung automatisch",
-      "downloadTitle": "Anmeldekomponenten werden heruntergeladen",
       "failed": "Einrichtung fehlgeschlagen",
       "cancelled": "Unterbrochen",
       "stopping": "Wird beendet",
@@ -386,14 +382,17 @@
       "stoppingDescription": "Die aktuelle Aufgabe wird beendet, bitte warten",
       "retryPreparation": "Erneut versuchen",
       "continuedDescription": "Die Einrichtung ist abgeschlossen und die Erfassung wird fortgesetzt; fahre im Spiel fort",
-      "usageHint": "Nur die WeGame-Erfassung benötigt das SDK; andere Kanäle können es ebenfalls herunterladen und verwalten",
+      "usageHint": "Für die Erfassung von Erfolgen nutzt ein separater Client lokale Spielressourcen und lädt nur fehlende Dateien herunter",
       "checkUpdates": "Nach Updates suchen",
-      "download": "Herunterladen",
+      "download": "Einrichten",
       "delete": "Löschen",
-      "deleteConfirm": "SDK löschen? Spieldateien, Anmeldeeinstellungen und Kontoarchive bleiben erhalten",
-      "resourceVersion": "Ressourcenversion {{version}}",
+      "deleteConfirm": "Erfassungsumgebung und Cache der alten Anmeldekomponenten löschen? Spieldateien, Anmeldeeinstellungen und Kontoarchive bleiben erhalten",
       "availableVersion": "Verfügbare Version {{version}}",
-      "transferProgress": "{{received}} / {{total}} MB"
+      "transferProgress": "{{received}} / {{total}} MiB",
+      "downloadStart": "Herunterladen und Erfassung starten",
+      "updateStart": "Aktualisieren und Erfassung starten",
+      "prepareStart": "Einrichten und Erfassung starten",
+      "storage": "{{size}} GiB"
     },
     "frontend": {
       "version": "UI-Version {{version}}",
@@ -630,7 +629,7 @@
     "gameSummary": "Aktuelle Spielkonfiguration",
     "edit": "Einstellungen ändern",
     "configure": "Spiel konfigurieren",
-    "notConfigured": "Kein Spielpfad konfiguriert",
+    "notConfigured": "Kein Installationspfad des Spiels konfiguriert",
     "frontendVersion": "Frontend-Ressourcenversion"
   },
   "capture": {

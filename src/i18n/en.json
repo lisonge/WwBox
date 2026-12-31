@@ -6,7 +6,7 @@
       "older": "The local game record is older than the save for UID {{uid}}. Your progress was kept",
       "title": "Capture quest progress",
       "conflict": "Account or quest records disagree. Sign in again with the intended character and retry after syncing",
-      "unavailable": "No complete quest record found. Check the game path, enter the world with the intended character, then try again",
+      "unavailable": "No complete quest record found. Check the game installation path, enter the world with the intended character, then try again",
       "saved": "Updated quest progress for UID {{uid}}"
     },
     "search": "Search quests",
@@ -218,9 +218,9 @@
     "cancel": "Stop capture",
     "browser": "Open receiver",
     "settings": "Settings",
-    "game": "Game path",
+    "game": "Game installation path",
     "choose": "Choose game executable",
-    "detect": "Detect game path automatically",
+    "detect": "Detect game installation path automatically",
     "gamePlaceholder": "Select Wuthering Waves.exe",
     "notFound": "Game not found. Please choose Wuthering Waves.exe manually",
     "resend": "Send existing export",
@@ -228,12 +228,12 @@
     "unavailable": "Please open this page in the desktop client",
     "captureStatus": {
       "ready": {
-        "title": "Ready",
+        "title": "Capture environment ready",
         "body": "Sign in and enter the game. WwBox will capture your progress automatically"
       },
       "preparing": {
         "title": "Preparing capture",
-        "body": "Checking the game path and runtime"
+        "body": "Checking the game installation path and runtime"
       },
       "starting": {
         "title": "Starting Wuthering Waves",
@@ -257,16 +257,16 @@
         "body": "Please wait"
       },
       "wegamePreparing": {
-        "title": "Preparing WeGame capture",
-        "body": "Checking official SDK and installed game version"
+        "title": "Preparing collection setup",
+        "body": "Achievement capture uses a separate client that shares local game resources and downloads only missing files"
       },
       "wegameDownloading": {
-        "title": "Downloading official SDK",
-        "body": "Verified components are reused; you can cancel and retry"
+        "title": "Downloading",
+        "body": "Required components will be configured after downloading; closing this window will not interrupt the download"
       },
       "wegameLinking": {
-        "title": "Creating independent capture environment",
-        "body": "Sharing game resources while keeping SDK and sign-in data separate"
+        "title": "Preparing collection setup",
+        "body": "Configuring required components; you can start collecting when setup is complete"
       }
     },
     "captureDiagnostics": {
@@ -291,7 +291,7 @@
         "unexpected": "The capture could not be completed",
         "exporterBusy": "Another capture is already running",
         "gameRunning": "Exit Wuthering Waves and start a new capture",
-        "gameMissing": "Select a valid Wuthering Waves game path",
+        "gameMissing": "Select a valid Wuthering Waves installation path",
         "runtimeMissing": "The game runtime coreclr.dll is missing",
         "runtimeUnreadable": "The game runtime coreclr.dll could not be read",
         "unsupportedRuntime": "The game runtime does not match the supported version",
@@ -337,20 +337,21 @@
     "failed": "Operation failed. Please try again",
     "loading": "Connecting to desktop…",
     "wegame": "WeGame",
-    "wegameHint": "Uses an independent official SDK for capture and shares game resources; sign in with your Kuro account",
     "sdk": {
       "channel": "Game channel",
-      "official": "Official",
+      "official": "Mainland China",
+      "wegame": "Mainland China (WeGame)",
+      "bilibili": "Mainland China (Bilibili)",
+      "global": "Global",
+      "bilibiliMissing": "Bilibili login components are missing. Check the installation path or repair the game.",
       "unknown": "Unknown",
-      "label": "Helper SDK",
-      "details": "View SDK status and download details",
+      "label": "Capture environment",
       "title": "Collection setup required",
-      "description": "The WeGame version requires extra sign-in components. Download them to launch the game and capture your progress",
-      "size": "About {{total}} MB to download",
+      "size": "About {{total}} MiB to download",
       "checking": "Checking",
       "checkFailed": "Check failed",
-      "missing": "Not downloaded",
-      "outdated": "Preparation needed",
+      "missing": "Not set up",
+      "outdated": "Update required",
       "downloading": "Downloading",
       "preparing": "Preparing",
       "ready": "Ready",
@@ -359,24 +360,19 @@
       "prepare": "Download and set up",
       "cancelDownload": "Cancel download",
       "stopPreparing": "Stop preparation",
-      "versionMismatch": "The game executable differs from the official version, so compatibility cannot be confirmed yet; check for game updates or try again later",
-      "incompatible": "Compatibility unconfirmed",
-      "readyTitle": "Ready to capture",
+      "incompatible": "Select a valid Wuthering Waves installation path",
+      "readyTitle": "Capture environment ready",
       "readyDescription": "Select “Start capture” to launch the game. Capture starts automatically when you enter the game",
       "compatibilityTitle": "Unable to set up collection yet",
       "checkingTitle": "Checking collection setup",
-      "checkingDescription": "Checking required sign-in components and downloads, please wait",
       "checkFailedTitle": "Unable to check collection setup",
-      "checkFailedDescription": "Could not retrieve sign-in component information; check your connection and try again",
       "updateTitle": "Collection setup needs an update",
-      "updateDescription": "The required sign-in components have an update; update them to continue collecting",
       "update": "Update",
       "preparingTitle": "Preparing collection setup",
       "downloadDescription": "Required components will be configured after downloading; closing this window will not interrupt the download",
       "downloadResumeDescription": "Collection will start automatically after setup; closing this window will not interrupt the download",
       "preparingDescription": "Configuring required components; you can start collecting when setup is complete",
       "prepareResumeDescription": "Configuring required components; collection will start automatically after setup",
-      "downloadTitle": "Downloading sign-in components",
       "failed": "Setup failed",
       "cancelled": "Interrupted",
       "stopping": "Stopping",
@@ -386,14 +382,17 @@
       "stoppingDescription": "Stopping the current task, please wait",
       "retryPreparation": "Retry",
       "continuedDescription": "Setup is complete and collection has resumed; continue in the game",
-      "usageHint": "Only WeGame capture requires the SDK; other channels can also download and manage it",
+      "usageHint": "Achievement capture uses a separate client that shares local game resources and downloads only missing files",
       "checkUpdates": "Check for updates",
-      "download": "Download",
+      "download": "Set up",
       "delete": "Delete",
-      "deleteConfirm": "Delete the SDK managed by WwBox? Game files, sign-in settings and account archives will be kept",
-      "resourceVersion": "Resource version {{version}}",
+      "deleteConfirm": "Delete the capture environment and cached legacy sign-in components? Game files, sign-in settings and account archives will be kept",
       "availableVersion": "Available resource version {{version}}",
-      "transferProgress": "{{received}} / {{total}} MB"
+      "transferProgress": "{{received}} / {{total}} MiB",
+      "downloadStart": "Download and start capture",
+      "updateStart": "Update and start capture",
+      "prepareStart": "Set up and start capture",
+      "storage": "{{size}} GiB"
     },
     "frontend": {
       "version": "UI version {{version}}",
@@ -630,7 +629,7 @@
     "gameSummary": "Current game configuration",
     "edit": "Edit settings",
     "configure": "Configure game",
-    "notConfigured": "No game path configured",
+    "notConfigured": "No game installation path configured",
     "frontendVersion": "Frontend resource version"
   },
   "capture": {

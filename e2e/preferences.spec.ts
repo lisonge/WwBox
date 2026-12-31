@@ -45,19 +45,19 @@ test('desktop settings override browser caches and preference writes exclude bus
     })
   })
   await page.goto('/settings')
-  await expect(page.getByTestId('Game path')).toHaveValue('C:/Saved/Game.exe')
+  await expect(page.getByTestId('Game installation path')).toHaveValue('C:/Saved/Game.exe')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem('preference-payload')))
     .toBeNull()
-  await page.getByTestId('Game path').fill('D:/Unsaved/Game.exe')
+  await page.getByTestId('Game installation path').fill('D:/Unsaved/Game.exe')
   await selectValue(page, page.getByTestId('theme-options'), 'light')
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem('preference-payload')))
     .toBe(JSON.stringify({ language: 'en', theme: 'light' }))
   await selectValue(page, page.locator('.w-language-switch'), 'zh-CN')
-  await expect(page.getByTestId('游戏路径')).toHaveValue('D:/Unsaved/Game.exe')
+  await expect(page.getByTestId('游戏安装路径')).toHaveValue('D:/Unsaved/Game.exe')
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem('preference-payload')))
     .toBe(JSON.stringify({ language: 'zh-CN', theme: 'light' }))

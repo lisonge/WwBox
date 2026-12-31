@@ -2,6 +2,7 @@
   "protocolMajor": 3,
   "requiredCapabilities": {
     "achievement.capture": 1,
+    "capture.environment": 1,
     "quest.capture": 1,
     "quest.local": 1,
     "achievement.archives": 1

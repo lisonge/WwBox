@@ -14,7 +14,7 @@ import {
 } from '#src/platform/bridge.ts'
 import { tr } from '#src/i18n/index.ts'
 import { formatCapturePrograms } from '#src/lib/capture-programs.ts'
-import type { CaptureProgram } from '#src/platform/generated/bindings.ts'
+import type { CaptureProgram, GameChannel } from '#src/platform/generated/bindings.ts'
 import { desktopBootstrap } from '#src/lib/bootstrap.ts'
 import { wMessage } from './message.ts'
 import { wDialog } from './dialog.ts'
@@ -23,6 +23,7 @@ import { useCaptureStore } from './achievements/capture.ts'
 interface DesktopStore {
   sdk: SdkStatus | null
   sdkHasFiles: boolean
+  sdkChecked: boolean
   sdkChecking: boolean
   sdkCheckFailed: boolean
   sdkCheckError: string
@@ -30,9 +31,8 @@ interface DesktopStore {
   sdkDeleting: boolean
   deleteSdk(): Promise<void>
   sdkResume: boolean
-  gameDetected: boolean
-  refreshSdk(checkUpdates?: boolean): Promise<void>
-  prepareSdk(): Promise<void>
+  refreshSdk(mode?: 'cached' | 'refresh' | 'verify'): Promise<void>
+  prepareSdk(startAfter?: boolean): Promise<void>
   zoom: number
   adjustZoom(direction: 'in' | 'out' | 'reset'): Promise<void>
   settings: GameSettingsRequest
@@ -49,7 +49,7 @@ interface DesktopStore {
   dismissNotice(): void
   exportLogs(): Promise<void>
   detectedQuality: ResourceTier | null | undefined
-  wegame: boolean
+  channel: GameChannel | null
   localTiers: ResourceTier[]
   refreshQuality(checkRunning?: boolean): Promise<CaptureProgram[]>
   setQuality(value: ResourceTier | 'auto'): Promise<void>
@@ -71,40 +71,47 @@ export function hasGameSettingsDraft(
 
 let gameSaveTimer: ReturnType<typeof setTimeout> | undefined
 let gameWrites = Promise.resolve(false)
+let environmentCheck: Promise<void> | undefined
 
 export const useDesktopStore = create<DesktopStore>()(
   immer((set, get) => ({
     sdk: null,
     sdkHasFiles: false,
+    sdkChecked: false,
     sdkChecking: false,
     sdkCheckFailed: false,
     sdkCheckError: '',
     sdkPreparing: false,
     sdkDeleting: false,
     sdkResume: false,
-    gameDetected: false,
-    async refreshSdk(checkUpdates = false) {
+    async refreshSdk(mode = 'cached') {
       const gamePath = get().settings.gamePath
-      if (get().sdkPreparing || get().sdkChecking || get().sdkDeleting) return
-      set({ sdkChecking: true, sdkCheckFailed: false, sdkCheckError: '' })
-      try {
-        const sdkHasFiles = await host.sdkHasFiles()
-        set({ sdkHasFiles })
-        if (!get().wegame && !sdkHasFiles) {
-          set({ sdk: null })
-          return
+      if (get().channel === 'global' || get().sdkPreparing || get().sdkDeleting) return
+      if (get().sdkChecking) return environmentCheck
+      if (mode === 'cached' && get().sdkChecked) return
+      environmentCheck = (async () => {
+        set({ sdkChecking: true, sdkCheckFailed: false, sdkCheckError: '' })
+        try {
+          const sdkHasFiles = await host.sdkHasFiles()
+          if (get().settings.gamePath !== gamePath) return
+          set({ sdkHasFiles })
+          if (!gamePath.trim()) {
+            set({ sdk: null })
+            return
+          }
+          const sdk = await host.sdkCheck(mode === 'verify')
+          if (get().settings.gamePath === gamePath) set({ sdk, sdkCheckFailed: false })
+        } catch (error) {
+          const diagnostic =
+            error instanceof Error ? String(error.cause ?? error.message) : String(error)
+          console.error('Capture environment check failed:', diagnostic)
+          if (get().settings.gamePath === gamePath)
+            set({ sdkCheckFailed: true, sdkCheckError: diagnostic })
+        } finally {
+          if (get().settings.gamePath === gamePath) set({ sdkChecking: false, sdkChecked: true })
         }
-        const sdk = await host.sdkCheck(checkUpdates)
-        if (get().settings.gamePath === gamePath) set({ sdk, sdkCheckFailed: false })
-      } catch (error) {
-        const diagnostic =
-          error instanceof Error ? String(error.cause ?? error.message) : String(error)
-        console.error('SDK check failed:', diagnostic)
-        if (get().settings.gamePath === gamePath)
-          set({ sdkCheckFailed: true, sdkCheckError: diagnostic })
-      } finally {
-        if (get().settings.gamePath === gamePath) set({ sdkChecking: false })
-      }
+      })()
+      return environmentCheck
     },
     async deleteSdk() {
       if (get().sdkPreparing || get().sdkDeleting || get().state.busy) return
@@ -123,13 +130,15 @@ export const useDesktopStore = create<DesktopStore>()(
           set({ sdkDeleting: false })
         }
       })
+      await get().refreshSdk('refresh')
     },
-    async prepareSdk() {
+    async prepareSdk(startAfter = false) {
       let resume = false
       await get().act(async () => {
         if (get().state.busy) return
         set({
           sdkPreparing: true,
+          sdkResume: startAfter,
           sdkCheckFailed: false,
           sdk: {
             ...get().sdk,
@@ -168,13 +177,13 @@ export const useDesktopStore = create<DesktopStore>()(
           try {
             set({ sdkHasFiles: await host.sdkHasFiles() })
           } catch (error) {
-            console.error('SDK local inspection failed:', error)
+            console.error('Capture environment inspection failed:', error)
           }
-          set({ sdkPreparing: false })
+          set({ sdkPreparing: false, sdkResume: false })
         }
       })
-      if (get().sdk?.status !== 'failed') await get().refreshSdk()
-      if (resume) {
+      if (get().sdk?.status !== 'failed') await get().refreshSdk('refresh')
+      if (resume && get().sdk?.status === 'ready') {
         await get().startExport(true)
       }
     },
@@ -195,7 +204,11 @@ export const useDesktopStore = create<DesktopStore>()(
     saveGameSettings() {
       clearTimeout(gameSaveTimer)
       gameWrites = gameWrites.then(async () => {
-        if (!hasGameSettingsDraft(get())) return true
+        if (!hasGameSettingsDraft(get())) {
+          if (get().settings.gamePath && get().detectedQuality === undefined)
+            await get().refreshQuality()
+          return true
+        }
         if (get().state.busy || get().sdkPreparing) return false
         const inputPath = get().settings.gamePath
         const gamePath = inputPath.trim().replace(/^"(.+)"$/, '$1')
@@ -212,7 +225,6 @@ export const useDesktopStore = create<DesktopStore>()(
             if (state.settings.gamePath === inputPath) state.settings.gamePath = saved.gamePath
           })
           await get().refreshQuality()
-          await get().refreshSdk()
           return true
         } catch (error) {
           wMessage.error(error instanceof Error ? error.message : String(error))
@@ -239,9 +251,12 @@ export const useDesktopStore = create<DesktopStore>()(
           ? { sdk: { ...get().sdk, ...state.sdkStatus } }
           : {}),
       })
-      if (state.error && state.error !== previous.error) wMessage.error(state.error)
+      if (state.error && state.error !== previous.error)
+        wMessage.error(get().sdkPreparing ? tr('desktop.sdk.failedDescription') : state.error)
       const diagnostic = state.collectionDiagnostic
       if (
+        !get().sdkPreparing &&
+        !get().sdkDeleting &&
         diagnostic &&
         diagnostic.id !== previous.collectionDiagnostic?.id &&
         state.stage === 'failed'
@@ -326,11 +341,7 @@ export const useDesktopStore = create<DesktopStore>()(
             })
           if (!receivedState) get().acceptState(state)
           if (!hasGameSettingsDraft(get())) {
-            void get()
-              .refreshQuality()
-              .then(() => {
-                if (active) void get().refreshSdk()
-              })
+            void get().refreshQuality()
           }
         })
         .catch((error) => {
@@ -354,25 +365,33 @@ export const useDesktopStore = create<DesktopStore>()(
       }
     },
     detectedQuality: undefined,
-    wegame: false,
+    channel: null,
     localTiers: [],
     async refreshQuality(checkRunning = false) {
       const gamePath = get().settings.gamePath
       if (!gamePath.trim()) {
-        set({ detectedQuality: undefined, localTiers: [], wegame: false, gameDetected: false })
+        set({ detectedQuality: undefined, localTiers: [], channel: 'unknown' })
         return []
       }
       const detection = await host.gameQuality({ gamePath, checkRunning }).catch((error) => {
         if (checkRunning) throw error
         return null
       })
-      if (get().settings.gamePath === gamePath)
-        set({
-          detectedQuality: detection?.selected ?? null,
-          localTiers: detection?.localTiers ?? [],
-          wegame: detection?.wegame ?? false,
-          gameDetected: detection !== null,
+      if (get().settings.gamePath === gamePath) {
+        const channel =
+          detection?.channel ?? (detection?.wegame ? 'wegame' : detection ? 'official' : 'unknown')
+        set((state) => {
+          state.detectedQuality = detection?.selected ?? null
+          state.localTiers = detection?.localTiers ?? []
+          if (state.channel !== channel || !state.sdkChecked) {
+            state.channel = channel
+            state.sdk = null
+            state.sdkHasFiles = false
+            state.sdkChecked = channel === 'global'
+            state.sdkCheckFailed = false
+          }
         })
+      }
       return detection?.runningPrograms ?? []
     },
     setQuality: (quality) =>
@@ -398,11 +417,12 @@ export const useDesktopStore = create<DesktopStore>()(
     setGamePath: (path) => {
       set((state) => {
         if (state.settings.gamePath === path) return
+        state.sdkChecked = false
         state.sdkChecking = false
+        state.sdk = null
         state.sdkCheckFailed = false
         state.sdkResume = false
-        state.gameDetected = false
-        state.wegame = false
+        state.sdkHasFiles = false
         state.localTiers = []
         state.detectedQuality = undefined
         state.settings.gamePath = path
@@ -431,6 +451,7 @@ export const useDesktopStore = create<DesktopStore>()(
       }),
     async startExport(sdkPrepared = false) {
       if (!(await get().saveGameSettings())) return
+      let prepare = false
       await get().act(async () => {
         if (get().state.busy || get().notice) return
         if (!get().savedGamePath) {
@@ -447,23 +468,22 @@ export const useDesktopStore = create<DesktopStore>()(
           )
           return
         }
-        if (get().wegame && !sdkPrepared) {
+        if (!sdkPrepared && get().channel !== 'global' && !get().sdk) {
           await get().refreshSdk()
-          if (get().sdkCheckFailed || get().sdk?.status !== 'ready') {
-            set({ sdkResume: true })
-            wMessage.info(
-              tr(
-                get().sdkCheckFailed
-                  ? 'desktop.sdk.checkFailedDescription'
-                  : get().sdk?.status === 'incompatible'
-                    ? 'desktop.sdk.versionMismatch'
-                    : get().sdk?.status === 'outdated'
-                      ? 'desktop.sdk.updateDescription'
-                      : 'desktop.sdk.description',
-              ),
-            )
+          if (get().sdkCheckFailed) return
+        }
+        if (
+          !sdkPrepared &&
+          get().sdk &&
+          get().sdk?.status !== 'ready' &&
+          get().sdk?.status !== 'notApplicable'
+        ) {
+          if (get().sdk?.status === 'incompatible') {
+            wMessage.error(tr('desktop.captureDiagnostics.reason.gameMissing'))
             return
           }
+          prepare = true
+          return
         }
         const result = await host.exportStart()
         if (result === 'qualityRequired') {
@@ -471,6 +491,7 @@ export const useDesktopStore = create<DesktopStore>()(
           wMessage.info(tr('desktop.quality.choose'))
         } else if (result) set({ detectedQuality: result })
       })
+      if (prepare) await get().prepareSdk(true)
     },
     async cancelExport() {
       if (get().sdkPreparing) {

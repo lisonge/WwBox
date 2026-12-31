@@ -146,7 +146,7 @@ test('capture checks running programs before SDK setup and on automatic resume',
   await page.goto('/achievement')
   await openCapture(page)
   const hint = page.getByTestId('capture-launch-hint')
-  const start = page.getByTestId('开始采集')
+  const start = page.getByTestId('sdk-prepare')
   const error = page.locator('.w-message[data-type="error"]')
   const calls = () =>
     page.evaluate(() => JSON.parse(sessionStorage.getItem('capture-calls')!) as string[])
@@ -158,11 +158,9 @@ test('capture checks running programs before SDK setup and on automatic resume',
   expect(await calls()).toEqual(['game.quality'])
   await expect(start).toBeEnabled()
   await start.click()
-  await expect(page.locator('.w-message')).toContainText('WeGame 版需要额外的登录组件')
-  await page.getByTestId('sdk-prepare').click()
   await expect(error).toHaveText('请先退出WeGame，再开始采集')
   expect(await calls()).not.toContain('export.start')
-  await start.click()
+  await page.getByTestId('开始采集').click()
   await expect(page.getByTestId('停止采集')).toBeEnabled()
   await expect(hint).toBeVisible()
   expect((await calls()).filter((method) => method === 'export.start')).toHaveLength(1)
@@ -225,7 +223,7 @@ test('desktop bridge preserves progress while switching language and supports ca
     })
   })
   await page.goto('/settings')
-  const pathInput = page.getByTestId('游戏路径')
+  const pathInput = page.getByTestId('游戏安装路径')
   const logsButton = page.getByTestId('desktop-export-logs')
   await logsButton.click()
   await expect(logsButton).toBeEnabled()
@@ -237,11 +235,11 @@ test('desktop bridge preserves progress while switching language and supports ca
   await page.mouse.move(0, 0)
   await openGameSettings(page)
   await expect(pathInput).toHaveAttribute('placeholder', '请选择 Wuthering Waves.exe')
-  const detect = page.getByTestId('自动检测游戏路径')
+  const detect = page.getByTestId('自动检测游戏安装路径')
   await page.keyboard.press('Tab')
   await detect.focus()
   await expect(detect).toHaveText('')
-  await expect(page.locator('.w-tooltip')).toHaveText('自动检测游戏路径')
+  await expect(page.locator('.w-tooltip')).toHaveText('自动检测游戏安装路径')
   await detect.press('Escape')
   await expect(page.locator('.w-tooltip')).toHaveCount(0)
   await expect(page.getByTestId('game-settings-card')).toBeVisible()
@@ -281,9 +279,7 @@ test('desktop bridge preserves progress while switching language and supports ca
   await expect(page.getByTestId('capture-launch-hint')).toHaveText(
     '工具箱会自动启动鸣潮，采集前及采集过程中请勿自行启动游戏或打开任何启动器（包括 WeGame）',
   )
-  await expect(page.locator('.desktop-description')).toHaveText(
-    '鸣潮启动后，请登录并进入游戏，工具箱会自动采集进度',
-  )
+  await expect(page.locator('.desktop-stage')).toHaveCount(0)
   await page.getByTestId('开始采集').click()
   const stage = page.locator('.desktop-stage')
   const body = page.locator('.desktop-description')
@@ -314,7 +310,7 @@ test('desktop bridge preserves progress while switching language and supports ca
   await openGameSettings(page)
   // Simulate a host capture already in progress while settings are visible.
   await emitStage('login', true)
-  await expect(page.getByTestId('游戏路径')).toBeDisabled()
+  await expect(page.getByTestId('游戏安装路径')).toBeDisabled()
   await expect(logsButton).toBeDisabled()
   await selectValue(page, page.locator('.w-language-switch'), 'en')
   await openCapture(page)
@@ -487,10 +483,10 @@ test('rediscovering the selected game preserves resource and channel detection',
   await openGameSettings(page)
   const quality = page.getByTestId('resource-quality')
   await expect(quality).toHaveText('自动（高清）')
-  await expect(page.getByTestId('game-channel')).toHaveText('WeGame')
-  await page.getByTestId('自动检测游戏路径').click()
+  await expect(page.getByTestId('game-channel')).toHaveText('国服（WeGame）')
+  await page.getByTestId('自动检测游戏安装路径').click()
   await expect(quality).toHaveText('自动（高清）')
-  await expect(page.getByTestId('game-channel')).toHaveText('WeGame')
+  await expect(page.getByTestId('game-channel')).toHaveText('国服（WeGame）')
   await page.getByTestId('打开系统文件选择器').click()
   await quality.click()
   await expect(
@@ -528,29 +524,163 @@ test('missing resource tier requires confirmation and cancel preserves selection
   await expect(dialog).toHaveCount(0)
 })
 
-test('SDK can be prepared separately and capture uses the inline settings card', async ({
+test('prepare the environment in settings or start capture with one action', async ({ page }) => {
+  await page.goto('/settings?mock=1')
+  await openGameSettings(page)
+  const environment = page.getByTestId('game-settings-card')
+  await expect(environment).toContainText('WeGame')
+  await expect(environment).toContainText('资源档位')
+  await expect(page.getByTestId('sdk-state')).toHaveText('未准备')
+  await expect(environment).toContainText('278.5 MiB')
+  await page.getByTestId('sdk-prepare').click()
+  await expect(page.getByTestId('sdk-state')).toHaveText('已就绪')
+  await expect(environment).toContainText('4.0.0')
+  await expect(environment).toContainText('1.38 GiB')
+  await expect(page.getByTestId('sdk-delete')).toBeVisible()
+  await page.getByTestId('sdk-check').click()
+  await page.getByTestId('app-nav-achievements').click()
+  await openCapture(page)
+  await expect(page.getByTestId('开始采集')).toBeEnabled()
+  const row = page.getByTestId('game-settings-card').getByTestId('sdk-settings')
+  await expect(row).toContainText('已就绪')
+  await expect(row).toContainText('4.0.0')
+  await expect(row).not.toContainText('GiB')
+  await expect(page.getByTestId('sdk-delete')).toHaveCount(0)
+  await page.reload()
+  await openCapture(page)
+  await expect(page.getByTestId('sdk-prepare')).toHaveText('下载并开始采集')
+  await expect(page.getByTestId('开始采集')).toHaveCount(0)
+  await expect(row.getByTestId('sdk-download')).toHaveText('下载')
+  await page.getByTestId('sdk-prepare').click()
+  await expect(page.getByTestId('停止采集')).toBeVisible()
+})
+
+test('downloading inside the environment row prepares without launching the game', async ({
   page,
 }) => {
   await page.goto('/achievement?mock=1')
   await openCapture(page)
-  const environment = page.getByTestId('game-settings-card')
-  await expect(environment).toContainText('WeGame')
-  await expect(environment).toContainText('资源档位')
-  await expect(page.getByTestId('sdk-state')).toHaveText('未下载')
-  await expect(page.getByTestId('game-settings-card')).toContainText('279 MB')
-  await page.getByTestId('sdk-prepare').click()
-  await expect(page.getByTestId('sdk-state')).toHaveText('准备完毕')
-  await expect(page.getByTestId('sdk-delete')).toBeVisible()
-  await expect(page.getByTestId('开始采集')).toBeEnabled()
-  await page.reload()
+  const dialog = page.getByTestId('capture-dialog')
+  const row = dialog.getByTestId('sdk-settings')
+  const download = row.getByTestId('sdk-download')
+  await expect(download).toHaveText('下载')
+  await expect(dialog.getByTestId('sdk-prepare')).toHaveText('下载并开始采集')
+  const height = await dialog.evaluate((el) => (el as HTMLElement).offsetHeight)
+  await download.click()
+  await expect(row).toContainText('已就绪')
+  await expect(download).toHaveCount(0)
+  await expect(dialog.getByTestId('开始采集')).toBeEnabled()
+  await expect(dialog.getByTestId('close-capture')).toBeEnabled()
+  expect(await dialog.evaluate((el) => (el as HTMLElement).offsetHeight)).toBe(height)
+  await dialog.getByTestId('开始采集').click()
+  await expect(dialog.getByTestId('停止采集')).toBeVisible()
+})
+
+test('capture keeps the environment row stable and rechecks only after a path change or explicit check', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let receive: (data: unknown) => void
+    let checks = 0
+    let gamePath = 'C:/Game/Wuthering Waves.exe'
+    Object.defineProperty(window, '__WUWA_TEST_HOST__', {
+      value: {
+        webview: {
+          addEventListener: (_: string, listener: (event: { data: unknown }) => void) => {
+            receive = (data) => listener({ data })
+          },
+          postMessage: ({
+            id,
+            method,
+            params,
+          }: {
+            id: string
+            method: string
+            params?: { gamePath: string }
+          }) => {
+            let result: unknown = null
+            if (method === 'settings.get') result = { gamePath, language: 'zh-CN' }
+            if (method === 'settings.save' && params) {
+              gamePath = params.gamePath
+              result = params
+            }
+            if (method === 'state.get') result = { stage: 'ready', busy: false, error: null }
+            if (method === 'game.quality')
+              result = {
+                selected: 'sd',
+                localTiers: ['sd'],
+                wegame: false,
+                channel: gamePath.startsWith('D:')
+                  ? 'bilibili'
+                  : gamePath.startsWith('E:')
+                    ? 'global'
+                    : 'official',
+              }
+            if (method === 'export.start') sessionStorage.setItem('started', 'yes')
+            if (method === 'sdk.check') {
+              sessionStorage.setItem('check-count', String(++checks))
+              result =
+                checks === 1
+                  ? { status: 'missing', received: 0, total: 319151136 }
+                  : { status: 'ready', installedVersion: '4.0.0' }
+              if (checks === 1) {
+                window.addEventListener('resolve-check', () => receive({ id, result }), {
+                  once: true,
+                })
+                return
+              }
+            }
+            queueMicrotask(() => receive({ id, result }))
+          },
+        },
+      },
+    })
+  })
+  await page.goto('/achievement')
   await openCapture(page)
-  await expect(page.getByTestId('sdk-state')).toHaveText('未下载')
-  await page.getByTestId('开始采集').click()
-  await expect(page.locator('.w-message')).toContainText('WeGame 版需要额外的登录组件')
-  await expect(page.getByTestId('capture-dialog')).toBeVisible()
-  await page.getByTestId('sdk-prepare').click()
-  await expect(page.getByTestId('capture-dialog')).toBeVisible()
-  await expect(page.getByTestId('停止采集')).toBeVisible()
+  const dialog = page.getByTestId('capture-dialog')
+  const row = dialog.getByTestId('game-settings-card').getByTestId('sdk-settings')
+  const count = () => page.evaluate(() => Number(sessionStorage.getItem('check-count')))
+  const height = () => dialog.evaluate((el) => (el as HTMLElement).offsetHeight)
+  await expect.poll(count).toBe(1)
+  await expect(row).toContainText('检查中')
+  await expect(dialog.getByText('检查中', { exact: true })).toHaveCount(1)
+  await expect(dialog.locator('.desktop-export-toggle')).toBeDisabled()
+  const initialHeight = await height()
+  await page.evaluate(() => window.dispatchEvent(new Event('resolve-check')))
+  await expect(row).toContainText('304.4 MiB')
+  expect(await height()).toBe(initialHeight)
+  await page.getByTestId('close-capture').click()
+  await expect(dialog).toHaveCount(0)
+  await openCapture(page)
+  await expect(row).toContainText('304.4 MiB')
+  await expect(page.getByTestId('sdk-prepare')).toBeEnabled()
+  expect(await count()).toBe(1)
+  await dialog.locator('#game-path').fill('D:/Game/Wuthering Waves.exe')
+  await dialog.locator('#game-path').blur()
+  await expect(dialog.getByTestId('game-channel')).toHaveText('国服（哔哩哔哩）')
+  await expect(row).toContainText('已就绪')
+  expect(await height()).toBe(initialHeight)
+  expect(await count()).toBe(2)
+  await page.getByTestId('close-capture').click()
+  await expect(dialog).toHaveCount(0)
+  await openGameSettings(page)
+  await expect(page.getByTestId('sdk-state')).toHaveText('已就绪')
+  expect(await count()).toBe(2)
+  await page.getByTestId('sdk-check').click()
+  await expect.poll(count).toBe(3)
+  await page
+    .locator('#game-path')
+    .fill('E:/Steam/steamapps/common/Wuthering Waves/Wuthering Waves.exe')
+  await page.locator('#game-path').blur()
+  await expect(page.getByTestId('game-channel')).toHaveText('国际服')
+  await expect(page.getByTestId('sdk-settings')).toHaveCount(0)
+  await openCapture(page)
+  await expect(dialog.getByTestId('game-channel')).toHaveText('国际服')
+  await expect(row).toHaveCount(0)
+  await dialog.getByTestId('开始采集').click()
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('started'))).toBe('yes')
+  expect(await count()).toBe(3)
 })
 
 test('SDK download progress can be reopened and cancelled; check failure can retry', async ({
@@ -614,21 +744,20 @@ test('SDK download progress can be reopened and cancelled; check failure can ret
   })
   await page.goto('/achievement/export')
   await openCapture(page)
-  await expect(page.getByTestId('sdk-state')).toHaveText('需要准备')
-  await page.getByTestId('开始采集').click()
+  await expect(page.getByTestId('sdk-state')).toHaveText('需要更新')
+  await expect(page.getByTestId('sdk-prepare')).toHaveText('更新并开始采集')
   await page.getByTestId('sdk-prepare').click()
-  await expect(page.getByTestId('sdk-state')).toHaveText('下载中 50%')
-  await expect(page.getByTestId('sdk-download-summary')).toContainText('MB')
-  await page.getByTestId('sdk-info').hover()
-  await expect(page.locator('.w-tooltip')).toContainText('关闭此窗口不会中断下载')
-  await page.getByTestId('sdk-state').hover()
+  await expect(page.getByTestId('sdk-state')).toHaveText('下载中')
+  await expect(page.getByTestId('sdk-download-summary')).toContainText('MiB')
+  await expect(page.getByTestId('sdk-download-progress')).toBeVisible()
+  await expect(page.getByTestId('sdk-info')).toHaveCount(0)
   await page.getByTestId('close-capture').click()
   await expect(page.getByTestId('capture-dialog')).toHaveCount(0)
   await openCapture(page)
-  await expect(page.getByTestId('sdk-state')).toHaveText('下载中 50%')
+  await expect(page.getByTestId('sdk-state')).toHaveText('下载中')
   await page.getByTestId('capture-dialog').getByText('取消下载', { exact: true }).click()
-  await expect(page.getByTestId('sdk-state')).toHaveText('需要准备')
-  await expect(page.getByTestId('capture-dialog')).toContainText('需要准备')
+  await expect(page.getByTestId('sdk-state')).toHaveText('需要更新')
+  await expect(page.getByTestId('capture-dialog')).toContainText('需要更新')
   await expect(page.getByTestId('sdk-prepare')).toBeEnabled()
   expect(
     await page.evaluate(async () => {
@@ -644,11 +773,11 @@ test('SDK download progress can be reopened and cancelled; check failure can ret
   await page.evaluate(() => localStorage.setItem('sdk-zero', '1'))
   await page.reload()
   await openCapture(page)
-  await expect(page.getByTestId('sdk-state')).toHaveText('需要准备')
+  await expect(page.getByTestId('sdk-state')).toHaveText('需要更新')
   await expect(page.getByTestId('sdk-download-summary')).toHaveCount(0)
   await expect(page.getByTestId('capture-dialog')).not.toContainText('复用')
-  await expect(page.getByTestId('capture-dialog')).not.toContainText('0 MB')
-  await expect(page.getByTestId('sdk-prepare')).toHaveText('更新')
+  await expect(page.getByTestId('capture-dialog')).not.toContainText('0 MiB')
+  await expect(page.getByTestId('sdk-prepare')).toHaveText('更新并开始采集')
   await page.evaluate(() => localStorage.setItem('sdk-check-fail', '1'))
   await page.reload()
   await openCapture(page)
@@ -659,17 +788,17 @@ test('SDK download progress can be reopened and cancelled; check failure can ret
   await page.getByTestId('sdk-check').hover()
   await page.evaluate(() => localStorage.removeItem('sdk-check-fail'))
   await page.getByTestId('sdk-check').click()
-  await expect(page.getByTestId('sdk-state')).toHaveText('需要准备')
+  await expect(page.getByTestId('sdk-state')).toHaveText('需要更新')
   await page.evaluate(() => localStorage.setItem('sdk-incompatible', '1'))
   await page.reload()
   await openCapture(page)
-  await expect(page.getByTestId('sdk-state')).toHaveText('兼容性待确认')
-  await expect(page.getByTestId('capture-dialog')).toContainText('兼容性待确认')
+  await expect(page.getByTestId('sdk-state')).toHaveText('请选择有效的鸣潮游戏安装路径')
+  await expect(page.getByTestId('capture-dialog')).toContainText('请选择有效的鸣潮游戏安装路径')
   await expect(page.getByTestId('sdk-prepare')).toHaveCount(0)
   await expect(page.getByTestId('sdk-check')).toBeVisible()
   await page.evaluate(() => localStorage.removeItem('sdk-incompatible'))
   await page.getByTestId('sdk-check').click()
-  await expect(page.getByTestId('sdk-state')).toHaveText('需要准备')
+  await expect(page.getByTestId('sdk-state')).toHaveText('需要更新')
   await expect(page.getByTestId('sdk-download-progress')).toHaveCount(0)
   await expect(page.getByTestId('sdk-prepare')).toBeEnabled()
   await page.evaluate(() => {
@@ -678,17 +807,17 @@ test('SDK download progress can be reopened and cancelled; check failure can ret
   })
   await page.reload()
   await openCapture(page)
-  await expect(page.getByTestId('sdk-state')).toHaveText('未下载')
+  await expect(page.getByTestId('sdk-state')).toHaveText('未准备')
   await page.getByTestId('sdk-prepare').click()
-  await expect(page.getByTestId('sdk-state')).toHaveText('下载中 50%')
+  await expect(page.getByTestId('sdk-state')).toHaveText('下载中')
   await page.getByTestId('capture-dialog').getByText('取消下载', { exact: true }).click()
-  await expect(page.getByTestId('sdk-state')).toHaveText('未下载')
-  await expect(page.getByTestId('capture-dialog')).toContainText('未下载')
+  await expect(page.getByTestId('sdk-state')).toHaveText('未准备')
+  await expect(page.getByTestId('capture-dialog')).toContainText('未准备')
   await expect(page.getByTestId('capture-dialog')).not.toContainText('准备已中断')
-  await expect(page.getByTestId('sdk-prepare')).toHaveText('下载')
+  await expect(page.getByTestId('sdk-prepare')).toHaveText('下载并开始采集')
   await page.reload()
   await openCapture(page)
-  await expect(page.getByTestId('sdk-state')).toHaveText('未下载')
+  await expect(page.getByTestId('sdk-state')).toHaveText('未准备')
 })
 
 for (const closeDuringPreparation of [false, true]) {
@@ -707,7 +836,7 @@ for (const closeDuringPreparation of [false, true]) {
         sdkStatus: sdk,
       }
       const settings = {
-        gamePath: 'C:/WeGame/Wuthering Waves.exe',
+        gamePath: 'C:/Official/Wuthering Waves.exe',
         language: 'zh-CN',
         quality: 'auto',
       }
@@ -750,7 +879,7 @@ for (const closeDuringPreparation of [false, true]) {
               if (message.method === 'settings.get') result = settings
               if (message.method === 'state.get') result = state
               if (message.method === 'game.quality')
-                result = { selected: 'sd', localTiers: ['sd'], wegame: true }
+                result = { selected: 'sd', localTiers: ['sd'], wegame: false }
               if (message.method === 'sdk.check') result = sdk
               if (message.method === 'sdk.prepare') {
                 preparationId = message.id
@@ -781,8 +910,9 @@ for (const closeDuringPreparation of [false, true]) {
     })
     await page.goto('/achievement/export')
     await openCapture(page)
-    await expect(page.getByTestId('sdk-state')).toHaveText('未下载')
-    if (closeDuringPreparation) await page.getByTestId('开始采集').click()
+    await expect(page.getByTestId('game-channel')).toHaveText('国服')
+    await expect(page.getByTestId('sdk-state')).toHaveText('未准备')
+    await expect(page.getByTestId('开始采集')).toHaveCount(0)
     const dialog = page.getByTestId('capture-dialog')
     await page.getByTestId('sdk-prepare').click()
     await expect(dialog).toContainText('下载中')
@@ -808,7 +938,7 @@ for (const closeDuringPreparation of [false, true]) {
     }
     await step('downloading')
     if (closeDuringPreparation) await expect(dialog).toHaveCount(0)
-    else await expect(page.getByTestId('sdk-state')).toHaveText('下载中 50%')
+    else await expect(page.getByTestId('sdk-state')).toHaveText('下载中')
     await step('preparing')
     if (closeDuringPreparation) await expect(dialog).toHaveCount(0)
     else await expect(page.getByTestId('sdk-state')).toHaveText('准备中')
@@ -818,7 +948,7 @@ for (const closeDuringPreparation of [false, true]) {
       await openCapture(page)
       await expect(page.getByTestId('停止采集')).toBeVisible()
     }
-    await expect(page.getByTestId('sdk-state')).toHaveText('准备完毕')
+    await expect(page.getByTestId('停止采集')).toBeVisible()
     expect(await page.evaluate(() => localStorage.getItem('sdk-check-updates'))).toBe('false')
     const callsAfter = await page.evaluate(
       () => JSON.parse(localStorage.getItem('sdk-calls')!) as string[],
@@ -826,18 +956,9 @@ for (const closeDuringPreparation of [false, true]) {
     expect(callsAfter.filter((method) => method === 'sdk.check').length).toBeGreaterThan(
       callsBefore.filter((method) => method === 'sdk.check').length,
     )
-    expect(callsAfter.filter((method) => method === 'export.start')).toHaveLength(
-      closeDuringPreparation ? 1 : 0,
-    )
-    if (closeDuringPreparation) {
-      await expect(page.getByTestId('close-capture')).toBeDisabled()
-      await page.getByTestId('停止采集').click()
-    } else {
-      await page.getByTestId('sdk-check').click()
-      await expect
-        .poll(() => page.evaluate(() => localStorage.getItem('sdk-check-updates')))
-        .toBe('true')
-    }
+    expect(callsAfter.filter((method) => method === 'export.start')).toHaveLength(1)
+    await expect(page.getByTestId('close-capture')).toBeDisabled()
+    await page.getByTestId('停止采集').click()
     await page.getByTestId('close-capture').click()
     await expect(dialog).toHaveCount(0)
   })
@@ -847,7 +968,7 @@ test('SDK stays manageable without a selected game until deleted', async ({ page
   await page.goto('/settings?mock=1')
   await openGameSettings(page)
   await page.getByTestId('sdk-prepare').click()
-  await expect(page.getByTestId('sdk-state')).toHaveText('准备完毕')
+  await expect(page.getByTestId('sdk-state')).toHaveText('已就绪')
   await page.locator('#game-path').fill('')
   await page.locator('#game-path').blur()
   await expect(page.getByTestId('game-channel')).toHaveText('未识别')
@@ -861,7 +982,7 @@ test('SDK stays manageable without a selected game until deleted', async ({ page
   await expect(page.getByTestId('sdk-settings')).toHaveCount(0)
 })
 
-test('official channel skips SDK network checks without files and allows offline deletion', async ({
+test('official channel checks the local environment and allows offline deletion', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -894,14 +1015,15 @@ test('official channel skips SDK network checks without files and allows offline
   })
   await page.goto('/settings')
   await openGameSettings(page)
-  await expect(page.getByTestId('game-channel')).toHaveText('官方渠道')
-  await expect(page.getByTestId('sdk-settings')).toHaveCount(0)
-  expect(await page.evaluate(() => localStorage.getItem('sdk-network-called'))).toBeNull()
+  await expect(page.getByTestId('game-channel')).toHaveText('国服')
+  await expect(page.getByTestId('sdk-state')).toHaveText('检查失败')
+  expect(await page.evaluate(() => localStorage.getItem('sdk-network-called'))).toBe('1')
   await page.evaluate(() => localStorage.setItem('local-sdk', '1'))
   await page.reload()
   await openGameSettings(page)
   await expect(page.getByTestId('sdk-state')).toHaveText('检查失败')
   await page.getByTestId('sdk-delete').click()
   await page.getByTestId('sdk-delete-confirm').click()
-  await expect(page.getByTestId('sdk-settings')).toHaveCount(0)
+  await expect(page.getByTestId('sdk-delete')).toHaveCount(0)
+  await expect(page.getByTestId('sdk-check')).toBeVisible()
 })

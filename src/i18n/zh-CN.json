@@ -6,7 +6,7 @@
       "older": "本地游戏记录早于 UID {{uid}} 的已有存档，已保留原进度",
       "title": "采集任务进度",
       "conflict": "账号或任务记录不一致。请用目标角色重新进入游戏，等待同步后再采集",
-      "unavailable": "未找到完整任务记录。请确认游戏路径，用目标角色进入游戏世界后再采集",
+      "unavailable": "未找到完整任务记录。请确认游戏安装路径，用目标角色进入游戏世界后再采集",
       "saved": "已更新 UID {{uid}} 的任务进度"
     },
     "search": "搜索任务",
@@ -218,9 +218,9 @@
     "cancel": "停止采集",
     "browser": "打开接收页面",
     "settings": "设置",
-    "game": "游戏路径",
+    "game": "游戏安装路径",
     "choose": "打开系统文件选择器",
-    "detect": "自动检测游戏路径",
+    "detect": "自动检测游戏安装路径",
     "gamePlaceholder": "请选择 Wuthering Waves.exe",
     "notFound": "未检测到游戏，请手动选择 Wuthering Waves.exe",
     "resend": "发送已有导出",
@@ -228,12 +228,12 @@
     "unavailable": "请在桌面客户端中打开此页面",
     "captureStatus": {
       "ready": {
-        "title": "准备就绪",
+        "title": "采集环境已就绪",
         "body": "鸣潮启动后，请登录并进入游戏，工具箱会自动采集进度"
       },
       "preparing": {
         "title": "正在准备采集",
-        "body": "正在检查游戏路径和运行环境"
+        "body": "正在检查游戏安装路径和运行环境"
       },
       "starting": {
         "title": "正在启动鸣潮",
@@ -257,16 +257,16 @@
         "body": "请稍候"
       },
       "wegamePreparing": {
-        "title": "准备 WeGame 采集环境",
-        "body": "正在检查官方 SDK 和已安装游戏版本"
+        "title": "正在准备采集环境",
+        "body": "成就采集使用独立客户端，共享本地游戏资源，仅下载缺少的文件"
       },
       "wegameDownloading": {
-        "title": "下载官方 SDK",
-        "body": "已校验组件会复用，可取消后重试"
+        "title": "下载中",
+        "body": "下载完成后将自动配置所需组件，关闭此窗口不会中断下载"
       },
       "wegameLinking": {
-        "title": "创建独立采集环境",
-        "body": "共享游戏资源，独立保存 SDK 和登录数据"
+        "title": "正在准备采集环境",
+        "body": "正在配置所需组件，完成后即可开始采集"
       }
     },
     "captureDiagnostics": {
@@ -291,7 +291,7 @@
         "unexpected": "无法完成本次采集",
         "exporterBusy": "已有一个采集任务在运行",
         "gameRunning": "请退出当前运行的鸣潮，再重新采集",
-        "gameMissing": "请选择有效的鸣潮游戏路径",
+        "gameMissing": "请选择有效的鸣潮游戏安装路径",
         "runtimeMissing": "找不到游戏运行时 coreclr.dll",
         "runtimeUnreadable": "无法读取游戏运行时 coreclr.dll",
         "unsupportedRuntime": "当前游戏运行时与支持的版本不一致",
@@ -337,46 +337,42 @@
     "failed": "操作未完成，请重试",
     "loading": "正在连接客户端…",
     "wegame": "WeGame",
-    "wegameHint": "采集使用独立官方 SDK，共享游戏资源；请使用库洛账号登录",
     "sdk": {
       "channel": "游戏渠道",
-      "official": "官方渠道",
+      "official": "国服",
+      "wegame": "国服（WeGame）",
+      "bilibili": "国服（哔哩哔哩）",
+      "global": "国际服",
+      "bilibiliMissing": "缺少哔哩哔哩登录组件，请检查游戏安装路径或修复游戏",
       "unknown": "未识别",
-      "label": "辅助 SDK",
-      "details": "查看 SDK 状态和下载详情",
+      "label": "采集环境",
       "title": "需要准备采集环境",
-      "description": "WeGame 版需要额外的登录组件，下载后即可启动游戏并采集进度",
-      "size": "需下载约 {{total}} MB",
+      "size": "需下载约 {{total}} MiB",
       "checking": "检查中",
       "checkFailed": "检查失败",
-      "missing": "未下载",
-      "outdated": "需要准备",
+      "missing": "未准备",
+      "outdated": "需要更新",
       "downloading": "下载中",
       "preparing": "准备中",
-      "ready": "准备完毕",
+      "ready": "已就绪",
       "close": "关闭",
       "retry": "重新检查",
       "prepare": "下载并准备",
       "cancelDownload": "取消下载",
       "stopPreparing": "中断准备",
-      "versionMismatch": "当前游戏程序与官方版本不一致，暂无法确认兼容性，请检查游戏更新或稍后重试",
-      "incompatible": "兼容性待确认",
+      "incompatible": "请选择有效的鸣潮游戏安装路径",
       "readyTitle": "采集环境已就绪",
       "readyDescription": "点击「开始采集」启动游戏，进入游戏后会自动采集进度",
       "compatibilityTitle": "暂无法准备采集环境",
       "checkingTitle": "正在检查采集环境",
-      "checkingDescription": "正在确认所需登录组件和下载内容，请稍候",
       "checkFailedTitle": "无法检查采集环境",
-      "checkFailedDescription": "未能获取登录组件信息，请检查网络后重试",
       "updateTitle": "需要更新采集环境",
-      "updateDescription": "所需登录组件已有更新，完成更新后即可继续采集",
       "update": "更新",
       "preparingTitle": "正在准备采集环境",
       "downloadDescription": "下载完成后将自动配置所需组件，关闭此窗口不会中断下载",
       "downloadResumeDescription": "准备完成后将自动开始采集，关闭此窗口不会中断下载",
       "preparingDescription": "正在配置所需组件，完成后即可开始采集",
       "prepareResumeDescription": "正在配置所需组件，准备完成后将自动开始采集",
-      "downloadTitle": "正在下载登录组件",
       "failed": "准备失败",
       "cancelled": "已中断",
       "stopping": "正在中断",
@@ -386,14 +382,17 @@
       "stoppingDescription": "正在停止当前任务，请稍候",
       "retryPreparation": "重试",
       "continuedDescription": "准备已完成，采集流程已继续，请在游戏中完成后续操作",
-      "usageHint": "仅 WeGame 采集需要辅助 SDK，其他渠道也可下载和管理",
+      "usageHint": "成就采集使用独立客户端，共享本地游戏资源，仅下载缺少的文件",
       "checkUpdates": "检查更新",
-      "download": "下载",
+      "download": "准备",
       "delete": "删除",
-      "deleteConfirm": "删除工具箱管理的辅助 SDK？游戏文件、登录配置和账号档案将保留",
-      "resourceVersion": "资源版本 {{version}}",
+      "deleteConfirm": "删除采集环境和旧版登录组件缓存？游戏文件、登录配置和账号档案将保留",
       "availableVersion": "可用资源版本 {{version}}",
-      "transferProgress": "{{received}} / {{total}} MB"
+      "transferProgress": "{{received}} / {{total}} MiB",
+      "downloadStart": "下载并开始采集",
+      "updateStart": "更新并开始采集",
+      "prepareStart": "准备并开始采集",
+      "storage": "{{size}} GiB"
     },
     "frontend": {
       "version": "界面版本 {{version}}",
@@ -630,7 +629,7 @@
     "gameSummary": "当前游戏配置",
     "edit": "修改设置",
     "configure": "配置游戏",
-    "notConfigured": "尚未配置游戏路径",
+    "notConfigured": "尚未配置游戏安装路径",
     "frontendVersion": "前端资源版本"
   },
   "capture": {
