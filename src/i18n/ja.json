@@ -222,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "準備完了",
-        "body": "右側のボタンを押すと、WwBox が鳴潮を自動で起動します"
+        "body": "鳴潮の起動後にログインしてゲームに入ると、進捗が自動で取得されます"
       },
       "preparing": {
         "title": "取得を準備中",
@@ -628,6 +628,8 @@
   },
   "capture": {
     "title": "ゲームの進捗を取得",
+    "howTo": "進捗の取得方法",
+    "short": "進捗を取得",
     "launcher": "KURO GAMES ランチャー",
     "gameClient": "『鳴潮』のゲーム本体",
     "launchHint": "WwBox が鳴潮を自動で起動します。取得前および取得中は、ゲームやランチャー（WeGame を含む）を手動で起動しないでください",

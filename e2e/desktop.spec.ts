@@ -282,7 +282,7 @@ test('desktop bridge preserves progress while switching language and supports ca
     '工具箱会自动启动鸣潮，采集前及采集过程中请勿自行启动游戏或打开任何启动器（包括 WeGame）',
   )
   await expect(page.locator('.desktop-description')).toHaveText(
-    '点击右侧按钮，工具箱将自动启动鸣潮',
+    '鸣潮启动后，请登录并进入游戏，工具箱会自动采集进度',
   )
   await page.getByTestId('开始采集').click()
   const stage = page.locator('.desktop-stage')

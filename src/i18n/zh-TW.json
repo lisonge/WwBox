@@ -222,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "準備就緒",
-        "body": "點選右側按鈕，工具箱將自動啟動鳴潮"
+        "body": "鳴潮啟動後，請登入並進入遊戲，工具箱會自動擷取進度"
       },
       "preparing": {
         "title": "正在準備擷取",
@@ -628,6 +628,8 @@
   },
   "capture": {
     "title": "擷取遊戲進度",
+    "howTo": "如何擷取進度",
+    "short": "擷取進度",
     "launcher": "庫洛遊戲啟動器",
     "gameClient": "鳴潮遊戲程序",
     "launchHint": "工具箱會自動啟動鳴潮，擷取前及擷取期間請勿自行啟動遊戲或開啟任何啟動器（包括 WeGame）",

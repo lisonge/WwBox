@@ -68,8 +68,10 @@ for (const route of ['/achievement']) {
       await openSourceLink.press('Escape')
       await expect(page.locator('.w-tooltip')).toHaveCount(0)
       await page.getByTestId('app-nav-achievements').click()
-      await page.getByTestId('export-tool-intro').hover()
-      await expect(page.locator('.w-tooltip:popover-open')).toHaveText('Capture game progress')
+      await expect(page.getByTestId('export-tool-intro')).toHaveText(
+        testInfo.project.name === 'mobile' ? 'Capture' : 'How to capture progress',
+        { useInnerText: true },
+      )
       await page.getByTestId('搜索成就').fill('抛瓦！')
       await expect(page.getByTestId('文本语言')).toHaveCount(0)
       await expect(page.locator('.achievement-title-text')).toHaveText(['POWER!'])

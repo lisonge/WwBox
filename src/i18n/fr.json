@@ -222,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "Prêt",
-        "body": "Cliquez sur le bouton à droite pour que WwBox lance automatiquement Wuthering Waves"
+        "body": "Connectez-vous et entrez en jeu. La collecte démarrera automatiquement"
       },
       "preparing": {
         "title": "Préparation de la collecte",
@@ -628,6 +628,8 @@
   },
   "capture": {
     "title": "Collecter les données de progression",
+    "howTo": "Comment collecter ma progression",
+    "short": "Collecter",
     "launcher": "le lanceur Kuro Games",
     "gameClient": "le client de jeu Wuthering Waves",
     "launchHint": "WwBox lance automatiquement Wuthering Waves. Avant et pendant la collecte, n’ouvrez vous-même ni le jeu ni aucun lanceur (y compris WeGame)",

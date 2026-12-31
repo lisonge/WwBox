@@ -222,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "Bereit",
-        "body": "Klicke rechts auf die Schaltfläche, damit WwBox Wuthering Waves automatisch startet"
+        "body": "Melde dich an und betritt das Spiel. Die Erfassung startet automatisch"
       },
       "preparing": {
         "title": "Erfassung wird vorbereitet",
@@ -628,6 +628,8 @@
   },
   "capture": {
     "title": "Spielfortschritt erfassen",
+    "howTo": "Fortschritt erfassen – so geht’s",
+    "short": "Erfassen",
     "launcher": "Kuro Games Launcher",
     "gameClient": "den Spielclient von Wuthering Waves",
     "launchHint": "WwBox startet Wuthering Waves automatisch. Öffne vor und während der Erfassung weder das Spiel noch einen Launcher (auch nicht WeGame) selbst",

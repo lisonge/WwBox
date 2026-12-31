@@ -222,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "Pronto",
-        "body": "Clique no botão à direita para que o WwBox inicie Wuthering Waves automaticamente"
+        "body": "Faça login e entre no jogo. A captura começará automaticamente"
       },
       "preparing": {
         "title": "Preparando a captura",
@@ -628,6 +628,8 @@
   },
   "capture": {
     "title": "Capturar progresso do jogo",
+    "howTo": "Como capturar o progresso",
+    "short": "Capturar",
     "launcher": "o inicializador da Kuro Games",
     "gameClient": "o cliente de Wuthering Waves",
     "launchHint": "O WwBox inicia Wuthering Waves automaticamente. Antes e durante a captura, não abra o jogo nem qualquer inicializador (incluindo o WeGame) por conta própria",
