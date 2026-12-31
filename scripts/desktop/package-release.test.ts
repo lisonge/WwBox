@@ -44,6 +44,11 @@ test('real npm packages contain only dist payloads and matching readable metadat
     assert.deepEqual(metadata.updateManifest, manifest)
     assert.equal(metadata.name, kind === 'native' ? 'wwbox-setup' : 'wwbox-ui')
     assert.equal(metadata.version, '1.2.3')
+    assert.equal(metadata.license, 'GPL-3.0-only')
+    assert.equal(
+      await readFile(join(directory, 'LICENSE'), 'utf8'),
+      await readFile('LICENSE', 'utf8'),
+    )
     assert.deepEqual(metadata.files, ['dist'])
     assert.equal(metadata.repository.url, 'git+https://github.com/lisonge/WwBox.git')
     assert.equal(manifest.payload, undefined)

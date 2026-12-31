@@ -1,6 +1,7 @@
 {
   "name": "wwbox",
   "private": true,
+  "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "node scripts/generate-catalog-data.ts && node scripts/echo-map/build.ts && vite",

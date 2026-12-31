@@ -30,4 +30,4 @@
 
 ## ライセンス
 
-[MIT](../LICENSE)
+Copyright © 2026 lisonge · [GPL-3.0-only](../LICENSE)

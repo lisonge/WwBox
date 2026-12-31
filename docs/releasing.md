@@ -51,7 +51,7 @@ Debug 使用 `%LOCALAPPDATA%/WwBoxData-dev/` 保存数据，从 EXE 同级的 `f
 
 仅应用语言为简体中文（`zh-CN`）时使用 `https://registry.npmmirror.com`，繁体中文及其他语言使用 `https://registry.npmjs.org`。每次检查按当前持久化语言选择源，从 `/<包名>/latest` 获取完整元数据；下载使用该元数据的 `dist.tarball`，不发起 HEAD 请求；从 GET 响应读取下载总大小，有 Content-Length 时显示百分比，没有时仅显示已下载大小。镜像尚未同步时可能暂时看不到新版。
 
-产物在 `artifacts/release/<frontend|native>/package/` 生成，不修改根 package.json。包根仅放包元数据，发布文件全部放在 `dist/`：UI 的 index.html/assets 等或安装包 setup.exe，以及 manifest.json。pnpm 打包后路径为 `package/dist/...`。更新清单为可读 JSON，使用 schemaVersion 2，同时写入 package.json 的 `updateManifest` 和 dist/manifest.json；清单直接包含版本、能力要求、安装器类型和原生十语言日志，不包含 kind、files、size、payload 或 signature。客户端按 npm 包名区分 UI 和 setup，读取元数据并展示日志，用户确认后才下载安装包；下载完成后校验整个 tgz 的 npm integrity，再解包使用。
+产物在 `artifacts/release/<frontend|native>/package/` 生成，不修改根 package.json。包根包含包元数据和 GPL-3.0-only 许可证，发布文件全部放在 `dist/`：UI 的 index.html/assets 等或安装包 setup.exe，以及 manifest.json。pnpm 打包后路径为 `package/dist/...`。更新清单为可读 JSON，使用 schemaVersion 2，同时写入 package.json 的 `updateManifest` 和 dist/manifest.json；清单直接包含版本、能力要求、安装器类型和原生十语言日志，不包含 kind、files、size、payload 或 signature。客户端按 npm 包名区分 UI 和 setup，读取元数据并展示日志，用户确认后才下载安装包；下载完成后校验整个 tgz 的 npm integrity，再解包使用。
 
 在 npm 网站分别为两个包配置 Trusted Publisher：GitHub 用户 `lisonge`、仓库 `WwBox`，UI 工作流为 `release-ui.yml`，setup 工作流为 `release-setup.yml`，允许直接 publish。两个工作流均使用 GitHub-hosted runner 并授予 `id-token: write`，不需要长期 NPM_TOKEN。发布包的 repository.url 指向同一 GitHub 仓库。新包需要先完成 npm 侧包初始化和可信发布设置，代码改动不会自动创建这些授权。
 

@@ -21,6 +21,7 @@
   "bundle": {
     "active": true,
     "publisher": "lisonge",
+    "resources": { "../LICENSE": "LICENSE" },
     "icon": ["icons/app-icon.ico"],
     "windows": {
       "minimumWebview2Version": "131.0.0.0",

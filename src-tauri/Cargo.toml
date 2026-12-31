@@ -3,6 +3,7 @@ name = "wwbox"
 version = "0.3.8"
 edition = "2024"
 publish = false
+license = "GPL-3.0-only"
 
 [build-dependencies]
 serde_json = "1"

@@ -23,6 +23,7 @@ export async function packageRelease(
   // Only this generated package directory is replaced on a repeated local build.
   await rm(packageDir, { recursive: true, force: true })
   await mkdir(join(packageDir, 'dist'), { recursive: true })
+  await copyFile(new URL('../../LICENSE', import.meta.url), join(packageDir, 'LICENSE'))
   let requirements: Record<string, unknown>
   if (kind === 'frontend') {
     const directory = join(root, 'dist')
@@ -54,6 +55,7 @@ export async function packageRelease(
       {
         name: kind === 'native' ? 'wwbox-setup' : 'wwbox-ui',
         version,
+        license: 'GPL-3.0-only',
         description: kind === 'native' ? 'WwBox Windows installer' : 'WwBox desktop UI resources',
         repository: { type: 'git', url: `git+https://github.com/${repository}.git` },
         files: ['dist'],

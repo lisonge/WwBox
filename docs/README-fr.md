@@ -30,4 +30,4 @@ Télécharger: [GitHub Release](https://github.com/lisonge/WwBox/releases/latest
 
 ## Licence
 
-[MIT](../LICENSE)
+Copyright © 2026 lisonge · [GPL-3.0-only](../LICENSE)
