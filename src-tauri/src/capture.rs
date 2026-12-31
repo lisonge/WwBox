@@ -1,4 +1,5 @@
 pub mod diagnostic;
+mod environment;
 mod operation;
 
 use crate::{
@@ -89,6 +90,10 @@ impl Host {
         output: &Path,
         flag: Arc<AtomicBool>,
     ) -> Result<()> {
+        let environment = environment::snapshot(&self.info(), &self.native, &game, Some(quality));
+        if let Err(error) = storage::write(&output.join("environment.json"), &environment) {
+            eprintln!("Failed to save capture environment: {error:#}");
+        }
         let game = if wegame::is_wegame(&game) {
             self.progress(CollectionStage::WeGamePreparing, None);
             wegame::inspect(&game, &self.dir, &flag)?

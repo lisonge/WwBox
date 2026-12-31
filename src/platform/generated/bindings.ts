@@ -38,6 +38,7 @@ export const commands = {
 	collectionCopyDiagnostics: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("collection_copy_diagnostics")),
 	collectionExportLogs: (request: GamePathRequest) => typedError<boolean, HostError_Serialize>(__TAURI_INVOKE("collection_export_logs", { request })),
 	updateCheck: () => typedError<UpdateCheck_Serialize, HostError_Serialize>(__TAURI_INVOKE("update_check")),
+	updateDefer: (request: VersionRequest) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("update_defer", { request })),
 	updateDownload: (request: UpdateDownloadRequest) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("update_download", { request })),
 	updateCancel: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("update_cancel")),
 	updateRestart: (request: VersionRequest) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("update_restart", { request })),

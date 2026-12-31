@@ -20,6 +20,7 @@ interface DesktopUpdateStore {
   check(manual: boolean): Promise<void>
   reveal(): void
   hide(): void
+  defer(): Promise<void>
   dismiss(): Promise<void>
   download(): Promise<void>
   restart(): Promise<void>
@@ -39,6 +40,15 @@ export const useDesktopUpdateStore = create<DesktopUpdateStore>((set, get) => ({
   total: null,
   reveal: () => set({ open: true }),
   hide: () => set({ open: false }),
+  async defer() {
+    const version = get().offer?.release.version
+    get().hide()
+    if (version && window.__WUWA_HOST__?.capabilities?.['native.update.defer']) {
+      await host.updateDefer({ version }).catch((error) => {
+        console.warn('Failed to record deferred update', error)
+      })
+    }
+  },
   connect() {
     if (!captureAvailable || (isTauri && !window.__WUWA_HOST__?.updatesConfigured)) return () => {}
     connected = true

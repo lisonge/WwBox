@@ -1,4 +1,4 @@
-use super::diagnostic::capture_diagnostic;
+use super::diagnostic::{capture_diagnostic, document};
 use crate::{events::StateChanged, host::Host, storage};
 use anyhow::{Result, ensure};
 use std::sync::{
@@ -170,10 +170,7 @@ impl Host {
             .map(|error| {
                 let value = capture_diagnostic(error, current_stage, diagnostic_dir);
                 if let Some(dir) = diagnostic_dir {
-                    let _ = storage::write(
-                        &dir.join("diagnostic.json"),
-                        &serde_json::to_value(&value).unwrap(),
-                    );
+                    let _ = storage::write(&dir.join("diagnostic.json"), &document(&value));
                 }
                 value
             });

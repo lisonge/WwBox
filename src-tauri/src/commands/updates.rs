@@ -57,6 +57,18 @@ pub async fn update_check(window: tauri::WebviewWindow) -> Result<UpdateCheck, H
 
 #[tauri::command]
 #[specta::specta]
+pub async fn update_defer(
+    window: tauri::WebviewWindow,
+    request: VersionRequest,
+) -> Result<(), HostError> {
+    super::run(&window, |host| {
+        host.native.defer(&request.version);
+        Ok(())
+    })
+}
+
+#[tauri::command]
+#[specta::specta]
 pub async fn update_download(
     window: tauri::WebviewWindow,
     request: UpdateDownloadRequest,

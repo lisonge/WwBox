@@ -22,20 +22,20 @@ fn process_path(pid: u32) -> Option<PathBuf> {
     }
 }
 
-#[derive(Default)]
-struct Running {
-    game: bool,
-    launcher: bool,
-    wegame: bool,
+#[derive(Default, serde::Serialize)]
+pub struct Running {
+    pub game: bool,
+    pub launcher: bool,
+    pub wegame: bool,
 }
 
 impl Running {
-    fn check(&mut self, name: &str, wegame: bool, path: impl FnOnce() -> Option<PathBuf>) {
+    fn check(&mut self, name: &str, path: impl FnOnce() -> Option<PathBuf>) {
         if name.eq_ignore_ascii_case(GAME_EXE)
             || name.eq_ignore_ascii_case("Client-Win64-Shipping.exe")
         {
             self.game = true;
-        } else if wegame && name.eq_ignore_ascii_case("WeGame.exe") {
+        } else if name.eq_ignore_ascii_case("WeGame.exe") {
             self.wegame = true;
         } else if !self.launcher && LAUNCHERS.iter().any(|exe| name.eq_ignore_ascii_case(exe)) {
             // Other applications also use launcher.exe. Check the Kuro installation first.
@@ -50,11 +50,11 @@ impl Running {
         }
     }
 
-    fn programs(self) -> Vec<CaptureProgram> {
+    pub fn blockers(&self, wegame: bool) -> Vec<CaptureProgram> {
         [
             self.game.then_some(CaptureProgram::Game),
             self.launcher.then_some(CaptureProgram::Launcher),
-            self.wegame.then_some(CaptureProgram::WeGame),
+            (wegame && self.wegame).then_some(CaptureProgram::WeGame),
         ]
         .into_iter()
         .flatten()
@@ -62,12 +62,12 @@ impl Running {
     }
 }
 
-pub fn running_programs(wegame: bool) -> anyhow::Result<Vec<CaptureProgram>> {
+pub fn running_programs() -> anyhow::Result<Running> {
     let mut running = Running::default();
     wuwa_rust_probe::game::for_each_process(|pid, name| {
-        running.check(name, wegame, || process_path(pid));
+        running.check(name, || process_path(pid));
     })?;
-    Ok(running.programs())
+    Ok(running)
 }
 
 #[cfg(test)]
@@ -98,8 +98,9 @@ mod tests {
     #[test]
     fn wegame_only_blocks_the_wegame_edition_and_programs_are_deduplicated() {
         let mut running = Running::default();
-        running.check("WEGAME.exe", false, || None);
-        assert!(running.programs().is_empty());
+        running.check("WEGAME.exe", || None);
+        assert!(running.blockers(false).is_empty());
+        assert_eq!(serde_json::json!(running)["wegame"], true);
         let mut running = Running::default();
         for name in [
             "wegame.EXE",
@@ -107,9 +108,10 @@ mod tests {
             GAME_EXE,
             "Client-Win64-Shipping.exe",
         ] {
-            running.check(name, true, || panic!("unexpected path lookup"));
+            running.check(name, || panic!("unexpected path lookup"));
         }
-        assert_eq!(running.programs(), [Game, Launcher, WeGame]);
+        assert_eq!(running.blockers(true), [Game, Launcher, WeGame]);
+        assert_eq!(running.blockers(false), [Game, Launcher]);
     }
 
     #[test]
@@ -117,13 +119,13 @@ mod tests {
         let dir = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
         fs::create_dir_all(dir.join("Assets")).unwrap();
         let mut running = Running::default();
-        running.check("launcher.exe", false, || Some(dir.join("launcher.exe")));
-        assert!(running.programs().is_empty());
+        running.check("launcher.exe", || Some(dir.join("launcher.exe")));
+        assert!(running.blockers(false).is_empty());
         fs::write(dir.join("Assets/KRApp.conf"), b"fixture").unwrap();
         for name in ["launcher.exe", "Launcher_Main.exe"] {
             let mut running = Running::default();
-            running.check(name, false, || Some(dir.join(name)));
-            assert_eq!(running.programs(), [Launcher]);
+            running.check(name, || Some(dir.join(name)));
+            assert_eq!(running.blockers(false), [Launcher]);
         }
         fs::remove_dir_all(dir).unwrap();
     }

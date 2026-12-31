@@ -161,6 +161,11 @@ test('release notes follow language changes without losing download progress', a
 test('update dialog can be hidden while downloading and reopened from the version icon', async ({
   page,
 }, testInfo) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, '__WUWA_HOST__', {
+      value: { capabilities: { 'native.update.defer': 1 } },
+    })
+  })
   await openDesktop(page)
   const check = checkButton(page)
   await expect(check).toHaveText('')
@@ -174,8 +179,15 @@ test('update dialog can be hidden while downloading and reopened from the versio
   await expect(update).toContainText('Release notes for v0.1.3')
   await expect(update.getByTestId('desktop-update-size')).toHaveCount(0)
   await update.screenshot({ path: testInfo.outputPath('update-available.png') })
+  await page.getByTestId('desktop-update-close').click()
+  await expect(update).toBeHidden()
+  expect(await calls(page, 'defer')).toHaveLength(0)
+  await check.click()
   await update.getByText('稍后', { exact: true }).click()
   await expect(update).toBeHidden()
+  await expect
+    .poll(async () => (await calls(page, 'defer')).map((call) => call.params))
+    .toEqual([{ version: 'v0.1.3' }])
   await expect(page.getByTestId('desktop-update-available')).toBeVisible()
   await check.click()
   await expect(update).toBeVisible()

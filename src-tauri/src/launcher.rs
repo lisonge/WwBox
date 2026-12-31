@@ -1,5 +1,5 @@
 mod running;
-pub use running::running_programs;
+pub use running::{Running, running_programs};
 use serde_json::Value;
 use std::{
     fs,

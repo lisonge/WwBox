@@ -80,14 +80,16 @@ fn registry_language_and_package_identity() {
     let parse = |value: &Value, current: &str| {
         metadata_offer(&serde_json::to_vec(value).unwrap(), "wwbox-setup", current)
     };
-    let offer = parse(&metadata, "1.2.0").unwrap().unwrap();
+    let offer = parse(&metadata, "1.2.0").unwrap().offer.unwrap();
     assert!(offer.tarball.starts_with("https://registry.npmmirror.com/"));
     assert!(matches!(
         offer.validate().unwrap().notes,
         wuwa_protocol::UpdateNotes::Localized(_)
     ));
-    assert!(parse(&metadata, "1.10.0").unwrap().is_none());
-    assert!(parse(&metadata, "2.0.0").unwrap().is_none());
+    assert!(parse(&metadata, "1.10.0").unwrap().offer.is_none());
+    let older = parse(&metadata, "2.0.0").unwrap();
+    assert!(older.offer.is_none());
+    assert_eq!(older.latest_version, "1.10.0");
     for (field, value) in [("name", json!("wwbox-ui")), ("version", json!("1.11.0"))] {
         let mut changed = metadata.clone();
         changed[field] = value;

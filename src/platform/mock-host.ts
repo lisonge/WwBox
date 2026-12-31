@@ -65,6 +65,7 @@ export function createMockHost(emit: (message: HostMessage) => void, demo = fals
     collectionOpenDiagnostics: unsupported,
     collectionCopyDiagnostics: unsupported,
     collectionExportLogs: unsupported,
+    updateDefer: () => null,
     updateDownload: unsupported,
     updateCancel: unsupported,
     updateRestart: unsupported,

@@ -90,6 +90,7 @@ pub fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             capture::collection_copy_diagnostics,
             capture::collection_export_logs,
             updates::update_check,
+            updates::update_defer,
             updates::update_download,
             updates::update_cancel,
             updates::update_restart

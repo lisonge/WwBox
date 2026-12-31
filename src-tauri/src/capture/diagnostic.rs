@@ -1,6 +1,9 @@
+use super::environment;
+use crate::{launcher::Running, storage, updates::Native};
 use anyhow::Result;
+use serde_json::Value;
 use std::{fs, io::Write, path::Path};
-use wuwa_protocol::{CollectionDiagnostic, CollectionStage};
+use wuwa_protocol::{CaptureProgram, CollectionDiagnostic, CollectionStage, HostInfo};
 use wuwa_rust_probe::{CaptureError, ModelRead, UnstableCapture, memory::MemoryReadError};
 
 pub(super) fn capture_diagnostic(
@@ -57,7 +60,46 @@ pub(super) fn capture_diagnostic(
         native_error_code: io_error.and_then(std::io::Error::raw_os_error),
     }
 }
-pub fn export_logs(dir: &Path, game: &Path, destination: &Path) -> Result<()> {
+
+pub fn document(diagnostic: &CollectionDiagnostic) -> Value {
+    let mut value = serde_json::json!(diagnostic);
+    if let Some(dir) = &diagnostic.directory
+        && let Ok(environment) = storage::read(&Path::new(dir).join("environment.json"))
+    {
+        value["environment"] = environment;
+    }
+    value
+}
+
+// A blocked preflight never enters the capture worker or creates a session.
+pub fn record_blocked(
+    dir: &Path,
+    host: &HostInfo,
+    native: &Native,
+    running: &Running,
+    blockers: &[CaptureProgram],
+) {
+    let record = serde_json::json!({
+        "recordedAt": chrono::Local::now().to_rfc3339(),
+        "nativeVersion": host.native_version,
+        "frontendVersion": host.frontend_version,
+        "runningPrograms": running,
+        "blockedBy": blockers,
+        "nativeUpdate": native.diagnostics(),
+    });
+    if let Err(error) = storage::write(&dir.join("diagnostics/lastBlockedCapture.json"), &record) {
+        eprintln!("Failed to save blocked capture diagnostics: {error:#}");
+    }
+}
+
+pub fn export_logs(
+    dir: &Path,
+    game: &Path,
+    destination: &Path,
+    host: &HostInfo,
+    native: &Native,
+) -> Result<()> {
+    let export_environment = environment::snapshot(host, native, game, None);
     let mut zip = zip::ZipWriter::new(fs::File::create(destination)?);
     let options = zip::write::SimpleFileOptions::default()
         .compression_method(zip::CompressionMethod::Deflated);
@@ -74,15 +116,21 @@ pub fn export_logs(dir: &Path, game: &Path, destination: &Path) -> Result<()> {
         for entry in fs::read_dir(current)? {
             let entry = entry?;
             let path = entry.path();
-            if entry.file_type()?.is_dir() {
+            let kind = entry.file_type()?;
+            if kind.is_dir() {
                 append(zip, root, &path, prefix, options)?;
-            } else if entry.file_type()?.is_file()
-                && path.extension().is_some_and(|e| {
-                    e == "log"
-                        || e == "txt"
-                        || (e == "json" && path.file_name().is_some_and(|n| n == "diagnostic.json"))
-                })
-            {
+                continue;
+            }
+            let session_json = prefix == "diagnostics"
+                && current.parent() == Some(root)
+                && path
+                    .file_name()
+                    .is_some_and(|n| n == "diagnostic.json" || n == "environment.json");
+            let log = path.extension().is_some_and(|e| e == "log" || e == "txt");
+            let blocked = prefix == "diagnostics"
+                && current == root
+                && entry.file_name() == "lastBlockedCapture.json";
+            if kind.is_file() && (session_json || blocked || log) {
                 zip.start_file(
                     format!(
                         "{prefix}/{}",
@@ -105,6 +153,8 @@ pub fn export_logs(dir: &Path, game: &Path, destination: &Path) -> Result<()> {
     }
     zip.start_file("host.txt", options)?;
     zip.write_all(b"Tauri / Rust; no .NET runtime dependency\n")?;
+    zip.start_file("environment.json", options)?;
+    serde_json::to_writer_pretty(&mut zip, &export_environment)?;
     zip.finish()?;
     Ok(())
 }
@@ -116,6 +166,18 @@ mod tests {
     use std::io::Read;
     use wuwa_rust_probe::memory::{Process, Reader};
 
+    fn host_info() -> HostInfo {
+        HostInfo {
+            native_version: "0.5.0".into(),
+            frontend_version: "0.5.1".into(),
+            protocol_major: wuwa_protocol::PROTOCOL_MAJOR,
+            system_language: "en".into(),
+            capabilities: Default::default(),
+            updates_configured: true,
+            native_install_allowed: true,
+        }
+    }
+
     #[test]
     fn exported_logs_include_capture_warnings_without_raw_snapshots() {
         let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
@@ -125,8 +187,45 @@ mod tests {
         fs::write(run.join("capture.log"), warning).unwrap();
         fs::write(run.join("attempt-1/first-memory.json"), "{}").unwrap();
         fs::write(run.join("attempt-1/heap.nettrace"), []).unwrap();
+        fs::write(run.join("attempt-1/environment.json"), "{}").unwrap();
+        let game = root.join("game/game.exe");
+        let game_logs = root.join("game/Client/Saved/Logs");
+        fs::create_dir_all(&game_logs).unwrap();
+        fs::write(game_logs.join("environment.json"), "{}").unwrap();
+        let error = anyhow::anyhow!("test failure");
+        let diagnostic = capture_diagnostic(&error, CollectionStage::Reading, Some(&run));
+        let legacy = document(&diagnostic);
+        assert!(legacy.get("environment").is_none());
+        storage::write(
+            &root.join("diagnostics/rust-older/diagnostic.json"),
+            &legacy,
+        )
+        .unwrap();
+        let mut previous = host_info();
+        previous.native_version = "0.4.1".into();
+        previous.frontend_version = "0.4.2".into();
+        let native = Native::default();
+        let running = Running {
+            launcher: true,
+            ..Default::default()
+        };
+        record_blocked(
+            &root,
+            &previous,
+            &native,
+            &running,
+            &running.blockers(false),
+        );
+        let session = environment::snapshot(
+            &previous,
+            &native,
+            &game,
+            Some(wuwa_protocol::ResourceTier::Uhd),
+        );
+        storage::write(&run.join("environment.json"), &session).unwrap();
+        storage::write(&run.join("diagnostic.json"), &document(&diagnostic)).unwrap();
         let path = root.join("logs.zip");
-        export_logs(&root, &root.join("game/game.exe"), &path).unwrap();
+        export_logs(&root, &game, &path, &host_info(), &native).unwrap();
         let mut zip = zip::ZipArchive::new(fs::File::open(&path).unwrap()).unwrap();
         let mut text = String::new();
         zip.by_name("diagnostics/rust-test/capture.log")
@@ -135,6 +234,31 @@ mod tests {
             .unwrap();
         assert_eq!(text, warning);
         assert!(!zip.file_names().any(|name| name.contains("attempt-1")));
+        assert!(zip.by_name("game/environment.json").is_err());
+        let mut read =
+            |name| serde_json::from_reader::<_, Value>(zip.by_name(name).unwrap()).unwrap();
+        assert_eq!(read("diagnostics/rust-older/diagnostic.json"), legacy);
+        let blocked = read("diagnostics/lastBlockedCapture.json");
+        assert_eq!(blocked["runningPrograms"]["launcher"], true);
+        assert_eq!(blocked["blockedBy"], serde_json::json!(["launcher"]));
+        assert_eq!(blocked["nativeUpdate"], native.diagnostics());
+        assert_eq!(read("diagnostics/rust-test/environment.json"), session);
+        let failed = read("diagnostics/rust-test/diagnostic.json");
+        assert_eq!(failed["environment"], session);
+        assert_eq!(failed["detail"], "test failure");
+        assert_eq!(session["source"], "capture");
+        assert_eq!(session["nativeUpdate"], native.diagnostics());
+        for name in ["game", "launcher", "wegame"] {
+            assert!(session["runningPrograms"][name].is_boolean());
+        }
+        assert_eq!(session["host"]["nativeVersion"], "0.4.1");
+        assert_eq!(session["host"]["frontendVersion"], "0.4.2");
+        assert_eq!(session["game"]["quality"], "uhd");
+        let current = read("environment.json");
+        assert_eq!(current["source"], "export");
+        assert_eq!(current["host"]["nativeVersion"], "0.5.0");
+        assert_eq!(current["host"]["frontendVersion"], "0.5.1");
+        assert!(current["game"]["packageVersion"].is_null());
         drop(zip);
         fs::remove_dir_all(root).unwrap();
     }

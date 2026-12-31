@@ -1,4 +1,4 @@
-use crate::capture::diagnostic::export_logs;
+use crate::capture::diagnostic::{document, export_logs};
 use std::path::PathBuf;
 use wuwa_protocol::*;
 
@@ -48,7 +48,7 @@ pub async fn collection_open_diagnostics(window: tauri::WebviewWindow) -> Result
 pub async fn collection_copy_diagnostics(window: tauri::WebviewWindow) -> Result<(), HostError> {
     super::run(&window, |host| {
         arboard::Clipboard::new()?.set_text(serde_json::to_string_pretty(
-            &host.snapshot().collection_diagnostic,
+            &host.snapshot().collection_diagnostic.as_ref().map(document),
         )?)?;
         Ok(())
     })
@@ -77,8 +77,10 @@ pub async fn collection_export_logs(
         };
         let dir = host.dir.clone();
         let destination = file.path().to_owned();
-        tauri::async_runtime::spawn_blocking(move || export_logs(&dir, &game, &destination))
-            .await??;
+        tauri::async_runtime::spawn_blocking(move || {
+            export_logs(&dir, &game, &destination, &host.info(), &host.native)
+        })
+        .await??;
         Ok(true)
     })
     .await

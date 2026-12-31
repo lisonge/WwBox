@@ -1,6 +1,7 @@
 use super::{Offer, Release, UpdateError, package};
 use crate::{events::UpdateDownloadChanged, host::Host, locale};
 use anyhow::{Context, Result, ensure};
+use serde_json::{Value, json};
 use std::{
     path::Path,
     sync::{
@@ -13,20 +14,62 @@ use wuwa_protocol::{DownloadFailure, UpdateCheck, UpdateDownload, UpdateDownload
 
 #[derive(Default)]
 pub struct Native {
-    offer: Mutex<Option<Offer>>,
+    state: Mutex<NativeState>,
     cancel: Mutex<Option<Arc<AtomicBool>>>,
+}
+
+#[derive(Default)]
+struct NativeState {
+    offer: Option<Offer>,
+    latest_version: Option<String>,
+    last_check: Option<Value>,
+    deferred_at: Option<String>,
+}
+
+impl NativeState {
+    fn checked(&mut self, package: super::CheckedPackage) {
+        if self.latest_version.as_ref() != Some(&package.latest_version) {
+            self.deferred_at = None;
+        }
+        self.latest_version = Some(package.latest_version);
+        self.offer = package.offer;
+        self.last_check =
+            Some(json!({"status": "checked", "at": chrono::Local::now().to_rfc3339()}));
+    }
 }
 
 impl Native {
     fn offer(&self, version: &str) -> Result<Offer> {
         let offer = self
-            .offer
+            .state
             .lock()
             .unwrap()
+            .offer
             .clone()
             .context("no update offer")?;
         ensure!(offer.validate()?.version == version, "update offer changed");
         Ok(offer)
+    }
+    pub fn defer(&self, version: &str) {
+        let mut state = self.state.lock().unwrap();
+        if state
+            .offer
+            .as_ref()
+            .is_some_and(|offer| offer.manifest.version == version)
+        {
+            state.deferred_at = Some(chrono::Local::now().to_rfc3339());
+        }
+    }
+    pub fn diagnostics(&self) -> Value {
+        let state = self.state.lock().unwrap();
+        json!({
+            "enabled": super::ENABLED,
+            "lastCheck": state.last_check,
+            "latestVersion": state.latest_version,
+            "updateAvailable": state.latest_version.as_ref().map(|_| state.offer.is_some()),
+            "deferred": state.offer.as_ref().map(|_| state.deferred_at.is_some()),
+            "deferredAt": state.deferred_at,
+        })
     }
     pub fn cancel(&self) {
         if let Some(flag) = self.cancel.lock().unwrap().as_ref() {
@@ -39,20 +82,28 @@ impl Host {
     pub async fn check_native(&self) -> Result<UpdateCheck> {
         let current = self.app.package_info().version.to_string();
         let language = locale::resolved_language(self.settings.lock().unwrap().desktop.language);
+        self.native.state.lock().unwrap().last_check = Some(json!({"status": "checking"}));
         let offer = tauri::async_runtime::spawn_blocking(move || {
             super::check("wwbox-setup", &current, language.as_str())
         })
         .await?;
         match offer {
-            Ok(offer) => {
-                let release = offer
+            Ok(package) => {
+                let release = package
+                    .offer
                     .as_ref()
                     .map(|s| s.manifest.update_offer(&self.app.package_info().version))
                     .transpose()?;
-                *self.native.offer.lock().unwrap() = offer;
+                self.native.state.lock().unwrap().checked(package);
                 Ok(UpdateCheck::Checked { release })
             }
-            Err(error) => Ok(super::check_error(&error)),
+            Err(error) => {
+                let result = super::check_error(&error);
+                let mut check = json!(result);
+                check["at"] = json!(chrono::Local::now().to_rfc3339());
+                self.native.state.lock().unwrap().last_check = Some(check);
+                Ok(result)
+            }
         }
     }
 
@@ -160,4 +211,52 @@ pub(super) fn installer_command(
     directory.push(install_dir);
     command.raw_arg(directory);
     Ok(command)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::updates::CheckedPackage;
+
+    fn available(version: &str) -> CheckedPackage {
+        CheckedPackage {
+            latest_version: version.into(),
+            offer: Some(Offer {
+                package_name: "wwbox-setup".into(),
+                manifest: serde_json::from_value(json!({
+                    "schemaVersion": 2,
+                    "version": version,
+                    "installer": "nsis"
+                }))
+                .unwrap(),
+                tarball: String::new(),
+                integrity: String::new(),
+            }),
+        }
+    }
+
+    #[test]
+    fn deferral_is_specific_to_the_offered_version() {
+        let native = Native::default();
+        assert!(native.diagnostics()["updateAvailable"].is_null());
+        native.state.lock().unwrap().checked(available("0.5.0"));
+        native.defer("0.4.1");
+        assert_eq!(native.diagnostics()["deferred"], false);
+        native.defer("0.5.0");
+        native.state.lock().unwrap().checked(available("0.5.0"));
+        let snapshot = native.diagnostics();
+        assert_eq!(snapshot["lastCheck"]["status"], "checked");
+        assert_eq!(snapshot["latestVersion"], "0.5.0");
+        assert_eq!(snapshot["deferred"], true);
+        assert!(snapshot["deferredAt"].is_string());
+        native.state.lock().unwrap().checked(available("0.5.1"));
+        assert_eq!(native.diagnostics()["deferred"], false);
+        assert!(native.diagnostics()["deferredAt"].is_null());
+        native.state.lock().unwrap().checked(CheckedPackage {
+            latest_version: "0.4.1".into(),
+            offer: None,
+        });
+        assert_eq!(native.diagnostics()["updateAvailable"], false);
+        assert_eq!(native.diagnostics()["latestVersion"], "0.4.1");
+    }
 }

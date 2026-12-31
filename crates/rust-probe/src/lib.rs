@@ -7,6 +7,7 @@ pub mod ipc;
 pub mod memory;
 pub mod nettrace;
 pub mod replay;
+pub mod token;
 use anyhow::{Context, Result, ensure};
 use std::{
     fs,

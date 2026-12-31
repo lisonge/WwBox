@@ -233,7 +233,7 @@ impl Frontend {
     }
 
     fn check(&self, dir: &Path, language: &str) -> Result<()> {
-        let Some(offer) = super::check("wwbox-ui", &self.version(), language)? else {
+        let Some(offer) = super::check("wwbox-ui", &self.version(), language)?.offer else {
             self.set_status(Status::Current);
             return Ok(());
         };

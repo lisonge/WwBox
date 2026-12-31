@@ -1,4 +1,4 @@
-use crate::launcher;
+use crate::{capture::diagnostic, launcher};
 use std::path::Path;
 use wuwa_protocol::*;
 
@@ -45,12 +45,22 @@ pub async fn game_quality(
     window: tauri::WebviewWindow,
     request: GameQualityRequest,
 ) -> Result<Option<GameQuality>, HostError> {
-    super::run(&window, |_host| {
+    super::run(&window, |host| {
         let mut quality = launcher::quality(Path::new(&request.game_path));
         if request.check_running
             && let Some(game) = &mut quality
         {
-            game.running_programs = launcher::running_programs(game.wegame)?;
+            let running = launcher::running_programs()?;
+            game.running_programs = running.blockers(game.wegame);
+            if !game.running_programs.is_empty() {
+                diagnostic::record_blocked(
+                    &host.dir,
+                    &host.info(),
+                    &host.native,
+                    &running,
+                    &game.running_programs,
+                );
+            }
         }
         Ok(quality)
     })

@@ -56,6 +56,7 @@ pub fn capabilities() -> BTreeMap<String, u32> {
         "wegame",
         "frontend.update",
         "native.update",
+        "native.update.defer",
     ]
     .into_iter()
     .map(|key| (key.to_owned(), 1))
@@ -146,7 +147,12 @@ struct PackageDist {
     tarball: String,
     integrity: String,
 }
-fn metadata_offer(bytes: &[u8], package_name: &str, current: &str) -> Result<Option<Offer>> {
+struct CheckedPackage {
+    latest_version: String,
+    offer: Option<Offer>,
+}
+
+fn metadata_offer(bytes: &[u8], package_name: &str, current: &str) -> Result<CheckedPackage> {
     let metadata: PackageMetadata = serde_json::from_slice(bytes)?;
     let release = metadata.update_manifest.validate()?;
     ensure!(
@@ -167,7 +173,10 @@ fn metadata_offer(bytes: &[u8], package_name: &str, current: &str) -> Result<Opt
         "invalid archive integrity"
     );
     if semver::Version::parse(&release.version)? <= semver::Version::parse(current)? {
-        return Ok(None);
+        return Ok(CheckedPackage {
+            latest_version: metadata.version,
+            offer: None,
+        });
     }
     if metadata.name == "wwbox-ui" && !compatible(&release) {
         bail!(UpdateError::NativeUpgradeRequired);
@@ -179,9 +188,12 @@ fn metadata_offer(bytes: &[u8], package_name: &str, current: &str) -> Result<Opt
         integrity: metadata.dist.integrity,
     };
     offer.validate()?;
-    Ok(Some(offer))
+    Ok(CheckedPackage {
+        latest_version: metadata.version,
+        offer: Some(offer),
+    })
 }
-pub fn check(package_name: &str, current: &str, language: &str) -> Result<Option<Offer>> {
+fn check(package_name: &str, current: &str, language: &str) -> Result<CheckedPackage> {
     ensure!(
         matches!(package_name, "wwbox-ui" | "wwbox-setup"),
         "unknown update package"

@@ -47,7 +47,7 @@ export function DesktopUpdate() {
 
 export function DesktopUpdateDialog() {
   const { t, i18n } = useTranslation()
-  const { offer, open, status, received, total, hide, dismiss, download, restart } =
+  const { offer, open, status, received, total, hide, defer, dismiss, download, restart } =
     useDesktopUpdateStore()
   const busy = useDesktopStore(({ state, pending }) => state.busy || pending)
   const latest = offer?.release
@@ -144,7 +144,7 @@ export function DesktopUpdateDialog() {
             </WButton>
           ) : (
             <>
-              <WButton className={buttonClass} onClick={hide}>
+              <WButton className={buttonClass} onClick={() => void defer()}>
                 {t('desktop.update.later')}
               </WButton>
               <WButton
