@@ -222,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "Prêt",
-        "body": "Cliquez sur le bouton à droite pour lancer le jeu et démarrer la collecte"
+        "body": "Cliquez sur le bouton à droite pour que WwBox lance automatiquement Wuthering Waves"
       },
       "preparing": {
         "title": "Préparation de la collecte",
@@ -230,11 +230,12 @@
       },
       "starting": {
         "title": "Démarrage de Wuthering Waves",
-        "body": "Le processus du jeu a démarré. Patientez jusqu’à l’apparition de la fenêtre du jeu"
+        "body": "Le jeu peut mettre du temps à s’ouvrir. Veuillez patienter sans le lancer vous-même",
+        "elapsed": "Attente : {{seconds}} s"
       },
       "login": {
-        "title": "En attente de connexion",
-        "body": "Connectez-vous et entrez en jeu. La collecte démarrera après la synchronisation."
+        "title": "En attente de l’entrée en jeu",
+        "body": "Connectez-vous et entrez en jeu dans la fenêtre de Wuthering Waves déjà ouverte. La collecte démarrera automatiquement après la synchronisation"
       },
       "reading": {
         "title": "Collecte des données de progression",
@@ -629,7 +630,7 @@
     "title": "Collecter les données de progression",
     "launcher": "le lanceur Kuro Games",
     "gameClient": "le client de jeu Wuthering Waves",
-    "launchHint": "N’ouvrez à l’avance ni le jeu ni aucun lanceur (y compris WeGame). WwBox lancera le jeu automatiquement",
+    "launchHint": "WwBox lance automatiquement Wuthering Waves. Avant et pendant la collecte, n’ouvrez vous-même ni le jeu ni aucun lanceur (y compris WeGame)",
     "closePrograms": "Fermez {{programs}} avant de démarrer la collecte",
     "running": "Récupération en cours, cliquer pour voir",
     "saved": "Récupération terminée, archive mise à jour",

@@ -40,6 +40,7 @@ interface DesktopStore {
   savedQuality: ResourceTier | 'auto'
   saveGameSettings(): Promise<boolean>
   state: DesktopState
+  launchStartedAt: number | null
   loaded: boolean
   pending: boolean
   notice: CollectionNotice | null
@@ -221,6 +222,7 @@ export const useDesktopStore = create<DesktopStore>()(
       return gameWrites
     },
     state: { stage: 'ready', busy: false, error: null },
+    launchStartedAt: null,
     loaded: false,
     pending: false,
     notice: null,
@@ -229,6 +231,10 @@ export const useDesktopStore = create<DesktopStore>()(
       useCaptureStore.getState().setRunning(state.busy && !get().sdkPreparing)
       set({
         state: structuredClone(state),
+        launchStartedAt:
+          state.busy && state.stage === 'starting'
+            ? (get().launchStartedAt ?? performance.now())
+            : null,
         ...(get().sdkPreparing && state.busy && state.sdkStatus && get().sdk?.status !== 'stopping'
           ? { sdk: { ...get().sdk, ...state.sdkStatus } }
           : {}),

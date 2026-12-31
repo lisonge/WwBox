@@ -222,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "Ready",
-        "body": "Click the button on the right to launch the game and start capture"
+        "body": "Click the button on the right to have WwBox launch Wuthering Waves automatically"
       },
       "preparing": {
         "title": "Preparing capture",
@@ -230,11 +230,12 @@
       },
       "starting": {
         "title": "Starting Wuthering Waves",
-        "body": "The game process has started. Please wait for the game window to appear"
+        "body": "The game may take a while to open. Please wait and do not launch it yourself",
+        "elapsed": "Elapsed: {{seconds}} s"
       },
       "login": {
-        "title": "Waiting for sign-in",
-        "body": "Sign in and enter the game. Capture starts automatically after sync."
+        "title": "Waiting for you to enter the game",
+        "body": "Use the open Wuthering Waves window to sign in and enter the game. Capture starts automatically after sync"
       },
       "reading": {
         "title": "Capturing game progress",
@@ -629,7 +630,7 @@
     "title": "Capture game progress",
     "launcher": "Kuro Games Launcher",
     "gameClient": "the Wuthering Waves game client",
-    "launchHint": "Don’t open the game or any launcher (including WeGame) beforehand. WwBox starts the game automatically",
+    "launchHint": "WwBox launches Wuthering Waves automatically. Before and during capture, do not open the game or any launcher (including WeGame) yourself",
     "closePrograms": "Exit {{programs}} before starting capture",
     "running": "Capturing, click to view",
     "saved": "Capture complete, archive updated",

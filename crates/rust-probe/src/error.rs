@@ -1,6 +1,7 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CaptureError {
     OpenRuntime,
+    WindowTimeout,
     LoginTimeout,
     GameExited,
     CloseFailed,
@@ -15,6 +16,7 @@ impl std::fmt::Display for CaptureError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Self::OpenRuntime => "open game runtime",
+            Self::WindowTimeout => "waiting for the game window timed out",
             Self::LoginTimeout => "login timed out",
             Self::GameExited => "game exited before synchronization",
             Self::CloseFailed => "closeFailed",

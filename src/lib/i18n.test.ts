@@ -66,6 +66,7 @@ for (const language of appLanguages)
         entries: 14,
         reason: 'REASON',
         time: 'TIME',
+        seconds: 26,
         astrite: 10,
         area: 'AREA',
         action: 'ACTION',

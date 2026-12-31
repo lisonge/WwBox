@@ -45,16 +45,24 @@ pub fn start_session(
     let process = memory::Process::borrowed(child.as_raw_handle());
     let since = process.started()?;
     let started = Instant::now();
-    progress(Stage::Login);
+    let mut window_seen = false;
     loop {
         ensure!(!cancelled.load(Ordering::Relaxed), "cancelled");
         ensure!(child.try_wait()?.is_none(), CaptureError::GameExited);
         ensure!(
             started.elapsed() < Duration::from_secs(900),
-            CaptureError::LoginTimeout
+            if window_seen {
+                CaptureError::LoginTimeout
+            } else {
+                CaptureError::WindowTimeout
+            }
         );
         if game::log(root).is_ok_and(|log| game::synchronized(&log, &since)) {
             break;
+        }
+        if !window_seen && game::has_visible_main_window(child.id()) {
+            window_seen = true;
+            progress(Stage::Login);
         }
         std::thread::sleep(Duration::from_millis(500));
     }

@@ -20,6 +20,35 @@ pub fn ensure_not_running() -> Result<()> {
     Ok(())
 }
 
+pub(crate) fn has_visible_main_window(pid: u32) -> bool {
+    use std::ptr::{null, null_mut};
+    use windows_sys::{
+        Win32::UI::WindowsAndMessaging::{
+            FindWindowExW, GW_OWNER, GetWindow, GetWindowThreadProcessId, IsWindowVisible,
+        },
+        w,
+    };
+
+    // The startup splash uses a different class. The main window title varies by locale.
+    let mut window = null_mut();
+    unsafe {
+        loop {
+            window = FindWindowExW(null_mut(), window, w!("UnrealWindow"), null());
+            if window.is_null() {
+                return false;
+            }
+            let mut process = 0;
+            GetWindowThreadProcessId(window, &mut process);
+            if process == pid
+                && IsWindowVisible(window) != 0
+                && GetWindow(window, GW_OWNER).is_null()
+            {
+                return true;
+            }
+        }
+    }
+}
+
 pub fn for_each_process(mut visit: impl FnMut(u32, &str)) -> Result<()> {
     use windows_sys::Win32::{
         Foundation::{CloseHandle, INVALID_HANDLE_VALUE},
@@ -222,6 +251,53 @@ pub fn fingerprint(root: &Path) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_visible_game_window_for_the_launched_pid_counts() {
+        use std::ptr::{null, null_mut};
+        use windows_sys::{Win32::UI::WindowsAndMessaging::*, w};
+
+        let pid = std::process::id();
+        unsafe {
+            // Exercise the real window lookup off screen without activating the test windows.
+            let create = |name| {
+                let class = WNDCLASSW {
+                    lpszClassName: name,
+                    lpfnWndProc: Some(DefWindowProcW),
+                    ..Default::default()
+                };
+                assert_ne!(RegisterClassW(&class), 0);
+                let window = CreateWindowExW(
+                    WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+                    name,
+                    null(),
+                    WS_POPUP,
+                    -32000,
+                    -32000,
+                    1,
+                    1,
+                    null_mut(),
+                    null_mut(),
+                    null_mut(),
+                    null(),
+                );
+                assert!(!window.is_null());
+                window
+            };
+            let splash = create(w!("SplashScreenClass"));
+            ShowWindow(splash, SW_SHOWNOACTIVATE);
+            let main = create(w!("UnrealWindow"));
+            assert!(!has_visible_main_window(pid));
+            ShowWindow(main, SW_SHOWNOACTIVATE);
+            assert!(!has_visible_main_window(pid + 1));
+            assert!(has_visible_main_window(pid));
+            DestroyWindow(main);
+            DestroyWindow(splash);
+            UnregisterClassW(w!("UnrealWindow"), null_mut());
+            UnregisterClassW(w!("SplashScreenClass"), null_mut());
+        }
+    }
+
     #[test]
     fn quest_sync_requires_a_complete_current_session_record() {
         let since = "2026.12.08-12.00.00:000";

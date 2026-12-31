@@ -150,7 +150,9 @@ test('capture checks running programs before SDK setup and on automatic resume',
   const error = page.locator('.w-message[data-type="error"]')
   const calls = () =>
     page.evaluate(() => JSON.parse(sessionStorage.getItem('capture-calls')!) as string[])
-  await expect(hint).toContainText('请勿提前启动游戏或打开任何启动器（包括 WeGame）')
+  await expect(hint).toContainText(
+    '采集前及采集过程中请勿自行启动游戏或打开任何启动器（包括 WeGame）',
+  )
   await start.click()
   await expect(error).toHaveText('请先退出鸣潮游戏进程、库洛游戏启动器和WeGame，再开始采集')
   expect(await calls()).toEqual(['game.quality'])
@@ -170,6 +172,7 @@ test('desktop bridge preserves progress while switching language and supports ca
   page,
 }) => {
   test.slow()
+  await page.clock.install()
   await page.addInitScript(() => {
     let listener: (event: { data: unknown }) => void
     let settings = {
@@ -276,7 +279,10 @@ test('desktop bridge preserves progress while switching language and supports ca
   await expect(quality).toHaveText('超高清')
   await openCapture(page)
   await expect(page.getByTestId('capture-launch-hint')).toHaveText(
-    '请勿提前启动游戏或打开任何启动器（包括 WeGame），工具箱会自动启动游戏',
+    '工具箱会自动启动鸣潮，采集前及采集过程中请勿自行启动游戏或打开任何启动器（包括 WeGame）',
+  )
+  await expect(page.locator('.desktop-description')).toHaveText(
+    '点击右侧按钮，工具箱将自动启动鸣潮',
   )
   await page.getByTestId('开始采集').click()
   const stage = page.locator('.desktop-stage')
@@ -286,13 +292,20 @@ test('desktop bridge preserves progress while switching language and supports ca
       (detail) => window.dispatchEvent(new CustomEvent('test-collection-state', { detail })),
       { stage, busy },
     )
-  await expect(stage).toHaveText('正在启动鸣潮')
+  await expect(stage).toContainText('正在启动鸣潮')
+  const elapsed = page.getByTestId('launch-elapsed')
+  await expect(elapsed).toBeVisible()
   const spinner = stage.locator('[data-icon="loader-circle"]')
   await expect(spinner).toBeVisible()
-  await expect(body).toHaveText('已启动游戏进程，正在等待游戏窗口出现，请稍候')
+  await page.clock.fastForward(26000)
+  await expect(elapsed).toHaveText(/已等待 2[6-9] 秒/)
+  await emitStage('starting', true)
+  await expect(elapsed).toHaveText(/已等待 2[6-9] 秒/)
+  await expect(body).toHaveText('游戏启动可能需要较长时间，请耐心等待，切勿手动启动游戏')
   await emitStage('login', true)
-  await expect(stage).toHaveText('等待登录')
-  await expect(page.getByText('请登录并进入游戏，数据同步后会自动开始采集')).toBeVisible()
+  await expect(elapsed).toHaveCount(0)
+  await expect(stage).toHaveText('等待进入游戏')
+  await expect(body).toHaveText('请在已打开的鸣潮窗口中登录并进入游戏，数据同步后将自动开始采集')
   await expect(page.getByTestId('停止采集')).toBeEnabled()
   await expect(page.locator('.desktop-export-toggle svg')).toHaveAttribute('data-icon', 'stop')
   await expect(page.getByTestId('close-capture')).toBeDisabled()
@@ -306,7 +319,7 @@ test('desktop bridge preserves progress while switching language and supports ca
   await selectValue(page, page.locator('.w-language-switch'), 'en')
   await openCapture(page)
   await expect(body).toHaveText(
-    'Sign in and enter the game. Capture starts automatically after sync.',
+    'Use the open Wuthering Waves window to sign in and enter the game. Capture starts automatically after sync',
   )
   await page.getByTestId('Stop capture').click()
   await expect(
@@ -319,7 +332,7 @@ test('desktop bridge preserves progress while switching language and supports ca
   await expect(page.locator('.w-message')).toHaveCount(0)
   await page.getByTestId('Start capture').click()
   await emitStage('login', true)
-  await expect(stage).toHaveText('Waiting for sign-in')
+  await expect(stage).toHaveText('Waiting for you to enter the game')
   await emitStage('gameExited', false)
   const notice = page.getByTestId('collection-notice')
   await expect(notice).toContainText('Wuthering Waves has closed')
@@ -330,8 +343,10 @@ test('desktop bridge preserves progress while switching language and supports ca
   await expect(notice).toHaveCount(0)
 
   await page.getByTestId('Start capture').click()
-  await expect(stage).toHaveText('Starting Wuthering Waves')
+  await expect(stage).toContainText('Starting Wuthering Waves')
+  await expect(elapsed).toHaveText(/Elapsed: [0-2] s/)
   await emitStage('reading', true)
+  await expect(elapsed).toHaveCount(0)
   await expect(stage).toHaveText('Capturing game progress')
   await expect(body).toHaveText('Keep the game running while your progress is verified')
   await emitStage('closing', true)

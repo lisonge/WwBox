@@ -1,3 +1,4 @@
+import { useInterval, useUpdate } from 'ahooks'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { useDesktopStore } from '#src/stores/desktop.ts'
@@ -8,9 +9,25 @@ import { WButton } from '#src/components/ui/WButton.tsx'
 import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
 
+function LaunchElapsed({ startedAt }: { startedAt: number }) {
+  const { t } = useTranslation()
+  const update = useUpdate()
+  useInterval(update, 1000)
+  const seconds = Math.floor((performance.now() - startedAt) / 1000)
+  return (
+    <span
+      className="shrink-0 text-[13px] whitespace-nowrap text-(--color-muted) tabular-nums"
+      data-testid="launch-elapsed"
+    >
+      {t('desktop.captureStatus.starting.elapsed', { seconds })}
+    </span>
+  )
+}
+
 export function DesktopCapture() {
   const { t } = useTranslation()
   const running = useCaptureStore((state) => state.running)
+  const launchStartedAt = useDesktopStore((state) => state.launchStartedAt)
   const { loaded, state, pending, notice, sdkPreparing, startExport, cancelExport } =
     useDesktopStore(
       useShallow(({ loaded, state, pending, notice, sdkPreparing, startExport, cancelExport }) => ({
@@ -29,15 +46,16 @@ export function DesktopCapture() {
   return (
     <div className="ui-section desktop-card flex items-center gap-4 rounded-[9px] border border-(--color-border) bg-(--color-surface) px-4 py-3.5">
       <div className="min-w-0 flex-1">
-        <div className="ui-p desktop-stage m-0 flex items-center gap-2 text-[16px] leading-normal">
-          <span className="inline-flex size-4 shrink-0">
+        <div className="ui-p desktop-stage m-0 flex flex-wrap items-center gap-x-2 text-[16px] leading-normal">
+          <span className="inline-flex min-w-0 items-center gap-2">
             <WSvg
               name={exportRunning ? 'loader-circle' : 'check'}
               size="1em"
               className={`text-(--color-accent) ${exportRunning ? 'animate-spin [animation-duration:900ms]' : ''}`}
             />
+            <WEllipsis className="min-w-0">{t(`${status}.title`)}</WEllipsis>
           </span>
-          <WEllipsis className="min-w-0">{t(`${status}.title`)}</WEllipsis>
+          {launchStartedAt !== null && <LaunchElapsed startedAt={launchStartedAt} />}
         </div>
         <div className="desktop-description mt-1 text-[13px] leading-normal wrap-anywhere text-(--color-muted) max-sm:min-h-[2lh]">
           {t(`${status}.body`)}

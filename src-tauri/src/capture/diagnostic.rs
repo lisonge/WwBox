@@ -13,6 +13,11 @@ pub(super) fn capture_diagnostic(
     let io_error = error.downcast_ref::<std::io::Error>();
     let (code, phase) = if error.is::<MemoryReadError>() {
         ("memoryRead", "model")
+    } else if matches!(
+        error.downcast_ref::<CaptureError>(),
+        Some(CaptureError::WindowTimeout)
+    ) {
+        ("windowTimeout", "window")
     } else if unstable.is_some() {
         ("unstable", "validation")
     } else if model.is_some() {
@@ -191,6 +196,19 @@ mod tests {
         let diagnostic = capture_diagnostic(&heap, CollectionStage::Reading, None);
         assert_eq!(diagnostic.code, "heapFailed");
         assert_eq!(diagnostic.phase, "heap");
+    }
+
+    #[test]
+    fn startup_and_login_timeouts_identify_the_waiting_stage() {
+        let error = anyhow::Error::new(CaptureError::WindowTimeout);
+        let diagnostic = capture_diagnostic(&error, CollectionStage::Starting, None);
+        assert_eq!(diagnostic.code, "windowTimeout");
+        assert_eq!(diagnostic.phase, "window");
+
+        let error = anyhow::Error::new(CaptureError::LoginTimeout);
+        let diagnostic = capture_diagnostic(&error, CollectionStage::Login, None);
+        assert_eq!(diagnostic.code, "loginTimeout");
+        assert_eq!(diagnostic.phase, "login");
     }
 
     #[test]

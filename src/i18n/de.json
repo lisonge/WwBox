@@ -222,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "Bereit",
-        "body": "Klicke rechts auf die Schaltfläche, um das Spiel und die Erfassung zu starten"
+        "body": "Klicke rechts auf die Schaltfläche, damit WwBox Wuthering Waves automatisch startet"
       },
       "preparing": {
         "title": "Erfassung wird vorbereitet",
@@ -230,11 +230,12 @@
       },
       "starting": {
         "title": "Wuthering Waves wird gestartet",
-        "body": "Der Spielprozess wurde gestartet. Warte bitte, bis das Spielfenster erscheint"
+        "body": "Der Spielstart kann etwas dauern. Bitte warte und starte das Spiel nicht selbst",
+        "elapsed": "Wartezeit: {{seconds}} s"
       },
       "login": {
-        "title": "Warten auf Anmeldung",
-        "body": "Melde dich an und betrete das Spiel. Die Erfassung startet nach der Synchronisierung."
+        "title": "Warten auf Spielbeitritt",
+        "body": "Melde dich im bereits geöffneten Fenster von Wuthering Waves an und betrete das Spiel. Die Erfassung startet nach der Synchronisierung automatisch"
       },
       "reading": {
         "title": "Spielfortschritt wird erfasst",
@@ -629,7 +630,7 @@
     "title": "Spielfortschritt erfassen",
     "launcher": "Kuro Games Launcher",
     "gameClient": "den Spielclient von Wuthering Waves",
-    "launchHint": "Öffne vorab weder das Spiel noch einen Launcher (auch nicht WeGame). WwBox startet das Spiel automatisch",
+    "launchHint": "WwBox startet Wuthering Waves automatisch. Öffne vor und während der Erfassung weder das Spiel noch einen Launcher (auch nicht WeGame) selbst",
     "closePrograms": "Beende {{programs}}, bevor du die Erfassung startest",
     "running": "Erfassung läuft, zum Anzeigen klicken",
     "saved": "Erfassung abgeschlossen, Archiv aktualisiert",
