@@ -5,7 +5,6 @@ use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
 };
-use tauri::Manager;
 use tauri_specta::Event;
 use wuwa_protocol::{
     CaptureReceipt, CollectionDiagnostic, CollectionStage, DesktopState, ErrorCode, HistoryEntry,
@@ -128,12 +127,6 @@ impl Host {
     pub fn emit(&self) {
         let _ = StateChanged(self.snapshot()).emit(&self.app);
     }
-    fn publish_stage(&self) {
-        if let Some(window) = self.app.get_webview_window("main") {
-            let _ = window.set_always_on_top(self.is_busy());
-        }
-        self.emit();
-    }
     pub(super) fn progress(&self, stage: CollectionStage, sdk: Option<SdkStatus>) {
         {
             let mut state = self.operations.lock().unwrap();
@@ -142,18 +135,18 @@ impl Host {
                 state.sdk = sdk;
             }
         }
-        self.publish_stage();
+        self.emit();
     }
     pub(super) fn record_capture(&self, receipt: CaptureReceipt) {
         self.operations.lock().unwrap().receipt = Some(receipt);
     }
     pub fn cancel(&self) {
         self.operations.lock().unwrap().cancel();
-        self.publish_stage();
+        self.emit();
     }
     pub(super) fn begin(&self, task: Task) -> Result<RunningTask> {
         let flag = self.operations.lock().unwrap().begin(task)?;
-        self.publish_stage();
+        self.emit();
         Ok(RunningTask { kind: task, flag })
     }
     pub(super) async fn run_task(
@@ -190,7 +183,7 @@ impl Host {
             .lock()
             .unwrap()
             .finish(stage, diagnostic, message);
-        self.publish_stage();
+        self.emit();
         if self.close_when_idle.load(Ordering::Relaxed) {
             self.app.exit(0);
         }
