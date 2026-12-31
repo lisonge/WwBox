@@ -1,6 +1,6 @@
 import { assets } from '#root/scripts/echo-map/lib/images.ts'
 
-import { parseSession, serializeSession } from './domain/session.ts'
+import { sessionSchema, initialSession } from './domain/session.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { appLanguages } from '#src/i18n/resources.ts'
@@ -144,8 +144,8 @@ test('Echo and Sonata IDs and memberships match the game configuration', () => {
   const doll = source.echoes.find((e) => e.id === '6000081')!
   assert.deepEqual(doll.sonataIds, ['12', '10'])
   assert.ok(!source.sonatas.find((s) => s.id === '3')!.c3EchoIds.includes(doll.id))
-  const session = parseSession('?echo=390077033&set=2', source)
-  assert.equal(serializeSession(session), 'echo=390077033&set=2')
+  const selection = { echoes: ['390077033'], sonatas: ['2'] }
+  assert.deepEqual(sessionSchema(source).parse(selection), { ...initialSession, ...selection })
 })
 
 test('the map only targets C1/C3 Sonata members, keeping weekly navigation and precise positions', () => {
@@ -167,14 +167,23 @@ test('the map only targets C1/C3 Sonata members, keeping weekly navigation and p
     map.echoLocations[0].gameCoordinate,
     source.echoLocations.find((p) => p.id === map.echoLocations[0].id)!.gameCoordinate,
   )
-  const session = parseSession('?cost=4&cost=3&echo=6000245&set=32&echo=390077033&set=2', map)
-  assert.equal(serializeSession(session), 'echo=390077033&set=2&cost=3')
+  const session = sessionSchema(map).parse({
+    costs: [4, 3],
+    echoes: ['6000245', '390077033'],
+    sonatas: ['32', '2'],
+  })
+  assert.deepEqual(session, {
+    ...initialSession,
+    echoes: ['390077033'],
+    sonatas: ['2'],
+    costs: [3],
+  })
   const variants = source.echoes.filter((e) => e.parentId && e.cost !== 4)
   assert.deepEqual(
     map.echoes.filter((e) => e.parentId).map((e) => e.id),
     ['391070076'],
   )
-  const selected = parseSession(variants.map((e) => 'echo=' + e.id).join('&'), map)
+  const selected = sessionSchema(map).parse({ echoes: variants.map((e) => e.id) })
   assert.deepEqual(selected.echoes, ['391070076'])
   const en = localizeMap(map, 'en')
   for (const point of weekly) {

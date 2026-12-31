@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseSession, serializeSession, initialSession } from './domain/session.ts'
+import { sessionSchema, initialSession } from './domain/session.ts'
 import { readMapDataset } from '#root/scripts/echo-map/lib/map-data.ts'
 import { createRouteGroupCandidates } from './route/route-groups.ts'
 import { createRoutePlanInput } from './route/plan-input.ts'
@@ -16,9 +16,17 @@ test('map session drops invalid ids and preserves selected targets independently
     echoes: [dataset.echoes[0].id],
     sonatas: [dataset.sonatas[1].id],
   }
-  const search =
-    serializeSession(session) + '&echo=unknown&set=unknown&view=NaN,0,1&map=-1&floor=invalid'
-  assert.deepEqual(parseSession(search, dataset), session)
+  assert.deepEqual(
+    sessionSchema(dataset).parse({
+      ...session,
+      echoes: [...session.echoes, 'unknown'],
+      sonatas: [...session.sonatas, 'unknown'],
+      viewport: { center: [NaN, 0], zoom: 1 },
+      stateId: -1,
+      levelId: 'invalid',
+    }),
+    session,
+  )
 })
 
 test('WASM covers each real target exactly once with correct walking and teleport costs', async () => {

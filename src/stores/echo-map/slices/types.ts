@@ -1,10 +1,11 @@
 import type { StateCreator } from 'zustand'
 import type { Session, MapScope } from '#src/features/echo-map/domain/session.ts'
-import type { MapDataset, RoutePlanResult } from '#src/features/echo-map/domain/types.ts'
+import type { MapBase, MapDataset, RoutePlanResult } from '#src/features/echo-map/domain/types.ts'
 import type { RouteLegDetails } from '#src/features/echo-map/route/route-legs.ts'
 import type { EchoRegion } from '#src/features/echo-map/domain/echo-regions.ts'
 
 export interface SessionSlice {
+  base: MapBase | null
   data: MapDataset | null
   failed: boolean
   panel: boolean
@@ -16,7 +17,14 @@ export interface SessionSlice {
     patch: Partial<
       Pick<
         Session,
-        'hideLocal' | 'hideOtherFloorEchoes' | 'scale' | 'floorList' | 'viewport' | 'sonatas'
+        | 'hideLocal'
+        | 'hideOtherFloorEchoes'
+        | 'scale'
+        | 'floorList'
+        | 'viewport'
+        | 'sonatas'
+        | 'panelWidth'
+        | 'listScrollTop'
       >
     >,
   ) => void

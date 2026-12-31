@@ -62,6 +62,7 @@ function MapNavigation() {
 }
 export function MapCanvas({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> }) {
   const { t } = useTranslation()
+  const ready = useExplorer((s) => !!s.data)
   const { panel, setPanelOpen, share, scale, compact } = useExplorer(
     useShallow(({ panel, setPanelOpen, share, scale, compact }) => ({
       panel,
@@ -118,18 +119,22 @@ export function MapCanvas({ panelRef }: { panelRef: RefObject<HTMLDivElement | n
                 onClick={() => setPanelOpen(true)}
               />
             )}
-            <MapNavigation />
-            <Tool
-              icon="link"
-              data-testid="share-map"
-              text={t('echoMap.share')}
-              className="shadow-sm"
-              onClick={share}
-            />
+            {ready && (
+              <>
+                <MapNavigation />
+                <Tool
+                  icon="link"
+                  data-testid="share-map"
+                  text={t('echoMap.share')}
+                  className="shadow-sm"
+                  onClick={share}
+                />
+              </>
+            )}
           </div>
         )}
         <div className="flex min-h-0 flex-1 flex-col justify-end gap-1.5">
-          <FloorSwitcher groups={groups} />
+          {ready && <FloorSwitcher groups={groups} />}
           <div ref={coordinates} className={mapReadout} />
         </div>
         <div className="pointer-events-auto flex shrink-0 items-center gap-1">
@@ -170,7 +175,7 @@ export function MapCanvas({ panelRef }: { panelRef: RefObject<HTMLDivElement | n
           )}
         </div>
       </div>
-      <PointDetails anchor={anchor} />
+      {ready && <PointDetails anchor={anchor} />}
       <MapShareDialog />
     </div>
   )

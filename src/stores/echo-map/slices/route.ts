@@ -25,25 +25,25 @@ export const createRouteSlice: ExplorerSlice<RouteSlice> = (set, get, api) => {
       set(clearRoute())
     },
     async calculate() {
-      const { data, echoes, planning } = get()
+      const { data, echoes, planning, routeEnabled } = get()
       if (!data || !echoes.length || planning) return
       let current
       try {
         current = planner ??= createPlanner()
         const pending = planRoutes(current, data, echoes)
-        set({ ...clearSelection(), plan: null, planning: pending })
+        set({ ...clearSelection(), plan: null, planning: pending, routeEnabled: true })
         const plan = await pending
         if (current !== planner) return
         const state = get()
         const latest = state.data!
         set({
-          ...closeCompactPanel(state),
+          ...(!routeEnabled && closeCompactPanel(state)),
           plan: latest === data ? plan : relabelRoute(latest, plan, null).plan,
           planning: null,
         })
       } catch (error) {
         if (current !== planner) return
-        set({ planning: null })
+        set({ planning: null, routeEnabled: false })
         wMessage.error(tr(error instanceof UnreachableFloor ? 'echoMap.noPath' : 'echoMap.failed'))
       }
     },

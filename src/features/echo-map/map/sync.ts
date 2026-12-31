@@ -8,10 +8,11 @@ type PointState = Pick<
   'data' | 'stateId' | 'gravity' | 'levelId' | 'echoes' | 'hideLocal' | 'hideOtherFloorEchoes'
 >
 type MapState = PointState &
-  Pick<Explorer, 'floorRequest' | 'selected' | 'candidate' | 'plan' | 'focus'>
+  Pick<Explorer, 'base' | 'floorRequest' | 'selected' | 'candidate' | 'plan' | 'focus'>
 
 export function selectMapState(s: MapState) {
   return {
+    base: s.base,
     data: s.data,
     stateId: s.stateId,
     gravity: s.gravity,

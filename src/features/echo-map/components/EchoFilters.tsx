@@ -1,6 +1,7 @@
 import { useShallow } from 'zustand/react/shallow'
 import { mapEchoCosts } from '../domain/types.ts'
-import { useMemo } from 'react'
+import { useScrollMemory } from '#src/lib/useScrollMemory.ts'
+import { useMemo, useRef } from 'react'
 import { button, Tool } from './controls.tsx'
 import { SelectedEchoes } from './SelectedEchoes.tsx'
 import { useTranslation } from 'react-i18next'
@@ -80,6 +81,15 @@ export function EchoFilters() {
   const { stateId, gravity } = useExplorer(
     useShallow(({ stateId, gravity }) => ({ stateId, gravity })),
   )
+  const viewport = useRef<HTMLDivElement>(null)
+  useScrollMemory(
+    viewport,
+    (element) => {
+      element.scrollTop = useExplorer.getState().listScrollTop
+    },
+    (listScrollTop) => session({ listScrollTop }),
+    JSON.stringify([sonatas, costs]),
+  )
   const dataset = data!
   const coverage = useMemo(
     () => echoLocationCoverage(dataset.echoLocations, stateId, gravity, dataset),
@@ -121,6 +131,7 @@ export function EchoFilters() {
       </WScrollArea>
       <div className="relative min-h-[calc(var(--panel-height)+3.75rem)] flex-1 overflow-clip [--panel-height:calc(8.75rem+1px)] [--list-end:calc(var(--panel-height)+0.5rem)] [&>.os-scrollbar-vertical]:bottom-(--panel-height)!">
         <WScrollArea
+          ref={viewport}
           scrollbarsInParent
           className="@container h-full scroll-pb-(--list-end) px-2 pt-2"
           data-testid="echo-list"
@@ -133,7 +144,7 @@ export function EchoFilters() {
             return (
               <WCheckBox
                 key={e.id}
-                className="flex! h-13 w-full rounded-md! not-first:mt-0.5 has-checked:bg-(--color-selection) [&_.w-checkbox-label]:min-w-0 [&_.w-checkbox-label]:flex-1"
+                className="flex! h-13 w-full rounded-md! [contain:layout_size] not-first:mt-0.5 has-checked:bg-(--color-selection) [&_.w-checkbox-label]:min-w-0 [&_.w-checkbox-label]:flex-1"
                 checked={selected.has(e.id)}
                 onCheckedChange={(checked) => toggleEchoes([e.id], checked)}
               >

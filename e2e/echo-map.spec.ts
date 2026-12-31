@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
 import { readGamePoints } from '../scripts/echo-map/build-points.ts'
 import { mapSharePath } from '../src/features/echo-map/share/index.ts'
+import { mapTileOverrides } from '../src/features/echo-map/data/official-asset-urls.ts'
 import { initialSession, type Session } from '../src/features/echo-map/domain/session.ts'
 import type { MapPointLocations } from '../src/features/echo-map/domain/types.ts'
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -9,7 +10,23 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 const points = await readGamePoints()
 const pointsUrl = '/data/build/game-points.json'
 const tile = PNG.sync.write(new PNG({ width: 1024, height: 1024, fill: true }))
-const tilePattern = 'https://prod-alicdn-community.kurobbs.com/forum/*.webp'
+const tileUrls = new Set<string>(
+  Object.values(
+    JSON.parse(readFileSync('data/echo-map/source/map-data.json', 'utf8')).source.tileUrls,
+  ),
+)
+for (const { url } of Object.values(mapTileOverrides)) tileUrls.add(url)
+const tilePattern = (url: URL) => tileUrls.has(url.href)
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/font/H7GBK-Heavy.ttf', (route) =>
+    route.fulfill({
+      path: 'src/assets/fonts/H7GBK-Heavy.ttf',
+      contentType: 'font/ttf',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+    }),
+  )
+})
 const wolfTotal = String(
   points.echoLocations.filter((p) => p.members.some((m) => m.echoId === '390077033')).length,
 )
@@ -27,11 +44,83 @@ function hasRouteLines(page: Page) {
   })
 }
 
-function savedZoom(page: Page) {
-  return page.evaluate(() =>
-    new URLSearchParams(localStorage.getItem('wwbox-map') ?? '').get('view')?.split(',').at(-1),
-  )
+function savedMap(page: Page): Promise<Session> {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('wwbox-view-map') ?? '{}').state)
 }
+
+async function savedZoom(page: Page) {
+  const view = (await savedMap(page))?.viewport
+  return view ? String(+view.zoom.toFixed(5)) : undefined
+}
+
+async function savedViewport(page: Page) {
+  const view = (await savedMap(page))?.viewport
+  return view && [...view.center, view.zoom].map((value) => +value.toFixed(5)).join(',')
+}
+
+test('the live basemap opens before points and keeps its viewport through hydration and retry', async ({
+  page,
+  isMobile,
+}) => {
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  let requests = 0
+  let coverageRequests = 0
+  await page.route(pointsUrl, async (route) => {
+    if (++requests === 1) {
+      await gate
+      return route.fulfill({ status: 503 })
+    }
+    return route.continue()
+  })
+  await page.route('/data/build/map-coverage.json', (route) => {
+    coverageRequests++
+    return route.continue()
+  })
+  await page.route(tilePattern, (route) =>
+    route.fulfill({
+      body: tile,
+      contentType: 'image/png',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+    }),
+  )
+  const canvas = page.getByTestId('echo-canvas')
+  const viewport = canvas.locator('.ol-viewport')
+  const loading = page.getByTestId('map-data-loading')
+  const zoom = () => savedZoom(page)
+  const firstTile = page.waitForResponse((response) => tilePattern(new URL(response.url())))
+  try {
+    await page.goto(
+      mapLink({ echoes: ['390077033'], viewport: { center: [1370, -2570], zoom: 0 } }),
+    )
+    await firstTile
+    await expect(loading).toHaveCount(1)
+    await expect(canvas.locator('canvas').first()).toBeVisible()
+    await viewport.evaluate((element) => element.setAttribute('data-instance', 'first'))
+    await canvas.dblclick({ position: { x: 140, y: 200 } })
+    await expect.poll(zoom).not.toBe('0')
+  } finally {
+    release()
+  }
+  if (isMobile) await page.getByTestId('map-open').click()
+  const retry = page.getByTestId('map-data-retry')
+  await expect(retry).toBeVisible()
+  const before = await zoom()
+  await retry.click()
+  await expect(page.getByTestId('echo-list')).toBeVisible()
+  await expect(page.getByTestId('plan-all')).toBeVisible()
+  await expect(viewport).toHaveAttribute('data-instance', 'first')
+  expect(await zoom()).toBe(before)
+  await page.getByTestId('app-nav-home').click()
+  await page.getByTestId('app-nav-echo-map').click()
+  await expect(page.getByTestId('echo-list')).toBeVisible()
+  await page.reload()
+  await expect(page.getByTestId('echo-list')).toBeVisible()
+  expect(requests).toBe(2)
+  expect(coverageRequests).toBe(1)
+})
 
 test('map shares restore targets and copy the new URL', async ({ page, isMobile }) => {
   await page.addInitScript(() => {
@@ -48,16 +137,12 @@ test('map shares restore targets and copy the new URL', async ({ page, isMobile 
   expect(url.pathname).toMatch(/^\/map\/s\/1\.[\w-]+$/)
   expect(url.search).toBe('')
   await expect(dialog.locator('a')).toHaveAttribute('href', url.href)
-  await page.evaluate(() => localStorage.removeItem('wwbox-map'))
+  await page.evaluate(() => localStorage.removeItem('wwbox-view-map'))
   await page.goto(url.href)
   await expect(page).toHaveURL('/map')
   if (isMobile) await page.getByTestId('map-open').click()
   await expect(page.getByTestId('echo-list').getByText('暗鬃狼', { exact: true })).toBeAttached()
-  expect(
-    await page.evaluate(() =>
-      new URLSearchParams(localStorage.getItem('wwbox-map')!).getAll('echo'),
-    ),
-  ).toEqual(['390077033'])
+  expect((await savedMap(page)).echoes).toEqual(['390077033'])
   await expect(page.getByTestId('plan-all')).toBeVisible()
   await page.getByTestId('map-info').click()
   await expect(page.getByTestId('map-info-share')).toBeVisible()
@@ -96,18 +181,18 @@ test('map sharing regenerates a planned route on a fresh device', async ({
 })
 
 test('legacy map query parameters do not import selections', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('wwbox-map', 'echo=390077033'))
+  await page.addInitScript(() =>
+    localStorage.setItem('wwbox-view-map', JSON.stringify({ state: { echoes: ['390077033'] } })),
+  )
   await page.goto('/map?share=1&echo=6000242')
   await expect(page.getByTestId('plan-all')).toBeAttached()
-  expect(
-    await page.evaluate(() =>
-      new URLSearchParams(localStorage.getItem('wwbox-map')!).getAll('echo'),
-    ),
-  ).toEqual(['390077033'])
+  expect((await savedMap(page)).echoes).toEqual(['390077033'])
 })
 
 test('unsupported map shares retain local selections', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('wwbox-map', 'echo=390077033'))
+  await page.addInitScript(() =>
+    localStorage.setItem('wwbox-view-map', JSON.stringify({ state: { echoes: ['390077033'] } })),
+  )
   await page.goto('/map/s/100.AA')
   await expect(page).toHaveURL('/map')
   await expect(page.locator('.w-message')).toContainText('暂不支持')
@@ -144,7 +229,12 @@ test('hovering the panel toggle keeps the map selector open', async ({ page, isM
 test('only C1/C3 Sonata members are selectable and select all respects filters', async ({
   page,
 }, info) => {
-  await page.addInitScript(() => localStorage.setItem('wwbox-map', 'set=32&cost=4&echo=6000245'))
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'wwbox-view-map',
+      JSON.stringify({ state: { sonatas: ['32'], costs: [4], echoes: ['6000245'] } }),
+    ),
+  )
   await page.goto('/map')
   if (info.project.name === 'mobile') await page.getByTestId('map-open').click()
   const list = page.getByTestId('echo-list')
@@ -225,7 +315,12 @@ test('map routes are isolated and use one WASM worker for the whole plan', async
   const workers: string[] = []
   page.on('worker', (w) => workers.push(w.url()))
   const view = '1370,-2570,0'
-  await page.evaluate((view) => localStorage.setItem('wwbox-map', 'view=' + view), view)
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'wwbox-view-map',
+      JSON.stringify({ state: { viewport: { center: [1370, -2570], zoom: 0 } } }),
+    ),
+  )
   await page.getByTestId('app-nav-echo-map').click()
   await expect(page).toHaveURL('/map')
   await expect(page.getByTestId('echo-canvas').locator('canvas').first()).toBeVisible({
@@ -238,9 +333,7 @@ test('map routes are isolated and use one WASM worker for the whole plan', async
   await page.getByTestId('plan-all').click()
   const routeDrawn = () => hasRouteLines(page)
   await expect.poll(routeDrawn).toBe(true)
-  expect(
-    await page.evaluate(() => new URLSearchParams(localStorage.getItem('wwbox-map')!).get('view')),
-  ).toBe(view)
+  expect(await savedViewport(page)).toBe(view)
   await page.screenshot({ path: info.outputPath('route-on-map.png'), scale: 'css' })
   if (mobile) await page.getByTestId('map-open').click()
   await expect(page.getByTestId('map-export')).toBeVisible()
@@ -830,15 +923,10 @@ test('floor groups at overview zoom keep the old selection on failure and retry 
   await expect(columns.last().getByText('下层金库', { exact: true })).toBeVisible()
   await expect(columns.last().getByText('金库未知区域', { exact: true })).toHaveCount(0)
   await page.screenshot({ scale: 'css', path: info.outputPath('map-controls.png') })
-  const savedView = () =>
-    page.evaluate(() => new URLSearchParams(localStorage.getItem('wwbox-map')!).get('view'))
+  const savedView = () => savedViewport(page)
   await destinations.filter({ hasText: '拉古那城' }).click()
   await expect(id('cascader')).toBeHidden()
-  await expect
-    .poll(() =>
-      page.evaluate(() => new URLSearchParams(localStorage.getItem('wwbox-map')!).get('map')),
-    )
-    .toBeNull()
+  await expect.poll(async () => (await savedMap(page)).stateId).toBe(initialSession.stateId)
   await expect.poll(() => savedZoom(page)).toBe('-3')
   const firstView = await savedView()
   await id('cascader-trigger').click()
@@ -879,11 +967,7 @@ test('selected echoes navigate across regions and maps before and after planning
   await openPanel()
   await expect(trigger).toHaveText('梦枢天罗2')
   await expect.poll(() => savedZoom(page)).toBe('0.75')
-  await expect
-    .poll(() =>
-      page.evaluate(() => new URLSearchParams(localStorage.getItem('wwbox-map')!).get('map')),
-    )
-    .toBe('912')
+  await expect.poll(async () => (await savedMap(page)).stateId).toBe(912)
   await id('plan-all').click()
   await expect(id('clear-route')).toBeAttached()
   await openPanel()
@@ -1094,9 +1178,7 @@ test('the panel overlays a fixed canvas and restores its position with sharing a
       return sizes.size
     }),
   ).toBe(1)
-  expect(
-    await page.evaluate(() => new URLSearchParams(localStorage.getItem('wwbox-map')!).get('view')),
-  ).toBe('3240,-3070,-1')
+  expect(await savedViewport(page)).toBe('3240,-3070,-1')
   await page.screenshot({ path: info.outputPath('right-panel.png'), scale: 'css' })
   await toggle.click()
   await expect(panel).toBeHidden()
@@ -1105,4 +1187,25 @@ test('the panel overlays a fixed canvas and restores its position with sharing a
   await expect(panel).toBeHidden()
   await toggle.click()
   await expect(panel).toBeInViewport()
+  await expect.poll(async () => (await panel.boundingBox())!.width).toBeCloseTo(resized.width)
+})
+
+test('an active plan survives tab navigation and reload until explicitly cleared', async ({
+  page,
+  isMobile,
+}) => {
+  const id = (key: string) => page.getByTestId(key)
+  await page.goto(mapLink({ echoes: ['390077033'] }))
+  if (isMobile) await id('map-open').click()
+  await id('plan-all').click()
+  await expect(id('clear-route')).toBeAttached()
+  await id('app-nav-home').click()
+  await id('app-nav-echo-map').click()
+  await expect(id('clear-route')).toBeAttached()
+  await page.reload()
+  await expect(id('clear-route')).toBeAttached()
+  if (isMobile) await id('map-open').click()
+  await id('clear-route').click()
+  await page.reload()
+  await expect(id('plan-all')).toBeVisible()
 })

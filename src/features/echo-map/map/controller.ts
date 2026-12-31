@@ -127,7 +127,7 @@ export function createMapController({
     handle: AbortController,
   ) {
     const s = get(),
-      d = s.data!
+      d = s.base!
     try {
       await floors.prepare(
         d.states.find((m) => m.id === s.stateId)!,
@@ -142,11 +142,11 @@ export function createMapController({
     }
   }
   function sync(s: State, prev?: State) {
-    if (!s.data) return
-    const dataset = s.data
+    if (!s.base) return
+    const dataset = s.base
     if (s.selected.length && (s.selected !== prev?.selected || s.candidate !== prev?.candidate)) {
       const id = s.candidate ?? (s.selected.length === 1 ? s.selected[0] : null)
-      const point = id && pointIndex(dataset).get(id)
+      const point = id && s.data && pointIndex(s.data).get(id)
       moveAnchor(
         point
           ? map.getPixelFromCoordinate([point.coordinate.mapX, point.coordinate.mapY])
@@ -160,14 +160,16 @@ export function createMapController({
     const resolution =
       focus?.resolution ?? (focus && changed ? map.getView().getResolution() : undefined)
     const tilesChanged =
-      changed || prev?.data?.source !== dataset.source || prev?.gravity !== s.gravity
+      changed || prev?.base?.source !== dataset.source || prev?.gravity !== s.gravity
     const context = tilesChanged || s.levelId !== prev?.levelId
     if (tilesChanged) base.update(map, state, dataset.source, s.gravity)
     if (changed) {
-      coverage = createFloorCoverage(state)
       viewport.configureBaseView(state, projection, resolution)
-      refreshGroups()
       updateXY(coords(map.getView().getCenter()!))
+    }
+    if (changed || prev?.data !== s.data) {
+      coverage = createFloorCoverage(s.data?.states.find((m) => m.id === s.stateId) ?? null)
+      refreshGroups()
     }
     const retry =
       prev?.floorRequest?.status === 'loading' &&

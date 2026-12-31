@@ -10,7 +10,7 @@ import { test } from 'node:test'
 import { readMapDataset } from '#root/scripts/echo-map/lib/map-data.ts'
 import { selectMapDataset } from './domain/map-data.ts'
 import { echoRegionGroups } from './domain/echo-regions.ts'
-import { initialSession, parseSession, serializeSession, canvasScale } from './domain/session.ts'
+import { initialSession, sessionSchema, canvasScale } from './domain/session.ts'
 import {
   visibleEchoes,
   visibleNavigation,
@@ -458,7 +458,7 @@ test('all floors and fast travel only are the defaults and both switches persist
   for (const hideLocal of [true, false]) {
     for (const hideOtherFloorEchoes of [true, false]) {
       const session = { ...initialSession, hideLocal, hideOtherFloorEchoes }
-      assert.deepEqual(parseSession(serializeSession(session), d), session)
+      assert.deepEqual(sessionSchema(d).parse(session), session)
     }
   }
 })
@@ -474,9 +474,8 @@ test('local sessions preserve canvas, floor layout and independent panels withou
     sheetOpen: true,
     viewport: { center: [1, 2] as [number, number], zoom: -2 },
   }
-  assert.deepEqual(parseSession(serializeSession(s), d), s)
-  assert.equal(new URLSearchParams(serializeSession(s)).has('tab'), false)
-  assert.equal(serializeSession(initialSession), '')
+  assert.deepEqual(sessionSchema(d).parse(JSON.parse(JSON.stringify(s))), s)
+  assert.deepEqual(sessionSchema(d).parse({ tab: 'ignored' }), initialSession)
   assert.deepEqual([12, 97, 105, 200, NaN].map(canvasScale), [50, 95, 105, 150, 100])
 })
 test('floor labels drop repeated prefixes and suffixes, preserving an identical name', () => {

@@ -6,7 +6,7 @@ export function clearSelection() {
 }
 
 export function clearRoute() {
-  return { ...clearSelection(), plan: null, planning: null }
+  return { ...clearSelection(), plan: null, planning: null, routeEnabled: false }
 }
 
 export function changeView(current: MapScope, scope: MapScope) {

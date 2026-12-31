@@ -192,6 +192,12 @@ export interface MapDataset {
   connectors: RouteConnector[]
 }
 
+export type MapBase = Pick<MapDataset, 'version' | 'source' | 'states'> & {
+  echoes: { id: string }[]
+  sonatas: { id: string }[]
+}
+export type MapCoverage = Record<string, FloorCoverageTile[]>
+
 export type MapPointLocations = Pick<
   MapDataset,
   'echoLocations' | 'navigationPoints' | 'regionLabels' | 'mapNavigation' | 'connectors'

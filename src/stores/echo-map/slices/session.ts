@@ -1,24 +1,17 @@
 import { usePreferencesStore } from '../../preferences.ts'
-import { localizeMap } from '#src/features/echo-map/domain/game-text.ts'
+import { localizeMap, localizeTiles } from '#src/features/echo-map/domain/game-text.ts'
 import { tr } from '#src/i18n/index.ts'
 import { wMessage } from '../../message.ts'
 import { shareOrigin } from '#src/lib/environment.ts'
 import { readShare, mapSharePath } from '#src/features/echo-map/share/index.ts'
-import { loadMapDataset } from '#src/features/echo-map/data/load.ts'
+import { loadMapDataset, mapBase } from '#src/features/echo-map/data/load.ts'
 import { relabelRoute } from '#src/features/echo-map/route/route-labels.ts'
-import {
-  initialSession,
-  parseSession,
-  serializeSession,
-  sessionKey,
-  type Session,
-} from '#src/features/echo-map/domain/session.ts'
+import { selectSession, type Session } from '#src/features/echo-map/domain/session.ts'
 import type { MapDataset } from '#src/features/echo-map/domain/types.ts'
 import { clearSelection } from './transitions.ts'
 import type { ExplorerSlice, SessionSlice } from './types.ts'
 
 export const isCompactMap = () => window.innerWidth <= 900
-const sessionKeys = Object.keys(initialSession) as (keyof Session)[]
 
 function layout(s: Session, compact: boolean) {
   return {
@@ -27,19 +20,12 @@ function layout(s: Session, compact: boolean) {
   }
 }
 
-function assemble(source: MapDataset) {
-  return localizeMap(source, usePreferencesStore.getState().language)
-}
-async function load() {
-  return assemble(await loadMapDataset())
-}
-
 export const createSessionSlice: ExplorerSlice<SessionSlice> = (set, get, api) => {
-  let loading: Promise<MapDataset> | undefined
+  let localized: MapDataset | undefined
   let connection: AbortController | undefined
-  let shareToken: string | undefined
 
   return {
+    base: null,
     data: null,
     failed: false,
     panel: true,
@@ -50,54 +36,56 @@ export const createSessionSlice: ExplorerSlice<SessionSlice> = (set, get, api) =
     },
     connect(token) {
       const handle = (connection = new AbortController())
-      shareToken = token
+      const local = selectSession(get())
+      let saved = local
+      let plan = get().plan
+      if (token) {
+        const result = readShare(token, mapBase)
+        if (result.error) wMessage.error(tr(result.error))
+        else {
+          saved = {
+            ...result.saved,
+            routeEnabled: result.route,
+            panelWidth: local.panelWidth,
+            scale: local.scale,
+            floorList: local.floorList,
+            collapsed: local.collapsed,
+            sheetOpen: local.sheetOpen,
+          }
+          plan = null
+        }
+      }
       const unsubscribe = usePreferencesStore.subscribe(({ language }, previous) => {
         const { data, plan, leg } = get()
-        if (!data || language === previous.language) return
-        const next = assemble(data)
-        set({ data: next, ...relabelRoute(next, plan, leg) })
+        if (language === previous.language) return
+        const base = { ...mapBase, source: localizeTiles(mapBase, language) }
+        if (!data) return set({ base })
+        localized = localizeMap(data, language)
+        set({ base, data: localized, ...relabelRoute(localized, plan, leg) })
       })
-      const stopPersist = api.subscribe((s, previous) => {
-        if (s.data && (!previous.data || sessionKeys.some((key) => s[key] !== previous[key]))) {
-          localStorage.setItem(sessionKey, serializeSession(s))
-        }
-      })
+      const base = {
+        ...mapBase,
+        source: localizeTiles(mapBase, usePreferencesStore.getState().language),
+      }
+      set({ ...saved, plan, base, ...layout(saved, isCompactMap()) })
       void get().reload()
       return () => {
         unsubscribe()
-        stopPersist()
         handle.abort()
-        set(api.getInitialState())
+        set({ ...api.getInitialState(), ...selectSession(get()), plan: get().plan })
       }
     },
     async reload() {
       const active = connection
       set({ failed: false })
       try {
-        const data = await (loading ??= load().finally(() => {
-          loading = undefined
-        }))
+        const source = await loadMapDataset()
         if (active?.signal.aborted) return
-        const local = parseSession(localStorage.getItem(sessionKey) ?? '', data)
-        let saved = local
-        let route = false
-        if (shareToken) {
-          const result = readShare(shareToken, data)
-          if (result.error) {
-            wMessage.error(tr(result.error))
-          } else {
-            saved = {
-              ...result.saved,
-              scale: local.scale,
-              floorList: local.floorList,
-              collapsed: local.collapsed,
-              sheetOpen: local.sheetOpen,
-            }
-            route = result.route
-          }
-        }
-        set({ ...saved, data, ...layout(saved, isCompactMap()) })
-        if (route) void get().calculate()
+        localized = localizeMap(localized ?? source, usePreferencesStore.getState().language)
+        // The viewport and panel may have changed while the point layers were loading.
+        const { plan, routeEnabled } = get()
+        set({ data: localized, ...relabelRoute(localized, plan, null) })
+        if (routeEnabled && !plan) void get().calculate()
       } catch {
         if (!active?.signal.aborted) set({ failed: true })
       }
@@ -107,6 +95,7 @@ export const createSessionSlice: ExplorerSlice<SessionSlice> = (set, get, api) =
         patch.hideLocal !== undefined ||
         patch.hideOtherFloorEchoes !== undefined ||
         patch.scale !== undefined
+      if (patch.sonatas) patch = { ...patch, listScrollTop: 0 }
       set(dismiss ? { ...patch, ...clearSelection() } : patch)
     },
     setPanelOpen(panel) {

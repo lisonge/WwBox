@@ -14,9 +14,12 @@ export const createFilterSlice: ExplorerSlice<FilterSlice> = (set, get) => ({
   },
   toggleCost(cost) {
     const { costs } = get()
-    set({ costs: costs.includes(cost) ? costs.filter((c) => c !== cost) : [...costs, cost] })
+    set({
+      listScrollTop: 0,
+      costs: costs.includes(cost) ? costs.filter((c) => c !== cost) : [...costs, cost],
+    })
   },
   resetFilters() {
-    set({ ...clearRoute(), sonatas: [], costs: [], echoes: [] })
+    set({ ...clearRoute(), listScrollTop: 0, sonatas: [], costs: [], echoes: [] })
   },
 })

@@ -1,7 +1,8 @@
 import { useShallow } from 'zustand/react/shallow'
-import { useRef, useState, type RefObject } from 'react'
+import { useDeferredValue, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useEventListener } from 'ahooks'
+import { WLoading } from '#src/components/ui/WLoading.tsx'
+import { useEventListener, useTimeout } from 'ahooks'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import { WDialog } from '#src/components/ui/WDialog.tsx'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
@@ -11,14 +12,33 @@ import { getSidebarWidth, clampSidebarWidth, getSidebarViewport } from '#src/lib
 import { useExplorer } from '#src/stores/echo-map/explorer.ts'
 import { EchoFilters } from './EchoFilters.tsx'
 import { primary, Tool } from './controls.tsx'
+
+function PanelLoading() {
+  const [slow, setSlow] = useState(false)
+  useTimeout(() => setSlow(true), 200)
+  return (
+    <div className="m-auto" data-testid="map-data-loading">
+      {slow && <WLoading />}
+    </div>
+  )
+}
+
 export function EchoMapPanel({ panelRef }: { panelRef: RefObject<HTMLDivElement | null> }) {
   const { t } = useTranslation()
   const { panel, setPanelOpen, compact } = useExplorer(
     useShallow(({ panel, setPanelOpen, compact }) => ({ panel, setPanelOpen, compact })),
   )
-  const [width, resize] = useState(() => getSidebarWidth(null, getSidebarViewport()))
+  const [width, resize] = useState(() =>
+    clampSidebarWidth(
+      useExplorer.getState().panelWidth ?? getSidebarWidth(null, getSidebarViewport()),
+      window.innerWidth - 64,
+    ),
+  )
   const [infoOpen, setInfoOpen] = useState(false)
-  const share = useExplorer((s) => s.share)
+  const { ready, failed, reload, share } = useExplorer(
+    useShallow((s) => ({ ready: !!s.data, failed: s.failed, reload: s.reload, share: s.share })),
+  )
+  const showFilters = useDeferredValue(ready)
   const drag = useRef<number | null>(null)
   useEventListener('resize', () => resize((w) => clampSidebarWidth(w, window.innerWidth - 64)))
   return (
@@ -98,6 +118,7 @@ export function EchoMapPanel({ panelRef }: { panelRef: RefObject<HTMLDivElement 
             <WButton
               className={primary + ' w-full'}
               data-testid="map-info-share"
+              disabled={!ready}
               onClick={() => {
                 setInfoOpen(false)
                 share()
@@ -108,7 +129,19 @@ export function EchoMapPanel({ panelRef }: { panelRef: RefObject<HTMLDivElement 
             </WButton>
           </div>
         </WDialog>
-        <EchoFilters />
+        {showFilters ? (
+          <EchoFilters />
+        ) : failed ? (
+          <WButton
+            className="m-auto text-(--color-accent)"
+            data-testid="map-data-retry"
+            onClick={reload}
+          >
+            {t('common.retry')}
+          </WButton>
+        ) : (
+          <PanelLoading />
+        )}
         <div
           data-testid="map-panel-resize"
           className="absolute inset-y-0 -left-1 z-20 w-2 cursor-col-resize touch-none hover:bg-(--color-selection) sidebar-overlay:hidden"
@@ -122,6 +155,7 @@ export function EchoMapPanel({ panelRef }: { panelRef: RefObject<HTMLDivElement 
           }}
           onLostPointerCapture={() => {
             drag.current = null
+            useExplorer.getState().session({ panelWidth: width })
           }}
         />
       </div>

@@ -11,7 +11,7 @@ import { createPointLayers } from './map/point-layers.ts'
 import { pointLayerUpdate, selectMapState } from './map/sync.ts'
 
 const data = selectMapDataset(await readMapDataset())
-const initial = { ...initialSession, data }
+const initial = { ...initialSession, base: data, data }
 const selected = { ...initial, echoes: ['390077033'] }
 
 test('point lookup preserves source order, distinct settlement markers and localized objects', () => {

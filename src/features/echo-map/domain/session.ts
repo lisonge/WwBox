@@ -1,4 +1,5 @@
-import { mapEchoCosts, type MapDataset, type GravityType } from './types.ts'
+import { z } from 'zod'
+import { mapEchoCosts, type MapBase, type GravityType } from './types.ts'
 import { hasGravityMap } from './gravity.ts'
 import { MAIN_MAP_STATE_ID } from './point-region.ts'
 
@@ -25,56 +26,67 @@ export const initialSession = {
   collapsed: false,
   sheetOpen: false,
   viewport: null as MapViewportState | null,
+  panelWidth: null as number | null,
+  listScrollTop: 0,
+  routeEnabled: false,
 }
 export type Session = typeof initialSession
 export type MapScope = Pick<Session, 'stateId' | 'gravity' | 'levelId'>
-export const sessionKey = 'wwbox-map'
-export function parseSession(search: string, d: MapDataset): Session {
-  const p = new URLSearchParams(search)
-  const state =
-    d.states.find((s) => s.id === Number(p.get('map'))) ??
-    d.states.find((s) => s.id === MAIN_MAP_STATE_ID) ??
-    d.states[0]
-  const floor = state.layeredMaps.flatMap((m) => m.floors).find((a) => a.id === p.get('floor'))
-  const ids = (key: string, options: { id: string }[]) => {
-    const requested = new Set(p.getAll(key))
-    return options.filter((e) => requested.has(e.id)).map((e) => e.id)
-  }
-  const v = p.get('view')?.split(',').map(Number)
-  return {
-    stateId: state.id,
-    levelId: floor?.id ?? null,
-    gravity: hasGravityMap(state) && p.get('gravity') === '2' ? 2 : 1,
-    echoes: ids('echo', d.echoes),
-    sonatas: ids('set', d.sonatas),
-    costs: mapEchoCosts.filter((c) => p.getAll('cost').includes(String(c))),
-    hideLocal: p.get('fast') !== '0',
-    hideOtherFloorEchoes: p.get('allFloorEchoes') === '0',
-    scale: canvasScale(Number(p.get('canvasScale') ?? 100)),
-    floorList: p.get('floorStyle') === 'list',
-    collapsed: p.get('panel') === '0',
-    sheetOpen: p.get('sheet') === '1',
-    viewport:
-      v && v.length === 3 && v.every(Number.isFinite) && v[2] >= -15 && v[2] <= 3
-        ? { center: [v[0], v[1]], zoom: v[2] }
-        : null,
-  }
+const fields = z
+  .object({
+    stateId: z.number(),
+    levelId: z.string().nullable(),
+    gravity: z.union([z.literal(1), z.literal(2)]),
+    echoes: z.array(z.string()),
+    sonatas: z.array(z.string()),
+    costs: z.array(z.number()),
+    hideLocal: z.boolean(),
+    hideOtherFloorEchoes: z.boolean(),
+    scale: z.number(),
+    floorList: z.boolean(),
+    collapsed: z.boolean(),
+    sheetOpen: z.boolean(),
+    viewport: z
+      .object({
+        center: z.tuple([z.number(), z.number()]),
+        zoom: z.number().min(-15).max(3),
+      })
+      .nullable()
+      .catch(null),
+    panelWidth: z.number().nullable(),
+    listScrollTop: z.number().nonnegative(),
+    routeEnabled: z.boolean(),
+  })
+  .partial()
+
+const keys = Object.keys(initialSession) as (keyof Session)[]
+export function selectSession(state: Session): Session {
+  return Object.fromEntries(keys.map((key) => [key, state[key]])) as Session
 }
-export function serializeSession(s: Session) {
-  const p = new URLSearchParams()
-  if (s.stateId !== MAIN_MAP_STATE_ID) p.set('map', String(s.stateId))
-  if (s.levelId) p.set('floor', s.levelId)
-  if (s.gravity === 2) p.set('gravity', '2')
-  for (const id of s.echoes) p.append('echo', id)
-  for (const id of s.sonatas) p.append('set', id)
-  for (const cost of s.costs) p.append('cost', String(cost))
-  if (s.scale !== 100) p.set('canvasScale', String(s.scale))
-  if (s.floorList) p.set('floorStyle', 'list')
-  if (s.collapsed) p.set('panel', '0')
-  if (s.sheetOpen) p.set('sheet', '1')
-  if (!s.hideLocal) p.set('fast', '0')
-  if (s.hideOtherFloorEchoes) p.set('allFloorEchoes', '0')
-  if (s.viewport)
-    p.set('view', [...s.viewport.center, s.viewport.zoom].map((n) => +n.toFixed(5)).join(','))
-  return p.toString()
+
+export function sessionSchema(d: MapBase) {
+  return fields.transform((saved): Session => {
+    const s = { ...initialSession, ...saved }
+    const state =
+      d.states.find((m) => m.id === s.stateId) ??
+      d.states.find((m) => m.id === MAIN_MAP_STATE_ID) ??
+      d.states[0]
+    const floor = state.layeredMaps.flatMap((m) => m.floors).find((f) => f.id === s.levelId)
+    const ids = (requested: string[], options: { id: string }[]) => {
+      const selected = new Set(requested)
+      return options.filter((e) => selected.has(e.id)).map((e) => e.id)
+    }
+    const echoes = ids(s.echoes, d.echoes)
+    return {
+      ...s,
+      stateId: state.id,
+      levelId: floor?.id ?? null,
+      gravity: hasGravityMap(state) ? s.gravity : 1,
+      echoes,
+      sonatas: ids(s.sonatas, d.sonatas),
+      costs: mapEchoCosts.filter((c) => s.costs.includes(c)),
+      scale: canvasScale(s.scale),
+      routeEnabled: s.routeEnabled && echoes.length > 0,
+    }
+  })
 }
