@@ -3,12 +3,24 @@ import assert from 'node:assert/strict'
 import { readCatalog } from '#root/build/public-catalog.ts'
 import { buildQuestCatalog } from '#root/build/quest-catalog.ts'
 import { featuredQuestRewards, filterQuests } from '#src/features/quests/list.ts'
+import { decodeQuestShare } from '#src/features/quests/progress.ts'
 import { contentLanguageCodes } from '#src/i18n/resources.ts'
 import { imageCdnRoot, imageUrl } from '#src/lib/image-cdn.ts'
 import { webpUrlSchema } from '#src/features/echo-map/domain/schema.ts'
 
 const catalog = await buildQuestCatalog(await readCatalog())
 const byId = new Map(catalog.quests.map((q) => [q.id, q]))
+
+test('shares from the 500-quest catalog preserve both neighbors of the retired duel', () => {
+  // Encoded with 181750000, 181750007 and 181750011 checked in the previous catalog.
+  const share = decodeQuestShare(
+    '1.0Pxl68tdADAFFgz',
+    catalog.quests.map((q) => q.id),
+  )
+  assert.deepEqual(share.ids, [181750000, 181750011])
+  assert.equal(share.uid, '987654321')
+})
+
 test('quest bundle omits regions and preserves prerequisites and distinct reward previews', () => {
   assert(!('regions' in catalog))
   for (const q of catalog.quests) {
@@ -357,19 +369,19 @@ test('sidebar progress is account-wide while the list respects type and other fi
   const list = filterQuests(catalog, filters, done, 'zh-Hans')
   assert.deepEqual([...list.kindLabels.keys()], ['1', '2', '9', '10', '7', '17', '16', '3', '11'])
   assert.deepEqual(list.summary, {
-    total: 500,
+    total: 499,
     finished: 2,
     astrite: 16150,
     completedAstrite: 30,
-    hidden: 20,
+    hidden: 19,
     completedHidden: 1,
   })
-  assert.deepEqual(list.kindProgress.get('11'), { finished: 1, total: 20 })
+  assert.deepEqual(list.kindProgress.get('11'), { finished: 1, total: 19 })
   assert.deepEqual(list.kindProgress.get('2'), { finished: 1, total: 270 })
-  assert.equal(list.sections.get(11)?.length, 19)
+  assert.equal(list.sections.get(11)?.length, 18)
   const all = filterQuests(catalog, { ...filters, hideCompleted: false }, done, 'zh-Hans')
   assert.deepEqual(all.kindProgress, list.kindProgress)
-  assert.equal(all.sections.get(11)?.length, 20)
+  assert.equal(all.sections.get(11)?.length, 19)
   const filtered = filterQuests(
     catalog,
     { ...filters, stars: true, query: '天堂之日', versions: ['4.0'] },

@@ -175,7 +175,6 @@ test('only hidden quests with independent goals appear in the permanent catalog'
     115750001,
     133900000,
     147700002,
-    181750007,
     299750001,
     ...couriers,
     320700001,
@@ -202,7 +201,7 @@ test('only hidden quests with independent goals appear in the permanent catalog'
   assert.equal(quests.get(320700001)?.astrite, 0)
   for (const id of [
     120750000, 263750006, 194700008, 181750009, 135000010, 125000096, 165750016, 181850014,
-    194750000, 194750002, 194750010, 263750000, 303750001,
+    194750000, 194750002, 194750010, 263750000, 303750001, 181750007,
   ]) {
     assert(quests.has(id))
     assert(!groups.has(id))

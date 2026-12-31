@@ -53,12 +53,9 @@ export type QuestNode = {
     Type: string
     ParentNodeId: number
     RewardId?: number
-    TidTip?: string
-    TrackTarget?: { TrackType?: { Locations?: unknown[]; EntityIds?: number[] } }
     Condition?: {
       Type: string
       LevelPlayIds?: number[]
-      BvbChallengeId?: number
       AddOptions?: { EntityId?: number; Option: { Type: { Flow?: { FlowListName: string } } } }[]
       Condition?: { Conditions?: { Type: string; State?: number }[] }
     }
@@ -270,7 +267,6 @@ export async function collectQuests() {
     tree,
     packages,
     activities,
-    challenges,
     { links, steps, descriptions, compound, branches, nodes, achievementQuests },
   ] = await Promise.all([
     readGameTable<QuestRow>('bin-questdata', 'BinData/QuestData/questdata.json'),
@@ -279,10 +275,6 @@ export async function collectQuests() {
     readGameTable<TreeNode>('bin-questtreenode', 'BinData/QuestTree/questtreenode.json'),
     readGameTable<Drop>('bin-droppackage', 'BinData/drop/droppackage.json'),
     readGameTable<Activity>('bin-activity', 'BinData/activity/activity.json'),
-    readGameTable<{ Id: number; FirstPassDropId: number; ActivityId: number }>(
-      'bin-phantombattlechallenge',
-      'BinData/PhantomBattle/phantombattlechallenge.json',
-    ),
     achievementLinks(achievements),
   ])
   const drops = new Map(packages.map((p) => [p.Id, p.DropPreview]))
@@ -309,18 +301,6 @@ export async function collectQuests() {
   const couriers = courierLabels(hiddenRows, hiddenSteps, entities)
   for (const labels of couriers.values()) for (const key of labels) keys.add(key)
   const text = await readTexts(languages, keys)
-  const permanentActivities = new Set(
-    activities.filter((a) => a.OpenType > 0 && a.PermanentSort >= 0).map((a) => a.Id),
-  )
-  const firstWins = new Set(
-    challenges
-      .filter(
-        (c) =>
-          permanentActivities.has(c.ActivityId) &&
-          drops.get(c.FirstPassDropId)?.some((p) => p.Value > 0),
-      )
-      .map((c) => c.Id),
-  )
   const achievementById = new Map(achievements.map((a) => [a.id, a]))
   const hiddenIds = new Set<number>()
   const categories = types.map((t) => ({
@@ -342,7 +322,6 @@ export async function collectQuests() {
           achievementIds.length === 1 ? achievementById.get(achievementIds[0])?.texts : undefined
         const match = hiddenQuest(q, children, {
           drops,
-          firstWins,
           rewardChests,
           overlap: achievementQuests.has(q.Id) || associated.has(q.Id),
           description: description?.['zh-Hans'].description,

@@ -68,6 +68,9 @@ export function markQuest(data: QuestFile, q: Quest, complete: boolean): QuestFi
   return { ...data, updatedAt, manualOverrides }
 }
 
+// The previous checklist included this quest. Shares encode positions in sorted ID order.
+const retiredQuestId = 181750007
+
 export function parseQuestArchive(input: unknown, index: number[]) {
   const data = z.discriminatedUnion('schemaVersion', [schema, rawSchema]).parse(input)
   const ids = data.schemaVersion === 1 ? data.ids : data.finishedQuestIds
@@ -75,6 +78,7 @@ export function parseQuestArchive(input: unknown, index: number[]) {
   // The game archive spans all quests. Only exported checklists use the display index.
   if (data.schemaVersion === 1) {
     const valid = new Set(index)
+    if (!valid.has(retiredQuestId)) data.ids = data.ids.filter((id) => id !== retiredQuestId)
     if (data.ids.some((id) => !valid.has(id))) throw Error('Invalid quest IDs')
   }
   return data
@@ -95,10 +99,12 @@ export function decodeQuestShare(token: string, index: number[]): QuestArchive {
   if (share?.version !== '1') throw Error('Invalid quest share version')
   const reader = shareReader(share.payload)
   const size = Number(reader.readUint())
-  if (size !== index.length) throw Error('Unknown quest index')
+  const previous = size === 500 && index.length === 499 && !index.includes(retiredQuestId)
+  if (!previous && size !== index.length) throw Error('Unknown quest index')
   const { uid, completed } = reader.selection((dynamic) => {
     if (dynamic) throw Error('Invalid quest flags')
-    return index
+    return previous ? [...index, retiredQuestId].sort((a, b) => a - b) : index
   })
+  if (previous) completed.delete(retiredQuestId)
   return { schemaVersion: 1, kind: 'quest-progress', uid, ids: [...completed] }
 }

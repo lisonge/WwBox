@@ -3,7 +3,6 @@ import type { Drop, QuestNode, QuestRow } from './collect.ts'
 type Step = QuestNode['Data']
 type Evidence = {
   drops: Map<number, Drop['DropPreview']>
-  firstWins: Set<number>
   rewardChests: Set<string>
   overlap: boolean
   description?: string | null
@@ -14,7 +13,7 @@ type Evidence = {
 export function hiddenQuest(
   q: QuestRow['Data'],
   steps: Step[],
-  { drops, firstWins, rewardChests, overlap, description }: Evidence,
+  { drops, rewardChests, overlap, description }: Evidence,
 ): { node?: Step } | undefined {
   if (
     !['System', 'Interact'].includes(q.DistributeType) ||
@@ -52,8 +51,7 @@ export function hiddenQuest(
     return
   }
 
-  // Unlocking chests and permanent challenge first wins is an independent goal.
-  // Their loot is not a direct quest reward.
+  // A quest can unlock a chest through dialogue. Challenge first wins alone don't qualify.
   if (overlap) return
   const interactions = steps.filter((s) => s.Condition?.Type === 'DoInteract')
   if (
@@ -66,19 +64,6 @@ export function hiddenQuest(
           Params.EntityIds?.some((id) => rewardChests.has('e_' + q.DungeonId + '_' + id)),
       ),
     )
-  )
-    return {}
-  if (
-    q.DistributeType === 'Interact' &&
-    steps.some((s) => {
-      const target = s.TrackTarget?.TrackType
-      return (
-        s.Condition?.Type === 'FinishBvbChallenge' &&
-        s.TidTip &&
-        (target?.Locations?.length || target?.EntityIds?.length) &&
-        firstWins.has(s.Condition.BvbChallengeId!)
-      )
-    })
   )
     return {}
 }

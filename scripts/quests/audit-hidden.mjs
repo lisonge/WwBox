@@ -1,8 +1,9 @@
-// Read-only review of the locally extracted game tables. Run after quest:sync.
+// Review the extracted quests and challenge rewards. Run after quest:sync.
 // mise exec -- node scripts/quests/audit-hidden.mjs
 import assert from 'node:assert/strict'
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { readGameTable } from '../echo-map/lib/local-resources.ts'
 
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const raw = read('data/quest-catalog.json')
@@ -39,7 +40,12 @@ const reward = (id) =>
     .map((p) => itemName(p.Key) + '×' + p.Value)
     .join('、')
 const stars = (id) => preview(id).find((p) => p.Key === 3)?.Value || 0
-const challenges = index(table('phantombattlechallenge'))
+const challenges = index(
+  await readGameTable(
+    'bin-phantombattlechallenge',
+    'BinData/PhantomBattle/phantombattlechallenge.json',
+  ),
+)
 const activities = index(table('activity'))
 const areas = index(table('area'), 'AreaId')
 const groups = new Set(raw.permanentGroups.flatMap((g) => [...g.requiredIds, ...g.alternativeIds]))
@@ -415,7 +421,6 @@ const standalone = new Set([
   '星声 · 区域累计',
   '成就明确指向多步任务',
   '多步寻宝',
-  '具名对战与目标指引',
 ])
 const relatedTags = new Set(['星声 · 系列前置', '星声 · 按交付节点关联后续', '星声 · 互斥结算合并'])
 function suggestion(r) {
