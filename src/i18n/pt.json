@@ -1,4 +1,46 @@
 {
+  "quests": {
+    "progress": "Progresso das missões",
+    "description": "Colete dados do processo do jogo, filtre missões pendentes e confira as recompensas das missões",
+    "search": "Buscar missões",
+    "version": "Versão",
+    "stars": "Só com astritas",
+    "direct": "{{astrite}} astritas em recompensas de missões",
+    "hidden": "Missões ocultas",
+    "permanent": "Eventos permanentes",
+    "other": "Outras",
+    "item": "Item {{id}}",
+    "guide": "Buscar guia no {{site}}",
+    "prerequisites": "Missões anteriores pendentes",
+    "commissions": "Pedidos restantes · {{count}}",
+    "choice": "Escolha uma rota",
+    "stages": "Etapas da missão",
+    "related": "Missões relacionadas",
+    "empty": "Nenhuma missão encontrada",
+    "bounty": "Recompensas por forasteiros",
+    "stories": "Histórias de ontem e hoje",
+    "couriers": "Entregadores",
+    "courierArea": "{{area}} ({{action}})",
+    "share": "Compartilhar progresso das missões",
+    "shareImportTitle": "Importar progresso de missões compartilhado",
+    "reset": "Limpar progresso das missões",
+    "resetPrompt": "Desmarcar todas as missões de {{name}}? A conta e o progresso das conquistas serão mantidos",
+    "deleteArchivePrompt": "Excluir o arquivo local de missões do UID {{uid}} e voltar à conta padrão? O progresso das conquistas será mantido",
+    "overwrite": "Já há progresso para {{name}}. Substituir pelas missões concluídas importadas ({{count}})?",
+    "invalid": "Link de missões inválido ou catálogo de missões incompatível",
+    "imported": "Progresso das missões importado",
+    "cleared": "Progresso das missões limpo",
+    "achievementStars": "Astritas obtidas em conquistas vinculadas {{current}} / {{total}}",
+    "otherChosen": "Outra opção escolhida",
+    "shared": "Conquista compartilhada entre missões, contabilizada uma só vez",
+    "link": {
+      "completion": "Conclusão da missão ou etapa",
+      "step": "Etapa da missão",
+      "all": "Todas as condições são necessárias",
+      "any": "Basta uma condição",
+      "related": "Conquista relacionada"
+    }
+  },
   "echoMap": {
     "echoDistribution": "Distribuição de Ecos",
     "previousRegion": "Região anterior · {{name}}",
@@ -52,7 +94,7 @@
     "normal": "Gravidade normal",
     "reverse": "Antigravidade",
     "details": "Detalhes do ponto",
-    "share": "Compartilhar mapa",
+    "share": "Compartilhar mapa de Ecos",
     "shareInvalid": "O link é inválido ou não corresponde aos dados do mapa",
     "shareUnsupported": "Esta versão do link não é compatível. Atualize o aplicativo ou recarregue a página",
     "copyLink": "Copiar link",
@@ -74,10 +116,11 @@
     "position": "Localizar"
   },
   "common": {
+    "unfinishedOnly": "Só pendentes",
+    "retry": "Recarregar",
     "languageAuto": "Automático ({{language}})",
     "close": "Fechar",
     "archiveActions": "Ações do arquivo",
-    "exportAchievementFile": "Exportar arquivo de conquistas",
     "defaultAccount": "Conta padrão",
     "deleteArchive": "Excluir arquivo",
     "archiveDeleted": "Arquivo excluído",
@@ -135,7 +178,6 @@
     "openWebsite": "Abrir site de conquistas",
     "exportLogs": "Exportar logs",
     "logsSaved": "Logs salvos",
-    "achievementFileSaved": "Arquivo de conquistas salvo",
     "exportOptions": "Opções de exportação",
     "history": "Histórico",
     "noHistory": "As exportações concluídas aparecerão aqui",
@@ -164,7 +206,7 @@
       "in": "Aumentar",
       "reset": "Redefinir"
     },
-    "capture": "Capturar conquistas",
+    "capture": "Capturar progresso do jogo",
     "start": "Iniciar captura",
     "cancel": "Parar captura",
     "browser": "Abrir página de recebimento",
@@ -180,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "Pronto",
-        "body": "Clique no botão à direita para iniciar a captura"
+        "body": "Clique no botão à direita para abrir o jogo e iniciar a captura"
       },
       "preparing": {
         "title": "Preparando a captura",
@@ -192,15 +234,15 @@
       },
       "login": {
         "title": "Aguardando login",
-        "body": "Entre no jogo. A captura começará automaticamente após a sincronização das conquistas"
+        "body": "Faça login e entre no jogo. A coleta começará após a sincronização."
       },
       "reading": {
-        "title": "Capturando conquistas",
-        "body": "Lendo e verificando o progresso das conquistas. Mantenha o jogo aberto"
+        "title": "Capturando o progresso do jogo",
+        "body": "Mantenha o jogo aberto enquanto verificamos seu progresso"
       },
       "closing": {
         "title": "Fechando Wuthering Waves",
-        "body": "Conquistas lidas, fechando o jogo iniciado para esta captura"
+        "body": "Leitura concluída. Fechando o jogo iniciado para a coleta."
       },
       "stopping": {
         "title": "Parando a captura",
@@ -230,11 +272,11 @@
         "preflight": "Verificações iniciais",
         "launch": "Inicialização do jogo",
         "window": "Aguardando a janela do jogo",
-        "login": "Aguardando login e sincronização",
+        "login": "Aguardando login e sincronização de dados",
         "heap": "Captura do heap gerenciado",
-        "model": "Localização e leitura do modelo de conquistas",
-        "validation": "Validação dos instantâneos de conquistas",
-        "save": "Salvamento de conquistas",
+        "model": "Localização e leitura dos dados de progresso",
+        "validation": "Validação dos dados de progresso",
+        "save": "Salvamento do progresso do jogo",
         "close": "Encerramento do jogo"
       },
       "reason": {
@@ -246,16 +288,15 @@
         "runtimeUnreadable": "Não foi possível ler o arquivo coreclr.dll do jogo",
         "unsupportedRuntime": "O runtime do jogo não corresponde à versão compatível",
         "heapFailed": "Não foi possível capturar ou analisar o instantâneo do heap gerenciado",
-        "modelMissing": "O modelo de conquistas não foi encontrado no instantâneo do heap",
-        "modelAmbiguous": "Foram encontrados vários modelos de conquistas no instantâneo do heap",
-        "fieldMissing": "O campo obrigatório {{field}} está ausente nos dados de conquistas",
+        "modelMissing": "O modelo de dados de progresso não foi encontrado no instantâneo do heap",
+        "modelAmbiguous": "Foram encontrados vários modelos de dados de progresso no instantâneo do heap",
+        "fieldMissing": "O campo obrigatório {{field}} está ausente nos dados de progresso",
         "memoryRead": "Não foi possível ler a memória do processo do jogo",
-        "invalidModel": "A estrutura do modelo de conquistas é inválida",
+        "invalidModel": "Os dados de progresso têm uma estrutura inesperada",
         "unstable": "Nenhum instantâneo estável foi obtido após {{attempts}} tentativas",
         "resourcesChanged": "Os recursos do jogo mudaram durante a coleta. Inicie uma nova coleta",
         "accountUnknown": "Não foi possível identificar o UID da conta conectada. Confirme que a sessão está ativa e tente novamente",
-        "accountChanged": "A conta conectada mudou durante a coleta. Inicie uma nova coleta",
-        "saveFailed": "Não foi possível salvar o arquivo de conquistas"
+        "accountChanged": "A conta conectada mudou durante a coleta. Inicie uma nova coleta"
       }
     },
     "captureNotice": {
@@ -274,7 +315,7 @@
     },
     "acknowledge": "Entendi",
     "windowTimeout": "A janela do jogo não apareceu a tempo. Feche Wuthering Waves e inicie outra captura",
-    "loginTimeout": "O tempo de espera pelo login ou pela sincronização se esgotou. Feche Wuthering Waves e inicie outra captura",
+    "loginTimeout": "O tempo de espera pelo login ou pela sincronização de dados se esgotou. Feche Wuthering Waves e inicie outra captura",
     "captured": "Captura concluída e salva no histórico",
     "transfer": {
       "running": "O serviço de exportação está em execução",
@@ -296,7 +337,7 @@
       "label": "SDK auxiliar",
       "details": "Estado do SDK e detalhes do download",
       "title": "É necessário preparar a coleta",
-      "description": "A versão WeGame precisa de componentes de login adicionais; após o download, você poderá iniciar o jogo e coletar conquistas",
+      "description": "A versão do WeGame requer componentes adicionais de login. Baixe-os para abrir o jogo e capturar seu progresso",
       "size": "Cerca de {{total}} MB para baixar",
       "checking": "Verificando",
       "checkFailed": "Falha na verificação",
@@ -313,7 +354,7 @@
       "versionMismatch": "O executável difere da versão oficial e a compatibilidade ainda não foi confirmada; verifique atualizações do jogo ou tente mais tarde",
       "incompatible": "Compatibilidade não confirmada",
       "readyTitle": "Pronto para capturar",
-      "readyDescription": "Clique em “Iniciar coleta” para abrir o jogo; as conquistas serão coletadas automaticamente ao entrar no jogo",
+      "readyDescription": "Clique em “Iniciar captura” para abrir o jogo. Seu progresso será capturado automaticamente quando você entrar no jogo",
       "compatibilityTitle": "Ainda não é possível preparar a coleta",
       "checkingTitle": "Verificando o ambiente de coleta",
       "checkingDescription": "Verificando os componentes de login e downloads necessários, aguarde",
@@ -341,7 +382,7 @@
       "checkUpdates": "Verificar atualizações",
       "download": "Baixar",
       "delete": "Excluir",
-      "deleteConfirm": "Excluir o SDK? Os arquivos do jogo, as configurações de login e os perfis de conquistas serão mantidos",
+      "deleteConfirm": "Excluir o SDK? Os arquivos do jogo, as configurações de login e os arquivos das contas serão mantidos",
       "resourceVersion": "Versão dos recursos {{version}}",
       "availableVersion": "Versão disponível {{version}}",
       "transferProgress": "{{received}} / {{total}} MB"
@@ -364,7 +405,7 @@
     }
   },
   "ui": {
-    "shareAchievements": "Compartilhar conquistas",
+    "shareAchievements": "Compartilhar progresso das conquistas",
     "shareImportTitle": "Importar conquistas compartilhadas",
     "shareOverwrite": "Já existe um arquivo local para {{name}} ({{existing}}). O link contém apenas o status das conquistas. Ao substituir o arquivo, você perderá o progresso e as datas de conclusão. Substituir?",
     "shareInvalid": "Link inválido ou incompatível com o catálogo de conquistas",
@@ -372,10 +413,10 @@
     "moreActions": "Mais ações",
     "exportTool": {
       "title": "Sobre o WwBox",
-      "description": "Use o WwBox para obter seu progresso nas conquistas de Wuthering Waves e consultar, filtrar e gerenciar seus arquivos diretamente",
+      "description": "Capture seu progresso em Wuthering Waves e gerencie os dados por conta",
       "step1": "Baixe e abra o WwBox",
-      "step2": "Abra a janela de captura na página de conquistas, inicie a captura e faça login no jogo para ler e salvar seu progresso automaticamente",
-      "step3": "Veja as conquistas após a captura ou exporte um arquivo JSON e importe-o aqui",
+      "step2": "Inicie a coleta em Conquistas ou Missões e faça login no jogo.",
+      "step3": "Veja seu progresso no aplicativo ou abra o link de compartilhamento no navegador",
       "watchVideo": "Ver vídeo",
       "platform": "Windows x64",
       "start": "Baixar agora",
@@ -391,7 +432,6 @@
     },
     "allVersions": "Todas as versões",
     "searchAchievementOn": "Pesquisar esta conquista no {{site}}",
-    "hideCompleted": "Apenas conquistas pendentes",
     "hiddenOnly": "Apenas conquistas ocultas",
     "missingTitle": "Título indisponível neste idioma",
     "missingDescription": "Descrição indisponível neste idioma",
@@ -406,7 +446,6 @@
     "category": "Categoria",
     "library": "Biblioteca",
     "archive": "Arquivo de conquistas",
-    "importAchievementFile": "Importar arquivo de conquistas",
     "receivePrompt": "Importar o arquivo de conquistas enviado pelo aplicativo de desktop? Se o navegador solicitar, permita o acesso à rede local",
     "confirmReceive": "Importar",
     "importHint": "Importe uma conta para ver seu progresso",
@@ -414,9 +453,7 @@
     "retryAck": "Tentar confirmação novamente",
     "receiveDesktop": "Receber exportação do desktop",
     "loadingArchive": "Carregando seu arquivo de conquistas…",
-    "startArchive": "Comece com um arquivo de conquistas",
     "organizing": "Organizando categorias, progresso e traduções",
-    "startHint": "Obtenha conquistas com o WwBox ou selecione um arquivo de conquistas existente",
     "accounts": "Arquivos de contas",
     "deleteArchivePrompt": "Excluir o arquivo local do UID {{uid}} e voltar à conta padrão?",
     "resetDefaultArchivePrompt": "Limpar todas as marcações de conquistas da conta padrão e restaurar seu estado inicial?",
@@ -427,8 +464,8 @@
     "stageAchievements": "Etapas da conquista",
     "catalogStats": {
       "summary": "{{total}} catalogadas, {{achievable}} alcançáveis",
-      "title": "Estatísticas do catálogo",
-      "total": "Total do catálogo",
+      "title": "Estatísticas das conquistas",
+      "total": "Total de conquistas",
       "collected": "Conquistas na lista",
       "collectedCount": "{{value0}} entradas",
       "excluded": "Conquistas excluídas",
@@ -448,7 +485,7 @@
     "exclusivePair": "Escolha um dos dois",
     "exclusiveChoice": "Escolha uma opção",
     "astrite": "Astrita",
-    "search": "Buscar títulos, descrições ou IDs de conquistas…",
+    "search": "Buscar títulos ou descrições…",
     "allStatus": "Todos os estados",
     "finished": "Concluídas",
     "unfinished": "Incompletas",
@@ -470,12 +507,9 @@
     "noMatchesHint": "Tente outras palavras-chave ou menos filtros",
     "clearFilters": "Limpar busca e filtros",
     "archivesError": "Não foi possível carregar os arquivos de contas",
-    "noExport": "Nenhum arquivo de conquistas encontrado. Obtenha conquistas com o WwBox ou importe um arquivo",
     "readError": "Não foi possível ler o arquivo. Tente novamente",
-    "fileTooLarge": "O arquivo excede 32 MB. Selecione uma exportação de conquistas",
     "importSuccess": "Arquivo de conquistas importado e salvo",
     "downloadStarted": "Download iniciado",
-    "jsonError": "JSON inválido. Selecione um arquivo de exportação completo",
     "importError": "Falha na importação",
     "ackRetry": "Arquivo salvo, mas a confirmação do desktop falhou. Você pode tentar confirmar novamente",
     "connectionError": "Falha na conexão",
@@ -489,8 +523,7 @@
     "hiddenUntilCompleted": "Conquista oculta; aparece após a conclusão",
     "previousReward": "Não exibida atualmente no jogo",
     "replacedStage": "Substituída pela próxima etapa",
-    "invalidExport": "Esta não é uma exportação completa de conquistas v2/v3. Use um arquivo de conquistas deste projeto",
-    "invalidCount": "Falha na validação da quantidade ou dos IDs das conquistas. O arquivo pode estar incompleto",
+    "invalidCatalog": "Catálogo de conquistas inválido",
     "invalidCategory": "Associação de categorias inconsistente",
     "invalidReferences": "Referências de categorias ausentes ou duplicadas",
     "incompleteCatalog": "O catálogo de categorias não inclui todas as conquistas normais",
@@ -501,23 +534,16 @@
     "exclusionDuplicate": "A configuração de exclusão de conquistas contém IDs duplicados",
     "invalidAccountCount": "Falha na validação da quantidade ou dos IDs das conquistas",
     "duplicateGroups": "Estados de grupo duplicados",
-    "invalidAccount": "Arquivo de progresso da conta inválido:",
+    "invalidAccount": "Progresso da conta inválido:",
     "group": "Grupo {{value0}}",
     "categoryId": "Categoria {{value0}}",
-    "receiveError": "Transferência incompleta: {{value0}}. Mantenha o aplicativo para desktop aberto e permita o acesso à rede local ou importe um arquivo de conquistas",
+    "receiveError": "Transferência incompleta: {{value0}}. Mantenha o aplicativo para desktop aberto e permita o acesso à rede local",
     "serviceError": "O serviço local retornou {{value0}}. Envie novamente pelo aplicativo para desktop",
     "ackError": "Falha na confirmação da transferência ({{value0}})",
     "unknownCatalog": "Faltam {{count}} conquistas novas no catálogo. Atualize o catálogo do site; o progresso original foi preservado",
     "unknownRewards": "{{count}} conquistas têm progresso desconhecido ({{astrite}} Astritas) e não entram nas recompensas concluídas ou pendentes",
     "appTitle": "Wuthering Waves · Arquivo de conquistas",
-    "textLanguage": "Idioma do texto das conquistas",
-    "importFileGuide": {
-      "description": "O arquivo de conquistas é um arquivo JSON com o progresso da sua conta, que pode ser exportado após obter os dados no WwBox",
-      "noFile": "Ainda não tem um arquivo? Conheça o WwBox e como usá-lo",
-      "hasFile": "Já tem um arquivo .json exportado? Selecione-o no seu dispositivo",
-      "viewTool": "Conhecer o WwBox",
-      "selectFile": "Selecionar arquivo local"
-    }
+    "textLanguage": "Idioma do texto das conquistas"
   },
   "native": {
     "webView2Missing": "Nenhuma instalação válida do Microsoft Edge WebView2 Runtime foi detectada",
@@ -534,9 +560,8 @@
     "startup": "Não foi possível iniciar a interface do desktop. Instale o Microsoft Edge WebView2 Runtime",
     "assetsMissing": "Os recursos da interface do desktop estão ausentes",
     "invalidSettings": "Configurações inválidas",
-    "running": "Uma exportação está em andamento",
+    "running": "Outra operação está em andamento. Tente novamente mais tarde",
     "unsupportedFormat": "Formato de exportação não suportado",
-    "jsonFilter": "Conquistas em JSON|*.json",
     "gameFilter": "Executável do Wuthering Waves|*.exe",
     "unknownCommand": "Comando de desktop desconhecido",
     "chooseGame": "Selecione Wuthering Waves.exe",
@@ -567,11 +592,15 @@
     "gameName": "Wuthering Waves",
     "moreComingSoon": "Mais recursos em desenvolvimento",
     "title": "WwBox",
-    "achievements": "Conquistas",
     "export": "Exportar conquistas",
     "settings": "Configurações",
     "achievementsDescription": "Colete dados do processo do jogo, filtre conquistas incompletas e acompanhe seu progresso",
-    "downloadWindows": "Baixar para Windows",
+    "downloadClient": "Baixar cliente",
+    "qqGroup": "Grupo do QQ",
+    "copyQqGroupNumber": "Copiar número do grupo",
+    "qqGroupNumberCopied": "Número do grupo copiado",
+    "qqGroupNumberCopyFailed": "Não foi possível copiar o número do grupo",
+    "joinQqGroup": "Entrar no grupo",
     "exportDescription": "Leia conquistas do jogo e exporte os dados da conta",
     "introduction": "Ferramentas práticas para jogadores de Wuthering Waves"
   },
@@ -597,9 +626,15 @@
     "frontendVersion": "Versão dos recursos do frontend"
   },
   "capture": {
-    "title": "Obter conquistas",
+    "title": "Capturar progresso do jogo",
+    "launcher": "o inicializador da Kuro Games",
+    "gameClient": "o cliente de Wuthering Waves",
+    "launchHint": "Não abra o jogo nem qualquer inicializador (incluindo o WeGame) antes da captura. O WwBox iniciará o jogo automaticamente",
+    "closePrograms": "Feche {{programs}} antes de iniciar a captura",
     "running": "Obtendo, clique para ver",
     "saved": "Obtenção concluída, arquivo atualizado",
-    "return": "Voltar às conquistas"
+    "return": "Voltar às conquistas",
+    "achievementsOnly": "Conquistas atualizadas. O progresso das missões permanece igual.",
+    "questsOnly": "Missões atualizadas. O progresso das conquistas permanece igual."
   }
 }

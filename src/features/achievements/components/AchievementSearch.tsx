@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { plainText, type Achievement } from '#src/features/achievements/lib/data.ts'
 import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
+import { guideSearch } from '#src/lib/guide-search.ts'
 
 export function AchievementSearch({
   item,
@@ -13,21 +14,19 @@ export function AchievementSearch({
   compact?: boolean
 }) {
   const { t } = useTranslation()
-  const isChinese = language === 'zh-Hans' || language === 'zh-Hant'
-  const searchTitle = isChinese
-    ? plainText(item.texts['zh-Hans']?.title).trim() ||
-      plainText(item.texts['zh-Hant']?.title).trim()
-    : plainText(item.texts[language]?.title).trim()
-  if (!searchTitle) return null
-  const searchHref = isChinese
-    ? `https://search.bilibili.com/all?${new URLSearchParams({ keyword: `鸣潮 ${searchTitle}` })}`
-    : `https://www.google.com/search?${new URLSearchParams({ q: `Wuthering Waves ${searchTitle}` })}`
+  const search = guideSearch(
+    language,
+    plainText(item.texts[language]?.title).trim(),
+    plainText(item.texts['zh-Hans']?.title).trim() ||
+      plainText(item.texts['zh-Hant']?.title).trim(),
+  )
+  if (!search) return null
 
   return (
-    <WTooltip text={t('ui.searchAchievementOn', { site: isChinese ? '哔哩哔哩' : 'Google' })}>
+    <WTooltip text={t('ui.searchAchievementOn', { site: search.site })}>
       <a
         className={`icon-button pointer-events-auto relative isolate inline-grid shrink-0 place-items-center rounded-[5px] text-(--color-muted) before:absolute before:-z-10 before:rounded-[5px] before:content-[''] hover:text-(--color-text) hover:before:bg-(--color-surface-soft) focus-visible:outline-none focus-visible:before:outline-2 focus-visible:before:outline-offset-1 focus-visible:before:outline-(--color-focus) forced-colors:focus-visible:before:outline-[Highlight] w-transition-colors before:w-transition-colors ${compact ? 'ms-1.5 size-6 before:-inset-2' : 'size-8 before:inset-0'}`}
-        href={searchHref}
+        href={search.href}
         target="_blank"
         rel="noreferrer"
         onClick={(event) => {

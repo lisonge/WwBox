@@ -12,6 +12,7 @@ export function createMockHost(emit: (message: HostMessage) => void, demo = fals
   let settings: DesktopSettings = { gamePath, language: 'auto', quality: 'auto' }
   let state: DesktopState = { stage: 'ready', busy: false, error: null }
   const records: Record<string, unknown> = {}
+  const questRecords: Record<string, { manualOverrides: Record<string, boolean> }> = {}
   let sdkReady = false
   let zoom = 100
   let timers: ReturnType<typeof setTimeout>[] = []
@@ -24,8 +25,17 @@ export function createMockHost(emit: (message: HostMessage) => void, demo = fals
     throw new Error(tr('common.previewOnly'))
   }
   const handlers: Handlers = {
+    questArchivesRead: () => JSON.stringify(questRecords),
+    questArchiveWrite: (raw) => {
+      const data = JSON.parse(raw)
+      questRecords[data.uid ? 'uid:' + data.uid : 'default'] = data
+      return null
+    },
+    questArchiveDelete: (key) => {
+      delete questRecords[key]
+      return null
+    },
     archivesRead: () => JSON.stringify(records),
-    archiveExport: unsupported,
     archiveWrite: (raw) => {
       const data = JSON.parse(raw)
       records[data.uid ? 'uid:' + data.uid : 'default'] = data
@@ -90,6 +100,7 @@ export function createMockHost(emit: (message: HostMessage) => void, demo = fals
         settings.gamePath.trim() !== gamePath
       )
         return 'qualityRequired'
+      state = { ...state, captureResult: undefined }
       setStage('login', true)
       if (demo) {
         timers.forEach(clearTimeout)
@@ -118,6 +129,25 @@ export function createMockHost(emit: (message: HostMessage) => void, demo = fals
                   finishTimeRaw: 1,
                 },
               ],
+            }
+            const quests = {
+              schemaVersion: 2,
+              kind: 'quest-progress',
+              uid: '123456789',
+              updatedAt: new Date().toISOString(),
+              capturedAt: new Date().toISOString(),
+              resourceFingerprint: 'preview',
+              finishedQuestIds: [164750000, 194750002, 239850000, 256850002],
+              manualOverrides: Object.fromEntries(
+                Object.entries(questRecords['uid:123456789']?.manualOverrides ?? {}).filter(
+                  ([, v]) => v,
+                ),
+              ),
+            }
+            questRecords['uid:123456789'] = quests
+            state = {
+              ...state,
+              captureResult: { uid: '123456789', achievements: true, quests: true },
             }
             state.history = [
               {

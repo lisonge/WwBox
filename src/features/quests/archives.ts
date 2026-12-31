@@ -1,0 +1,138 @@
+import { isTauri, isMockHost } from '#src/lib/environment.ts'
+import {
+  archiveKey,
+  defaultArchiveKey,
+  read,
+  readArchives,
+  setActiveArchive,
+  withArchives,
+} from '#src/features/achievements/lib/archives.ts'
+import { markQuest, parseQuestArchive, rawProgress, type QuestFile } from './progress.ts'
+import { loadQuestCatalog } from './catalog.ts'
+
+const prefix = 'quests:'
+const native = isTauri || isMockHost
+const uidOf = (key: string) => (key === defaultArchiveKey ? null : key.slice(4))
+
+function decode(key: string, value: unknown, questIndex: number[]): QuestFile {
+  const file = parseQuestArchive(value, questIndex)
+  if (archiveKey(file.uid) !== key) throw Error('Quest archive UID mismatch')
+  return file
+}
+
+async function localFiles() {
+  return withArchives('readonly', async (_, meta) => {
+    const range = IDBKeyRange.bound(prefix, prefix + '\uffff')
+    const [keys, values] = await Promise.all([
+      read(meta.getAllKeys(range)),
+      read(meta.getAll(range)),
+    ])
+    return keys.map((k, i) => [String(k).slice(prefix.length), values[i]] as const)
+  })
+}
+
+async function nativeFiles() {
+  const { host } = await import('#src/platform/bridge.ts')
+  const files = JSON.parse(await host.questArchivesRead())
+  return Object.entries(files)
+}
+
+export async function readQuestArchives(select?: string) {
+  if (select !== undefined) await setActiveArchive(select)
+  const [files, accounts, catalog] = await Promise.all([
+    native ? nativeFiles() : localFiles(),
+    readArchives(),
+    loadQuestCatalog(),
+  ])
+  const snapshots = new Map(
+    files.map(([key, value]) => [key, decode(key, value, catalog.index)] as const),
+  )
+  // A quest-only UID may have no achievement archive yet.
+  const { selectedKey } = accounts
+  const activeKey = selectedKey && snapshots.has(selectedKey) ? selectedKey : accounts.activeKey
+  const keys = new Set([...accounts.archives.map((a) => a.key), ...snapshots.keys()])
+  return {
+    catalog,
+    archives: [...keys].map((key) => ({
+      key,
+      uid: uidOf(key),
+      capturedAt: snapshots.get(key)?.updatedAt,
+    })),
+    activeKey,
+    raw: activeKey === accounts.activeKey ? accounts.raw : undefined,
+    file: snapshots.get(activeKey),
+  }
+}
+
+export async function deleteQuestArchive(key: string) {
+  if (native) {
+    const { host } = await import('#src/platform/bridge.ts')
+    await host.questArchiveDelete(key)
+    await setActiveArchive(defaultArchiveKey)
+    return
+  }
+  await withArchives('readwrite', async (_, meta) => {
+    meta.delete(prefix + key)
+    meta.put(defaultArchiveKey, 'active')
+  })
+}
+
+type Edit = { id: number; complete: boolean } | { data: QuestFile; replace: boolean }
+function applyEdit(
+  key: string,
+  previous: QuestFile | undefined,
+  edit: Edit,
+  catalog: Awaited<ReturnType<typeof loadQuestCatalog>>,
+) {
+  if ('id' in edit) {
+    const data: QuestFile = previous ?? {
+      kind: 'quest-progress',
+      schemaVersion: 1,
+      uid: uidOf(key),
+      ids: [],
+    }
+    return markQuest(
+      data,
+      catalog.quests.find((q) => q.id === edit.id)!,
+      edit.complete,
+    )
+  }
+  if (
+    !edit.replace &&
+    previous &&
+    (previous.schemaVersion === 1
+      ? previous.ids.length
+      : previous.finishedQuestIds.length || Object.keys(previous.manualOverrides).length)
+  )
+    return null
+  return { ...edit.data, updatedAt: edit.data.updatedAt ?? new Date().toISOString() }
+}
+
+export async function writeQuestProgress(key: string, edit: Edit) {
+  const catalog = await loadQuestCatalog()
+  const update = (stored: unknown) =>
+    applyEdit(
+      key,
+      stored === undefined ? undefined : decode(key, stored, catalog.index),
+      edit,
+      catalog,
+    )
+  if (native) {
+    const { host } = await import('#src/platform/bridge.ts')
+    const next = update(new Map(await nativeFiles()).get(key))
+    if (!next) return null
+    const data = rawProgress(next)
+    await host.questArchiveWrite(JSON.stringify(data))
+    if ('data' in edit) await setActiveArchive(key)
+    return data
+  }
+  return withArchives('readwrite', async (_, meta) => {
+    const stored = await read(meta.get(prefix + key))
+    const next = update(stored)
+    if (next) {
+      meta.put(next, prefix + key)
+      if ('data' in edit) meta.put(key, 'active')
+    }
+    return next
+  })
+}

@@ -10,13 +10,13 @@ test('4.0 includes the New Federation groups and both new outro skill achievemen
   await expect(list).toHaveAttribute('data-count', '111')
   const search = page.getByTestId('搜索成就')
   await search.click()
-  await search.fill('201704')
+  await search.fill('曾存在的战区')
   await expect(list.getByText('Ⅳ -曾存在的战区-', { exact: true })).toBeVisible()
-  for (const [id, role] of [
-    ['302125', '1513'],
-    ['302126', '1213'],
+  for (const [id, title, role] of [
+    ['302125', '青涩的誓言', '1513'],
+    ['302126', '幽夜共舞', '1213'],
   ]) {
-    await search.fill(id)
+    await search.fill(title)
     const avatar = list.getByTestId(`成就卡片 ${id}`).locator('.achievement-role-avatars img')
     await expect(avatar).toHaveAttribute('data-role-id', role)
     await avatar.evaluate((img: HTMLImageElement) => img.decode())
@@ -83,9 +83,9 @@ test('multiple versions filter together with search and show on achievement card
 
   await search.click()
   await expect(popover).toBeHidden()
-  await search.fill('200141')
+  await search.fill('行于未明')
   await expect(versionOf(200141)).toHaveText('3.7')
-  await search.fill('200137')
+  await search.fill('独自一人在世界尽头')
   await expect(versionOf(200137)).toHaveText('3.8')
   await expect(versionOf(200137)).toHaveCSS('vertical-align', 'super')
 
@@ -97,7 +97,7 @@ test('multiple versions filter together with search and show on achievement card
   await popover.getByText('全部版本', { exact: true }).click()
   await expect(trigger).toHaveText('全部版本')
   await expect(version37).not.toBeChecked()
-  await expect(search).toHaveValue('200137')
+  await expect(search).toHaveValue('独自一人在世界尽头')
   await expect(versionOf(200137)).toHaveText('3.8')
 
   await version37.check()

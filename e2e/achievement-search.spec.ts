@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { catalogUrl, readCatalogResponse } from './catalog-helpers.ts'
+import { catalogUrl, readCatalogResponse, serveGameFont } from './catalog-helpers.ts'
 
-test('numeric searches match descriptions while achievement IDs require the complete value', async ({
+test.beforeEach(serveGameFont)
+
+test('numeric searches match descriptions but ignore partial and complete achievement IDs', async ({
   page,
 }) => {
   await page.goto('/achievement')
@@ -12,10 +14,10 @@ test('numeric searches match descriptions while achievement IDs require the comp
     page.locator('.achievement-description').filter({ hasText: '100' }).first(),
   ).toBeVisible()
   await expect(exactId).toHaveCount(0)
-  await search.fill('100101')
-  await expect(exactId).toBeVisible()
-  await search.fill('10010')
-  await expect(exactId).toHaveCount(0)
+  for (const query of ['100101', '10010']) {
+    await search.fill(query)
+    await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '0')
+  }
 })
 
 test('hidden icon explains its status and card search opens without a detail dialog', async ({
@@ -23,7 +25,7 @@ test('hidden icon explains its status and card search opens without a detail dia
   context,
 }, testInfo) => {
   await page.goto('/achievement')
-  await page.getByTestId('搜索成就').fill('100108')
+  await page.getByTestId('搜索成就').fill('激光中起舞')
   const card = page.locator('.achievement-card').filter({
     has: page.getByTestId('成就卡片 100108'),
   })
@@ -87,7 +89,7 @@ for (const longTitle of [false, true]) {
       })
     }
     await page.goto('/achievement')
-    await page.getByTestId('搜索成就').fill('100108')
+    await page.getByTestId('搜索成就').fill('激光中起舞')
     const search = page.getByTestId('search-achievement-online-100108')
     const title = page.getByTestId('查看成就详情 100108')
     await expect(search).toBeVisible()

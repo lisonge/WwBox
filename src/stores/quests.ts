@@ -1,0 +1,256 @@
+import { useCaptureStore } from './achievements/capture.ts'
+import { z } from 'zod'
+import {
+  archiveLayoutSchema,
+  initialLayout,
+  createArchiveStore,
+  type ArchivePage,
+} from './page-persistence.ts'
+import { shallow } from 'zustand/vanilla/shallow'
+import { defaultArchiveKey, archiveKey } from '#src/features/achievements/lib/archives.ts'
+import {
+  deleteQuestArchive,
+  readQuestArchives,
+  writeQuestProgress,
+} from '#src/features/quests/archives.ts'
+import { tr } from '#src/i18n/index.ts'
+import { completionStatus, parseAccount } from '#src/features/achievements/lib/account.ts'
+import { wMessage } from './message.ts'
+import { createShareDialog } from './share-link.ts'
+import { loadQuestCatalog } from '#src/features/quests/catalog.ts'
+import {
+  decodeQuestShare,
+  encodeQuestShare,
+  type QuestFile,
+  type QuestArchive,
+  questIds,
+} from '#src/features/quests/progress.ts'
+
+const viewSchema = archiveLayoutSchema.extend({
+  filters: z.object({
+    hideCompleted: z.boolean(),
+    query: z.string(),
+    stars: z.boolean(),
+    kind: z.string(),
+    versions: z.array(z.string()),
+  }),
+  collapsedGroups: z.array(z.string()),
+})
+export type QuestFilters = z.infer<typeof viewSchema>['filters']
+const defaults: QuestFilters = {
+  hideCompleted: true,
+  query: '',
+  stars: false,
+  kind: '',
+  versions: [],
+}
+interface State extends ArchivePage {
+  archives: Awaited<ReturnType<typeof readQuestArchives>>['archives']
+  ids: number[]
+  hiddenCompletedIds: number[]
+  completedAchievements: number[]
+  catalog?: Awaited<ReturnType<typeof loadQuestCatalog>>
+  busy: boolean
+  view: z.infer<typeof viewSchema>
+  toggleGroup(key: string): void
+  update(patch: Partial<QuestFilters>): void
+  clearFilters(): void
+  load(select?: string, options?: { signal?: AbortSignal; resetPosition?: boolean }): Promise<void>
+  toggle(id: number): Promise<void>
+  pending?: QuestArchive
+  file?: QuestFile
+  importShare(token: string): Promise<void>
+  saveImport(data: QuestArchive, replace?: boolean): Promise<void>
+  cancelImport(): void
+  deleteProgress(): Promise<void>
+}
+
+function snapshot({ activeKey, archives, ids }: State): QuestArchive {
+  const current = archives.find((a) => a.key === activeKey)
+  return {
+    kind: 'quest-progress',
+    schemaVersion: 1,
+    uid: current?.uid ?? null,
+    updatedAt: current?.capturedAt,
+    ids,
+  }
+}
+
+const pendingEdits: { id: number; complete: boolean }[] = []
+let progressSave: Promise<void> | undefined
+
+export const useQuestStore = createArchiveStore<State>('quests', viewSchema, (set, get) => ({
+  archives: [],
+  activeKey: defaultArchiveKey,
+  ids: [],
+  hiddenCompletedIds: [],
+  completedAchievements: [],
+  busy: false,
+  revision: 0,
+  view: { ...initialLayout, filters: defaults, collapsedGroups: [] },
+  saveLayout: (patch) =>
+    set((state) => {
+      Object.assign(state.view, patch)
+    }),
+  toggleGroup(key) {
+    set(({ view }) => {
+      const index = view.collapsedGroups.indexOf(key)
+      if (index < 0) view.collapsedGroups.push(key)
+      else view.collapsedGroups.splice(index, 1)
+    })
+  },
+  update(patch) {
+    const {
+      view: { filters },
+      ids,
+    } = get()
+    const next = { ...filters, ...patch }
+    if (shallow(filters.versions, next.versions)) next.versions = filters.versions
+    if (shallow(filters, next)) return
+    // As in the achievement viewer, only reapply completion filtering on a filter change.
+    set((state) => {
+      state.view.filters = next
+      state.view.listPosition = null
+      state.hiddenCompletedIds = ids
+    })
+  },
+  clearFilters: () => get().update({ ...defaults, hideCompleted: false }),
+  async load(select, { signal, resetPosition } = {}) {
+    set({ busy: true })
+    try {
+      if (progressSave) await progressSave
+      const { archives, activeKey, raw, file, catalog } = await readQuestArchives(select)
+      const completedAchievements = raw
+        ? parseAccount(raw)
+            .achievements.filter(completionStatus)
+            .map((a) => a.id)
+        : []
+      if (signal?.aborted) return
+      const ids = file ? questIds(file, catalog.quests) : []
+      set((state) => {
+        if (
+          select ||
+          resetPosition ||
+          (state.view.listPosition && state.view.listPosition.account !== activeKey)
+        ) {
+          state.view.listPosition = null
+          state.revision++
+        }
+        state.archives = archives
+        state.activeKey = activeKey
+        state.file = file
+        state.ids = ids
+        state.hiddenCompletedIds = ids
+        state.completedAchievements = completedAchievements
+        state.catalog = catalog
+        state.busy = false
+      })
+    } catch {
+      if (signal?.aborted) return
+      set({ busy: false, catalog: undefined })
+      wMessage.error(tr(select ? 'ui.switchError' : 'ui.readError'))
+    }
+  },
+  async toggle(id) {
+    const { activeKey, ids, busy, catalog } = get()
+    if (busy || !catalog || useCaptureStore.getState().running) return
+    const { quests } = catalog
+    const complete = !ids.includes(id)
+    pendingEdits.push({ id, complete })
+    set({ ids: complete ? [...ids, id] : ids.filter((key) => key !== id) })
+    progressSave ??= saveEdits()
+    await progressSave
+
+    async function saveEdits() {
+      try {
+        while (pendingEdits.length) {
+          const edit = pendingEdits.shift()!
+          const saved = await writeQuestProgress(activeKey, edit).catch(() => {
+            wMessage.error(tr('ui.storageSaveError'))
+            return null
+          })
+
+          // Keep later clicks visible while reconciling with the committed archive.
+          const file = saved ?? get().file
+          const done = new Set(file ? questIds(file, quests) : [])
+          for (const { id, complete } of pendingEdits) {
+            if (complete) done.add(id)
+            else done.delete(id)
+          }
+          const current = get().ids
+          const changed = current.length !== done.size || current.some((id) => !done.has(id))
+          set((state) => {
+            if (changed) state.ids = [...done]
+            if (!saved) {
+              if (!done.has(edit.id))
+                state.hiddenCompletedIds = state.hiddenCompletedIds.filter((id) => id !== edit.id)
+              return
+            }
+            state.file = saved
+            const account = state.archives.find((a) => a.key === activeKey)
+            if (account) account.capturedAt = saved.updatedAt
+            else state.archives.push({ key: activeKey, uid: null, capturedAt: saved.updatedAt })
+          })
+        }
+      } finally {
+        progressSave = undefined
+      }
+    }
+  },
+  async importShare(token) {
+    try {
+      await get().saveImport(decodeQuestShare(token, (await loadQuestCatalog()).index))
+    } catch {
+      wMessage.error(tr('quests.invalid'))
+    }
+  },
+  cancelImport: () => set({ pending: undefined }),
+  async saveImport(data, replace = false) {
+    if (useCaptureStore.getState().running) return
+    set({ busy: true })
+    try {
+      if (progressSave) await progressSave
+      const saved = await writeQuestProgress(archiveKey(data.uid), {
+        data,
+        replace,
+      })
+      if (!saved) {
+        set({ pending: data })
+        return
+      }
+      set({ pending: undefined })
+      await get().load(undefined, { resetPosition: true })
+      wMessage.success(tr('quests.imported'))
+    } catch {
+      wMessage.error(tr('ui.storageSaveError'))
+    } finally {
+      set({ busy: false })
+    }
+  },
+  async deleteProgress() {
+    const { activeKey, busy } = get()
+    if (busy || useCaptureStore.getState().running) return
+    set({ busy: true })
+    try {
+      if (progressSave) await progressSave
+      await deleteQuestArchive(activeKey)
+      await get().load(undefined, { resetPosition: true })
+      wMessage.success(
+        tr(activeKey === defaultArchiveKey ? 'quests.cleared' : 'common.archiveDeleted'),
+      )
+    } catch {
+      wMessage.error(tr('common.deleteArchiveError'))
+    } finally {
+      set({ busy: false })
+    }
+  },
+}))
+
+export const useQuestShare = createShareDialog(
+  '/quest',
+  () => {
+    const state = useQuestStore.getState()
+    if (state.catalog) return encodeQuestShare(snapshot(state), state.catalog.index)
+  },
+  'quests.invalid',
+)

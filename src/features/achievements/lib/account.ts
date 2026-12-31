@@ -38,6 +38,11 @@ export const accountSchema = z
   })
 export type AccountData = z.infer<typeof accountSchema>
 
+export function completionStatus(progress?: AccountData['achievements'][number]) {
+  if (progress?.hasGetReward) return 'reward_claimed'
+  if ((progress?.finishTimeRaw ?? 0) > 0) return 'completed'
+}
+
 export function parseAccount(input: unknown): AccountData {
   const parsed = accountSchema.safeParse(input)
   if (!parsed.success) throw new Error(tr('ui.invalidAccount') + parsed.error.issues[0].message)

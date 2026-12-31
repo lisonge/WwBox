@@ -16,7 +16,7 @@ import {
   type AchievementView,
 } from '#src/features/achievements/lib/data.ts'
 import { AchievementSearch } from './AchievementSearch.tsx'
-import { useAchievementHighlight } from './useAchievementHighlight.ts'
+import { useSearchHighlight } from '#src/lib/useSearchHighlight.ts'
 import { WDialog } from '#src/components/ui/WDialog.tsx'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 import { WCheckBox } from '#src/components/ui/WCheckBox.tsx'
@@ -51,8 +51,8 @@ function AchievementDetail({
   const roleRequirement = getAchievementRoles(item.roleRequirement, language)
   const title = plainText(item.texts[language]?.title)
   const description = plainText(item.texts[language]?.description)
-  const titleRef = useAchievementHighlight(title, query)
-  const descriptionRef = useAchievementHighlight(description, query)
+  const titleRef = useSearchHighlight(title, query)
+  const descriptionRef = useSearchHighlight(description, query)
   return (
     <WScrollArea className="detail-scroll min-h-0 overflow-auto" data-testid="成就详情内容">
       <div className="detail-body px-[30px] py-7 narrow:p-[18px]">

@@ -2,13 +2,13 @@ import { catalogUrl } from './catalog-helpers.ts'
 import { buildAchievementCatalog, readCatalog } from '#root/build/public-catalog.ts'
 import { expect, test } from '@playwright/test'
 
+const catalog = buildAchievementCatalog(await readCatalog())
 test.beforeEach(async ({ page }) => {
-  const body = JSON.stringify(buildAchievementCatalog(await readCatalog()))
   await page.route(catalogUrl, (route) =>
     route.fulfill({
       contentType: 'application/json',
       headers: { 'Access-Control-Allow-Origin': '*' },
-      body,
+      body: JSON.stringify(catalog),
     }),
   )
 })
@@ -38,14 +38,9 @@ test('category scope clears child selection, keeps other filters, and resets scr
     await expect(page.locator('.nav-overview-heading')).toHaveCount(0)
     expect(Number(await list.getAttribute('data-count'))).toBeGreaterThan(0)
     const categoryId = Number(await category.getAttribute('data-category-id'))
-    const validIds = await page.evaluate(async (categoryId) => {
-      const path = '/src/stores/achievements/viewer.ts'
-      const { useViewerStore } = await import(path)
-      return useViewerStore
-        .getState()
-        .data.achievements.filter((item: { categoryId: number }) => item.categoryId === categoryId)
-        .map((item: { id: number }) => item.id)
-    }, categoryId)
+    const validIds = catalog.achievements
+      .filter((item) => item.categoryId === categoryId)
+      .map((item) => item.id)
     const shownIds = await list
       .locator('.achievement-row')
       .evaluateAll((rows) =>
@@ -76,18 +71,18 @@ test('category scope clears child selection, keeps other filters, and resets scr
   await categories.first().click()
   await expect(list).toHaveAttribute('data-count', categoryCount!)
   await expect(page.getByTestId('scope-group')).toHaveCount(0)
-  await page.getByTestId('搜索成就').fill('100101')
+  await page.getByTestId('搜索成就').fill('抛瓦！')
   await page.getByTestId('只看隐藏成就').check()
   await page.getByTestId('隐藏已完成').check()
   await openNavigation(page)
   await categories.last().click()
-  await expect(page.getByTestId('搜索成就')).toHaveValue('100101')
+  await expect(page.getByTestId('搜索成就')).toHaveValue('抛瓦！')
   await expect(page.getByTestId('只看隐藏成就')).toBeChecked()
   await expect(page.getByTestId('隐藏已完成')).toBeChecked()
   await openNavigation(page)
   await categories.last().click()
   await expect(page.locator('.category-navigation [data-selected="true"]')).toHaveCount(0)
-  await expect(page.getByTestId('搜索成就')).toHaveValue('100101')
+  await expect(page.getByTestId('搜索成就')).toHaveValue('抛瓦！')
   await expect(page.getByTestId('achievement-scope')).toHaveCount(0)
   await expect(page.locator('.nav-overview')).toHaveText(overview!)
 })

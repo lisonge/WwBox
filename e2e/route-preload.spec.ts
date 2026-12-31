@@ -21,11 +21,18 @@ test('web routes preload after the first page commits without initializing unope
     await homeRequest
     expect(requested).not.toContain('/src/app/SettingsPage.tsx')
     expect(requested).not.toContain('/src/app/AchievementsPage.tsx')
+    expect(requested).not.toContain('/src/app/QuestsPage.tsx')
   } finally {
     release()
   }
   await expect(page.getByTestId('toolbox-home')).toBeVisible()
-  for (const module of ['SettingsPage', 'ViewerRoute', 'AchievementsPage', 'NotFound'])
+  for (const module of [
+    'SettingsPage',
+    'ViewerRoute',
+    'AchievementsPage',
+    'QuestsPage',
+    'NotFound',
+  ])
     await expect.poll(() => requested.includes(`/src/app/${module}.tsx`)).toBe(true)
   // Wait for the viewer store itself to evaluate, including its former URL side effect.
   await page.evaluate(async (path) => {
@@ -33,6 +40,7 @@ test('web routes preload after the first page commits without initializing unope
   }, '/src/stores/achievements/viewer.ts')
   await expect(page).toHaveURL('/#handoff=invalid')
   expect(requested).not.toContain(catalogUrl)
+  expect(requested).not.toContain('/data/build/quest-catalog.json')
   expect(requested).not.toContain('/src/platform/browser-host.ts')
   expect(
     await page.evaluate(async () => (await indexedDB.databases()).map((db) => db.name)),

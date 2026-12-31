@@ -13,6 +13,8 @@ import {
   type DesktopState,
 } from '#src/platform/bridge.ts'
 import { tr } from '#src/i18n/index.ts'
+import { formatCapturePrograms } from '#src/lib/capture-programs.ts'
+import type { CaptureProgram } from '#src/platform/generated/bindings.ts'
 import { desktopBootstrap } from '#src/lib/bootstrap.ts'
 import { wMessage } from './message.ts'
 import { wDialog } from './dialog.ts'
@@ -48,7 +50,7 @@ interface DesktopStore {
   detectedQuality: ResourceTier | null | undefined
   wegame: boolean
   localTiers: ResourceTier[]
-  refreshQuality(): Promise<void>
+  refreshQuality(checkRunning?: boolean): Promise<CaptureProgram[]>
   setQuality(value: ResourceTier | 'auto'): Promise<void>
   setGamePath(path: string): void
   detectPath(): Promise<void>
@@ -246,14 +248,24 @@ export const useDesktopStore = create<DesktopStore>()(
           const entry = state.history?.find(
             (item) => !previous.history?.some((old) => old.id === item.id),
           )
-          if (entry) {
+          const receipt = state.captureResult
+          const uid = receipt?.uid ?? entry?.uid
+          if (uid) {
             useCaptureStore.setState({ running: true })
             void (async () => {
               try {
                 const { useViewerStore } = await import('./achievements/viewer.ts')
-                await useViewerStore.getState().acceptCapture(entry.uid)
+                if (receipt?.achievements !== false)
+                  await useViewerStore.getState().acceptCapture(uid)
+                if (receipt) {
+                  const { useQuestStore } = await import('./quests.ts')
+                  await useQuestStore.getState().load('uid:' + uid)
+                  if (!receipt.achievements) await useViewerStore.getState().refreshArchives()
+                }
                 useCaptureStore.getState().setOpen(false)
-                wMessage.success(tr('capture.saved'))
+                if (receipt && !receipt.quests) wMessage.info(tr('capture.achievementsOnly'))
+                else if (receipt && !receipt.achievements) wMessage.info(tr('capture.questsOnly'))
+                else wMessage.success(tr('capture.saved'))
               } catch (error) {
                 wMessage.error(error instanceof Error ? error.message : tr('ui.storageSaveError'))
               } finally {
@@ -338,13 +350,16 @@ export const useDesktopStore = create<DesktopStore>()(
     detectedQuality: undefined,
     wegame: false,
     localTiers: [],
-    async refreshQuality() {
+    async refreshQuality(checkRunning = false) {
       const gamePath = get().settings.gamePath
       if (!gamePath.trim()) {
         set({ detectedQuality: undefined, localTiers: [], wegame: false, gameDetected: false })
-        return
+        return []
       }
-      const detection = await host.gameQuality({ gamePath }).catch(() => null)
+      const detection = await host.gameQuality({ gamePath, checkRunning }).catch((error) => {
+        if (checkRunning) throw error
+        return null
+      })
       if (get().settings.gamePath === gamePath)
         set({
           detectedQuality: detection?.selected ?? null,
@@ -352,6 +367,7 @@ export const useDesktopStore = create<DesktopStore>()(
           wegame: detection?.wegame ?? false,
           gameDetected: detection !== null,
         })
+      return detection?.runningPrograms ?? []
     },
     setQuality: (quality) =>
       get().act(async () => {
@@ -411,7 +427,16 @@ export const useDesktopStore = create<DesktopStore>()(
           wMessage.info(tr('desktop.gamePlaceholder'))
           return
         }
-        await get().refreshQuality()
+        set({ sdkResume: false })
+        const running = await get().refreshQuality(true)
+        if (running.length) {
+          wMessage.error(
+            tr('capture.closePrograms', {
+              programs: formatCapturePrograms(running),
+            }),
+          )
+          return
+        }
         if (get().wegame && !sdkPrepared) {
           await get().refreshSdk()
           if (get().sdkCheckFailed || get().sdk?.status !== 'ready') {

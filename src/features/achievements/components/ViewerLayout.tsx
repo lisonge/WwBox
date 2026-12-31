@@ -1,3 +1,5 @@
+import { WButton } from '#src/components/ui/WButton.tsx'
+import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 import { useEventListener } from 'ahooks'
 import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import {
@@ -6,7 +8,9 @@ import {
   getSidebarWidth,
   isSameSidebarViewport,
 } from '#src/lib/sidebar-width.ts'
-import { useViewerLayoutStore } from '#src/stores/achievements/viewer-layout.ts'
+import { useStore } from 'zustand'
+import type { ArchiveStore } from '#src/stores/page-persistence.ts'
+import { useScrollMemory } from '#src/lib/useScrollMemory.ts'
 
 interface ResizeDrag {
   pointerId: number
@@ -14,8 +18,8 @@ interface ResizeDrag {
   startWidth: number
 }
 
-export function ViewerLayout({ children }: { children: ReactNode }) {
-  const sidebar = useViewerLayoutStore((state) => state.sidebar)
+export function ViewerLayout({ children, store }: { children: ReactNode; store: ArchiveStore }) {
+  const sidebar = useStore(store, (state) => state.view.sidebar)
   const [viewport, setViewport] = useState(getSidebarViewport)
   const [draftWidth, setDraftWidth] = useState<number | null>(null)
   const drag = useRef<ResizeDrag | null>(null)
@@ -34,7 +38,7 @@ export function ViewerLayout({ children }: { children: ReactNode }) {
     if (isSameSidebarViewport(viewport, next)) return true
     finishResize()
     setViewport(next)
-    useViewerLayoutStore.getState().resetSidebarWidth()
+    store.getState().saveLayout({ sidebar: null })
     return false
   }
 
@@ -63,9 +67,11 @@ export function ViewerLayout({ children }: { children: ReactNode }) {
     if (!syncViewport()) return
     if (event.clientX !== current.startX) {
       const width = current.startWidth + event.clientX - current.startX
-      useViewerLayoutStore
+      store
         .getState()
-        .saveSidebarWidth(clampSidebarWidth(width, viewport.viewportWidth - 64), viewport)
+        .saveLayout({
+          sidebar: { ...viewport, width: clampSidebarWidth(width, viewport.viewportWidth - 64) },
+        })
     }
     finishResize()
   })
@@ -89,7 +95,7 @@ export function ViewerLayout({ children }: { children: ReactNode }) {
         className="sidebar-resize-handle group absolute inset-y-0 left-(--sidebar-width) z-31 w-2.5 cursor-ew-resize touch-none select-none sidebar-overlay:hidden"
         data-dragging={draftWidth !== null}
         onPointerDown={handlePointerDown}
-        onDoubleClick={() => useViewerLayoutStore.getState().resetSidebarWidth()}
+        onDoubleClick={() => store.getState().saveLayout({ sidebar: null })}
         onLostPointerCapture={(event) => {
           if (event.pointerId === drag.current?.pointerId) finishResize()
         }}
@@ -97,5 +103,54 @@ export function ViewerLayout({ children }: { children: ReactNode }) {
         <div className="sidebar-resize-marker pointer-events-none h-full w-1 bg-(--color-gold) opacity-0 group-hover:opacity-[0.68] group-data-[dragging=true]:opacity-100" />
       </div>
     </div>
+  )
+}
+
+export function ViewerNavigation({
+  open,
+  onClose,
+  testId,
+  store,
+  ready = true,
+  children,
+}: {
+  open: boolean
+  onClose: () => void
+  testId: string
+  store: ArchiveStore
+  ready?: boolean
+  children: ReactNode
+}) {
+  const viewport = useRef<HTMLDivElement>(null)
+  useScrollMemory(
+    viewport,
+    (element) => {
+      element.scrollTop = store.getState().view.sidebarScrollTop
+    },
+    (sidebarScrollTop) => store.getState().saveLayout({ sidebarScrollTop }),
+    String(ready),
+  )
+  return (
+    <>
+      {open && (
+        <WButton
+          className="nav-scrim absolute inset-0 z-[29] hidden bg-(--color-scrim) sidebar-overlay:block"
+          data-testid="收起导航"
+          onClick={() => onClose()}
+        />
+      )}
+      <div
+        className="sidebar absolute inset-y-0 left-0 z-30 w-(--sidebar-width) overflow-hidden border-r border-(--color-border) bg-(--color-nav-page) sidebar-overlay:w-[min(var(--sidebar-width),calc(100vw-40px))] sidebar-overlay:[transform:translateX(-100%)] sidebar-overlay:transition-transform sidebar-overlay:duration-200 sidebar-overlay:data-[open=true]:[transform:translateX(0)]"
+        data-open={open}
+      >
+        <WScrollArea
+          ref={viewport}
+          className="sidebar-scroll relative flex h-full w-full flex-col overflow-y-auto px-[18px] pt-2 pb-[22px] text-(--color-nav-muted) [--category-inset:6px] [--w-focus-offset:-2px] [--color-focus:var(--color-accent)] [--nav-gap:10px] [--nav-inset:12px] compact:px-3.5"
+          data-testid={testId}
+        >
+          {children}
+        </WScrollArea>
+      </div>
+    </>
   )
 }

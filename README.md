@@ -8,14 +8,15 @@
 
 ---
 
-[在线使用](https://ww.songe.li) | [使用视频](https://www.bilibili.com/video/BV1p8sW6TEPJ/)<br>
+[在线使用](https://ww.songe.li) | [使用视频](https://www.bilibili.com/video/BV1p8sW6TEPJ/) | [交流 QQ 群（964266906）](https://qm.qq.com/q/UR95nWFDAO)<br>
 下载：[GitHub Release](https://github.com/lisonge/WwBox/releases/latest) | [夸克网盘](https://pan.quark.cn/s/2174c2b68b2c) | [百度网盘](https://pan.baidu.com/s/1gGEZLyB4nThy8zWKj4DIyw?pwd=w88p)
 
 ## 功能
 
 - 支持深浅颜色主题，10 种语言
-- 读取游戏进程内存采集成就进度，支持成就搜索、筛选及完成进度与星声奖励统计。
-- 在[声骸地图](https://ww.songe.li/map)按合鸣套装和 COST 筛选声骸，勾选目标后自动规划刷取路线，可按楼层查看并导出长图。
+- [成就进度](https://ww.songe.li/achievement) · 读取游戏进程内存采集，筛选未完成成就，统计星声奖励
+- [任务进度](https://ww.songe.li/quest) · 读取游戏进程内存采集，筛选未完成任务，查看前置任务和奖励
+- [声骸地图](https://ww.songe.li/map) · 按合鸣套装和 COST 筛选声骸，自动规划刷取路线并导出长图
 - 更多功能正在开发中
 
 ## 截图

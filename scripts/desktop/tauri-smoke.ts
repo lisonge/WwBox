@@ -117,13 +117,17 @@ try {
     await expect(page.locator('html')).toHaveAttribute('data-smoke', 'manual')
     await writeFile(entry, html)
     await writeFile(versionFile, version)
-    await expect
-      .poll(() => page.evaluate(() => window.__WUWA_HOST__?.frontendVersion))
-      .toBe(version)
+    await page.waitForFunction(
+      (expected) => window.__WUWA_HOST__?.frontendVersion === expected,
+      version,
+      { timeout: 5000 },
+    )
     await expect(page.getByTestId('toolbox-home')).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.visibilityState)).toBe('visible')
     await page.screenshot({ path: `${directory}/home.png` })
     await page.getByTestId('app-navigation').locator('a[href="/achievement"]').click()
+    // Reset the previous run's persisted search before testing list scrolling.
+    await page.getByTestId('搜索成就').fill('')
     await expect(page.locator('.achievement-row').first()).toBeVisible()
     const browserCommands = execFileSync(
       'powershell.exe',
@@ -154,7 +158,9 @@ try {
 
     await page.getByTestId('账号档案').click()
     await page.locator('.w-select-option[data-value="uid:123456789"]').click()
-    await page.getByTestId('搜索成就').fill('100101')
+    // The search and completion filter both persist across reloads.
+    await page.getByTestId('隐藏已完成').uncheck()
+    await page.getByTestId('搜索成就').fill('抛瓦！')
     await page.getByTestId('查看成就详情 100101').click()
     await page.getByTestId('编辑成就完成状态').click()
     await expect
@@ -166,7 +172,7 @@ try {
     await page.getByTestId('关闭详情').click()
     await page.reload()
     await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:123456789')
-    await expect(page.locator('.achievement-row').first()).toBeVisible()
+    await expect(page.getByTestId('查看成就详情 100101')).toBeVisible()
     await page.getByTestId('app-navigation').locator('a[href="/"]').click()
     await page.getByTestId('app-navigation').locator('a[href="/settings"]').click()
     await expect(page.locator('#game-path')).toBeEditable()

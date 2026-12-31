@@ -1,24 +1,19 @@
-import { fileSave } from 'browser-fs-access'
 import { tr } from '#src/i18n/index.ts'
 import { exportPayload, parseAccountView, type AchievementView } from './data.ts'
 import type { AchievementCatalog } from './model.ts'
 import { isTauri } from '#src/lib/environment.ts'
-import { fileTimestamp } from '#src/lib/file-timestamp.ts'
 import { parseAccount, type AccountData } from './account.ts'
 
 export const defaultArchiveKey = 'default'
-const catalogCacheKey = 'catalog'
-const catalogCacheFormat = 2
 
 type Archive = { key: string; uid: string | null; capturedAt: string }
 type StoredArchive = Pick<Archive, 'capturedAt'>
-type CachedCatalog = { version: string; format: number; data: AchievementCatalog }
 
 export function archiveKey(uid: string | null) {
   return uid ? `uid:${uid}` : defaultArchiveKey
 }
 
-function read<T>(request: IDBRequest<T>): Promise<T> {
+export function read<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
@@ -37,7 +32,7 @@ function openDatabase(): Promise<IDBDatabase> {
   })
 }
 
-async function withArchives<T>(
+export async function withArchives<T>(
   mode: IDBTransactionMode,
   action: (accounts: IDBObjectStore, meta: IDBObjectStore) => Promise<T>,
 ) {
@@ -64,8 +59,8 @@ async function withArchives<T>(
 }
 
 async function readArchiveState(accounts: IDBObjectStore, meta: IDBObjectStore) {
-  const activeKey = ((await read(meta.get('active'))) as string | undefined) ?? defaultArchiveKey
-  const [keys, records] = await Promise.all([
+  const [selectedKey, keys, records] = await Promise.all([
+    read(meta.get('active')) as Promise<string | undefined>,
     read(accounts.getAllKeys()) as Promise<string[]>,
     read(accounts.getAll()) as Promise<StoredArchive[]>,
   ])
@@ -74,9 +69,11 @@ async function readArchiveState(accounts: IDBObjectStore, meta: IDBObjectStore) 
     uid: keys[index] === defaultArchiveKey ? null : keys[index].slice(4),
     capturedAt,
   }))
+  const activeKey = selectedKey ?? defaultArchiveKey
   const raw = records[keys.indexOf(activeKey)]
   return {
     archives,
+    selectedKey,
     activeKey: raw === undefined ? defaultArchiveKey : activeKey,
     raw,
   }
@@ -114,7 +111,7 @@ async function migrateNativeArchives() {
     await read(meta.put(true, 'native-archives-migrated'))
   })
 }
-async function setActiveArchive(key: string) {
+export async function setActiveArchive(key: string) {
   await withArchives('readwrite', (_, meta) => read(meta.put(key, 'active')))
 }
 
@@ -150,6 +147,7 @@ async function nativeArchiveState(records: Record<string, AccountData>, select?:
       uid: data.uid,
       capturedAt: data.capturedAt,
     })),
+    selectedKey: selected,
     activeKey,
     raw: records[activeKey],
   }
@@ -165,29 +163,6 @@ export async function readArchives(select?: string) {
     }
     return readArchiveState(accounts, meta)
   })
-}
-
-export async function readCachedCatalog(version: string): Promise<AchievementCatalog | null> {
-  try {
-    const cached = await withArchives(
-      'readonly',
-      (_, meta) => read(meta.get(catalogCacheKey)) as Promise<CachedCatalog | undefined>,
-    )
-    return cached?.version === version && cached.format === catalogCacheFormat ? cached.data : null
-  } catch {
-    // The preview is disposable. Fetch a fresh copy if the cache cannot be read.
-    return null
-  }
-}
-
-export async function cacheCatalog(version: string, data: AchievementCatalog): Promise<void> {
-  try {
-    await withArchives('readwrite', async (_, meta) => {
-      await read(meta.put({ version, format: catalogCacheFormat, data }, catalogCacheKey))
-    })
-  } catch {
-    // A storage failure must not prevent the downloaded preview from displaying.
-  }
 }
 
 export async function saveArchive(data: AchievementView, approvedTime?: string, fromShare = false) {
@@ -216,37 +191,13 @@ export async function saveArchive(data: AchievementView, approvedTime?: string, 
   })
 }
 
-export async function exportArchive(
-  data: AchievementView,
-): Promise<'saved' | 'downloadStarted' | 'cancelled'> {
-  const timestamp = fileTimestamp(new Date(data.capturedAt))
-  const fileName = `Wuthering-Waves-Achievement-${data.uid ?? 'unknown'}-${timestamp}.json`
-  const json = JSON.stringify(exportPayload(data), null, 2)
-  if (isTauri) {
-    const { host } = await import('#src/platform/bridge.ts')
-    const saved = await host.archiveExport({ fileName, data: json })
-    return saved ? 'saved' : 'cancelled'
-  }
-
-  try {
-    const handle = await fileSave(new Blob([json], { type: 'application/json' }), {
-      fileName,
-      extensions: ['.json'],
-      description: tr('native.jsonFilter').split('|')[0],
-    })
-    // The download fallback cannot confirm that the file was saved.
-    return handle === null ? 'downloadStarted' : 'saved'
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled'
-    throw error
-  }
-}
-
 export async function deleteArchive(key: string) {
   if (isTauri) {
     const { host } = await import('#src/platform/bridge.ts')
     await host.archiveDelete(key)
-    await setActiveArchive(defaultArchiveKey)
+    await withArchives('readwrite', async (_, meta) => {
+      await read(meta.put(defaultArchiveKey, 'active'))
+    })
     return
   }
   return withArchives('readwrite', async (accounts, meta) => {

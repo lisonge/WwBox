@@ -11,7 +11,7 @@ export type { Achievement, AchievementView, Category, Group } from './model.ts'
 
 export function parseAccountView(input: unknown, catalog?: AchievementCatalog): AchievementView {
   const account = parseAccount(input)
-  if (!catalog) throw new Error(tr('ui.noExport'))
+  if (!catalog) throw new Error(tr('ui.readError'))
   return createAchievementView(catalog, account)
 }
 export type StatusFilter = 'all' | 'finished' | 'in_progress' | 'unknown'
@@ -200,15 +200,17 @@ export function progressRatio(item: Achievement): number {
   if (item.currentProgress === null || item.maxProgress === null || item.maxProgress <= 0) return 0
   return Math.min(1, Math.max(0, item.currentProgress / item.maxProgress))
 }
-type ExclusiveAchievements = ReadonlyMap<number, readonly Achievement[]>
+type ExclusiveAchievements<T = Achievement> = ReadonlyMap<number, readonly T[]>
 
-export function getExclusiveAchievements(items: Achievement[]): ExclusiveAchievements {
-  const groups = new Map<number, Achievement[]>()
+export function getExclusiveAchievements<T extends Pick<Achievement, 'id' | 'exclusiveGroupId'>>(
+  items: T[],
+): ExclusiveAchievements<T> {
+  const groups = new Map<number, T[]>()
   for (const item of items) {
     const id = item.exclusiveGroupId
     if (id !== undefined) groups.set(id, [...(groups.get(id) ?? []), item])
   }
-  const exclusiveById = new Map<number, Achievement[]>()
+  const exclusiveById = new Map<number, T[]>()
   for (const members of groups.values()) {
     if (members.length < 2) continue
     members.sort((a, b) => a.id - b.id)
@@ -217,7 +219,10 @@ export function getExclusiveAchievements(items: Achievement[]): ExclusiveAchieve
   return exclusiveById
 }
 
-export function getAchievementUnits(items: Achievement[], exclusiveById?: ExclusiveAchievements) {
+export function getAchievementUnits<T extends { id: number }>(
+  items: T[],
+  exclusiveById?: ExclusiveAchievements<T>,
+) {
   const remaining = new Map(items.map((item) => [item.id, item]))
   return items.flatMap((item) => {
     if (!remaining.has(item.id)) return []
@@ -240,7 +245,6 @@ export function filterAchievements(
 ): Achievement[] {
   const query = filters.query.trim().toLocaleLowerCase()
   function matchesQuery(item: Achievement) {
-    if (item.id.toString() === query) return true
     const translated = item.texts[filters.language]
     const searchable =
       `${plainText(translated?.title)} ${plainText(translated?.description)} ${plainText(item.texts['zh-Hans']?.title)} ${plainText(item.texts['zh-Hans']?.description)}`.toLocaleLowerCase()
@@ -300,6 +304,10 @@ export function filterAchievements(
   })
 }
 
+export function achievementReward<T extends { astrite: number }>(members: T[], completed: T[]) {
+  return Math.max(...(completed.length ? completed : members).map((item) => item.astrite))
+}
+
 export function summarize(items: Achievement[], exclusiveById?: ExclusiveAchievements) {
   const units = getAchievementUnits(
     items.filter((item) => !exclusionReason(item)),
@@ -317,7 +325,7 @@ export function summarize(items: Achievement[], exclusiveById?: ExclusiveAchieve
   }
   for (const members of units) {
     const completed = members.filter(isFinished)
-    const reward = Math.max(...(completed.length ? completed : members).map((item) => item.astrite))
+    const reward = achievementReward(members, completed)
     summary.astrite += reward
     if (members.some((item) => item.hidden)) summary.hidden++
     if (completed.length) {

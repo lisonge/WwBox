@@ -1,4 +1,46 @@
 {
+  "quests": {
+    "progress": "임무 진행도",
+    "description": "게임 프로세스에서 데이터를 수집하고 미완료 임무를 필터링해 임무 보상을 확인하세요",
+    "search": "임무 검색",
+    "version": "버전",
+    "stars": "별의 소리 보상만 보기",
+    "direct": "임무 보상 별의 소리 총 {{astrite}}개",
+    "hidden": "히든 임무",
+    "permanent": "상시 이벤트",
+    "other": "기타",
+    "item": "아이템 {{id}}",
+    "guide": "{{site}}에서 공략 검색",
+    "prerequisites": "미완료 선행 임무",
+    "commissions": "남은 의뢰 {{count}}개",
+    "choice": "경로 하나 선택",
+    "stages": "단계별 임무",
+    "related": "연관 임무",
+    "empty": "일치하는 임무가 없습니다",
+    "bounty": "괴객 현상 수배",
+    "stories": "옛날과 오늘의 이야기",
+    "couriers": "택배원",
+    "courierArea": "{{area}} ({{action}})",
+    "share": "임무 진행도 공유",
+    "shareImportTitle": "공유된 임무 진행 상황 가져오기",
+    "reset": "임무 진행도 초기화",
+    "resetPrompt": "{{name}}의 모든 임무 체크를 해제할까요? 계정과 업적 진행도는 유지됩니다",
+    "deleteArchivePrompt": "UID {{uid}}의 로컬 임무 기록을 삭제하고 기본 계정으로 돌아갈까요? 업적 진행도는 유지됩니다",
+    "overwrite": "{{name}}에 저장된 임무 진행도를 가져온 완료 임무 {{count}}개로 덮어쓸까요?",
+    "invalid": "임무 공유 링크가 유효하지 않거나 현재 임무 목록과 호환되지 않습니다",
+    "imported": "임무 진행도를 가져왔습니다",
+    "cleared": "임무 진행도를 초기화했습니다",
+    "achievementStars": "관련 업적에서 획득한 별의 소리 {{current}} / {{total}}",
+    "otherChosen": "다른 항목 선택됨",
+    "shared": "여러 임무에 연결된 업적으로 한 번만 집계",
+    "link": {
+      "completion": "임무 또는 단계 완료",
+      "step": "임무 진행 단계",
+      "all": "모든 조건 충족 필요",
+      "any": "조건 중 하나 충족",
+      "related": "관련 업적"
+    }
+  },
   "echoMap": {
     "echoDistribution": "에코 분포",
     "previousRegion": "이전 지역 · {{name}}",
@@ -52,7 +94,7 @@
     "normal": "일반 중력",
     "reverse": "역중력",
     "details": "지점 정보",
-    "share": "지도 공유",
+    "share": "에코 지도 공유",
     "shareInvalid": "공유 링크가 올바르지 않거나 지도 데이터가 일치하지 않습니다",
     "shareUnsupported": "이 버전의 링크는 지원되지 않습니다. 앱을 업데이트하거나 페이지를 새로고침하세요",
     "copyLink": "지도 링크 복사",
@@ -74,10 +116,11 @@
     "position": "위치 보기"
   },
   "common": {
+    "unfinishedOnly": "미완료만 보기",
+    "retry": "새로고침",
     "languageAuto": "자동 ({{language}})",
     "close": "닫기",
     "archiveActions": "기록 작업",
-    "exportAchievementFile": "업적 파일 내보내기",
     "defaultAccount": "기본 계정",
     "deleteArchive": "기록 삭제",
     "archiveDeleted": "기록을 삭제했습니다",
@@ -135,7 +178,6 @@
     "openWebsite": "업적 웹사이트 열기",
     "exportLogs": "로그 내보내기",
     "logsSaved": "로그가 저장되었습니다",
-    "achievementFileSaved": "업적 파일을 저장했습니다",
     "exportOptions": "내보내기 옵션",
     "history": "기록",
     "noHistory": "내보내기가 완료되면 여기에 기록이 표시됩니다",
@@ -164,7 +206,7 @@
       "in": "확대",
       "reset": "초기화"
     },
-    "capture": "업적 수집",
+    "capture": "게임 진행도 수집",
     "start": "수집 시작",
     "cancel": "수집 중지",
     "browser": "수신 페이지 열기",
@@ -180,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "준비 완료",
-        "body": "오른쪽 버튼을 눌러 수집을 시작해 주세요"
+        "body": "오른쪽 버튼을 눌러 게임을 실행하고 수집을 시작하세요"
       },
       "preparing": {
         "title": "수집 준비 중",
@@ -192,15 +234,15 @@
       },
       "login": {
         "title": "로그인 대기 중",
-        "body": "로그인한 후 게임에 들어가 주세요. 업적이 동기화되면 자동으로 수집을 시작합니다"
+        "body": "로그인하고 게임에 입장하세요. 동기화 후 자동으로 수집을 시작합니다."
       },
       "reading": {
-        "title": "업적 수집 중",
-        "body": "업적 진행 상황을 읽고 검증하고 있습니다. 게임을 실행 상태로 유지해 주세요"
+        "title": "게임 진행도 수집 중",
+        "body": "진행도 데이터를 확인하고 있습니다. 게임을 종료하지 마세요"
       },
       "closing": {
         "title": "명조 종료 중",
-        "body": "업적을 읽었습니다. 이번에 실행한 게임을 종료하는 중입니다"
+        "body": "읽기가 완료되어 이번에 실행한 게임을 종료합니다."
       },
       "stopping": {
         "title": "수집 중지 중",
@@ -230,11 +272,11 @@
         "preflight": "시작 전 검사",
         "launch": "게임 실행",
         "window": "게임 창 대기",
-        "login": "로그인 및 업적 동기화 대기",
+        "login": "로그인 및 데이터 동기화 대기",
         "heap": "관리되는 힙 스냅샷 수집",
-        "model": "업적 모델 위치 확인 및 읽기",
-        "validation": "업적 스냅샷 검증",
-        "save": "업적 저장",
+        "model": "진행도 데이터 검색 및 읽기",
+        "validation": "진행도 데이터 검증",
+        "save": "게임 진행도 저장",
         "close": "게임 종료"
       },
       "reason": {
@@ -246,16 +288,15 @@
         "runtimeUnreadable": "게임 런타임 coreclr.dll을 읽을 수 없습니다",
         "unsupportedRuntime": "게임 런타임이 지원 버전과 일치하지 않습니다",
         "heapFailed": "관리되는 힙 스냅샷을 수집하거나 분석할 수 없습니다",
-        "modelMissing": "힙 스냅샷에서 업적 모델을 찾을 수 없습니다",
-        "modelAmbiguous": "힙 스냅샷에 업적 모델이 여러 개 있습니다",
-        "fieldMissing": "업적 데이터에 필수 필드 {{field}}이(가) 없습니다",
+        "modelMissing": "힙 스냅샷에서 진행도 데이터 모델을 찾을 수 없습니다",
+        "modelAmbiguous": "힙 스냅샷에 진행도 데이터 모델이 여러 개 있습니다",
+        "fieldMissing": "진행도 데이터에 필수 필드 {{field}}이(가) 없습니다",
         "memoryRead": "게임 프로세스 메모리를 읽을 수 없습니다",
-        "invalidModel": "업적 모델이 구조 검증을 통과하지 못했습니다",
+        "invalidModel": "진행도 데이터 구조가 예상과 다릅니다",
         "unstable": "{{attempts}}회 시도 후에도 안정적인 스냅샷을 얻지 못했습니다",
         "resourcesChanged": "수집 중 게임 리소스가 변경되었습니다. 다시 수집해 주세요",
         "accountUnknown": "로그인한 계정의 UID를 확인할 수 없습니다. 로그인 상태를 확인한 후 다시 수집해 주세요",
-        "accountChanged": "수집 중 로그인 계정이 변경되었습니다. 다시 수집해 주세요",
-        "saveFailed": "업적 파일을 저장할 수 없습니다"
+        "accountChanged": "수집 중 로그인 계정이 변경되었습니다. 다시 수집해 주세요"
       }
     },
     "captureNotice": {
@@ -274,7 +315,7 @@
     },
     "acknowledge": "확인",
     "windowTimeout": "제한 시간 내에 게임 창이 나타나지 않았습니다. 명조를 종료한 후 다시 수집해 주세요",
-    "loginTimeout": "로그인 또는 업적 동기화 시간이 초과되었습니다. 명조를 종료한 후 다시 수집해 주세요",
+    "loginTimeout": "로그인 또는 데이터 동기화 시간이 초과되었습니다. 명조를 종료한 후 다시 수집해 주세요",
     "captured": "수집이 완료되어 기록에 저장되었습니다",
     "transfer": {
       "running": "내보내기 서비스가 실행 중입니다",
@@ -296,7 +337,7 @@
       "label": "보조 SDK",
       "details": "SDK 상태 및 다운로드 정보",
       "title": "수집 환경 준비 필요",
-      "description": "WeGame 버전에는 추가 로그인 구성 요소가 필요합니다. 다운로드가 완료되면 게임을 실행하고 업적을 수집할 수 있습니다",
+      "description": "WeGame 버전에는 추가 로그인 구성 요소가 필요합니다. 다운로드한 후 게임을 실행하고 진행도를 수집할 수 있습니다",
       "size": "약 {{total}} MB 다운로드 필요",
       "checking": "확인 중",
       "checkFailed": "확인 실패",
@@ -313,7 +354,7 @@
       "versionMismatch": "게임 실행 파일이 공식 버전과 달라 호환성을 확인할 수 없습니다. 게임 업데이트를 확인하거나 나중에 다시 시도하세요",
       "incompatible": "호환성 미확인",
       "readyTitle": "수집 준비 완료",
-      "readyDescription": "수집 시작을 눌러 게임을 실행하면 게임 진입 후 업적이 자동으로 수집됩니다",
+      "readyDescription": "‘수집 시작’을 누르면 게임이 실행되고 게임에 진입하면 자동으로 진행도를 수집합니다",
       "compatibilityTitle": "아직 수집 환경을 준비할 수 없음",
       "checkingTitle": "수집 환경 확인 중",
       "checkingDescription": "필요한 로그인 구성 요소와 다운로드 항목을 확인하고 있습니다. 잠시 기다려 주세요",
@@ -341,7 +382,7 @@
       "checkUpdates": "업데이트 확인",
       "download": "다운로드",
       "delete": "삭제",
-      "deleteConfirm": "SDK를 삭제할까요? 게임 파일, 로그인 설정 및 업적 프로필은 유지됩니다",
+      "deleteConfirm": "SDK를 삭제할까요? 게임 파일, 로그인 설정 및 계정 기록은 유지됩니다",
       "resourceVersion": "리소스 버전 {{version}}",
       "availableVersion": "사용 가능한 버전 {{version}}",
       "transferProgress": "{{received}} / {{total}} MB"
@@ -364,7 +405,7 @@
     }
   },
   "ui": {
-    "shareAchievements": "업적 공유",
+    "shareAchievements": "업적 진행도 공유",
     "shareImportTitle": "공유된 업적 가져오기",
     "shareOverwrite": "{{name}}에 저장된 로컬 기록이 있습니다({{existing}}). 공유 링크에는 달성 여부만 포함됩니다. 덮어쓰면 기존 진행도와 달성 시간이 사라집니다. 덮어쓸까요?",
     "shareInvalid": "업적 공유 링크가 잘못되었거나 도감과 일치하지 않습니다",
@@ -372,10 +413,10 @@
     "moreActions": "더 보기",
     "exportTool": {
       "title": "WwBox 소개",
-      "description": "WwBox로 명조의 업적 진행도를 수집하고 기록을 직접 조회, 필터링 및 관리할 수 있습니다",
+      "description": "명조의 진행도를 수집하고 계정별로 관리하세요",
       "step1": "WwBox를 다운로드하고 실행하세요",
-      "step2": "업적 페이지에서 수집 창을 열고 수집을 시작한 후 게임에 로그인하면 진행도를 자동으로 읽고 저장합니다",
-      "step3": "수집 후 업적을 바로 확인하거나 JSON 파일로 내보내 여기서 가져올 수 있습니다",
+      "step2": "업적 또는 임무 화면에서 수집을 시작한 후 게임에 로그인하세요.",
+      "step3": "앱에서 진행 상황을 확인하거나 브라우저에서 공유 링크를 열어 확인하세요",
       "watchVideo": "소개 영상 보기",
       "platform": "Windows x64",
       "start": "지금 다운로드",
@@ -391,7 +432,6 @@
     },
     "allVersions": "모든 버전",
     "searchAchievementOn": "{{site}}에서 이 업적 검색",
-    "hideCompleted": "미완료 업적만 보기",
     "hiddenOnly": "숨겨진 업적만 보기",
     "missingTitle": "이 언어의 제목이 없습니다",
     "missingDescription": "이 언어의 설명이 없습니다",
@@ -406,7 +446,6 @@
     "category": "카테고리",
     "library": "자료실",
     "archive": "업적 기록",
-    "importAchievementFile": "업적 파일 가져오기",
     "receivePrompt": "데스크톱 앱에서 보낸 업적 기록을 가져올까요? 브라우저에서 요청하면 로컬 네트워크 접근을 허용해 주세요",
     "confirmReceive": "가져오기",
     "importHint": "계정을 가져와 진행도를 확인하세요",
@@ -414,9 +453,7 @@
     "retryAck": "확인 재시도",
     "receiveDesktop": "데스크톱 내보내기 수신",
     "loadingArchive": "업적 기록을 불러오는 중…",
-    "startArchive": "업적 기록으로 시작하세요",
     "organizing": "카테고리, 진행도 및 번역 정리 중",
-    "startHint": "WwBox로 업적을 수집하거나 기존 업적 파일을 선택하세요",
     "accounts": "계정 기록",
     "deleteArchivePrompt": "UID {{uid}}의 로컬 기록을 삭제하고 기본 계정으로 돌아갈까요?",
     "resetDefaultArchivePrompt": "기본 계정의 업적 체크를 모두 해제하고 초기 상태로 되돌릴까요?",
@@ -427,8 +464,8 @@
     "stageAchievements": "단계별 업적",
     "catalogStats": {
       "summary": "수록 {{total}}개, 달성 가능 {{achievable}}개",
-      "title": "도감 통계",
-      "total": "도감 전체 수",
+      "title": "업적 통계",
+      "total": "전체 업적 수",
       "collected": "목록에 표시된 업적",
       "collectedCount": "{{value0}}개",
       "excluded": "제외된 업적",
@@ -448,7 +485,7 @@
     "exclusivePair": "둘 중 하나만 달성 가능",
     "exclusiveChoice": "하나만 달성 가능",
     "astrite": "별의 소리",
-    "search": "제목, 설명 또는 업적 ID 검색…",
+    "search": "제목 또는 설명 검색…",
     "allStatus": "모든 상태",
     "finished": "완료",
     "unfinished": "미완료",
@@ -470,12 +507,9 @@
     "noMatchesHint": "다른 검색어를 사용하거나 필터 조건을 줄여 보세요",
     "clearFilters": "검색 및 필터 초기화",
     "archivesError": "계정 기록 목록을 불러올 수 없습니다",
-    "noExport": "업적 기록이 없습니다. WwBox로 업적을 수집하거나 업적 파일을 가져오세요",
     "readError": "읽기에 실패했습니다. 다시 시도해 주세요",
-    "fileTooLarge": "파일이 32 MB를 초과합니다. 업적 내보내기 파일을 선택해 주세요",
     "importSuccess": "업적 기록을 가져와 저장했습니다",
     "downloadStarted": "다운로드를 시작했습니다",
-    "jsonError": "JSON 형식이 올바르지 않습니다. 완전한 내보내기 파일을 선택해 주세요",
     "importError": "가져오기에 실패했습니다",
     "ackRetry": "기록은 저장했지만 데스크톱 확인에 실패했습니다. 확인을 다시 시도할 수 있습니다",
     "connectionError": "연결 실패",
@@ -489,8 +523,7 @@
     "hiddenUntilCompleted": "숨겨진 업적: 완료 후 표시",
     "previousReward": "현재 게임 내 표시 안 됨",
     "replacedStage": "다음 단계로 대체됨",
-    "invalidExport": "완전한 v2/v3 업적 내보내기가 아닙니다. 이 프로젝트에서 내보낸 업적 파일을 사용해 주세요",
-    "invalidCount": "업적 수 또는 ID 검증에 실패했습니다. 파일이 불완전할 수 있습니다",
+    "invalidCatalog": "업적 도감 데이터가 유효하지 않습니다",
     "invalidCategory": "카테고리 소속이 일치하지 않습니다",
     "invalidReferences": "카테고리 참조가 누락되었거나 중복되었습니다",
     "incompleteCatalog": "카테고리 목록에 모든 일반 업적이 포함되어 있지 않습니다",
@@ -501,23 +534,16 @@
     "exclusionDuplicate": "업적 제외 설정에 중복된 ID가 있습니다",
     "invalidAccountCount": "업적 수 또는 ID 검증에 실패했습니다",
     "duplicateGroups": "그룹 상태가 중복되었습니다",
-    "invalidAccount": "계정 진행도 파일이 유효하지 않습니다:",
+    "invalidAccount": "계정 진행 데이터가 유효하지 않습니다:",
     "group": "그룹 {{value0}}",
     "categoryId": "카테고리 {{value0}}",
-    "receiveError": "수신 미완료: {{value0}}. 데스크톱 앱을 열어 둔 채 로컬 네트워크 접근을 허용하거나 업적 파일을 가져오세요",
+    "receiveError": "수신 미완료: {{value0}}. 데스크톱 앱을 열어 둔 채 로컬 네트워크 접근을 허용하세요",
     "serviceError": "로컬 서비스가 {{value0}}을 반환했습니다. 데스크톱 앱에서 다시 전송해 주세요",
     "ackError": "수신 확인에 실패했습니다 ({{value0}})",
     "unknownCatalog": "새 업적 {{count}}개가 수록되지 않았습니다. 웹사이트 목록을 업데이트해 주세요. 원래 진행도는 보존됩니다",
     "unknownRewards": "업적 {{count}}개의 진행도를 알 수 없습니다 (별의 소리 {{astrite}}개). 완료 및 미완료 보상에 포함되지 않습니다",
     "appTitle": "명조 · 업적 기록",
-    "textLanguage": "업적 텍스트 언어",
-    "importFileGuide": {
-      "description": "업적 파일은 계정의 업적 진행도를 담은 JSON 파일이며, WwBox에서 업적을 수집한 후 내보낼 수 있습니다",
-      "noFile": "파일이 없나요? WwBox와 사용 방법을 알아보세요",
-      "hasFile": "이미 내보낸 .json 파일이 있나요? 로컬 파일을 선택하세요",
-      "viewTool": "WwBox 알아보기",
-      "selectFile": "로컬 파일 선택"
-    }
+    "textLanguage": "업적 텍스트 언어"
   },
   "native": {
     "webView2Missing": "사용 가능한 Microsoft Edge WebView2 런타임을 찾을 수 없습니다",
@@ -534,9 +560,8 @@
     "startup": "데스크톱 화면을 시작하지 못했습니다. Microsoft Edge WebView2 Runtime을 설치해 주세요",
     "assetsMissing": "데스크톱 화면 리소스가 없습니다",
     "invalidSettings": "설정이 유효하지 않습니다",
-    "running": "내보내기가 진행 중입니다",
+    "running": "다른 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요",
     "unsupportedFormat": "지원하지 않는 내보내기 형식입니다",
-    "jsonFilter": "업적 JSON|*.json",
     "gameFilter": "명조 실행 파일|*.exe",
     "unknownCommand": "알 수 없는 데스크톱 명령입니다",
     "chooseGame": "Wuthering Waves.exe를 선택해 주세요",
@@ -567,11 +592,15 @@
     "gameName": "명조",
     "moreComingSoon": "더 많은 기능을 개발 중입니다",
     "title": "WwBox",
-    "achievements": "업적 관리",
     "export": "업적 내보내기",
     "settings": "설정",
     "achievementsDescription": "게임 프로세스에서 데이터를 수집하고, 미완료 업적을 필터링하며 수집 진행 상황을 확인하세요",
-    "downloadWindows": "Windows 클라이언트 다운로드",
+    "downloadClient": "클라이언트 다운로드",
+    "qqGroup": "QQ 소통방",
+    "copyQqGroupNumber": "그룹 번호 복사",
+    "qqGroupNumberCopied": "그룹 번호를 복사했습니다",
+    "qqGroupNumberCopyFailed": "그룹 번호를 복사하지 못했습니다",
+    "joinQqGroup": "그룹 채팅 참여",
     "exportDescription": "게임에서 업적을 읽고 계정 데이터 내보내기",
     "introduction": "명조 플레이어를 위한 편리한 도구"
   },
@@ -597,9 +626,15 @@
     "frontendVersion": "프런트엔드 리소스 버전"
   },
   "capture": {
-    "title": "업적 수집",
+    "title": "게임 진행도 수집",
+    "launcher": "쿠로게임즈 런처",
+    "gameClient": "명조 게임 클라이언트",
+    "launchHint": "게임이나 런처(WeGame 포함)를 미리 실행하지 마세요. WwBox가 게임을 자동으로 실행합니다",
+    "closePrograms": "다음 프로그램을 종료한 후 수집을 시작하세요. {{programs}}",
     "running": "수집 중, 클릭하여 확인",
     "saved": "수집 완료, 기록이 업데이트되었습니다",
-    "return": "업적으로 돌아가기"
+    "return": "업적으로 돌아가기",
+    "achievementsOnly": "업적만 업데이트했습니다. 임무 진행도는 그대로입니다.",
+    "questsOnly": "임무만 업데이트했습니다. 업적 진행도는 그대로입니다."
   }
 }

@@ -67,6 +67,8 @@ for (const language of appLanguages)
         reason: 'REASON',
         time: 'TIME',
         astrite: 10,
+        area: 'AREA',
+        action: 'ACTION',
         from: 1,
         to: 2,
         current: 1,
@@ -88,12 +90,11 @@ for (const language of appLanguages)
         attempts: 8,
         site: 'SITE',
         language: 'English',
+        programs: 'Wuthering Waves',
       })
       assert.ok(!rendered.includes('{{'), `${language}.${key}: interpolation failed`)
     }
-    for (const key of ['jsonFilter', 'gameFilter'] as const) {
-      assert.equal(locale.native[key].split('|')[1], zh.native[key].split('|')[1])
-    }
+    assert.equal(locale.native.gameFilter.split('|')[1], zh.native.gameFilter.split('|')[1])
   })
 
 test('NSIS supports the same ten languages with English as fallback', () => {

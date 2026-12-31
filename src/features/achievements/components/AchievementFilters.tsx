@@ -15,12 +15,12 @@ export function AchievementFilters({
 }) {
   const { t: tr } = useTranslation()
   const { filters, update } = useViewerStore(
-    useShallow(({ filters, update }) => ({ filters, update })),
+    useShallow(({ view: { filters }, update }) => ({ filters, update })),
   )
   return (
-    <div className="filter-bar flex flex-none items-center gap-2.5 py-3.5 narrow:flex-wrap narrow:gap-[7px] narrow:py-3">
-      <div className="flex min-w-0 flex-1 items-center gap-2.5 narrow:basis-full narrow:gap-[7px]">
-        <div className="search-field flex h-9 min-w-0 flex-1 items-center gap-[9px] rounded-sm border border-(--line) bg-(--color-surface) px-3 text-(--color-muted) focus-within:border-(--input-focus) forced-colors:focus-within:border-[Highlight] w-transition-colors">
+    <div className="filter-bar flex flex-none flex-wrap items-center gap-2.5 py-3.5 narrow:gap-[7px] narrow:py-3">
+      <div className="flex min-w-0 flex-auto items-center gap-2.5 narrow:basis-full narrow:gap-[7px]">
+        <div className="search-field flex h-9 w-40 min-w-0 grow items-center gap-[9px] rounded-sm border border-(--line) bg-(--color-surface) px-3 text-(--color-muted) focus-within:border-(--input-focus) forced-colors:focus-within:border-[Highlight] w-transition-colors">
           <WSvg name="search" size={18} />
           <WInput
             variant="embedded"
@@ -46,21 +46,21 @@ export function AchievementFilters({
           onVersionsChange={(versions) => update({ versions })}
         />
       </div>
-      <div className="flex items-center gap-2.5 narrow:ml-auto narrow:max-w-full narrow:gap-[7px] narrow:[--checkbox-px:4px] narrow:[--checkbox-text:11px]">
-        <WCheckBox
-          data-testid="只看隐藏成就"
-          checked={filters.visibility === 'hidden'}
-          onCheckedChange={(checked) => update({ visibility: checked ? 'hidden' : 'all' })}
-        >
-          {tr('ui.hiddenOnly')}
-        </WCheckBox>
+      <div className="ml-auto flex max-w-full items-center gap-2.5 narrow:gap-[7px] narrow:[--checkbox-px:4px] narrow:[--checkbox-text:11px]">
         <WCheckBox
           className="hide-completed"
           data-testid="隐藏已完成"
           checked={filters.hideCompleted}
           onCheckedChange={(hideCompleted) => update({ hideCompleted })}
         >
-          {tr('ui.hideCompleted')}
+          {tr('common.unfinishedOnly')}
+        </WCheckBox>
+        <WCheckBox
+          data-testid="只看隐藏成就"
+          checked={filters.visibility === 'hidden'}
+          onCheckedChange={(checked) => update({ visibility: checked ? 'hidden' : 'all' })}
+        >
+          {tr('ui.hiddenOnly')}
         </WCheckBox>
       </div>
     </div>

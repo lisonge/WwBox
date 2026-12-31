@@ -1,8 +1,4 @@
 @layer components {
-  ::highlight(achievement-search-match) {
-    color: var(--color-search-match);
-  }
-
   .achievement-row::before {
     content: '';
     position: absolute;

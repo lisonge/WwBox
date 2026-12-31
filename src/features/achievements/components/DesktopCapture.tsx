@@ -39,9 +39,9 @@ export function DesktopCapture() {
           </span>
           <WEllipsis className="min-w-0">{t(`${status}.title`)}</WEllipsis>
         </div>
-        <WEllipsis className="desktop-description mt-1 text-[13px] leading-normal text-(--color-muted)">
+        <div className="desktop-description mt-1 text-[13px] leading-normal wrap-anywhere text-(--color-muted) max-sm:min-h-[2lh]">
           {t(`${status}.body`)}
-        </WEllipsis>
+        </div>
       </div>
       <WTooltip text={exportAction}>
         <WButton

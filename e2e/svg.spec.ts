@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import imageLinks from '#src/data/image-links.json' with { type: 'json' }
 import { expect, test } from '@playwright/test'
 import { revealToolbarActions } from './select-helpers.ts'
@@ -14,15 +15,13 @@ test('WSvg loads bundled icons once and keeps cloned nodes independent', async (
       icons.evaluateAll((elements) => elements.every((element) => element.childElementCount > 0)),
     )
     .toBeTruthy()
-  expect(
-    await icons.evaluateAll((elements) =>
-      elements.every(
-        (element) =>
-          element.getAttribute('viewBox') ===
-          (element.getAttribute('data-icon') === 'achievement-tab' ? '0 0 108 108' : '0 0 24 24'),
-      ),
-    ),
-  ).toBeTruthy()
+  const rendered = await icons.evaluateAll((elements) =>
+    elements.map((icon) => [icon.getAttribute('data-icon')!, icon.getAttribute('viewBox')!]),
+  )
+  for (const [name, viewBox] of rendered) {
+    const source = readFileSync(`src/assets/svg/${name}.svg`, 'utf8')
+    expect(viewBox, name).toBe(source.match(/\bviewBox="([^"]+)"/)?.[1])
+  }
   expect(
     await icons.evaluateAll((elements) =>
       elements.every((element) => !element.hasAttribute('aria-hidden')),

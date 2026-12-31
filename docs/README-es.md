@@ -14,8 +14,9 @@ Descargar: [GitHub Release](https://github.com/lisonge/WwBox/releases/latest)
 ## Funciones
 
 - Compatible con temas claro y oscuro y 10 idiomas
-- Lee la memoria del proceso del juego para recopilar el progreso de los logros y permite buscarlos, filtrarlos y consultar estadísticas de progreso y recompensas de astrita.
-- En el [Mapa de Ecos](https://ww.songe.li/map), filtra los Ecos por efecto Sonata y COST. Selecciona tus objetivos para generar una ruta, verla por plantas y guardarla como imagen.
+- [Progreso de logros](https://ww.songe.li/achievement) · Lee el progreso de la memoria del proceso del juego, filtra los logros pendientes y consulta el total de astrita
+- [Progreso de misiones](https://ww.songe.li/quest) · Lee el progreso de la memoria del proceso del juego, filtra las misiones pendientes y consulta requisitos y recompensas
+- [Mapa de Ecos](https://ww.songe.li/map) · Filtra Ecos por efecto Sonata y COST, genera una ruta y guárdala como imagen
 - Más funciones están en desarrollo
 
 ## Capturas de pantalla

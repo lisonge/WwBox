@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { revealArchiveActions } from './select-helpers.ts'
-import { catalogUrl, accountFixture, readPreviewResponse } from './catalog-helpers.ts'
+import {
+  catalogUrl,
+  receiveAccount,
+  accountFixture,
+  readPreviewResponse,
+} from './catalog-helpers.ts'
 
 test('a shared UID is imported once, then loads as an editable local archive', async ({
   page,
@@ -15,14 +20,10 @@ test('a shared UID is imported once, then loads as an editable local archive', a
   account.uid = '123456789'
   account.achievements.find((a) => a.id === 200711)!.status = 'reward_claimed'
   account.completedCount = 1
-  await page.getByTestId('导入成就 JSON 文件').setInputFiles({
-    name: 'share.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify(accountFixture(account))),
-  })
+  await receiveAccount(page, accountFixture(account))
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:123456789')
   const search = page.getByTestId('搜索成就')
-  await search.fill('100101')
+  await search.fill('抛瓦！')
   await revealArchiveActions(page)
   await page.getByTestId('share-achievements').click()
   const dialog = page.getByTestId('achievement-share-dialog')
@@ -40,7 +41,8 @@ test('a shared UID is imported once, then loads as an editable local archive', a
     const accountSelect = receiver.getByTestId('账号档案')
     await expect(accountSelect).toHaveAttribute('data-value', 'uid:123456789')
     await expect(receiver.getByTestId('旧档案导入确认')).toHaveCount(0)
-    await receiver.getByTestId('搜索成就').fill('200711')
+    await receiver.getByTestId('隐藏已完成').uncheck()
+    await receiver.getByTestId('搜索成就').fill('恒定不变的星海')
     await expect(receiver.getByTestId('成就卡片 200710')).toHaveAttribute('data-completed', 'false')
     const selected = receiver.getByTestId('成就卡片 200711')
     await expect(selected).toHaveAttribute('data-completed', 'true')
@@ -55,6 +57,7 @@ test('a shared UID is imported once, then loads as an editable local archive', a
   }
 
   await page.keyboard.press('Escape')
+  await page.getByTestId('隐藏已完成').uncheck()
   const first = page.getByTestId('成就卡片 100101')
   await first.click({ position: { x: 12, y: 40 } })
   await expect(first).toHaveAttribute('data-completed', 'true')
@@ -84,6 +87,7 @@ test('default shares use the default archive and invalid shares leave it untouch
   await page.goto('/achievement/s/1.BAABA')
   await expect(page).toHaveURL('/achievement')
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'default')
+  await page.getByTestId('隐藏已完成').uncheck()
   const first = page.getByTestId('成就卡片 100101')
   await expect(first).toHaveAttribute('data-completed', 'true')
   await expect(page.getByTestId('旧档案导入确认')).toHaveCount(0)

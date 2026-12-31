@@ -6,6 +6,7 @@ import {
 } from './select-helpers.ts'
 import { expect, test } from '@playwright/test'
 import type { CollectionDiagnostic } from '#src/platform/bridge.ts'
+import type { HostMessage } from '#src/platform/host.ts'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() =>
@@ -96,6 +97,73 @@ test('desktop zoom follows host changes and remains visible across adjustments',
   await reset.hover()
   await reset.click()
   await expect(panel).toContainText('100%')
+})
+
+test('capture checks running programs before SDK setup and on automatic resume', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let receive: (data: HostMessage | { id: string; result: unknown }) => void
+    let installed = false
+    let checks = 0
+    const calls: string[] = []
+    window.__WUWA_TEST_HOST__ = {
+      webview: {
+        addEventListener: (_, listener) => {
+          receive = (data) => listener(new MessageEvent('message', { data }))
+        },
+        postMessage: (raw) => {
+          const { id, method, params } = raw as {
+            id: string
+            method: string
+            params?: { checkRunning?: boolean }
+          }
+          let result: unknown = null
+          if (method === 'settings.get')
+            result = { gamePath: 'C:/Game/Wuthering Waves.exe', language: 'zh-CN' }
+          if (method === 'state.get') result = { stage: 'ready', busy: false, error: null }
+          if (method === 'game.quality') {
+            const runningPrograms = params?.checkRunning
+              ? [['game', 'launcher', 'wegame'], [], ['wegame'], []][checks++]
+              : []
+            result = { selected: 'hd', localTiers: ['hd'], wegame: true, runningPrograms }
+          }
+          if (method === 'sdk.hasFiles') result = installed
+          if (method === 'sdk.check')
+            result = { status: installed ? 'ready' : 'missing', installed, received: 0, total: 100 }
+          if (method === 'sdk.prepare') result = installed = true
+          if (method === 'export.start')
+            receive({ event: 'state', data: { busy: true, stage: 'login', error: null } })
+          if (checks) {
+            calls.push(method)
+            sessionStorage.setItem('capture-calls', JSON.stringify(calls))
+          }
+          receive({ id, result })
+        },
+      },
+    }
+  })
+  await page.goto('/achievement')
+  await openCapture(page)
+  const hint = page.getByTestId('capture-launch-hint')
+  const start = page.getByTestId('开始采集')
+  const error = page.locator('.w-message[data-type="error"]')
+  const calls = () =>
+    page.evaluate(() => JSON.parse(sessionStorage.getItem('capture-calls')!) as string[])
+  await expect(hint).toContainText('请勿提前启动游戏或打开任何启动器（包括 WeGame）')
+  await start.click()
+  await expect(error).toHaveText('请先退出鸣潮游戏进程、库洛游戏启动器和WeGame，再开始采集')
+  expect(await calls()).toEqual(['game.quality'])
+  await expect(start).toBeEnabled()
+  await start.click()
+  await expect(page.locator('.w-message')).toContainText('WeGame 版需要额外的登录组件')
+  await page.getByTestId('sdk-prepare').click()
+  await expect(error).toHaveText('请先退出WeGame，再开始采集')
+  expect(await calls()).not.toContain('export.start')
+  await start.click()
+  await expect(page.getByTestId('停止采集')).toBeEnabled()
+  await expect(hint).toBeVisible()
+  expect((await calls()).filter((method) => method === 'export.start')).toHaveLength(1)
 })
 
 test('desktop bridge preserves progress while switching language and supports cancellation', async ({
@@ -207,6 +275,9 @@ test('desktop bridge preserves progress while switching language and supports ca
   await expect(quality.getByTestId('local-resource-icon')).toHaveCount(0)
   await expect(quality).toHaveText('超高清')
   await openCapture(page)
+  await expect(page.getByTestId('capture-launch-hint')).toHaveText(
+    '请勿提前启动游戏或打开任何启动器（包括 WeGame），工具箱会自动启动游戏',
+  )
   await page.getByTestId('开始采集').click()
   const stage = page.locator('.desktop-stage')
   const body = page.locator('.desktop-description')
@@ -221,7 +292,7 @@ test('desktop bridge preserves progress while switching language and supports ca
   await expect(body).toHaveText('已启动游戏进程，正在等待游戏窗口出现，请稍候')
   await emitStage('login', true)
   await expect(stage).toHaveText('等待登录')
-  await expect(page.getByText('请登录并进入游戏，成就同步后会自动开始采集')).toBeVisible()
+  await expect(page.getByText('请登录并进入游戏，数据同步后会自动开始采集')).toBeVisible()
   await expect(page.getByTestId('停止采集')).toBeEnabled()
   await expect(page.locator('.desktop-export-toggle svg')).toHaveAttribute('data-icon', 'stop')
   await expect(page.getByTestId('close-capture')).toBeDisabled()
@@ -235,7 +306,7 @@ test('desktop bridge preserves progress while switching language and supports ca
   await selectValue(page, page.locator('.w-language-switch'), 'en')
   await openCapture(page)
   await expect(body).toHaveText(
-    'Sign in and enter the game. Capture starts automatically once achievements sync',
+    'Sign in and enter the game. Capture starts automatically after sync.',
   )
   await page.getByTestId('Stop capture').click()
   await expect(
@@ -261,10 +332,11 @@ test('desktop bridge preserves progress while switching language and supports ca
   await page.getByTestId('Start capture').click()
   await expect(stage).toHaveText('Starting Wuthering Waves')
   await emitStage('reading', true)
-  await expect(stage).toHaveText('Capturing achievements')
+  await expect(stage).toHaveText('Capturing game progress')
+  await expect(body).toHaveText('Keep the game running while your progress is verified')
   await emitStage('closing', true)
   await expect(stage).toHaveText('Closing Wuthering Waves')
-  await expect(body).toContainText('Achievements read')
+  await expect(body).toContainText('Data read')
   await expect(page.getByTestId('Stop capture')).toBeDisabled()
   await emitStage('closeFailed', false)
   await expect(notice).toContainText(
@@ -297,7 +369,7 @@ test('desktop bridge preserves progress while switching language and supports ca
     )
   await emitFailure()
   await expect(notice).toContainText('Required field AchievementMap is missing')
-  await expect(notice).toContainText('Locating and reading the achievement model')
+  await expect(notice).toContainText('Locating and reading progress data')
   const detail = notice.getByTestId('collection-diagnostics-detail')
   await expect(detail).toHaveText(failed.collectionDiagnostic.detail)
   await expect(notice).not.toContainText(failed.collectionDiagnostic.directory)
@@ -335,7 +407,7 @@ test('desktop bridge preserves progress while switching language and supports ca
   }
   await emitFailure(readFailure)
   await expect(notice).toContainText('The game process memory could not be read')
-  await expect(notice).toContainText('Stage: Locating and reading the achievement model')
+  await expect(notice).toContainText('Stage: Locating and reading progress data')
   await expect(notice).toContainText('Error code: memoryRead')
   await expect(notice).toContainText('System error code: 5')
   await expect(detail).toHaveText(readFailure.detail)
@@ -351,8 +423,8 @@ test('desktop bridge preserves progress while switching language and supports ca
     detail: 'read achievement model (attempt 1, snapshot 1): missing field AchievementMap',
   }
   await emitFailure(invalidModel)
-  await expect(notice).toContainText('The achievement model failed structural validation')
-  await expect(notice).toContainText('Stage: Validating the achievement snapshots')
+  await expect(notice).toContainText('The progress data has an unexpected structure')
+  await expect(notice).toContainText('Stage: Validating progress data')
   await expect(notice).toContainText('Error code: invalidModel')
   await expect(notice).not.toContainText('System error code')
   await expect(detail).toHaveText(invalidModel.detail)
@@ -459,7 +531,7 @@ test('SDK can be prepared separately and capture uses the inline settings card',
   await openCapture(page)
   await expect(page.getByTestId('sdk-state')).toHaveText('未下载')
   await page.getByTestId('开始采集').click()
-  await expect(page.locator('.w-message')).toContainText('WeGame 版本需要额外的登录组件')
+  await expect(page.locator('.w-message')).toContainText('WeGame 版需要额外的登录组件')
   await expect(page.getByTestId('capture-dialog')).toBeVisible()
   await page.getByTestId('sdk-prepare').click()
   await expect(page.getByTestId('capture-dialog')).toBeVisible()
@@ -767,7 +839,7 @@ test('SDK stays manageable without a selected game until deleted', async ({ page
   await expect(page.getByTestId('sdk-settings')).toBeVisible()
   await page.getByTestId('sdk-delete').click()
   await expect(page.getByTestId('sdk-delete-confirmation')).toContainText(
-    '游戏文件、登录配置和成就档案将保留',
+    '游戏文件、登录配置和账号档案将保留',
   )
   await expect(page.locator('dialog[open]')).toHaveCount(0)
   await page.getByTestId('sdk-delete-confirm').click()

@@ -48,7 +48,7 @@ test('legacy export route redirects into the achievement module', async ({ page 
   await page.goto('/achievement/export?mock=1')
   await expect(page).toHaveURL('/achievement?mock=1')
   await expect(page.getByTestId('capture-open')).toBeVisible()
-  await expect(page.getByTestId('app-navigation').locator('a')).toHaveCount(4)
+  await expect(page.getByTestId('app-navigation').locator('a')).toHaveCount(5)
 })
 
 test('old achievement paths preserve desktop handoff and query options', async ({ page }) => {

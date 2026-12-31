@@ -1,7 +1,12 @@
 import { tr } from '#src/i18n/index.ts'
+import { parseAccount } from '#src/features/achievements/lib/account.ts'
 import { createAchievementView } from '#src/features/achievements/lib/model.ts'
-import { create } from 'zustand'
-import { immer } from 'zustand/middleware/immer'
+import {
+  archiveLayoutSchema,
+  initialLayout,
+  createArchiveStore,
+  type ArchivePage,
+} from '../page-persistence.ts'
 import { z } from 'zod'
 import {
   acknowledge,
@@ -14,7 +19,6 @@ import {
   defaultArchiveKey,
   deleteArchive,
   editArchive,
-  exportArchive,
   readArchives,
   saveArchive,
   selectCapturedArchive,
@@ -43,57 +47,40 @@ const initialFilters: ViewerFilters = {
   query: '',
   category: null,
   group: null,
-  hideCompleted: false,
+  hideCompleted: true,
   visibility: 'all',
   versions: [],
 }
-const persistentFiltersKey = 'wwbox-achievements-filters'
-const sessionFiltersKey = 'wwbox-achievements-session-filters'
-const persistentFiltersSchema = z.object({
-  hideCompleted: z.boolean(),
-  visibility: z.enum(['all', 'hidden', 'normal', 'visible', 'invisible']),
+const viewSchema = archiveLayoutSchema.extend({
+  filters: z.object({
+    query: z.string(),
+    category: z.number().nullable(),
+    group: z.number().nullable(),
+    hideCompleted: z.boolean(),
+    visibility: z.enum(['all', 'hidden', 'normal', 'visible', 'invisible']),
+    versions: z.array(z.string()),
+  }),
 })
-const sessionFiltersSchema = z.object({ query: z.string(), versions: z.array(z.string()) })
 
-function readFilterStorage<T>(storage: () => Storage, key: string, schema: z.ZodType<T>) {
-  try {
-    return schema.parse(JSON.parse(storage().getItem(key) ?? 'null'))
-  } catch {
-    return undefined
-  }
-}
-
-function writeFilterStorage(storage: () => Storage, key: string, value: object | null) {
-  try {
-    if (value === null) storage().removeItem(key)
-    else storage().setItem(key, JSON.stringify(value))
-  } catch {
-    // Keep the current filters usable when browser storage is unavailable.
-  }
-}
-
-interface ViewerStore {
+interface ViewerStore extends ArchivePage {
+  view: z.infer<typeof viewSchema>
   ticket: ReturnType<typeof parseTicket>
   receipt: string | null
   receiving: boolean
   data: AchievementView | null
   archives: Awaited<ReturnType<typeof readArchives>>['archives']
-  activeKey: string
   pendingImport: (ArchiveImport & { existingTime: string }) | null
   busy: boolean
-  filters: ViewerFilters
   hiddenCompletedIds?: ReadonlySet<number>
-  revision: number
   update(patch: Partial<ViewerFilters>): void
   selectScope(category: number | null, group?: number | null): void
   refreshArchives(options?: {
     signal?: AbortSignal
-    reset?: boolean
+    resetPosition?: boolean
     select?: string
   }): Promise<void>
   saveImport(input: ArchiveImport, approvedTime?: string): Promise<void>
   acceptCapture(uid: string): Promise<void>
-  importFile(file?: File): Promise<void>
   importShare(token: string, signal: AbortSignal): Promise<void>
   confirmImport(accept: boolean): Promise<void>
   receive(): Promise<void>
@@ -102,13 +89,13 @@ interface ViewerStore {
   switchAccount(id: string): Promise<void>
   deleteAccount(key: string): Promise<void>
   setAchievementCompleted(id: number, completed: boolean): Promise<void>
-  download(): Promise<void>
+  load(signal?: AbortSignal): Promise<void>
   connect(): () => void
 }
 type ArchiveImport =
-  | { data: AchievementView; ticket?: never; fromShare?: boolean }
+  | { data: AchievementView; ticket?: never; fromShare: true }
   | { data: AchievementView; ticket: Ticket; transferId: string; fromShare?: never }
-let initialLoad: AbortController | undefined
+let initialLoad: AbortSignal | undefined
 type CompletionEdit = {
   id: number
   completed: boolean
@@ -125,8 +112,10 @@ function getCompletedIds(data: AchievementView | null) {
   return new Set(data?.achievements.filter(isFinished).map((item) => item.id))
 }
 
-export const useViewerStore = create<ViewerStore>()(
-  immer((set, get) => ({
+export const useViewerStore = createArchiveStore<ViewerStore>(
+  'achievements',
+  viewSchema,
+  (set, get) => ({
     ticket: null,
     receipt: null,
     receiving: false,
@@ -135,67 +124,69 @@ export const useViewerStore = create<ViewerStore>()(
     activeKey: defaultArchiveKey,
     pendingImport: null,
     busy: true,
-    filters: {
-      ...initialFilters,
-      ...readFilterStorage(() => localStorage, persistentFiltersKey, persistentFiltersSchema),
-      ...readFilterStorage(() => sessionStorage, sessionFiltersKey, sessionFiltersSchema),
-    },
+    view: { ...initialLayout, filters: initialFilters },
+    saveLayout: (patch) =>
+      set((state) => {
+        Object.assign(state.view, patch)
+      }),
     revision: 0,
     selectScope: (category, group = null) => {
-      const { filters } = get()
+      const { filters } = get().view
       const selected = filters.category === category && filters.group === group
       get().update({ category: selected ? null : category, group: selected ? null : group })
     },
     update: (patch) => {
-      const { data, filters } = get()
+      const {
+        data,
+        view: { filters },
+      } = get()
       const nextFilters = { ...filters, ...patch }
       if (equalViewerFilters(filters, nextFilters)) return
       set((state) => {
-        state.filters = nextFilters
+        state.view.filters = nextFilters
+        state.view.listPosition = null
         // Apply the current completion states only when the user filters the list.
-        state.hiddenCompletedIds = state.filters.hideCompleted ? getCompletedIds(data) : undefined
+        state.hiddenCompletedIds = state.view.filters.hideCompleted
+          ? getCompletedIds(data)
+          : undefined
       })
-      const { hideCompleted, visibility, query, versions } = get().filters
-      if (patch.hideCompleted !== undefined || patch.visibility !== undefined)
-        writeFilterStorage(
-          () => localStorage,
-          persistentFiltersKey,
-          hideCompleted || visibility !== 'all' ? { hideCompleted, visibility } : null,
-        )
-      if (patch.query !== undefined || patch.versions !== undefined)
-        writeFilterStorage(
-          () => sessionStorage,
-          sessionFiltersKey,
-          query || versions.length ? { query, versions } : null,
-        )
     },
-    async refreshArchives({ signal, reset = true, select } = {}) {
-      const current = () => !signal || (!signal.aborted && initialLoad?.signal === signal)
-      const { archives, activeKey, raw } = await readArchives(select)
+    async refreshArchives({ signal, resetPosition = false, select } = {}) {
+      const current = () => !signal || (!signal.aborted && initialLoad === signal)
+      const [snapshot, catalog] = await Promise.allSettled([readArchives(select), loadCatalog()])
       if (!current()) return
-      if (raw === undefined) {
-        // Keep the archive selection usable even if the static catalog is temporarily unavailable.
+      if (snapshot.status === 'rejected') throw snapshot.reason
+      const { archives, activeKey, raw } = snapshot.value
+      if (catalog.status === 'rejected') {
+        // Keep the account picker available even when the catalog is offline.
         set({ archives, activeKey, data: null })
+        throw catalog.reason
       }
-      const next =
-        raw === undefined ? createAchievementView(await loadCatalog()) : await loadAccount(raw)
-      if (!current()) return
+      const next = createAchievementView(
+        catalog.value,
+        raw === undefined ? null : parseAccount(raw),
+      )
       set((state) => {
         state.archives = archives
         state.activeKey = activeKey
         state.data = next
-        if (reset) {
+        if (
+          resetPosition ||
+          select ||
+          (state.view.listPosition && state.view.listPosition.account !== activeKey)
+        ) {
+          state.view.listPosition = null
           state.revision++
-          state.filters.category = null
-          state.filters.group = null
-          state.hiddenCompletedIds = state.filters.hideCompleted ? getCompletedIds(next) : undefined
         }
+        state.hiddenCompletedIds = state.view.filters.hideCompleted
+          ? getCompletedIds(next)
+          : undefined
       })
     },
     async acceptCapture(uid) {
       if (completionSave) await completionSave
       await selectCapturedArchive(uid)
-      await get().refreshArchives()
+      await get().refreshArchives({ resetPosition: true })
     },
     async saveImport(input, approvedTime) {
       if (useCaptureStore.getState().running) return
@@ -206,10 +197,13 @@ export const useViewerStore = create<ViewerStore>()(
           set({ pendingImport: { ...input, existingTime: conflict } })
         return
       }
-      set({ pendingImport: null })
+      set((state) => {
+        state.pendingImport = null
+        if (input.fromShare) state.view.listPosition = null
+      })
       if (input.ticket && input.ticket === get().ticket) set({ receipt: input.transferId })
-      // A share link redirects to the viewer, which loads the selected archive on mount.
-      if (!input.fromShare || approvedTime) await get().refreshArchives()
+      // A share link redirects to the viewer route, which loads the selected archive.
+      if (!input.fromShare || approvedTime) await get().refreshArchives({ resetPosition: true })
       wMessage.success(tr('ui.importSuccess'))
       if (input.ticket) await get().finishReceive(input.ticket, input.transferId)
     },
@@ -241,32 +235,6 @@ export const useViewerStore = create<ViewerStore>()(
         await get().saveImport({ data: sharedArchive(catalog, snapshot), fromShare: true })
       } catch (error) {
         wMessage.error(error instanceof Error ? error.message : tr('ui.importError'))
-      }
-    },
-    async importFile(file) {
-      if (!file || get().receiving || get().pendingImport || (get().busy && !initialLoad)) return
-      const starting = initialLoad
-      initialLoad = undefined
-      set({ busy: true })
-      try {
-        if (completionSave) await completionSave
-        if (file.size > 32 * 1024 * 1024) throw new Error(tr('ui.fileTooLarge'))
-        const imported = await loadAccount(JSON.parse((await file.text()).replace(/^\uFEFF/, '')))
-        await get().saveImport({ data: imported })
-      } catch (error) {
-        wMessage.error(
-          error instanceof SyntaxError
-            ? tr('ui.jsonError')
-            : error instanceof Error
-              ? error.message
-              : tr('ui.importError'),
-        )
-        if (starting && !get().data)
-          await get()
-            .refreshArchives()
-            .catch(() => undefined)
-      } finally {
-        set({ busy: false })
       }
     },
     async confirmImport(accept) {
@@ -339,7 +307,7 @@ export const useViewerStore = create<ViewerStore>()(
       try {
         if (completionSave) await completionSave
         await deleteArchive(activeKey)
-        await get().refreshArchives()
+        await get().refreshArchives({ resetPosition: true })
         wMessage.success(tr('common.archiveDeleted'))
       } catch (error) {
         wMessage.error(error instanceof Error ? error.message : tr('common.deleteArchiveError'))
@@ -390,7 +358,7 @@ export const useViewerStore = create<ViewerStore>()(
                 completionQueue.length = 0
                 set({
                   ...snapshot,
-                  hiddenCompletedIds: get().filters.hideCompleted
+                  hiddenCompletedIds: get().view.filters.hideCompleted
                     ? getCompletedIds(snapshot.data)
                     : undefined,
                 })
@@ -408,18 +376,20 @@ export const useViewerStore = create<ViewerStore>()(
         }
       }
     },
-    async download() {
-      const { data, busy, receiving, pendingImport } = get()
-      if (!data || busy || receiving || pendingImport || useCaptureStore.getState().running) return
+    async load(signal = new AbortController().signal) {
+      initialLoad = signal
       set({ busy: true })
       try {
-        const result = await exportArchive(data)
-        if (result === 'saved') wMessage.success(tr('desktop.achievementFileSaved'))
-        else if (result === 'downloadStarted') wMessage.info(tr('ui.downloadStarted'))
-      } catch {
-        wMessage.error(tr('desktop.captureDiagnostics.reason.saveFailed'))
+        if (completionSave) await completionSave
+        if (!signal.aborted) await get().refreshArchives({ signal })
+      } catch (error) {
+        if (!signal.aborted && initialLoad === signal)
+          wMessage.error(error instanceof Error ? error.message : tr('ui.readError'))
       } finally {
-        set({ busy: false })
+        if (initialLoad === signal) {
+          initialLoad = undefined
+          set({ busy: false })
+        }
       }
     },
     connect() {
@@ -441,29 +411,7 @@ export const useViewerStore = create<ViewerStore>()(
       }
       window.addEventListener('hashchange', acceptTicket)
       acceptTicket()
-      const controller = new AbortController()
-      initialLoad = controller
-      const { signal } = controller
-      set({ busy: true })
-      void Promise.resolve(completionSave)
-        .then(() => {
-          if (!signal.aborted) return get().refreshArchives({ signal })
-        })
-        .catch((error: unknown) => {
-          if (!signal.aborted && initialLoad === controller)
-            wMessage.error(error instanceof Error ? error.message : tr('ui.readError'))
-        })
-        .finally(() => {
-          if (!signal.aborted && initialLoad === controller) {
-            initialLoad = undefined
-            set({ busy: false })
-          }
-        })
-      return () => {
-        controller.abort()
-        if (initialLoad === controller) initialLoad = undefined
-        window.removeEventListener('hashchange', acceptTicket)
-      }
+      return () => window.removeEventListener('hashchange', acceptTicket)
     },
-  })),
+  }),
 )

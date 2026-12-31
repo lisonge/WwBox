@@ -1,25 +1,21 @@
 import { revealArchiveActions } from './select-helpers.ts'
 import {
   catalogUrl,
+  receiveAccount,
   accountFixture,
-  disableFilePickers,
   readPreviewResponse,
 } from './catalog-helpers.ts'
 import { selectValue, expectOptions } from './select-helpers.ts'
 import { test, expect } from '@playwright/test'
-import { readFile } from 'node:fs/promises'
 
 test('legacy full exports and numeric account UIDs are rejected', async ({ page }) => {
   await page.goto('/achievement')
   const catalog = await readPreviewResponse(await page.request.get(catalogUrl))
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'default')
   for (const payload of [catalog, { ...accountFixture(catalog), uid: 10001 }]) {
-    await page.getByTestId('导入成就 JSON 文件').setInputFiles({
-      name: 'unsupported.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(payload)),
-    })
+    await receiveAccount(page, payload)
     await expect(page.locator('.w-message[data-type="error"]').last()).toBeVisible()
+    await page.getByTestId('cancel-desktop-import').click()
     await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'default')
   }
 })
@@ -35,34 +31,28 @@ test('compact account uses the same cached PNG as the public catalog', async ({ 
   })
   await page.goto('/achievement')
   await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', String(catalog.count))
-  await page.getByTestId('导入成就 JSON 文件').setInputFiles({
-    name: 'achievements.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(
-      JSON.stringify({
-        schemaVersion: 3,
-        kind: 'account-progress',
-        complete: true,
-        uid: '10001',
-        capturedAt: '2020-01-02T00:00:00Z',
-        resourceFingerprint: 'test',
-        count: 1,
-        completedCount: 1,
-        starCount: item.astrite,
-        groupStates: [{ id: item.groupId, unlocked: true }],
-        achievements: [
-          {
-            id: item.id,
-            previousId: item.previousId,
-            nextId: item.nextId,
-            currentProgress: 1,
-            maxProgress: 1,
-            hasGetReward: true,
-            finishTimeRaw: null,
-          },
-        ],
-      }),
-    ),
+  await receiveAccount(page, {
+    schemaVersion: 3,
+    kind: 'account-progress',
+    complete: true,
+    uid: '10001',
+    capturedAt: '2020-01-02T00:00:00Z',
+    resourceFingerprint: 'test',
+    count: 1,
+    completedCount: 1,
+    starCount: item.astrite,
+    groupStates: [{ id: item.groupId, unlocked: true }],
+    achievements: [
+      {
+        id: item.id,
+        previousId: item.previousId,
+        nextId: item.nextId,
+        currentProgress: 1,
+        maxProgress: 1,
+        hasGetReward: true,
+        finishTimeRaw: null,
+      },
+    ],
   })
   await expect(page.getByTestId('completed-astrite')).toHaveText(String(item.astrite))
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:10001')
@@ -77,33 +67,28 @@ test('UID archives replace matching accounts and anonymous imports share the def
 }) => {
   await page.goto('/achievement')
   const data = await readPreviewResponse(await page.request.get(catalogUrl))
-  async function upload(uid: string | null, stars: number, capturedAt: string) {
-    await page.getByTestId('导入成就 JSON 文件').setInputFiles({
-      name: 'achievements.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(
-        JSON.stringify(
-          accountFixture({
-            ...data,
-            uid,
-            capturedAt,
-            starCount: stars,
-            achievements: data.achievements.map((a, i) => ({
-              ...a,
-              status: i < stars ? 'completed' : 'in_progress',
-            })),
-          }),
-        ),
-      ),
-    })
+  async function receive(uid: string | null, stars: number, capturedAt: string) {
+    await receiveAccount(
+      page,
+      accountFixture({
+        ...data,
+        uid,
+        capturedAt,
+        starCount: stars,
+        achievements: data.achievements.map((a, i) => ({
+          ...a,
+          status: i < stars ? 'completed' : 'in_progress',
+        })),
+      }),
+    )
     await expect(page.getByTestId('completed-astrite')).toHaveText(
       String(data.achievements.slice(0, stars).reduce((sum, item) => sum + item.astrite, 0)),
     )
     await expect(page.getByTestId('旧档案导入确认')).toHaveCount(0)
   }
-  await upload('10001', 11, '2020-01-02T00:00:00+08:00')
-  await upload('10002', 22, '2020-01-02T00:00:00+08:00')
-  await upload('10001', 33, '2020-01-01T17:00:00Z')
+  await receive('10001', 11, '2020-01-02T00:00:00+08:00')
+  await receive('10002', 22, '2020-01-02T00:00:00+08:00')
+  await receive('10001', 33, '2020-01-01T17:00:00Z')
   await expectOptions(page, '账号档案', 3)
   await selectValue(page, page.getByTestId('账号档案'), 'uid:10002')
   await expect(page.getByTestId('completed-astrite')).toHaveText(
@@ -113,8 +98,8 @@ test('UID archives replace matching accounts and anonymous imports share the def
   await expect(page.getByTestId('completed-astrite')).toHaveText(
     String(data.achievements.slice(0, 22).reduce((sum, item) => sum + item.astrite, 0)),
   )
-  await upload(null, 44, '2020-01-02T00:00:00+08:00')
-  await upload(null, 55, '2020-01-01T17:00:00Z')
+  await receive(null, 44, '2020-01-02T00:00:00+08:00')
+  await receive(null, 55, '2020-01-01T17:00:00Z')
   await expectOptions(page, '账号档案', 3)
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'default')
 })
@@ -199,80 +184,16 @@ test('WwBox creates a fresh default account independently of old anonymous archi
   await expectOptions(page, '账号档案', 1)
 })
 
-test('web export handles picker cancellation, write failure and a successful retry', async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    let attempts = 0
-    Object.assign(window, {
-      async showSaveFilePicker({ suggestedName }: { suggestedName: string }) {
-        attempts++
-        if (attempts === 1) throw new DOMException('Cancelled', 'AbortError')
-        if (attempts === 2)
-          return {
-            async createWritable() {
-              throw new DOMException('Write denied', 'NotAllowedError')
-            },
-          }
-        const directory = await navigator.storage.getDirectory()
-        return directory.getFileHandle(suggestedName, { create: true })
-      },
-    })
-  })
-  const downloads: string[] = []
-  page.on('download', (download) => downloads.push(download.suggestedFilename()))
-  async function exportFile() {
-    await revealArchiveActions(page)
-    await page.getByTestId('export-achievement-file').click()
-    await expect(page.locator('.archive-actions button').first()).toBeEnabled()
-  }
-
-  await page.goto('/achievement')
-  await exportFile()
-  await expect(page.locator('.w-message')).toHaveCount(0)
-  await exportFile()
-  await expect(page.locator('.w-message[data-type="error"]')).toHaveText('无法保存成就文件')
-
-  const catalog = await readPreviewResponse(await page.request.get(catalogUrl))
-  const snapshot = accountFixture({
-    ...catalog,
-    uid: '10001',
-    capturedAt: '2026-01-02T12:34:56+08:00',
-  })
-  await page.getByTestId('导入成就 JSON 文件').setInputFiles({
-    name: 'account.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify(snapshot)),
-  })
-  await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:10001')
-  await exportFile()
-  await expect(page.locator('.w-message[data-type="success"]')).toHaveText('成就文件已保存')
-  const saved = await page.evaluate(async () => {
-    const directory = await navigator.storage.getDirectory()
-    const file = await directory.getFileHandle(
-      'Wuthering-Waves-Achievement-10001-20260102-043456Z.json',
-    )
-    return (await file.getFile()).text()
-  })
-  expect(JSON.parse(saved)).toEqual(snapshot)
-  expect(downloads).toEqual([])
-})
-
 test('edits advance the archive timestamp, older imports need approval, and deletion returns to default', async ({
   page,
 }) => {
-  await page.addInitScript(disableFilePickers)
   await page.goto('/achievement')
   const catalog = await readPreviewResponse(await page.request.get(catalogUrl))
   const capturedAt = '2020-01-02T00:00:00.000Z'
   const snapshot = { ...catalog, uid: '10001', capturedAt }
   const account = page.getByTestId('账号档案')
-  async function upload() {
-    await page.getByTestId('导入成就 JSON 文件').setInputFiles({
-      name: 'achievements.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(accountFixture(snapshot))),
-    })
+  async function receive() {
+    await receiveAccount(page, accountFixture(snapshot))
   }
   async function editFirstAchievement(initialProgress: string) {
     await page
@@ -293,7 +214,7 @@ test('edits advance the archive timestamp, older imports need approval, and dele
   await expect(account).toHaveAttribute('data-value', 'default')
   await expect(page.locator('.nav-overview .nav-count')).toHaveText('0/1406')
   await editFirstAchievement('0/1')
-  await upload()
+  await receive()
   await expect(account).toHaveAttribute('data-value', 'uid:10001')
   const archiveTime = account.locator('.archive-account-time')
   const importedTime = await archiveTime.innerText()
@@ -303,22 +224,7 @@ test('edits advance the archive timestamp, older imports need approval, and dele
   await expect(account).toHaveAttribute('data-value', 'uid:10001')
   await expect(page.locator('.nav-overview .nav-count')).toHaveText('1/1406')
 
-  const downloaded = page.waitForEvent('download')
-  await revealArchiveActions(page)
-  await page.getByTestId('export-achievement-file').click()
-  const download = await downloaded
-  await expect(page.locator('.w-message[data-type="info"]')).toHaveText('已开始下载')
-  const payload = JSON.parse(await readFile((await download.path())!, 'utf8'))
-  await expect(page.getByText('成就文件已保存')).toHaveCount(0)
-  expect(Date.parse(payload.capturedAt)).toBeGreaterThan(Date.parse(capturedAt))
-  const timestamp = /^Wuthering-Waves-Achievement-10001-(\d{8})-(\d{6})Z\.json$/.exec(
-    download.suggestedFilename(),
-  )
-  expect(timestamp?.slice(1).join('')).toBe(
-    new Date(payload.capturedAt).toISOString().slice(0, 19).replace(/\D/g, ''),
-  )
-
-  await upload()
+  await receive()
   const overwritePrompt = page.getByTestId('旧档案导入确认')
   await expect(overwritePrompt).toBeVisible()
   await expect(overwritePrompt).toContainText('早于已保存的档案')
@@ -326,9 +232,11 @@ test('edits advance the archive timestamp, older imports need approval, and dele
   await expect(page.getByTestId('确认导入旧档案')).toHaveText('覆盖本地档案')
   await page.getByTestId('取消导入旧档案').click()
   await expect(page.locator('.nav-overview .nav-count')).toHaveText('1/1406')
-  await upload()
+  await receive()
   await page.getByTestId('确认导入旧档案').click()
-  await expect(page.locator('.w-message[data-type="success"]')).toHaveText('成就档案已导入并保存')
+  await expect(page.locator('.w-message[data-type="success"]').last()).toHaveText(
+    '成就档案已导入并保存',
+  )
   await expect(page.locator('.nav-overview .nav-count')).toHaveText('0/1406')
   await expect(overwritePrompt).toHaveCount(0)
   await expectOptions(page, '账号档案', 2)

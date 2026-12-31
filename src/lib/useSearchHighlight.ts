@@ -1,16 +1,14 @@
 import { useCallback } from 'react'
 
-const highlightName = 'achievement-search-match'
+const highlightName = 'search-match'
 
-export function useAchievementHighlight(text: string, query: string) {
+export function useSearchHighlight(text: string, query: string | readonly string[]) {
   return useCallback(
     (element: HTMLElement | null) => {
       const node = element?.firstChild
       if (!text || !query || !(node instanceof Text) || !CSS.highlights) return
 
       const normalized = text.toLocaleLowerCase()
-      let start = normalized.indexOf(query)
-      if (start === -1) return
 
       // Lowercasing can expand a character (for example, İ) into multiple code units.
       // Map matches back to the original text so the highlight still covers the right glyphs.
@@ -26,21 +24,27 @@ export function useAchievementHighlight(text: string, query: string) {
         }
       }
 
-      const highlight = CSS.highlights.get(highlightName) ?? new Highlight()
       const ranges: StaticRange[] = []
-      while (start !== -1) {
-        const end = start + query.length
-        // Keep the range on its text node when the dialog moves into the top layer.
-        const range = new StaticRange({
-          startContainer: node,
-          startOffset: offsets[start]?.start ?? start,
-          endContainer: node,
-          endOffset: offsets[end - 1]?.end ?? end,
-        })
-        ranges.push(range)
-        highlight.add(range)
-        start = normalized.indexOf(query, end)
+      for (const term of typeof query === 'string' ? [query] : query) {
+        if (!term) continue
+        let start = normalized.indexOf(term)
+        while (start !== -1) {
+          const end = start + term.length
+          // Keep the range on its text node when the dialog moves into the top layer.
+          ranges.push(
+            new StaticRange({
+              startContainer: node,
+              startOffset: offsets[start]?.start ?? start,
+              endContainer: node,
+              endOffset: offsets[end - 1]?.end ?? end,
+            }),
+          )
+          start = normalized.indexOf(term, end)
+        }
       }
+      if (!ranges.length) return
+      const highlight = CSS.highlights.get(highlightName) ?? new Highlight()
+      for (const range of ranges) highlight.add(range)
       CSS.highlights.set(highlightName, highlight)
 
       return () => {

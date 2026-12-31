@@ -45,7 +45,6 @@ test('export introduction opens, links to the video and download, and closes', a
   await mockInstaller(page)
   await page.goto('/achievement')
   const trigger = page.getByTestId('export-tool-intro')
-  await expect(page.getByTestId('import-achievement-file')).toBeVisible()
   await expect(trigger.locator('svg')).toHaveAttribute('data-icon', 'scan')
   const dialog = page.getByTestId('export-tool-dialog')
   await expect(dialog).toHaveCount(0)
@@ -125,31 +124,21 @@ test('compact archive actions and dedicated settings remain usable across widths
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/achievement')
   await expect(page.getByTestId('账号档案')).toBeVisible()
-  await expect(page.getByTestId('import-achievement-file')).toBeVisible()
   await expect(page.locator('.topbar-records').getByTestId('档案更多操作')).toBeVisible()
-  await expect(page.locator('.topbar-actions').getByTestId('export-achievement-file')).toHaveCount(
-    0,
-  )
+  await expect(page.locator('.topbar input[type=file]')).toHaveCount(0)
   await expect(page.getByTestId('export-tool-intro')).toBeVisible()
   await expect(page.locator('.w-language-switch')).toHaveCount(0)
-  await expect(page.locator('.topbar-actions > button')).toHaveCount(2)
+  await expect(page.locator('.topbar-actions > button')).toHaveCount(1)
   await revealArchiveActions(page)
-  await expect(page.getByTestId('import-achievement-file')).toHaveText('')
-  await expect(page.getByTestId('export-achievement-file')).toBeVisible()
+  await expect(page.getByTestId('share-achievements')).toBeVisible()
   await expect(page.getByTestId('删除档案')).toBeVisible()
   await expect(page.locator('.archive-actions-menu .w-language-switch')).toHaveCount(0)
   await page.getByTestId('档案更多操作').press('Escape')
-  const chooser = page.waitForEvent('filechooser')
-  await page.getByTestId('import-achievement-file').click()
-  await page.getByTestId('import-select-local-file').click()
-  await (await chooser).setFiles([])
-  await expect(page.getByTestId('achievement-file-dialog')).toBeVisible()
-  await page.keyboard.press('Escape')
   await expect(page.locator('.archive-actions-menu')).toHaveCount(0)
   await revealToolbarActions(page)
-  await expect(
-    page.locator('.viewer-actions-menu').getByTestId('export-achievement-file'),
-  ).toHaveCount(0)
+  await expect(page.locator('.viewer-actions-menu').getByTestId('share-achievements')).toHaveCount(
+    0,
+  )
   await expect(page.locator('.viewer-actions-menu').getByTestId('删除档案')).toHaveCount(0)
   await expect(page.locator('.open-source-link')).toHaveText('开放源代码')
   await selectValue(page, page.getByTestId('theme-options'), 'dark')
@@ -187,9 +176,7 @@ test('compact archive actions and dedicated settings remain usable across widths
       actions.getByTestId('档案更多操作').or(actions.getByTestId('share-achievements')),
     ).toBeVisible()
     if (width >= 768) {
-      await expect(
-        page.locator('.topbar-actions').getByTestId('import-achievement-file'),
-      ).toBeVisible()
+      await expect(page.locator('.topbar-actions').getByTestId('export-tool-intro')).toBeVisible()
     }
     const controls = page.locator('.topbar button:visible, .topbar a:visible')
     const bounds = await controls.evaluateAll((elements) =>

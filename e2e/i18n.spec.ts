@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { revealArchiveActions, revealToolbarActions, selectValue } from './select-helpers.ts'
+import { serveGameFont } from './catalog-helpers.ts'
+import { revealToolbarActions, selectValue } from './select-helpers.ts'
 import {
   appLanguages,
   languageOptions,
@@ -11,6 +12,7 @@ const catalog = JSON.parse(
   readFileSync(new URL('../data/achievement-catalog.json', import.meta.url), 'utf8'),
 )
 
+test.beforeEach(serveGameFont)
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() =>
     sessionStorage.setItem(
@@ -66,16 +68,9 @@ for (const route of ['/achievement']) {
       await openSourceLink.press('Escape')
       await expect(page.locator('.w-tooltip')).toHaveCount(0)
       await page.getByTestId('app-nav-achievements').click()
-      await revealArchiveActions(page)
-      await page.getByTestId('import-achievement-file').hover()
-      if (page.viewportSize()!.width < 768) {
-        await expect(page.getByTestId('import-achievement-file')).toHaveText(
-          'Import achievement file',
-        )
-        await expect(page.locator('.w-tooltip')).toHaveCount(0)
-      } else
-        await expect(page.locator('.w-tooltip:popover-open')).toHaveText('Import achievement file')
-      await page.getByTestId('搜索成就').fill('100101')
+      await page.getByTestId('export-tool-intro').hover()
+      await expect(page.locator('.w-tooltip:popover-open')).toHaveText('Capture game progress')
+      await page.getByTestId('搜索成就').fill('抛瓦！')
       await expect(page.getByTestId('文本语言')).toHaveCount(0)
       await expect(page.locator('.achievement-title-text')).toHaveText(['POWER!'])
     }
@@ -100,7 +95,7 @@ for (const route of ['/achievement']) {
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
     if (route === '/achievement') {
       await expect(page.locator('.hide-completed')).toHaveText('只看未完成')
-      await expect(page.getByTestId('搜索成就')).toHaveValue('100101')
+      await expect(page.getByTestId('搜索成就')).toHaveValue('抛瓦！')
       await expect(page.locator('.achievement-title')).toContainText(['抛瓦'])
     }
     await page.reload()
@@ -128,12 +123,14 @@ for (const route of ['/achievement']) {
     const picker = page.locator('.w-language-switch')
     await revealToolbarActions(page)
     await picker.click()
-    await expect(page.locator('.w-select-option')).toHaveText(
-      languageOptions.map((option) => option.label),
-    )
+    await expect(page.locator('.w-select-option')).toHaveText([
+      '自动（简体中文）',
+      ...languageOptions.map((option) => option.label),
+    ])
     await picker.press('Escape')
     await expect(page.locator('.w-select-popover')).toHaveCount(0)
     await page.getByTestId('app-navigation').locator(`a[href="${route}"]`).click()
+    await expect(page).toHaveURL(route)
     for (const language of appLanguages) {
       const resource = translations[language]
       await selectValue(page, picker, language)
@@ -143,12 +140,12 @@ for (const route of ['/achievement']) {
         route === '/achievement' ? resource.ui.appTitle : resource.common.desktopTitle,
       )
       if (route === '/achievement') {
-        await expect(page.locator('.hide-completed')).toHaveText(resource.ui.hideCompleted)
+        await expect(page.locator('.hide-completed')).toHaveText(resource.common.unfinishedOnly)
         if (page.viewportSize()!.width < 768) {
           await page.keyboard.press('Escape')
           await expect(page.locator('.viewer-actions-menu')).toHaveCount(0)
         }
-        await page.getByTestId('搜索成就').fill('100101')
+        await page.getByTestId('搜索成就').fill('抛瓦！')
         const text = catalog.achievements.find((item: { id: number }) => item.id === 100101).texts[
           contentLanguageCodes[language]
         ]
@@ -166,11 +163,11 @@ for (const route of ['/achievement']) {
         if (language === 'zh-CN' || language === 'ja') {
           await page.bringToFront()
           const closeButton = page.getByTestId('关闭详情')
-          const searchTooltip = page.locator('.w-tooltip')
           const tooltipText = resource.ui.searchAchievementOn.replace(
             '{{site}}',
             isChinese ? '哔哩哔哩' : 'Google',
           )
+          const searchTooltip = page.locator('.w-tooltip').filter({ hasText: tooltipText })
           await expect(closeButton).not.toBeFocused()
           await page.keyboard.press('Tab')
           await expect(closeButton).toBeFocused()
@@ -209,6 +206,7 @@ for (const route of ['/achievement']) {
       if (['de', 'ja', 'th'].includes(language))
         await page.screenshot({ path: testInfo.outputPath(`${language}.png`) })
       await page.getByTestId('app-navigation').locator(`a[href="${route}"]`).click()
+      await expect(page).toHaveURL(route)
       await page.reload()
       await expect(page.locator('html')).toHaveAttribute('lang', language)
       await expect(page).toHaveTitle(

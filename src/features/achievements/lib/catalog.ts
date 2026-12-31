@@ -1,47 +1,19 @@
 import catalogUrl from '#root/data/build/achievement-catalog.json?url'
 import catalogMetadata from '#root/data/build/catalog-resource.json' with { type: 'json' }
+import { createProgressCatalog } from '#src/lib/progress-catalog.ts'
 import { parseAccount } from './account.ts'
-import { cacheCatalog, readCachedCatalog } from './archives.ts'
-import { parseAccountView } from './data.ts'
-import { parseCatalog, type AchievementCatalog } from './model.ts'
-import { tr } from '#src/i18n/index.ts'
+import { createAchievementView, parseCatalog } from './model.ts'
 
-let catalog: AchievementCatalog | undefined
-let pending: Promise<AchievementCatalog> | undefined
-
-export function getLoadedCatalog() {
-  return catalog
-}
-
-export function loadCatalog(): Promise<AchievementCatalog> {
-  if (catalog) return Promise.resolve(catalog)
-  return (pending ??= fetchCatalog().then(
-    (data) => {
-      catalog = data
-      return data
-    },
-    (error: unknown) => {
-      pending = undefined
-      throw error
-    },
-  ))
-}
-
-async function fetchCatalog() {
-  const version = catalogMetadata.sourceSha256
-  const cached = await readCachedCatalog(version)
-  if (cached) return cached
-  const response = await fetch(catalogUrl)
-  if (!response.ok) throw new Error(tr('ui.noExport'))
-  const input = await response.json().catch((cause: unknown) => {
-    throw new Error(tr('ui.noExport'), { cause })
-  })
-  const data = parseCatalog(input)
-  void cacheCatalog(version, data)
-  return data
-}
+export const { load: loadCatalog, get: getLoadedCatalog } = createProgressCatalog({
+  key: 'catalog',
+  version: catalogMetadata.sourceSha256,
+  format: 2,
+  url: catalogUrl,
+  parse: parseCatalog,
+  errorKey: 'ui.readError',
+})
 
 export async function loadAccount(input: unknown) {
   const account = parseAccount(input)
-  return parseAccountView(account, await loadCatalog())
+  return createAchievementView(await loadCatalog(), account)
 }

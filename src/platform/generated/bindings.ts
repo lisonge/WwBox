@@ -20,7 +20,7 @@ export const commands = {
 	zoomAdjust: (request: ZoomRequest) => typedError<number, HostError_Serialize>(__TAURI_INVOKE("zoom_adjust", { request })),
 	gameDetect: () => typedError<string | null, HostError_Serialize>(__TAURI_INVOKE("game_detect")),
 	gameChoose: () => typedError<string | null, HostError_Serialize>(__TAURI_INVOKE("game_choose")),
-	gameQuality: (request: GamePathRequest) => typedError<GameQuality_Serialize | null, HostError_Serialize>(__TAURI_INVOKE("game_quality", { request })),
+	gameQuality: (request: GameQualityRequest_Deserialize) => typedError<GameQuality_Serialize | null, HostError_Serialize>(__TAURI_INVOKE("game_quality", { request })),
 	sdkHasFiles: () => typedError<boolean, HostError_Serialize>(__TAURI_INVOKE("sdk_has_files")),
 	sdkCheck: (checkUpdates: boolean | null) => typedError<SdkStatus_Serialize, HostError_Serialize>(__TAURI_INVOKE("sdk_check", { checkUpdates })),
 	sdkPrepare: () => typedError<boolean, HostError_Serialize>(__TAURI_INVOKE("sdk_prepare")),
@@ -28,8 +28,10 @@ export const commands = {
 	exportStart: () => typedError<CaptureResult | null, HostError_Serialize>(__TAURI_INVOKE("export_start")),
 	exportCancel: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("export_cancel")),
 	archivesRead: () => typedError<string, HostError_Serialize>(__TAURI_INVOKE("archives_read")),
+	questArchivesRead: () => typedError<string, HostError_Serialize>(__TAURI_INVOKE("quest_archives_read")),
+	questArchiveWrite: (data: string) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("quest_archive_write", { data })),
+	questArchiveDelete: (key: string) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("quest_archive_delete", { key })),
 	archiveWrite: (data: string) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("archive_write", { data })),
-	archiveExport: (request: ArchiveExportRequest) => typedError<boolean, HostError_Serialize>(__TAURI_INVOKE("archive_export", { request })),
 	archiveDelete: (key: string) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("archive_delete", { key })),
 	folderOpen: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("folder_open")),
 	collectionOpenDiagnostics: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("collection_open_diagnostics")),
@@ -52,9 +54,12 @@ export const events = {
 export const PROTOCOL_MAJOR = 3 as const;
 
 /* Types */
-export type ArchiveExportRequest = {
-	fileName: string,
-	data: string,
+export type CaptureProgram = "game" | "launcher" | "wegame";
+
+export type CaptureReceipt = {
+	uid: string,
+	achievements: boolean,
+	quests: boolean,
 };
 
 export type CaptureResult = "sd" | "hd" | "uhd" | "qualityRequired";
@@ -108,6 +113,7 @@ export type DesktopState_Deserialize = {
 	busy: boolean,
 	error?: string | null,
 	history?: HistoryEntry_Deserialize[] | null,
+	captureResult?: CaptureReceipt | null,
 	sdkStatus?: SdkStatus_Deserialize | null,
 	collectionDiagnostic?: CollectionDiagnostic_Deserialize | null,
 };
@@ -117,6 +123,7 @@ export type DesktopState_Serialize = {
 	busy: boolean,
 	error: string | null,
 	history?: HistoryEntry_Serialize[],
+	captureResult?: CaptureReceipt,
 	sdkStatus?: SdkStatus_Serialize,
 	collectionDiagnostic?: CollectionDiagnostic_Serialize,
 };
@@ -153,16 +160,30 @@ export type GamePathRequest = {
 
 export type GameQuality = GameQuality_Serialize | GameQuality_Deserialize;
 
+export type GameQualityRequest = GameQualityRequest_Serialize | GameQualityRequest_Deserialize;
+
+export type GameQualityRequest_Deserialize = {
+	gamePath: string,
+	checkRunning?: boolean,
+};
+
+export type GameQualityRequest_Serialize = {
+	gamePath: string,
+	checkRunning: boolean,
+};
+
 export type GameQuality_Deserialize = {
 	selected?: ResourceTier | null,
 	localTiers: ResourceTier[],
 	wegame: boolean,
+	runningPrograms?: CaptureProgram[],
 };
 
 export type GameQuality_Serialize = {
 	selected: ResourceTier | null,
 	localTiers: ResourceTier[],
 	wegame: boolean,
+	runningPrograms?: CaptureProgram[],
 };
 
 export type GameSettingsRequest = {

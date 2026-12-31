@@ -4,7 +4,7 @@ test('stage edits cascade from list and detail, retain new completions and persi
   page,
 }) => {
   await page.goto('/achievement')
-  await page.getByTestId('搜索成就').fill('100403')
+  await page.getByTestId('搜索成就').fill('钓鱼宗师·二')
   const group = page.getByTestId('stage-achievements-100402')
   const rows = group.locator('.achievement-row')
   const hideCompleted = page.getByTestId('隐藏已完成')

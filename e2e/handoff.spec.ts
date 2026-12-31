@@ -1,12 +1,4 @@
-import { revealArchiveActions } from './select-helpers.ts'
-import { createAchievementView, parseCatalog } from '#src/features/achievements/lib/model.ts'
-import {
-  catalogUrl,
-  readPreviewResponse,
-  accountFixture,
-  disableFilePickers,
-} from './catalog-helpers.ts'
-import { serializeCatalog } from '#root/build/public-catalog.ts'
+import { catalogUrl, readPreviewResponse } from './catalog-helpers.ts'
 import { selectValue, expectOptions } from './select-helpers.ts'
 import { expect, test } from '@playwright/test'
 import { spawn } from 'node:child_process'
@@ -80,7 +72,7 @@ test('real HTTP handoff persists before acknowledgement and survives refresh', a
     await page.reload()
     await expect(page.getByTestId('completed-astrite')).toHaveText('5')
     await expect(page.locator('.nav-overview .nav-count')).toHaveText('1/1406')
-    await page.getByTestId('隐藏已完成').click()
+    await expect(page.getByTestId('隐藏已完成')).toBeChecked()
     await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1413')
     await page.screenshot({ path: info.outputPath('received.png'), fullPage: false })
   } finally {
@@ -109,51 +101,7 @@ test('public preview has no account progress and malformed ticket is cleared', a
   expect(new URL(page.url()).hash).toBe('')
 })
 
-test('late catalog response cannot replace an imported account', async ({ page }) => {
-  const archive = createAchievementView(parseCatalog(JSON.parse(await serializeCatalog())))
-  archive.uid = '10001'
-  archive.completedCount = 1
-  archive.starCount = 5
-  for (const item of archive.achievements) {
-    const done = item.id === 100402
-    Object.assign(item, {
-      currentProgress: done ? 1 : 0,
-      maxProgress: 1,
-      hasGetReward: done,
-      status: done ? 'reward_claimed' : 'in_progress',
-      visibleForAccount: true,
-    })
-  }
-  let release!: () => void
-  const pending = new Promise<void>((resolve) => {
-    release = resolve
-  })
-  await page.route(catalogUrl, async (route) => {
-    await pending
-    await route.continue()
-  })
-  try {
-    await page.goto('/achievement')
-    await page.getByTestId('导入成就 JSON 文件').setInputFiles({
-      name: 'account.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(accountFixture(archive))),
-    })
-    const response = page.waitForResponse(catalogUrl)
-    release()
-    await response
-    await expect(page.locator('.w-message[data-type="success"]')).toHaveText('成就档案已导入并保存')
-    await expect(page.getByTestId('completed-astrite')).toHaveText('5')
-    const importedCount = await page.locator('.nav-overview .nav-count').textContent()
-    expect(importedCount).toMatch(/^1\//)
-    await expect(page.getByTestId('completed-astrite')).toHaveText('5')
-    await expect(page.locator('.nav-overview .nav-count')).toHaveText(importedCount!)
-  } finally {
-    release()
-  }
-})
-
-test('sequential v3 desktop handoffs select the new UID and download its data', async ({
+test('sequential v3 desktop handoffs select the new UID and persist its data', async ({
   page,
 }, info) => {
   const firstFixture = 'account-a.json'
@@ -169,7 +117,6 @@ test('sequential v3 desktop handoffs select the new UID and download its data', 
     readAccount(firstFixture, '10001'),
     readAccount(secondFixture, '10002'),
   ])
-  await page.addInitScript(disableFilePickers)
   await page.goto('/achievement')
   for (const [index, payload] of [accountA, accountB, accountB].entries()) {
     const file = info.outputPath('account-' + index + '.json')
@@ -210,12 +157,6 @@ test('sequential v3 desktop handoffs select the new UID and download its data', 
   await page.reload()
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:10002')
   await expect(page.locator('.nav-overview .nav-count')).toHaveText('2/1406')
-  const downloaded = page.waitForEvent('download')
-  await revealArchiveActions(page)
-  await page.getByTestId('export-achievement-file').click()
-  const download = await downloaded
-  const payload = JSON.parse(await readFile((await download.path())!, 'utf8'))
-  expect(payload).toEqual(accountB)
   await selectValue(page, page.getByTestId('账号档案'), 'uid:10001')
   await expect(page.locator('.nav-overview .nav-count')).toHaveText(
     `${accountA.completedCount}/1406`,

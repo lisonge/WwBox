@@ -2,14 +2,14 @@ import { lazy, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useExportToolStore } from '#src/stores/export-tool.ts'
 import { captureAvailable, useCaptureStore } from '#src/stores/achievements/capture.ts'
-import { routeModules } from './route-modules.ts'
+import { routeModules, viewerDownloadRequested } from './route-modules.ts'
 
 const Viewer = lazy(routeModules.achievements)
 
 export default function ViewerRoute() {
   const location = useLocation()
   const navigate = useNavigate()
-  const downloadRequested = new URLSearchParams(location.search).get('download') === '1'
+  const downloadRequested = viewerDownloadRequested(location.search)
 
   useEffect(() => useExportToolStore.getState().closeDownload, [])
   useEffect(() => {

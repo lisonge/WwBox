@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { StatisticsDialog } from '#src/components/shared/StatisticsDialog.tsx'
 import { useTranslation } from 'react-i18next'
 import type { AchievementView } from '#src/features/achievements/lib/model.ts'
 import { plainText, type Achievement } from '#src/features/achievements/lib/data.ts'
@@ -6,11 +6,7 @@ import {
   getDuplicateAchievementId,
   type ExclusionReason,
 } from '#src/features/achievements/lib/exclusions.ts'
-import { WIconButton } from '#src/components/ui/WIconButton.tsx'
-import { WDialog } from '#src/components/ui/WDialog.tsx'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
-import { WTooltip } from '#src/components/ui/WTooltip.tsx'
-import { WSvg } from '#src/components/ui/WSvg.tsx'
 
 type AchievementText = Pick<Achievement, 'id' | 'texts'>
 
@@ -61,7 +57,7 @@ export function CatalogStatistics({
   astrite: number
 }) {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
+
   const catalogTotal = includedTotal + excludedItems.length
   const statistics = [
     {
@@ -91,88 +87,70 @@ export function CatalogStatistics({
   ]
 
   return (
-    <>
-      <WTooltip
-        text={t('ui.catalogStats.summary', { total: catalogTotal, achievable: achievableTotal })}
-      >
-        <WIconButton
-          variant="ghost"
-          data-testid="catalog-statistics-trigger"
-          data-expanded={open}
-          className="size-8! text-(--color-nav-muted) enabled:hover:bg-(--color-nav-hover) hover:text-(--color-nav-text) data-[expanded=true]:bg-(--color-nav-hover) data-[expanded=true]:text-(--color-nav-text)"
-          onClick={() => setOpen(true)}
-        >
-          <WSvg name="info" size={14} className="size-3.5!" />
-        </WIconButton>
-      </WTooltip>
-      <WDialog
-        heading={t('ui.catalogStats.title')}
-        closeTestId="close-catalog-statistics"
-        open={open}
-        onOpenChange={setOpen}
-        closeOnBackdrop
-        className="w-[620px] overflow-hidden lg:w-[960px]"
-        data-testid="catalog-statistics-dialog"
-      >
-        <div className="flex min-h-0 flex-col">
-          <div className="shrink-0 px-5 pt-4 pb-3">
-            <div className="grid grid-cols-2 gap-x-3 gap-y-3 rounded-lg bg-(--color-surface-soft) px-3 py-3.5 sm:grid-cols-3">
-              {statistics.map(({ label, value }) => (
-                <div className="min-w-0" key={label}>
-                  <div className="text-[11px] wrap-anywhere text-(--color-muted)">{label}</div>
-                  <div className="mt-0.5 text-sm font-semibold wrap-anywhere tabular-nums">
-                    {value}
-                  </div>
+    <StatisticsDialog
+      name="catalog-statistics"
+      heading={t('ui.catalogStats.title')}
+      tooltip={t('ui.catalogStats.summary', { total: catalogTotal, achievable: achievableTotal })}
+    >
+      {' '}
+      <div className="flex min-h-0 flex-col">
+        <div className="shrink-0 px-5 pt-4 pb-3">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-3 rounded-lg bg-(--color-surface-soft) px-3 py-3.5 sm:grid-cols-3">
+            {statistics.map(({ label, value }) => (
+              <div className="min-w-0" key={label}>
+                <div className="text-[11px] wrap-anywhere text-(--color-muted)">{label}</div>
+                <div className="mt-0.5 text-sm font-semibold wrap-anywhere tabular-nums">
+                  {value}
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
-          <WScrollArea
-            className="min-h-0 overflow-auto overscroll-contain"
-            data-testid="catalog-statistics-scroll"
-          >
-            <div className="grid gap-5 px-5 pt-2 pb-5">
-              {excludedItems.length > 0 && (
-                <div className="@container" data-testid="catalog-excluded-achievements">
-                  <div className="mb-2 text-sm font-semibold">{t('ui.catalogStats.excluded')}</div>
-                  <div className="grid grid-cols-1 gap-2 @min-[600px]:grid-cols-2">
-                    {excludedItems.map((item) => (
-                      <div
-                        key={item.id}
-                        className="min-w-0 rounded-lg border border-(--color-border)"
-                      >
-                        <AchievementDescription
-                          item={item}
-                          language={language}
-                          reason={item.reason}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {exclusiveGroups.length > 0 && (
-                <div data-testid="catalog-exclusive-achievements">
-                  <div className="mb-2 text-sm font-semibold">{t('ui.catalogStats.exclusive')}</div>
-                  <div className="grid gap-2">
-                    {exclusiveGroups.map((group) => (
-                      <div
-                        key={group[0].id}
-                        className="grid divide-y divide-(--color-border) rounded-lg border border-(--color-border) sm:grid-flow-col sm:auto-cols-fr sm:divide-x sm:divide-y-0"
-                        data-testid="catalog-exclusive-group"
-                      >
-                        {group.map((item) => (
-                          <AchievementDescription key={item.id} item={item} language={language} />
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </WScrollArea>
         </div>
-      </WDialog>
-    </>
+        <WScrollArea
+          className="min-h-0 overflow-auto overscroll-contain"
+          data-testid="catalog-statistics-scroll"
+        >
+          <div className="grid gap-5 px-5 pt-2 pb-5">
+            {excludedItems.length > 0 && (
+              <div className="@container" data-testid="catalog-excluded-achievements">
+                <div className="mb-2 text-sm font-semibold">{t('ui.catalogStats.excluded')}</div>
+                <div className="grid grid-cols-1 gap-2 @min-[600px]:grid-cols-2">
+                  {excludedItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="min-w-0 rounded-lg border border-(--color-border)"
+                    >
+                      <AchievementDescription
+                        item={item}
+                        language={language}
+                        reason={item.reason}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            {exclusiveGroups.length > 0 && (
+              <div data-testid="catalog-exclusive-achievements">
+                <div className="mb-2 text-sm font-semibold">{t('ui.catalogStats.exclusive')}</div>
+                <div className="grid gap-2">
+                  {exclusiveGroups.map((group) => (
+                    <div
+                      key={group[0].id}
+                      className="grid divide-y divide-(--color-border) rounded-lg border border-(--color-border) sm:grid-flow-col sm:auto-cols-fr sm:divide-x sm:divide-y-0"
+                      data-testid="catalog-exclusive-group"
+                    >
+                      {group.map((item) => (
+                        <AchievementDescription key={item.id} item={item} language={language} />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </WScrollArea>
+      </div>
+    </StatisticsDialog>
   )
 }

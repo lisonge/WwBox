@@ -1,4 +1,46 @@
 {
+  "quests": {
+    "progress": "任务进度",
+    "description": "从游戏进程采集数据，筛选未完成任务，查看任务奖励",
+    "search": "搜索任务",
+    "version": "版本",
+    "stars": "只看有星声",
+    "direct": "任务奖励共 {{astrite}} 星声",
+    "hidden": "隐藏任务",
+    "permanent": "常驻活动",
+    "other": "其他",
+    "item": "物品 {{id}}",
+    "guide": "在 {{site}} 搜索攻略",
+    "prerequisites": "未完成的前置任务",
+    "commissions": "还需完成 {{count}} 项委托",
+    "choice": "任选一条路线",
+    "stages": "阶段任务",
+    "related": "关联任务",
+    "empty": "没有找到匹配的任务",
+    "bounty": "怪客悬赏令",
+    "stories": "古今多少故事",
+    "couriers": "快递员",
+    "courierArea": "{{area}}（{{action}}）",
+    "share": "分享任务进度",
+    "shareImportTitle": "导入分享的任务进度",
+    "reset": "清空任务进度",
+    "resetPrompt": "清空{{name}}的所有任务勾选记录？账号和成就进度将保留",
+    "deleteArchivePrompt": "删除 UID {{uid}} 的本地任务档案并返回默认账号？成就进度将保留",
+    "overwrite": "{{name}} 已有任务进度。用导入的 {{count}} 项已完成任务覆盖本地记录吗？",
+    "invalid": "任务分享链接无效或与当前任务目录不兼容",
+    "imported": "任务进度已导入",
+    "cleared": "任务进度已清空",
+    "achievementStars": "关联成就星声已获 {{current}} / {{total}}",
+    "otherChosen": "已选另一项",
+    "shared": "多项任务共享，仅计一次",
+    "link": {
+      "completion": "完成任务或阶段",
+      "step": "任务步骤",
+      "all": "需满足全部条件",
+      "any": "满足任一条件",
+      "related": "相关成就"
+    }
+  },
   "echoMap": {
     "echoDistribution": "声骸分布",
     "previousRegion": "上一个地区 · {{name}}",
@@ -52,7 +94,7 @@
     "normal": "普通重力",
     "reverse": "反重力",
     "details": "点位详情",
-    "share": "分享地图",
+    "share": "分享声骸地图",
     "shareInvalid": "地图分享链接无效或数据不匹配",
     "shareUnsupported": "暂不支持此版本的地图链接，请更新应用或刷新网页",
     "copyLink": "复制地图链接",
@@ -74,10 +116,11 @@
     "position": "定位"
   },
   "common": {
+    "unfinishedOnly": "只看未完成",
+    "retry": "重新加载",
     "languageAuto": "自动（{{language}}）",
     "close": "关闭",
     "archiveActions": "档案操作",
-    "exportAchievementFile": "导出成就文件",
     "defaultAccount": "默认账号",
     "deleteArchive": "删除档案",
     "archiveDeleted": "已删除档案",
@@ -135,7 +178,6 @@
     "openWebsite": "打开成就网页",
     "exportLogs": "导出日志",
     "logsSaved": "日志已保存",
-    "achievementFileSaved": "成就文件已保存",
     "exportOptions": "导出选项",
     "history": "历史记录",
     "noHistory": "完成导出后，记录将显示在这里",
@@ -164,7 +206,7 @@
       "in": "放大",
       "reset": "重置"
     },
-    "capture": "采集成就",
+    "capture": "采集游戏进度",
     "start": "开始采集",
     "cancel": "停止采集",
     "browser": "打开接收页面",
@@ -180,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "准备就绪",
-        "body": "请点击右侧按钮启动采集"
+        "body": "点击右侧按钮启动游戏并开始采集"
       },
       "preparing": {
         "title": "正在准备采集",
@@ -192,15 +234,15 @@
       },
       "login": {
         "title": "等待登录",
-        "body": "请登录并进入游戏，成就同步后会自动开始采集"
+        "body": "请登录并进入游戏，数据同步后会自动开始采集"
       },
       "reading": {
-        "title": "正在采集成就",
-        "body": "正在读取并校验成就进度，请保持游戏运行"
+        "title": "正在采集游戏进度",
+        "body": "正在校验进度数据，请保持游戏运行"
       },
       "closing": {
         "title": "正在退出鸣潮",
-        "body": "成就已读取，正在关闭本次启动的游戏"
+        "body": "读取完毕，正在关闭本次启动的游戏"
       },
       "stopping": {
         "title": "正在停止采集",
@@ -230,11 +272,11 @@
         "preflight": "启动前检查",
         "launch": "启动游戏",
         "window": "等待游戏窗口",
-        "login": "等待登录和成就同步",
+        "login": "等待登录和数据同步",
         "heap": "获取托管堆快照",
-        "model": "定位和读取成就模型",
-        "validation": "校验成就快照",
-        "save": "保存成就",
+        "model": "定位并读取进度数据",
+        "validation": "校验进度数据",
+        "save": "保存游戏进度",
         "close": "关闭游戏"
       },
       "reason": {
@@ -246,16 +288,15 @@
         "runtimeUnreadable": "无法读取游戏运行时 coreclr.dll",
         "unsupportedRuntime": "当前游戏运行时与支持的版本不一致",
         "heapFailed": "无法获取或解析托管堆快照",
-        "modelMissing": "在堆快照中找不到成就模型",
-        "modelAmbiguous": "在堆快照中找到多个成就模型",
-        "fieldMissing": "读取成就数据时缺少必需字段 {{field}}",
+        "modelMissing": "在堆快照中找不到进度数据模型",
+        "modelAmbiguous": "在堆快照中找到多个进度数据模型",
+        "fieldMissing": "进度数据缺少必需字段 {{field}}",
         "memoryRead": "无法读取游戏进程内存",
-        "invalidModel": "成就模型未通过结构校验",
+        "invalidModel": "进度数据结构不符合预期",
         "unstable": "尝试 {{attempts}} 次后仍无法取得稳定快照",
         "resourcesChanged": "采集期间游戏资源发生变化，请重新采集",
         "accountUnknown": "无法识别本次登录的 UID，请确认已登录后重新采集",
-        "accountChanged": "采集期间登录账号发生变化，请重新采集",
-        "saveFailed": "无法保存成就文件"
+        "accountChanged": "采集期间登录账号发生变化，请重新采集"
       }
     },
     "captureNotice": {
@@ -274,7 +315,7 @@
     },
     "acknowledge": "知道了",
     "windowTimeout": "等待游戏窗口超时，请退出鸣潮后重新开始采集",
-    "loginTimeout": "等待登录或成就同步超时，请退出鸣潮后重新开始采集",
+    "loginTimeout": "等待登录或数据同步超时，请退出鸣潮后重新采集",
     "captured": "采集完成，已保存到历史记录",
     "transfer": {
       "running": "导出服务正在运行",
@@ -296,7 +337,7 @@
       "label": "辅助 SDK",
       "details": "查看 SDK 状态和下载详情",
       "title": "需要准备采集环境",
-      "description": "WeGame 版本需要额外的登录组件，下载完成后即可启动游戏并采集成就",
+      "description": "WeGame 版需要额外的登录组件，下载后即可启动游戏并采集进度",
       "size": "需下载约 {{total}} MB",
       "checking": "检查中",
       "checkFailed": "检查失败",
@@ -313,7 +354,7 @@
       "versionMismatch": "当前游戏程序与官方版本不一致，暂无法确认兼容性，请检查游戏更新或稍后重试",
       "incompatible": "兼容性待确认",
       "readyTitle": "采集环境已就绪",
-      "readyDescription": "点击「开始采集」启动游戏，进入游戏后将自动采集成就",
+      "readyDescription": "点击「开始采集」启动游戏，进入游戏后会自动采集进度",
       "compatibilityTitle": "暂无法准备采集环境",
       "checkingTitle": "正在检查采集环境",
       "checkingDescription": "正在确认所需登录组件和下载内容，请稍候",
@@ -341,7 +382,7 @@
       "checkUpdates": "检查更新",
       "download": "下载",
       "delete": "删除",
-      "deleteConfirm": "删除工具箱管理的辅助 SDK？游戏文件、登录配置和成就档案将保留",
+      "deleteConfirm": "删除工具箱管理的辅助 SDK？游戏文件、登录配置和账号档案将保留",
       "resourceVersion": "资源版本 {{version}}",
       "availableVersion": "可用资源版本 {{version}}",
       "transferProgress": "{{received}} / {{total}} MB"
@@ -364,7 +405,7 @@
     }
   },
   "ui": {
-    "shareAchievements": "分享成就",
+    "shareAchievements": "分享成就进度",
     "shareImportTitle": "导入分享的成就",
     "shareOverwrite": "{{name}} 已有本地档案（{{existing}}）。分享链接只有完成状态，覆盖后会丢失原有进度和完成时间。仍要覆盖吗？",
     "shareInvalid": "成就分享链接无效或与图鉴不匹配",
@@ -372,10 +413,10 @@
     "moreActions": "更多操作",
     "exportTool": {
       "title": "呜呜工具箱介绍",
-      "description": "使用呜呜工具箱采集《鸣潮》的账号成就进度，直接查看、筛选和管理档案",
+      "description": "采集《鸣潮》游戏进度，按账号管理档案",
       "step1": "下载并打开呜呜工具箱",
-      "step2": "在成就页面打开采集窗口，开始采集后登录游戏，成就进度会自动读取并保存",
-      "step3": "采集完成后可直接查看成就，也可导出 JSON 文件并在此导入",
+      "step2": "在成就进度或任务进度页面开始采集，然后登录游戏",
+      "step3": "采集后可直接查看进度，或打开分享链接在网页上查看",
       "watchVideo": "观看介绍视频",
       "platform": "Windows x64",
       "start": "立即下载",
@@ -391,7 +432,6 @@
     },
     "allVersions": "全部版本",
     "searchAchievementOn": "在 {{site}} 搜索此成就",
-    "hideCompleted": "只看未完成",
     "hiddenOnly": "只看隐藏成就",
     "missingTitle": "当前语言缺少标题",
     "missingDescription": "当前语言缺少描述",
@@ -406,7 +446,6 @@
     "category": "分类",
     "library": "资料库",
     "archive": "成就档案",
-    "importAchievementFile": "导入成就文件",
     "receivePrompt": "要导入桌面程序发送的成就档案吗？如果浏览器询问，请允许访问本机网络",
     "confirmReceive": "确认导入",
     "importHint": "导入账号后查看完成进度",
@@ -414,9 +453,7 @@
     "retryAck": "重试确认",
     "receiveDesktop": "接收桌面导出",
     "loadingArchive": "正在读取你的成就档案…",
-    "startArchive": "从一份成就档案开始",
     "organizing": "整理分类、进度与多语言文本",
-    "startHint": "使用呜呜工具箱采集成就，或选择已有的成就文件",
     "accounts": "账号档案",
     "deleteArchivePrompt": "删除 UID {{uid}} 的本地档案并返回默认账号？",
     "resetDefaultArchivePrompt": "清除默认账号的所有成就勾选记录并恢复初始状态？",
@@ -427,8 +464,8 @@
     "stageAchievements": "阶段成就",
     "catalogStats": {
       "summary": "收录 {{total}} 项，可完成 {{achievable}} 项",
-      "title": "图鉴统计",
-      "total": "图鉴总数",
+      "title": "成就统计",
+      "total": "成就总数",
       "collected": "列表收录",
       "collectedCount": "{{value0}} 条",
       "excluded": "排除成就",
@@ -448,7 +485,7 @@
     "exclusivePair": "二选一",
     "exclusiveChoice": "任选其一",
     "astrite": "星声",
-    "search": "搜索标题、描述或成就 ID…",
+    "search": "搜索标题或描述…",
     "allStatus": "全部状态",
     "finished": "已完成",
     "unfinished": "未完成",
@@ -470,12 +507,9 @@
     "noMatchesHint": "试试其他关键词，或放宽筛选条件",
     "clearFilters": "清除搜索与筛选",
     "archivesError": "无法读取账号档案列表",
-    "noExport": "未找到成就档案，请使用呜呜工具箱采集成就，或导入成就文件",
     "readError": "读取失败，请重试",
-    "fileTooLarge": "文件超过 32 MB，请检查是否选择了成就导出文件",
     "importSuccess": "成就档案已导入并保存",
     "downloadStarted": "已开始下载",
-    "jsonError": "JSON 格式错误，请选择完整的导出文件",
     "importError": "导入失败",
     "ackRetry": "档案已保存，桌面确认未完成，可重试确认",
     "connectionError": "连接失败",
@@ -489,8 +523,7 @@
     "hiddenUntilCompleted": "隐藏成就，完成后显示",
     "previousReward": "游戏内暂未显示",
     "replacedStage": "已被下一阶段替代",
-    "invalidExport": "文件不是完整的 v2/v3 成就导出。请使用本项目导出的成就文件",
-    "invalidCount": "成就数量或 ID 校验失败，文件可能不完整",
+    "invalidCatalog": "成就图鉴数据无效",
     "invalidCategory": "分类归属不一致",
     "invalidReferences": "分类引用缺失或重复",
     "incompleteCatalog": "分类目录未包含全部常规成就",
@@ -501,23 +534,16 @@
     "exclusionDuplicate": "成就排除配置包含重复 ID",
     "invalidAccountCount": "成就数量或 ID 校验失败",
     "duplicateGroups": "分类状态重复",
-    "invalidAccount": "账号进度文件无效：",
+    "invalidAccount": "账号进度数据无效：",
     "group": "小类 {{value0}}",
     "categoryId": "分类 {{value0}}",
-    "receiveError": "接收未完成：{{value0}}。请保持桌面程序打开，并允许网站访问本机网络；也可导入成就文件",
+    "receiveError": "接收未完成：{{value0}}。请保持桌面程序打开，并允许网站访问本机网络",
     "serviceError": "本机服务返回 {{value0}}，请在桌面程序重新发送",
     "ackError": "接收确认失败（{{value0}}）",
     "unknownCatalog": "有 {{count}} 项新成就尚未收录，请更新网页配置；原始进度已保留",
     "unknownRewards": "另有 {{count}} 项进度未知，对应 {{astrite}} 星声，未计入已完成或未完成奖励",
     "appTitle": "鸣潮 · 成就档案",
-    "textLanguage": "成就文本语言",
-    "importFileGuide": {
-      "description": "成就文件是记录账号成就进度的 JSON 文件，可在呜呜工具箱中采集成就后导出",
-      "noFile": "还没有文件？可以先了解呜呜工具箱及使用方法",
-      "hasFile": "已有导出的 .json 文件？直接选择本地文件即可",
-      "viewTool": "了解呜呜工具箱",
-      "selectFile": "选择本地文件"
-    }
+    "textLanguage": "成就文本语言"
   },
   "native": {
     "webView2Missing": "未检测到可用的 Microsoft Edge WebView2 运行时",
@@ -534,9 +560,8 @@
     "startup": "桌面界面启动失败。请确认已安装 Microsoft Edge WebView2 Runtime",
     "assetsMissing": "桌面界面资源缺失",
     "invalidSettings": "设置无效",
-    "running": "正在导出，请稍候",
+    "running": "有其他操作正在进行，请稍后重试",
     "unsupportedFormat": "不支持的导出格式",
-    "jsonFilter": "成就 JSON|*.json",
     "gameFilter": "鸣潮可执行文件|*.exe",
     "unknownCommand": "未知桌面命令",
     "chooseGame": "请选择 Wuthering Waves.exe",
@@ -567,11 +592,15 @@
     "gameName": "鸣潮",
     "moreComingSoon": "更多功能，正在开发中",
     "title": "呜呜工具箱",
-    "achievements": "成就管理",
     "export": "成就导出",
     "settings": "设置",
     "achievementsDescription": "从游戏进程采集数据，筛选未完成成就，追踪收集进度",
-    "downloadWindows": "下载 Windows 客户端",
+    "downloadClient": "下载客户端",
+    "qqGroup": "交流 QQ 群",
+    "copyQqGroupNumber": "复制群号",
+    "qqGroupNumberCopied": "已复制群号",
+    "qqGroupNumberCopyFailed": "复制群号失败",
+    "joinQqGroup": "点击加入群聊",
     "exportDescription": "从游戏读取成就并导出账号数据",
     "introduction": "为鸣潮玩家打造的实用工具"
   },
@@ -597,9 +626,15 @@
     "frontendVersion": "前端资源版本"
   },
   "capture": {
-    "title": "采集成就",
+    "title": "采集游戏进度",
+    "launcher": "库洛游戏启动器",
+    "gameClient": "鸣潮游戏进程",
+    "launchHint": "请勿提前启动游戏或打开任何启动器（包括 WeGame），工具箱会自动启动游戏",
+    "closePrograms": "请先退出{{programs}}，再开始采集",
     "running": "正在采集，点击查看",
     "saved": "采集完成，档案已更新",
-    "return": "返回成就"
+    "return": "返回成就",
+    "achievementsOnly": "仅更新了成就，任务进度保持不变",
+    "questsOnly": "仅更新了任务，成就进度保持不变"
   }
 }

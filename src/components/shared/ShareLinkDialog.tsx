@@ -1,33 +1,8 @@
-import { useLayoutEffect, useRef } from 'react'
-import { encode } from 'uqr'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import { WDialog } from '#src/components/ui/WDialog.tsx'
+import { WQrCode } from '#src/components/ui/WQrCode.tsx'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
-
-function QrCode({ url }: { url: string }) {
-  const ref = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => {
-    const canvas = ref.current!
-    const { data } = encode(url, { ecc: 'M', border: 4 })
-    canvas.width = canvas.height = data.length
-    const ctx = canvas.getContext('2d')!
-    ctx.fillStyle = 'white'
-    ctx.fillRect(0, 0, data.length, data.length)
-    ctx.fillStyle = 'black'
-    data.forEach((row, y) =>
-      row.forEach((dark, x) => {
-        if (dark) ctx.fillRect(x, y, 1, 1)
-      }),
-    )
-  }, [url])
-  return (
-    <canvas
-      ref={ref}
-      className="aspect-square w-[216px] max-w-full self-center rounded-lg border border-(--color-border) [image-rendering:pixelated] max-sm:order-last max-sm:w-[170px]"
-    />
-  )
-}
 
 function ShareLink({ url }: { url: string }) {
   return (
@@ -70,7 +45,10 @@ export function ShareLinkDialog({
         <>
           <WScrollArea className="min-h-0 overflow-auto">
             <div className="flex flex-col gap-3 p-5">
-              <QrCode url={url} />
+              <WQrCode
+                value={url}
+                className="w-[216px] self-center max-sm:order-last max-sm:w-[170px]"
+              />
               <div className="rounded-lg bg-(--color-surface-soft) p-3 font-mono text-xs leading-relaxed">
                 <ShareLink url={url} />
               </div>

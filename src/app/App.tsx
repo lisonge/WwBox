@@ -1,4 +1,4 @@
-import { lazy, useEffect, type ComponentType } from 'react'
+import { lazy, useEffect, useState, type ComponentType } from 'react'
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -6,18 +6,27 @@ import {
   Route,
   Navigate,
   useLocation,
+  useLoaderData,
+  useRouteLoaderData,
   replace,
 } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AppLayout } from './AppLayout.tsx'
 import { WMessage } from '#src/components/ui/WMessage.tsx'
 import { WDialogHost } from '#src/components/ui/WDialogHost.tsx'
-import { routeModules, preloadBrowserRoutes } from './route-modules.ts'
+import { useTimeout } from 'ahooks'
+import { WButton } from '#src/components/ui/WButton.tsx'
+import {
+  routeModules,
+  preloadBrowserRoutes,
+  progressLoader,
+  viewerDownloadRequested,
+} from './route-modules.ts'
 import './App.css'
 
 const Home = lazy(routeModules.home)
-const EchoMap = lazy(routeModules.map)
 const Settings = lazy(routeModules.settings)
+const Quests = lazy(routeModules.quests)
 const Viewer = lazy(routeModules.viewer)
 const NotFound = lazy(routeModules.notFound)
 
@@ -32,6 +41,7 @@ function Page({
     | 'notFound.title'
     | 'toolbox.title'
     | 'toolbox.settings'
+    | 'quests.progress'
     | 'echoMap.title'
 }) {
   const { t } = useTranslation()
@@ -47,6 +57,30 @@ function Page({
   )
 }
 
+function MapRoute() {
+  const { default: EchoMap } = useLoaderData<typeof import('./EchoMapPage.tsx')>()
+  return <Page component={EchoMap} title="echoMap.title" />
+}
+
+// Keep the same viewer mounted when a slow direct link exposes the import toolbar early.
+function AchievementRoute() {
+  const ready = useRouteLoaderData('achievement') !== undefined
+  const download = viewerDownloadRequested(useLocation().search)
+  const [slow, setSlow] = useState(false)
+  // The one-shot download navigation must run after initial routing has committed.
+  useTimeout(() => setSlow(true), ready || download ? undefined : 200)
+  return ready || slow ? <Page component={Viewer} title="ui.appTitle" /> : null
+}
+
+function RouteError() {
+  const { t } = useTranslation()
+  return (
+    <div className="grid h-full place-items-center">
+      <WButton onClick={() => location.reload()}>{t('common.retry')}</WButton>
+    </div>
+  )
+}
+
 function LegacyRedirect({ to }: { to: string }) {
   const { search, hash } = useLocation()
   return <Navigate to={{ pathname: to, search, hash }} replace />
@@ -56,10 +90,52 @@ const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" element={<AppLayout />}>
       <Route index element={<Page component={Home} title="toolbox.title" />} />
-      <Route path="map" element={<Page component={EchoMap} title="echoMap.title" />} />
-      <Route path="map/s/:token" element={<Page component={EchoMap} title="echoMap.title" />} />
+      <Route
+        path="map"
+        id="map"
+        loader={routeModules.map}
+        HydrateFallback={() => null}
+        ErrorBoundary={RouteError}
+        Component={MapRoute}
+      />
+      <Route
+        path="map/s/:token"
+        id="map-share"
+        loader={routeModules.map}
+        HydrateFallback={() => null}
+        ErrorBoundary={RouteError}
+        Component={MapRoute}
+      />
       <Route path="echo-map" element={<LegacyRedirect to="/map" />} />
-      <Route path="achievement" element={<Page component={Viewer} title="ui.appTitle" />} />
+      <Route
+        path="achievement"
+        id="achievement"
+        HydrateFallback={AchievementRoute}
+        ErrorBoundary={RouteError}
+        shouldRevalidate={({ currentUrl, defaultShouldRevalidate }) =>
+          !viewerDownloadRequested(currentUrl.search) && defaultShouldRevalidate
+        }
+        loader={progressLoader('/achievement')}
+        Component={AchievementRoute}
+      />
+      <Route
+        path="quest"
+        id="quest"
+        HydrateFallback={() => null}
+        ErrorBoundary={RouteError}
+        loader={progressLoader('/quest')}
+        element={<Page component={Quests} title="quests.progress" />}
+      />
+      <Route
+        path="quest/s/:token"
+        HydrateFallback={() => null}
+        loader={async ({ params, request }) => {
+          const { useQuestStore } = await import('#src/stores/quests.ts')
+          if (!request.signal.aborted) await useQuestStore.getState().importShare(params.token!)
+          return replace('/quest')
+        }}
+        element={null}
+      />
       <Route
         path="achievement/s/:token"
         HydrateFallback={() => null}

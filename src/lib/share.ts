@@ -1,4 +1,8 @@
-export function sharePath(path: '/achievement' | '/map', version: number, payload: string) {
+export function sharePath(
+  path: '/achievement' | '/map' | '/quest',
+  version: number,
+  payload: string,
+) {
   return `${path}/s/${version}.${payload}`
 }
 

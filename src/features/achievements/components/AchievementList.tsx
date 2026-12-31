@@ -1,7 +1,8 @@
-import { useVirtualizer } from '@tanstack/react-virtual'
-import { useCallback, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Achievement } from '#src/features/achievements/lib/data.ts'
+import { useViewerStore } from '#src/stores/achievements/viewer.ts'
+import { useArchiveVirtualizer } from '#src/lib/useArchiveVirtualizer.ts'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 
 type AchievementRow = {
@@ -45,21 +46,14 @@ export function AchievementList({
     },
     [rows],
   )
-  const virtualizer = useVirtualizer({
+  const virtualizer = useArchiveVirtualizer(viewport, useViewerStore, resetKey, {
     count: rows.length,
-    getScrollElement: () => viewport.current,
     getItemKey,
     estimateSize,
     gap: 6,
     paddingStart: 3,
     paddingEnd: 3,
-    overscan: 6,
-    useAnimationFrameWithResizeObserver: true,
   })
-
-  useLayoutEffect(() => {
-    if (viewport.current) viewport.current.scrollTop = 0
-  }, [resetKey])
 
   return (
     <WScrollArea

@@ -1,9 +1,7 @@
 import { serializeCatalog } from '#root/build/public-catalog.ts'
 import { parseCatalog, createAchievementView } from '#src/features/achievements/lib/model.ts'
-import { catalogUrl, accountFixture, disableFilePickers } from './catalog-helpers.ts'
+import { catalogUrl, receiveAccount, accountFixture } from './catalog-helpers.ts'
 import { expect, test, type Page } from '@playwright/test'
-
-import { revealArchiveActions } from './select-helpers.ts'
 
 test.beforeEach(async ({ page }) => {
   await page.route(catalogUrl, async (route) =>
@@ -50,11 +48,7 @@ async function importSampleAccount(page: Page, mode: 'filters' | 'stars') {
   data.starCount = data.achievements
     .filter((item) => completed.has(item.id))
     .reduce((sum, item) => sum + item.astrite, 0)
-  await page.getByTestId('导入成就 JSON 文件').setInputFiles({
-    name: 'account.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify(accountFixture(data))),
-  })
+  await receiveAccount(page, accountFixture(data))
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:10001')
 }
 
@@ -95,10 +89,10 @@ test('desktop sidebar resizes within the workspace limits and restores only at t
   await expect(sidebar).toHaveCSS('width', '420px')
 
   await page.evaluate(() => {
-    localStorage.setItem(
-      'wwbox-achievements-sidebar-width',
-      JSON.stringify({ width: 720, viewportWidth: window.innerWidth, screenWidth: screen.width }),
-    )
+    const key = 'wwbox-view-achievements'
+    const saved = JSON.parse(localStorage.getItem(key)!)
+    saved.state.view.sidebar.width = 720
+    localStorage.setItem(key, JSON.stringify(saved))
   })
   await page.reload()
   await expect(sidebar).toHaveCSS('width', '420px')
@@ -140,7 +134,9 @@ test('double-clicking the sidebar handle resets and clears the saved width', asy
   await page.mouse.up()
   await expect(sidebar).toHaveCSS('width', '400px')
   const savedWidth = () =>
-    page.evaluate(() => localStorage.getItem('wwbox-achievements-sidebar-width'))
+    page.evaluate(
+      () => JSON.parse(localStorage.getItem('wwbox-view-achievements')!).state.view.sidebar,
+    )
   expect(await savedWidth()).toBeTruthy()
 
   await handle.dblclick()
@@ -154,16 +150,20 @@ test('current account, category browsing, filters and detail', async ({ page }, 
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/achievement')
+  const hideCompleted = page.getByTestId('隐藏已完成')
+  await expect(hideCompleted).toBeChecked()
   await importSampleAccount(page, 'filters')
   const list = page.getByTestId('成就列表')
-  await expect(list).toHaveAttribute('data-count', '1414')
+  await expect(list).toHaveAttribute('data-count', '1359')
   await expect(page.locator('.achievement-row').first()).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('overview.png'), fullPage: false })
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
   ).toBeTruthy()
-  const hideCompleted = page.getByTestId('隐藏已完成')
   await page.locator('.hide-completed .w-checkbox-label').click()
+  await expect(hideCompleted).not.toBeChecked()
+  await expect(list).toHaveAttribute('data-count', '1414')
+  await hideCompleted.press('Space')
   await expect(hideCompleted).toBeChecked()
   await expect(list).toHaveAttribute('data-count', '1359')
   await hideCompleted.press('Space')
@@ -171,7 +171,7 @@ test('current account, category browsing, filters and detail', async ({ page }, 
   const search = page.getByTestId('搜索成就')
   await hideCompleted.press('/')
   await expect(search).not.toBeFocused()
-  await search.fill('100101')
+  await search.fill('抛瓦！')
   await expect(page.locator('.achievement-row')).toHaveCount(1)
   await expect(page.locator('.achievement-title')).toContainText('抛瓦')
   await expect(page.getByTestId('文本语言')).toHaveCount(0)
@@ -228,20 +228,21 @@ test('current account, category browsing, filters and detail', async ({ page }, 
 test('card stars and progress text match standalone and linked achievements', async ({ page }) => {
   await page.goto('/achievement')
   await importSampleAccount(page, 'stars')
+  await page.getByTestId('隐藏已完成').uncheck()
   const search = page.getByTestId('搜索成就')
   const cases = [
-    { id: '100101', slots: 1, lit: 0 },
-    { id: '100108', slots: 2, lit: 2 },
-    { id: '100227', slots: 3, lit: 0 },
-    { id: '100114', slots: 3, lit: 3 },
-    { id: '100403', slots: 3, lit: 0, progress: '4/100' },
-    { id: '400113', slots: 3, lit: 1, progress: '8/15' },
-    { id: '400106', slots: 3, lit: 2 },
-    { id: '110103', slots: 3, lit: 3 },
+    { id: '100101', title: '抛瓦！', slots: 1, lit: 0 },
+    { id: '100108', title: '激光中起舞', slots: 2, lit: 2 },
+    { id: '100227', title: '观风听雪，寒酥烹泉', slots: 3, lit: 0 },
+    { id: '100114', title: '有Bear来', slots: 3, lit: 3 },
+    { id: '100403', title: '钓鱼宗师·二', slots: 3, lit: 0, progress: '4/100' },
+    { id: '400113', title: '轻舟已过万重山·二', slots: 3, lit: 1, progress: '8/15' },
+    { id: '400106', title: '群星闪耀时·二', slots: 3, lit: 2 },
+    { id: '110103', title: '往日之音·今州', slots: 3, lit: 3 },
   ]
 
-  for (const { id, slots, lit, progress } of cases) {
-    await search.fill(id)
+  for (const { id, title, slots, lit, progress } of cases) {
+    await search.fill(title)
     const card = page.locator('.achievement-card').filter({
       has: page.getByTestId(`成就卡片 ${id}`),
     })
@@ -267,55 +268,12 @@ test('card stars and progress text match standalone and linked achievements', as
   }
 })
 
-test('JSON import is validated and errors preserve the previous snapshot', async ({ page }) => {
-  await page.addInitScript(disableFilePickers)
-  await page.goto('/achievement')
-  await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1414')
-  const input = page.getByTestId('导入成就 JSON 文件')
-  const fileChooser = page.waitForEvent('filechooser')
-  await page.getByTestId('import-achievement-file').click()
-  await page.getByTestId('import-select-local-file').click()
-  await (
-    await fileChooser
-  ).setFiles({
-    name: 'invalid.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from('{bad'),
-  })
-  await expect(page.locator('.w-message[data-type="error"]')).toContainText('JSON 格式错误')
-  await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1414')
-  await input.setInputFiles({
-    name: 'account.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(
-      JSON.stringify(
-        accountFixture(createAchievementView(parseCatalog(JSON.parse(await serializeCatalog())))),
-      ),
-    ),
-  })
-  await expect(page.locator('.w-message[data-type="error"]')).toHaveCount(0)
-  await revealArchiveActions(page)
-  const exportButton = page.getByTestId('export-achievement-file')
-  await expect(exportButton.locator('svg')).toHaveAttribute('data-icon', 'arrow-down-to-line')
-  const download = page.waitForEvent('download')
-  if (page.viewportSize()!.width < 768) {
-    await exportButton.tap()
-    await expect(page.locator('.w-tooltip')).toHaveCount(0)
-  } else {
-    await exportButton.hover()
-    await expect(page.locator('.w-tooltip')).toHaveText('导出成就文件')
-    await exportButton.click()
-  }
-  expect((await download).suggestedFilename()).toMatch(
-    /^Wuthering-Waves-Achievement-unknown-\d{8}-\d{6}Z\.json$/,
-  )
-})
-
 test('linked achievements complete predecessors and cancel successors', async ({
   page,
 }, testInfo) => {
   await page.goto('/achievement')
-  await page.getByTestId('搜索成就').fill('100411')
+  await page.getByTestId('隐藏已完成').uncheck()
+  await page.getByTestId('搜索成就').fill('钓鱼宗师·三')
   const group = page.getByTestId('stage-achievements-100402')
   const rows = group.locator('.achievement-row')
   const details = page.getByTestId(/^查看成就详情 /)
@@ -373,6 +331,7 @@ test('hidden achievements can be filtered with completion and search', async ({ 
   const search = page.getByTestId('搜索成就')
 
   await expect(hiddenOnly).not.toBeChecked()
+  await hideCompleted.uncheck()
   await hiddenOnly.check()
   await expect(list).toHaveAttribute('data-count', '300')
   await hideCompleted.check()
@@ -381,7 +340,7 @@ test('hidden achievements can be filtered with completion and search', async ({ 
   await expect(list).toHaveAttribute('data-count', '1359')
 
   await hiddenOnly.check()
-  await search.fill('100101')
+  await search.fill('抛瓦！')
   await expect(list).toHaveAttribute('data-count', '0')
   await page.getByText('清除搜索与筛选', { exact: true }).click()
   await expect(hiddenOnly).not.toBeChecked()
@@ -399,8 +358,8 @@ test('hide completed keeps the current results until a filter is reapplied', asy
   const row = page.getByTestId('成就卡片 100101')
   const hideCompleted = page.locator('.hide-completed .w-checkbox-label')
 
-  await search.fill('100101')
-  await hideCompleted.click()
+  await search.fill('抛瓦')
+  await expect(page.getByTestId('隐藏已完成')).toBeChecked()
   await row.click()
   await expect(row).toHaveAttribute('data-completed', 'true')
   await expect(list).toHaveAttribute('data-count', '1')
@@ -435,7 +394,7 @@ test('hide completed keeps the current results until a filter is reapplied', asy
   await expect(page.getByTestId('隐藏已完成')).toBeChecked()
   await expect(list).toHaveAttribute('data-count', '0')
   await page.getByTestId('隐藏已完成').uncheck()
-  await search.fill('100101')
+  await search.fill('抛瓦！')
   await expect(row).toHaveAttribute('data-completed', 'true')
 })
 
@@ -478,7 +437,7 @@ test('completion updates the list and detail before saving and restores both on 
 
 test('the card can toggle again before the first change finishes saving', async ({ page }) => {
   await page.goto('/achievement')
-  await page.getByTestId('搜索成就').fill('100101')
+  await page.getByTestId('搜索成就').fill('抛瓦！')
   const row = page.getByTestId('成就卡片 100101')
   await expect(row).toBeEnabled()
 
@@ -542,11 +501,7 @@ test('sidebar shows a check in place of counts for completed categories and grou
     if (item.categoryId === categoryId) item.status = 'completed'
   }
   await page.goto('/achievement')
-  await page.getByTestId('导入成就 JSON 文件').setInputFiles({
-    name: 'achievements.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify(accountFixture(data))),
-  })
+  await receiveAccount(page, accountFixture(data))
   const categories = page.locator('.category-nav-row')
   const menu = page.getByTestId('打开导航')
   if (await menu.isVisible()) await menu.click()
@@ -604,27 +559,13 @@ test('detail dialog completes its exit and can reopen during it', async ({ page 
   await expect(page.locator('body')).toBeFocused()
 })
 
-test('catalog loading can recover before importing current account data', async ({ page }) => {
+test('catalog loading can recover by retrying', async ({ page }) => {
   await page.route(catalogUrl, (route) => route.fulfill({ status: 404 }))
   await page.goto('/achievement')
-  await expect(page.locator('.w-message[data-type="error"]')).toContainText('未找到成就档案')
+  await expect(page.locator('.w-message[data-type="error"]')).toContainText('读取失败')
+  await page.locator('.w-message-close').click()
   await page.unroute(catalogUrl)
-  await page.route(catalogUrl, async (route) =>
-    route.fulfill({
-      contentType: 'application/json',
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      body: await serializeCatalog(),
-    }),
-  )
-  await page.getByTestId('导入成就 JSON 文件').setInputFiles({
-    name: 'account.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(
-      JSON.stringify(
-        accountFixture(createAchievementView(parseCatalog(JSON.parse(await serializeCatalog())))),
-      ),
-    ),
-  })
+  await page.getByText('重新加载', { exact: true }).click()
   await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', '1414')
   await expect(page.locator('.w-message[data-type="error"]')).toHaveCount(0)
 })

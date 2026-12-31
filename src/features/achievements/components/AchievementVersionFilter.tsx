@@ -66,13 +66,16 @@ export function AchievementVersionFilter({
         </div>
       }
     >
-      <WButton
-        className={`group w-[clamp(100px,29vw,138px)] flex-none ${selectTriggerClass}`}
-        data-testid="版本筛选"
-      >
-        <WEllipsis className="group-data-[expanded=true]:pointer-events-none">
-          {versions.join(', ') || allVersions}
-        </WEllipsis>
+      <WButton className={`group w-max flex-none ${selectTriggerClass}`} data-testid="版本筛选">
+        {/* Size the trigger from the localized label so checking versions never moves the menu. */}
+        <span
+          data-label={allVersions}
+          className="relative min-w-[72px] whitespace-nowrap before:invisible before:content-[attr(data-label)]"
+        >
+          <WEllipsis className="absolute inset-0 group-data-[expanded=true]:pointer-events-none">
+            {versions.join(', ') || allVersions}
+          </WEllipsis>
+        </span>
         <WSvg
           name="chevron-down"
           className="shrink-0 group-data-[expanded=true]:rotate-180 transition-transform"

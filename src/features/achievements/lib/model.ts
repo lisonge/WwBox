@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { tr } from '#src/i18n/index.ts'
-import type { AccountData } from './account.ts'
+import { completionStatus, type AccountData } from './account.ts'
 import { exclusionReason, type ExclusionReason } from './exclusions.ts'
 
 const texts = z.record(
@@ -114,10 +114,10 @@ export function createCatalogAchievement(definition: CatalogAchievement): Achiev
 
 export function parseCatalog(input: unknown): AchievementCatalog {
   const result = catalogSchema.safeParse(input)
-  if (!result.success) throw new Error(tr('ui.invalidExport'))
+  if (!result.success) throw new Error(tr('ui.invalidCatalog'))
   const catalog = result.data
   const index = new Map(catalog.achievements.map((item) => [item.id, item]))
-  if (index.size !== catalog.achievements.length) throw new Error(tr('ui.invalidCount'))
+  if (index.size !== catalog.achievements.length) throw new Error(tr('ui.invalidAccountCount'))
   const referenced = new Set<number>()
   for (const category of catalog.categories)
     for (const group of category.groups) {
@@ -160,13 +160,8 @@ export function createAchievementView(
       const hasGetReward = progress?.hasGetReward ?? null
       const finishTimeRaw = progress?.finishTimeRaw ?? null
       const status =
-        hasGetReward === true
-          ? 'reward_claimed'
-          : (finishTimeRaw ?? 0) > 0
-            ? 'completed'
-            : currentProgress === null || maxProgress === null
-              ? 'unknown'
-              : 'in_progress'
+        completionStatus(progress) ??
+        (currentProgress === null || maxProgress === null ? 'unknown' : 'in_progress')
       const previousId = progress?.previousId ?? definition.previousId
       const nextId = progress?.nextId ?? definition.nextId
       const reason =

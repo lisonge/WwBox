@@ -23,13 +23,12 @@ test('exclusive achievements stay together and switching a completion is immedia
   else await statistics.tap()
   await expect(dialog).toBeInViewport()
   await expect(statistics).toHaveAttribute('data-expanded', 'true')
-  await expect(dialog.getByText('图鉴统计', { exact: true })).toBeVisible()
+  await expect(dialog.getByText('成就统计', { exact: true })).toBeVisible()
+  await expect(dialog.getByText('成就总数', { exact: true })).toBeVisible()
   for (const value of ['1418 条', '1414 条', '4 条', '8 组，16 条', '1406 项', '9355']) {
     await expect(dialog.getByText(value, { exact: true })).toBeVisible()
   }
-  await expect(
-    dialog.getByText('图鉴总数包含排除项，单账号达成上限按每组二选一计一项'),
-  ).toHaveCount(0)
+  await expect(dialog.getByText('总数包含排除项，单账号达成上限按每组二选一计一项')).toHaveCount(0)
   const scroll = dialog.getByTestId('catalog-statistics-scroll')
   const excluded = scroll.getByTestId('catalog-excluded-achievements')
   await expect(excluded.getByText('找回来了，都找回来了', { exact: true })).toBeVisible()
@@ -73,9 +72,9 @@ test('exclusive achievements stay together and switching a completion is immedia
     await scrim.tap({ position: { x: width - 10, y: 20 } })
   }
 
-  await search.fill('200704')
+  await search.fill('找回来了，都找回来了')
   await expect(list).toHaveAttribute('data-count', '0')
-  await search.fill('200711')
+  await search.fill('恒定不变的星海')
   await expect(group.getByText('二选一')).toBeVisible()
   await expect(group.locator('.achievement-row')).toHaveCount(2)
   await expect(list).toHaveAttribute('data-count', '2')
@@ -106,6 +105,7 @@ test('exclusive achievements stay together and switching a completion is immedia
   await expect(first).toHaveAttribute('data-completed', 'false')
   await expect(second).toHaveAttribute('data-completed', 'true')
   await expect(overviewCount).toHaveText('1/1406')
+  await page.getByTestId('隐藏已完成').uncheck()
   await page.getByTestId('隐藏已完成').check()
   await expect(list).toHaveAttribute('data-count', '0')
   await expect(group).toHaveCount(0)
@@ -114,7 +114,7 @@ test('exclusive achievements stay together and switching a completion is immedia
   await expect(page.getByTestId('隐藏已完成')).toBeChecked()
   await expect(list).toHaveAttribute('data-count', '0')
   await page.getByTestId('隐藏已完成').uncheck()
-  await search.fill('200710')
+  await search.fill('独自凝望的星海')
   await expect(first).toHaveAttribute('data-exclusive-alternative', 'true')
   await expect(second).toHaveAttribute('data-completed', 'true')
   expect(errors).toEqual([])

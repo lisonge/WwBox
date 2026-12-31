@@ -19,6 +19,8 @@
   --color-focus: #5865a1;
   --color-shadow: #101526;
   --color-scrim: #10152699;
+  --quest-hidden-ring: radial-gradient(circle, #52617b 0 53%, #d5e2f6 56% 66%, #899eba 69%);
+  --quest-hidden-glow: 0 0 5px 1px #849abd99;
   --line: #dce1ed;
   --input-border: var(--color-border);
   --input-focus: var(--color-focus);

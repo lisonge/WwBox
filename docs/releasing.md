@@ -59,7 +59,7 @@ Debug 使用 `%LOCALAPPDATA%/WwBoxData-dev/` 保存数据，从 EXE 同级的 `f
 
 ## 展示页与原网站
 
-网站由 `build:website` 构建到 `dist-web/`。桌面安装包与前端更新包使用 `build:ui` 生成的 `dist/`，其中还包含宿主所需的版本信息和原生翻译。展示模式通过网站的 `/achievement/export?showcase=1` 访问，模拟流程不会启动游戏或访问本机文件。
+网站由 `build:website` 构建到 `dist-web/`。桌面安装包与前端更新包使用 `build:ui` 生成的 `dist/`，其中还包含宿主所需的版本信息和原生翻译。展示模式通过网站的 `/achievement?showcase=1` 访问，模拟流程不会启动游戏或访问本机文件。
 
 推送到 `main` 后，`deploy-website.yml` 自动部署网站，也可在该分支手动运行。CI 不读取或上传本机采集样本、账号档案或诊断数据。桌面 UI 更新由 `release-ui.yml` 手动发布，安装包由版本标签触发发布。
 

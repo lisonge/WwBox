@@ -26,7 +26,7 @@ const filters: Filters = {
   sort: 'id',
 }
 
-test('search matches complete IDs and multilingual text without partial ID matches', () => {
+test('search matches numbers in multilingual text but ignores achievement IDs', () => {
   const base = createAchievementView(catalog).achievements.find((item) => item.id === 100101)!
   const makeItem = (id: number, title: string, description: string, englishTitle: string) => ({
     ...base,
@@ -44,7 +44,8 @@ test('search matches complete IDs and multilingual text without partial ID match
   const search = (query: string, language = 'zh-Hans') =>
     filterAchievements(items, { ...filters, query, language }).map((item) => item.id)
   assert.deepEqual(search('100'), [200001, 200002, 200003])
-  assert.deepEqual(search(' 100101 '), [100101, 200003])
+  assert.deepEqual(search(' 100101 '), [200003])
+  assert.deepEqual(search('200001'), [])
   assert.deepEqual(search('10010'), [200003])
   assert.deepEqual(search('挑战100'), [200001])
   assert.deepEqual(search('100', 'en'), [200001, 200002, 200003])
@@ -169,14 +170,16 @@ test('linked stages remain adjacent and searches retain stage order', () => {
   const matches = filterAchievements(data.achievements, filters).map((item) => item.id)
   assert.deepEqual(matches.slice(matches.indexOf(ids[0]), matches.indexOf(ids[0]) + 3), ids)
   assert.deepEqual(
-    filterAchievements(data.achievements, { ...filters, query: '100411' }).map((item) => item.id),
+    filterAchievements(data.achievements, { ...filters, query: '钓鱼宗师·三' }).map(
+      (item) => item.id,
+    ),
     ids,
   )
   const edited = editAchievement(data, ids[0], true)
   assert.deepEqual(
     filterAchievements(edited.achievements, {
       ...filters,
-      query: '100402',
+      query: '钓鱼宗师·一',
       hideCompleted: true,
     }).map((item) => item.id),
     ids.slice(1),

@@ -12,24 +12,16 @@ import { AchievementCard } from './AchievementCard.tsx'
 import { AchievementDetailDialog } from './AchievementDetailDialog.tsx'
 import { ViewerReceiveStatus } from './ViewerImportDialogs.tsx'
 import type { ViewerCatalog } from './useViewerCatalog.ts'
+import { ArchiveNoMatches } from '#src/components/shared/ArchiveNoMatches.tsx'
 import { WButton } from '#src/components/ui/WButton.tsx'
-import { WSvg } from '#src/components/ui/WSvg.tsx'
-import { captureAvailable, useCaptureStore } from '#src/stores/achievements/capture.ts'
+import { useCaptureStore } from '#src/stores/achievements/capture.ts'
 
-const subtleButtonClass =
-  'inline-flex items-center justify-center gap-2 rounded-[5px] border px-4 py-2.5 text-[11px] font-medium whitespace-nowrap sidebar-overlay:px-[13px] sidebar-overlay:py-[9px] border-(--color-border) bg-(--color-surface) text-(--color-muted) hover:bg-(--color-surface-hover)'
 const emptyStateClass =
   'flex flex-col items-center justify-center px-5 py-[70px] text-center text-(--color-muted)'
-const emptyTitleClass = 'mb-2.5 text-[16px] text-(--color-text)'
 
-export function ViewerAchievements({
-  catalog,
-  onImport,
-}: {
-  catalog: ViewerCatalog
-  onImport: () => void
-}) {
+export function ViewerAchievements({ catalog }: { catalog: ViewerCatalog }) {
   const { data, mainItems, stagesById, exclusiveById, units } = catalog
+  const load = useViewerStore((state) => state.load)
   const capturing = useCaptureStore((state) => state.running)
   const { t: tr } = useTranslation()
   const {
@@ -48,7 +40,7 @@ export function ViewerAchievements({
         receiving,
         pendingImport,
         setAchievementCompleted,
-        filters,
+        view: { filters },
         hiddenCompletedIds,
         revision,
         update,
@@ -107,16 +99,8 @@ export function ViewerAchievements({
         <ViewerReceiveStatus />
         {!data && busy ? null : !data ? (
           <div className={`ui-section empty-state mt-8 ${emptyStateClass}`}>
-            <WSvg name="file-json" size={42} />
-            <div className={`ui-h2 mt-5 ${emptyTitleClass}`}>{tr('ui.startArchive')}</div>
-            {!captureAvailable && (
-              <div className="ui-p text-[12px] leading-[1.8]">{tr('ui.startHint')}</div>
-            )}
-            <WButton
-              className="button primary mt-4 inline-flex items-center justify-center gap-2 rounded-[5px] border px-4 py-2.5 text-[11px] font-medium whitespace-nowrap sidebar-overlay:px-[13px] sidebar-overlay:py-[9px] border-(--color-accent) bg-(--color-accent) text-(--color-on-accent) shadow-[0_2px_3px] shadow-(color:--color-shadow)/5 hover:bg-(--color-accent-hover)"
-              onClick={captureAvailable ? () => useCaptureStore.getState().setOpen(true) : onImport}
-            >
-              {tr(captureAvailable ? 'capture.title' : 'ui.importAchievementFile')}
+            <WButton className="mt-4 text-(--color-accent)" onClick={() => void load()}>
+              {tr('common.retry')}
             </WButton>
           </div>
         ) : (
@@ -153,25 +137,19 @@ export function ViewerAchievements({
                 />
               )}
             >
-              <div className={`empty-state ${emptyStateClass}`}>
-                <div className={`ui-h3 ${emptyTitleClass}`}>{tr('ui.noMatches')} </div>
-                <div className="ui-p text-[12px] leading-[1.8]">{tr('ui.noMatchesHint')} </div>
-                <WButton
-                  className={`button subtle mt-3 ${subtleButtonClass}`}
-                  onClick={() =>
-                    update({
-                      query: '',
-                      category: null,
-                      group: null,
-                      hideCompleted: false,
-                      visibility: 'all',
-                      versions: [],
-                    })
-                  }
-                >
-                  {tr('ui.clearFilters')}{' '}
-                </WButton>
-              </div>
+              <ArchiveNoMatches
+                title={tr('ui.noMatches')}
+                onClear={() =>
+                  update({
+                    query: '',
+                    category: null,
+                    group: null,
+                    hideCompleted: false,
+                    visibility: 'all',
+                    versions: [],
+                  })
+                }
+              />
             </AchievementList>
           </div>
         )}

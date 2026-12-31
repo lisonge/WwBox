@@ -1,4 +1,46 @@
 {
+  "quests": {
+    "progress": "Progression des quêtes",
+    "description": "Collectez les données du processus du jeu, filtrez les quêtes inachevées et consultez leurs récompenses",
+    "search": "Rechercher une quête",
+    "version": "Version",
+    "stars": "Avec astrites uniquement",
+    "direct": "{{astrite}} astrites en récompenses de quête",
+    "hidden": "Quêtes cachées",
+    "permanent": "Événements permanents",
+    "other": "Autres",
+    "item": "Objet {{id}}",
+    "guide": "Chercher un guide sur {{site}}",
+    "prerequisites": "Quêtes préalables à terminer",
+    "commissions": "Missions restantes · {{count}}",
+    "choice": "Choisissez une voie",
+    "stages": "Étapes de quête",
+    "related": "Quêtes liées",
+    "empty": "Aucune quête correspondante",
+    "bounty": "Primes des étrangers",
+    "stories": "Histoires d’hier et d’aujourd’hui",
+    "couriers": "Coursiers",
+    "courierArea": "{{area}} ({{action}})",
+    "share": "Partager la progression des quêtes",
+    "shareImportTitle": "Importer la progression des quêtes partagée",
+    "reset": "Effacer la progression des quêtes",
+    "resetPrompt": "Décocher toutes les quêtes de {{name}} ? Le compte et la progression des succès seront conservés",
+    "deleteArchivePrompt": "Supprimer l’archive locale des quêtes de l’UID {{uid}} et revenir au compte par défaut ? La progression des succès sera conservée",
+    "overwrite": "Une progression existe pour {{name}}. La remplacer par les quêtes terminées importées ({{count}}) ?",
+    "invalid": "Lien de quêtes invalide ou catalogue incompatible",
+    "imported": "Progression des quêtes importée",
+    "cleared": "Progression des quêtes effacée",
+    "achievementStars": "Astrites obtenues via les succès liés {{current}} / {{total}}",
+    "otherChosen": "Autre choix effectué",
+    "shared": "Succès commun à plusieurs quêtes, compté une seule fois",
+    "link": {
+      "completion": "Fin de quête ou d’étape",
+      "step": "Étape de quête",
+      "all": "Toutes les conditions sont requises",
+      "any": "Une seule condition suffit",
+      "related": "Succès associé"
+    }
+  },
   "echoMap": {
     "echoDistribution": "Répartition des Échos",
     "previousRegion": "Région précédente · {{name}}",
@@ -52,7 +94,7 @@
     "normal": "Gravité normale",
     "reverse": "Antigravité",
     "details": "Détails du point",
-    "share": "Partager la carte",
+    "share": "Partager la carte des Échos",
     "shareInvalid": "Le lien est invalide ou ne correspond pas aux données de la carte",
     "shareUnsupported": "Cette version du lien n’est pas prise en charge. Mettez à jour l’application ou actualisez la page",
     "copyLink": "Copier le lien",
@@ -74,10 +116,11 @@
     "position": "Localiser"
   },
   "common": {
+    "unfinishedOnly": "À terminer uniquement",
+    "retry": "Recharger",
     "languageAuto": "Automatique ({{language}})",
     "close": "Fermer",
     "archiveActions": "Actions de l’archive",
-    "exportAchievementFile": "Exporter un fichier de succès",
     "defaultAccount": "Compte par défaut",
     "deleteArchive": "Supprimer l’archive",
     "archiveDeleted": "Archive supprimée",
@@ -135,7 +178,6 @@
     "openWebsite": "Ouvrir le site des succès",
     "exportLogs": "Exporter les journaux",
     "logsSaved": "Journaux enregistrés",
-    "achievementFileSaved": "Fichier de succès enregistré",
     "exportOptions": "Options d’exportation",
     "history": "Historique",
     "noHistory": "Les exportations terminées apparaîtront ici",
@@ -164,7 +206,7 @@
       "in": "Agrandir",
       "reset": "Réinitialiser"
     },
-    "capture": "Collecter les succès",
+    "capture": "Collecter les données de progression",
     "start": "Démarrer la collecte",
     "cancel": "Arrêter la collecte",
     "browser": "Ouvrir la page de réception",
@@ -180,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "Prêt",
-        "body": "Cliquez sur le bouton à droite pour lancer la collecte"
+        "body": "Cliquez sur le bouton à droite pour lancer le jeu et démarrer la collecte"
       },
       "preparing": {
         "title": "Préparation de la collecte",
@@ -192,15 +234,15 @@
       },
       "login": {
         "title": "En attente de connexion",
-        "body": "Connectez-vous et entrez dans le jeu. La collecte démarrera automatiquement après la synchronisation des succès"
+        "body": "Connectez-vous et entrez en jeu. La collecte démarrera après la synchronisation."
       },
       "reading": {
-        "title": "Collecte des succès",
-        "body": "Lecture et vérification de la progression des succès. Laissez le jeu ouvert"
+        "title": "Collecte des données de progression",
+        "body": "Gardez le jeu ouvert pendant la vérification de votre progression"
       },
       "closing": {
         "title": "Fermeture de Wuthering Waves",
-        "body": "Succès lus, fermeture du jeu lancé pour cette récupération"
+        "body": "Lecture terminée. Fermeture du jeu lancé pour la collecte."
       },
       "stopping": {
         "title": "Arrêt de la collecte",
@@ -230,11 +272,11 @@
         "preflight": "Vérifications préalables",
         "launch": "Lancement du jeu",
         "window": "Attente de la fenêtre du jeu",
-        "login": "Attente de la connexion et de la synchronisation",
+        "login": "Attente de la connexion et de la synchronisation des données",
         "heap": "Capture du tas managé",
-        "model": "Localisation et lecture du modèle de succès",
-        "validation": "Validation des instantanés des succès",
-        "save": "Enregistrement des succès",
+        "model": "Recherche et lecture des données de progression",
+        "validation": "Validation des données de progression",
+        "save": "Enregistrement de la progression",
         "close": "Fermeture du jeu"
       },
       "reason": {
@@ -246,16 +288,15 @@
         "runtimeUnreadable": "Impossible de lire le fichier coreclr.dll du jeu",
         "unsupportedRuntime": "L’environnement d’exécution du jeu ne correspond pas à la version prise en charge",
         "heapFailed": "Impossible de capturer ou d’analyser le tas managé",
-        "modelMissing": "Le modèle de succès est introuvable dans l’instantané du tas",
-        "modelAmbiguous": "Plusieurs modèles de succès ont été trouvés dans l’instantané du tas",
-        "fieldMissing": "Le champ obligatoire {{field}} est absent des données de succès",
+        "modelMissing": "Le modèle de données de progression est introuvable dans l’instantané du tas",
+        "modelAmbiguous": "Plusieurs modèles de données de progression ont été trouvés dans l’instantané du tas",
+        "fieldMissing": "Le champ obligatoire {{field}} est absent des données de progression",
         "memoryRead": "Impossible de lire la mémoire du processus du jeu",
-        "invalidModel": "La structure du modèle de succès est invalide",
+        "invalidModel": "La structure des données de progression ne correspond pas au format attendu",
         "unstable": "Aucun instantané stable après {{attempts}} tentatives",
         "resourcesChanged": "Les ressources du jeu ont changé pendant la collecte. Relancez la collecte",
         "accountUnknown": "Impossible d'identifier l'UID du compte connecté. Vérifiez la connexion, puis relancez la collecte",
-        "accountChanged": "Le compte connecté a changé pendant la collecte. Relancez la collecte",
-        "saveFailed": "Impossible d’enregistrer le fichier des succès"
+        "accountChanged": "Le compte connecté a changé pendant la collecte. Relancez la collecte"
       }
     },
     "captureNotice": {
@@ -274,7 +315,7 @@
     },
     "acknowledge": "Compris",
     "windowTimeout": "La fenêtre du jeu n’est pas apparue à temps. Quittez Wuthering Waves et relancez la collecte",
-    "loginTimeout": "La connexion ou la synchronisation a expiré. Quittez Wuthering Waves et relancez la collecte",
+    "loginTimeout": "Le délai de connexion ou de synchronisation des données a expiré. Quittez Wuthering Waves et relancez la collecte",
     "captured": "Collecte terminée et enregistrée dans l’historique",
     "transfer": {
       "running": "Le service d’exportation est en cours d’exécution",
@@ -296,7 +337,7 @@
       "label": "SDK auxiliaire",
       "details": "État du SDK et détails du téléchargement",
       "title": "Préparation de la collecte requise",
-      "description": "La version WeGame nécessite des composants de connexion supplémentaires ; une fois téléchargés, vous pourrez lancer le jeu et collecter les succès",
+      "description": "La version WeGame exige des composants de connexion supplémentaires. Téléchargez-les pour lancer le jeu et collecter vos données de progression",
       "size": "Environ {{total}} Mo à télécharger",
       "checking": "Vérification",
       "checkFailed": "Échec de vérification",
@@ -313,7 +354,7 @@
       "versionMismatch": "Le programme du jeu diffère de la version officielle ; sa compatibilité reste à confirmer. Vérifiez les mises à jour du jeu ou réessayez plus tard",
       "incompatible": "Compatibilité non confirmée",
       "readyTitle": "Prêt pour la capture",
-      "readyDescription": "Cliquez sur « Démarrer la collecte » pour lancer le jeu ; les succès seront collectés automatiquement une fois en jeu",
+      "readyDescription": "Cliquez sur « Démarrer la collecte » pour lancer le jeu. La collecte démarre automatiquement dès votre entrée en jeu",
       "compatibilityTitle": "Préparation de la collecte momentanément impossible",
       "checkingTitle": "Vérification de l’environnement de collecte",
       "checkingDescription": "Vérification des composants de connexion et des téléchargements requis, veuillez patienter",
@@ -341,7 +382,7 @@
       "checkUpdates": "Rechercher des mises à jour",
       "download": "Télécharger",
       "delete": "Supprimer",
-      "deleteConfirm": "Supprimer le SDK ? Les fichiers du jeu, les paramètres de connexion et les profils de succès seront conservés",
+      "deleteConfirm": "Supprimer le SDK ? Les fichiers du jeu, les paramètres de connexion et les archives des comptes seront conservés",
       "resourceVersion": "Version des ressources {{version}}",
       "availableVersion": "Version disponible {{version}}",
       "transferProgress": "{{received}} / {{total}} MB"
@@ -364,7 +405,7 @@
     }
   },
   "ui": {
-    "shareAchievements": "Partager les succès",
+    "shareAchievements": "Partager la progression des succès",
     "shareImportTitle": "Importer les succès partagés",
     "shareOverwrite": "Une archive locale existe déjà pour {{name}} ({{existing}}). Le lien contient uniquement le statut des succès. Remplacer cette archive effacera la progression et les dates d’obtention. La remplacer ?",
     "shareInvalid": "Lien de partage invalide ou incompatible avec le catalogue des succès",
@@ -372,10 +413,10 @@
     "moreActions": "Plus d’actions",
     "exportTool": {
       "title": "À propos de WwBox",
-      "description": "Utilisez WwBox pour récupérer votre progression dans les succès de Wuthering Waves et consulter, filtrer et gérer vos archives directement",
+      "description": "Collectez vos données de progression dans Wuthering Waves et gérez-les par compte",
       "step1": "Téléchargez et ouvrez WwBox",
-      "step2": "Ouvrez la fenêtre de récupération sur la page des succès, lancez la récupération et connectez-vous au jeu pour lire et enregistrer votre progression automatiquement",
-      "step3": "Consultez les succès après la récupération ou exportez un fichier JSON pour l’importer ici",
+      "step2": "Lancez la collecte depuis Succès ou Quêtes, puis connectez-vous au jeu.",
+      "step3": "Consultez votre progression dans l’application ou ouvrez le lien de partage dans votre navigateur",
       "watchVideo": "Voir la vidéo",
       "platform": "Windows x64",
       "start": "Télécharger maintenant",
@@ -391,7 +432,6 @@
     },
     "allVersions": "Toutes les versions",
     "searchAchievementOn": "Rechercher ce succès sur {{site}}",
-    "hideCompleted": "Succès non accomplis uniquement",
     "hiddenOnly": "Succès cachés uniquement",
     "missingTitle": "Titre indisponible dans cette langue",
     "missingDescription": "Description indisponible dans cette langue",
@@ -406,7 +446,6 @@
     "category": "Catégorie",
     "library": "Bibliothèque",
     "archive": "Archives des succès",
-    "importAchievementFile": "Importer un fichier de succès",
     "receivePrompt": "Importer l’archive de succès envoyée par l’application de bureau ? Autorisez l’accès au réseau local si le navigateur le demande",
     "confirmReceive": "Importer",
     "importHint": "Importez un compte pour consulter sa progression",
@@ -414,9 +453,7 @@
     "retryAck": "Réessayer la confirmation",
     "receiveDesktop": "Recevoir depuis le bureau",
     "loadingArchive": "Chargement de vos archives de succès…",
-    "startArchive": "Commencez avec une archive de succès",
     "organizing": "Organisation des catégories, de la progression et des traductions",
-    "startHint": "Récupérez les succès avec WwBox ou sélectionnez un fichier de succès existant",
     "accounts": "Archives des comptes",
     "deleteArchivePrompt": "Supprimer l’archive locale de l’UID {{uid}} et revenir au compte par défaut ?",
     "resetDefaultArchivePrompt": "Effacer toutes les coches de succès du compte par défaut et rétablir son état initial ?",
@@ -427,8 +464,8 @@
     "stageAchievements": "Étapes du succès",
     "catalogStats": {
       "summary": "{{total}} répertoriés, {{achievable}} réalisables",
-      "title": "Statistiques du catalogue",
-      "total": "Total du catalogue",
+      "title": "Statistiques des succès",
+      "total": "Nombre total de succès",
       "collected": "Succès dans la liste",
       "collectedCount": "{{value0}} entrées",
       "excluded": "Succès exclus",
@@ -448,7 +485,7 @@
     "exclusivePair": "Un choix sur deux",
     "exclusiveChoice": "Un seul choix",
     "astrite": "Astrites",
-    "search": "Rechercher un titre, une description ou un ID de succès…",
+    "search": "Rechercher un titre ou une description…",
     "allStatus": "Tous les états",
     "finished": "Accomplis",
     "unfinished": "Non accomplis",
@@ -470,12 +507,9 @@
     "noMatchesHint": "Essayez d’autres mots-clés ou réduisez les filtres",
     "clearFilters": "Effacer la recherche et les filtres",
     "archivesError": "Impossible de charger les archives des comptes",
-    "noExport": "Aucune archive de succès trouvée. Récupérez les succès avec WwBox ou importez un fichier",
     "readError": "Impossible de lire l’archive. Réessayez",
-    "fileTooLarge": "Le fichier dépasse 32 Mo. Sélectionnez une exportation de succès",
     "importSuccess": "Archive de succès importée et enregistrée",
     "downloadStarted": "Téléchargement lancé",
-    "jsonError": "JSON non valide. Choisissez un fichier d’exportation complet",
     "importError": "Échec de l’importation",
     "ackRetry": "Archive enregistrée, mais la confirmation du bureau a échoué. Vous pouvez réessayer la confirmation",
     "connectionError": "Échec de la connexion",
@@ -489,8 +523,7 @@
     "hiddenUntilCompleted": "Succès caché ; apparaît une fois accompli",
     "previousReward": "Actuellement non affiché dans le jeu",
     "replacedStage": "Remplacé par l’étape suivante",
-    "invalidExport": "Ce fichier n’est pas une exportation complète de succès v2/v3. Utilisez un fichier de succès exporté par ce projet",
-    "invalidCount": "Échec de validation du nombre de succès ou des ID. Le fichier est peut-être incomplet",
+    "invalidCatalog": "Catalogue de succès invalide",
     "invalidCategory": "Attribution des catégories incohérente",
     "invalidReferences": "Références de catégories manquantes ou en double",
     "incompleteCatalog": "Le catalogue des catégories ne contient pas tous les succès normaux",
@@ -501,23 +534,16 @@
     "exclusionDuplicate": "La configuration d’exclusion des succès contient des ID en double",
     "invalidAccountCount": "Échec de validation du nombre de succès ou des ID",
     "duplicateGroups": "États de groupe en double",
-    "invalidAccount": "Fichier de progression du compte non valide :",
+    "invalidAccount": "Progression du compte invalide :",
     "group": "Groupe {{value0}}",
     "categoryId": "Catégorie {{value0}}",
-    "receiveError": "Transfert incomplet : {{value0}}. Gardez l’application de bureau ouverte et autorisez l’accès au réseau local, ou importez un fichier de succès",
+    "receiveError": "Transfert incomplet : {{value0}}. Gardez l’application de bureau ouverte et autorisez l’accès au réseau local",
     "serviceError": "Le service local a renvoyé {{value0}}. Renvoyez depuis l’application de bureau",
     "ackError": "Échec de confirmation du transfert ({{value0}})",
     "unknownCatalog": "{{count}} nouveaux succès manquent au catalogue. Mettez à jour le catalogue du site ; la progression d’origine est conservée",
     "unknownRewards": "{{count}} succès ont une progression inconnue ({{astrite}} astrites) et sont exclus des récompenses acquises ou restantes",
     "appTitle": "Wuthering Waves · Archives des succès",
-    "textLanguage": "Langue du texte des succès",
-    "importFileGuide": {
-      "description": "Un fichier de succès est un fichier JSON contenant la progression de votre compte, que vous pouvez exporter après la récupération dans WwBox",
-      "noFile": "Pas encore de fichier ? Découvrez WwBox et son utilisation",
-      "hasFile": "Vous avez déjà un fichier .json exporté ? Sélectionnez-le sur votre appareil",
-      "viewTool": "Découvrir WwBox",
-      "selectFile": "Choisir un fichier local"
-    }
+    "textLanguage": "Langue du texte des succès"
   },
   "native": {
     "webView2Missing": "Aucune installation utilisable de Microsoft Edge WebView2 Runtime détectée",
@@ -534,9 +560,8 @@
     "startup": "Impossible de démarrer l’interface de bureau. Installez Microsoft Edge WebView2 Runtime",
     "assetsMissing": "Les ressources de l’interface de bureau sont manquantes",
     "invalidSettings": "Paramètres non valides",
-    "running": "Une exportation est en cours",
+    "running": "Une autre opération est en cours. Réessayez plus tard",
     "unsupportedFormat": "Format d’exportation non pris en charge",
-    "jsonFilter": "Succès en JSON|*.json",
     "gameFilter": "Exécutable de Wuthering Waves|*.exe",
     "unknownCommand": "Commande de bureau inconnue",
     "chooseGame": "Sélectionnez Wuthering Waves.exe",
@@ -567,11 +592,15 @@
     "gameName": "Wuthering Waves",
     "moreComingSoon": "De nouvelles fonctionnalités sont en développement",
     "title": "WwBox",
-    "achievements": "Succès",
     "export": "Exporter les succès",
     "settings": "Paramètres",
     "achievementsDescription": "Collectez les données du processus du jeu, filtrez les succès non terminés et suivez votre progression",
-    "downloadWindows": "Télécharger pour Windows",
+    "downloadClient": "Télécharger le client",
+    "qqGroup": "Groupe QQ",
+    "copyQqGroupNumber": "Copier le numéro du groupe",
+    "qqGroupNumberCopied": "Numéro du groupe copié",
+    "qqGroupNumberCopyFailed": "Impossible de copier le numéro du groupe",
+    "joinQqGroup": "Rejoindre le groupe",
     "exportDescription": "Lire les succès du jeu et exporter les données du compte",
     "introduction": "Des outils pratiques pour les joueurs de Wuthering Waves"
   },
@@ -597,9 +626,15 @@
     "frontendVersion": "Version des ressources du frontend"
   },
   "capture": {
-    "title": "Récupérer les succès",
+    "title": "Collecter les données de progression",
+    "launcher": "le lanceur Kuro Games",
+    "gameClient": "le client de jeu Wuthering Waves",
+    "launchHint": "N’ouvrez à l’avance ni le jeu ni aucun lanceur (y compris WeGame). WwBox lancera le jeu automatiquement",
+    "closePrograms": "Fermez {{programs}} avant de démarrer la collecte",
     "running": "Récupération en cours, cliquer pour voir",
     "saved": "Récupération terminée, archive mise à jour",
-    "return": "Retour aux succès"
+    "return": "Retour aux succès",
+    "achievementsOnly": "Succès mis à jour. La progression des quêtes reste inchangée.",
+    "questsOnly": "Quêtes mises à jour. La progression des succès reste inchangée."
   }
 }

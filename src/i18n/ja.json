@@ -1,4 +1,46 @@
 {
+  "quests": {
+    "progress": "任務の進捗",
+    "description": "ゲームプロセスからデータを収集し、未完了の任務を絞り込み、任務報酬を確認",
+    "search": "任務を検索",
+    "version": "バージョン",
+    "stars": "星声報酬ありのみ",
+    "direct": "任務報酬の星声は合計 {{astrite}} 個",
+    "hidden": "隠し任務",
+    "permanent": "常設イベント",
+    "other": "その他",
+    "item": "アイテム {{id}}",
+    "guide": "{{site}} で攻略を検索",
+    "prerequisites": "未完了の前提任務",
+    "commissions": "残りの依頼 {{count}} 件",
+    "choice": "いずれかのルートを選択",
+    "stages": "段階任務",
+    "related": "関連任務",
+    "empty": "一致する任務がありません",
+    "bounty": "怪客の懸賞依頼",
+    "stories": "古今の物語",
+    "couriers": "配達員",
+    "courierArea": "{{area}}（{{action}}）",
+    "share": "任務進捗を共有",
+    "shareImportTitle": "共有された任務の進捗をインポート",
+    "reset": "任務進捗をクリア",
+    "resetPrompt": "{{name}}の任務のチェックをすべて外しますか？アカウントと実績の進捗は保持されます",
+    "deleteArchivePrompt": "UID {{uid}} のローカル任務アーカイブを削除し、既定のアカウントに戻りますか？実績の進捗は保持されます",
+    "overwrite": "{{name}}には任務進捗があります。読み込んだ完了済み任務（{{count}}件）で上書きしますか？",
+    "invalid": "任務の共有リンクが無効か、現在の任務リストと互換性がありません",
+    "imported": "任務進捗をインポートしました",
+    "cleared": "任務進捗をクリアしました",
+    "achievementStars": "関連実績で獲得した星声 {{current}} / {{total}}",
+    "otherChosen": "別の選択肢を達成",
+    "shared": "複数の任務に共通する実績（1回のみ集計）",
+    "link": {
+      "completion": "任務または段階の完了",
+      "step": "任務の進行",
+      "all": "すべての条件を満たす",
+      "any": "いずれかの条件を満たす",
+      "related": "関連実績"
+    }
+  },
   "echoMap": {
     "echoDistribution": "音骸の分布",
     "previousRegion": "前の地域 · {{name}}",
@@ -52,7 +94,7 @@
     "normal": "通常重力",
     "reverse": "反重力",
     "details": "地点の詳細",
-    "share": "マップを共有",
+    "share": "音骸マップを共有",
     "shareInvalid": "リンクが無効か、マップデータが一致しません",
     "shareUnsupported": "このバージョンのリンクには対応していません。アプリを更新するか、ページを再読み込みしてください",
     "copyLink": "リンクをコピー",
@@ -74,10 +116,11 @@
     "position": "位置を表示"
   },
   "common": {
+    "unfinishedOnly": "未完了のみ",
+    "retry": "再読み込み",
     "languageAuto": "自動（{{language}}）",
     "close": "閉じる",
     "archiveActions": "アーカイブ操作",
-    "exportAchievementFile": "実績ファイルをエクスポート",
     "defaultAccount": "既定のアカウント",
     "deleteArchive": "アーカイブを削除",
     "archiveDeleted": "アーカイブを削除しました",
@@ -135,7 +178,6 @@
     "openWebsite": "実績サイトを開く",
     "exportLogs": "ログをエクスポート",
     "logsSaved": "ログを保存しました",
-    "achievementFileSaved": "実績ファイルを保存しました",
     "exportOptions": "エクスポートオプション",
     "history": "履歴",
     "noHistory": "エクスポートが完了すると、ここに履歴が表示されます",
@@ -164,7 +206,7 @@
       "in": "拡大",
       "reset": "リセット"
     },
-    "capture": "実績の取得",
+    "capture": "ゲームの進捗を取得",
     "start": "取得を開始",
     "cancel": "取得を停止",
     "browser": "受信ページを開く",
@@ -180,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "準備完了",
-        "body": "右側のボタンをクリックして取得を開始してください"
+        "body": "右側のボタンを押すとゲームが起動し、取得が始まります"
       },
       "preparing": {
         "title": "取得を準備中",
@@ -192,15 +234,15 @@
       },
       "login": {
         "title": "ログイン待ち",
-        "body": "ログインしてゲームを開始してください。実績の同期が完了すると自動で取得を開始します"
+        "body": "ログインしてゲームに入ってください。同期後に自動で取得を開始します。"
       },
       "reading": {
-        "title": "実績を取得中",
-        "body": "実績の進捗を読み取って確認しています。ゲームは起動したままにしてください"
+        "title": "ゲームの進捗を取得中",
+        "body": "進捗データを確認しています。ゲームを終了しないでください"
       },
       "closing": {
         "title": "鳴潮を終了中",
-        "body": "実績の読み取りが完了しました。起動したゲームを終了しています"
+        "body": "読み取りが完了しました。今回起動したゲームを終了しています。"
       },
       "stopping": {
         "title": "取得を停止中",
@@ -230,11 +272,11 @@
         "preflight": "起動前の確認",
         "launch": "ゲームを起動",
         "window": "ゲームウィンドウを待機",
-        "login": "ログインと実績の同期を待機",
+        "login": "ログインとデータ同期を待機",
         "heap": "マネージドヒープの取得",
-        "model": "実績モデルの検索と読み取り",
-        "validation": "実績スナップショットの検証",
-        "save": "実績の保存",
+        "model": "進捗データの検索と読み取り",
+        "validation": "進捗データの検証",
+        "save": "ゲームの進捗の保存",
         "close": "ゲームの終了"
       },
       "reason": {
@@ -246,16 +288,15 @@
         "runtimeUnreadable": "ゲームのランタイム coreclr.dll を読み取れませんでした",
         "unsupportedRuntime": "ゲームのランタイムが対応バージョンと一致しません",
         "heapFailed": "マネージドヒープのスナップショットを取得または解析できませんでした",
-        "modelMissing": "ヒープのスナップショットに実績モデルが見つかりませんでした",
-        "modelAmbiguous": "ヒープのスナップショットに複数の実績モデルが見つかりました",
-        "fieldMissing": "実績データに必須フィールド {{field}} がありません",
+        "modelMissing": "ヒープのスナップショットに進捗データモデルが見つかりませんでした",
+        "modelAmbiguous": "ヒープのスナップショットに複数の進捗データモデルが見つかりました",
+        "fieldMissing": "進捗データに必須フィールド {{field}} がありません",
         "memoryRead": "ゲームプロセスのメモリを読み取れませんでした",
-        "invalidModel": "実績モデルの構造を検証できませんでした",
+        "invalidModel": "進捗データの構造が想定と異なります",
         "unstable": "{{attempts}} 回試行しましたが、安定したスナップショットを取得できませんでした",
         "resourcesChanged": "取得中にゲームのリソースが変更されました。取得をやり直してください",
         "accountUnknown": "ログイン中の UID を確認できませんでした。ログインを確認してから取得をやり直してください",
-        "accountChanged": "取得中にログイン中のアカウントが変更されました。取得をやり直してください",
-        "saveFailed": "実績ファイルを保存できませんでした"
+        "accountChanged": "取得中にログイン中のアカウントが変更されました。取得をやり直してください"
       }
     },
     "captureNotice": {
@@ -274,7 +315,7 @@
     },
     "acknowledge": "了解",
     "windowTimeout": "ゲームウィンドウが時間内に表示されませんでした。鳴潮を終了してから取得をやり直してください",
-    "loginTimeout": "ログインまたは実績の同期がタイムアウトしました。鳴潮を終了してから取得をやり直してください",
+    "loginTimeout": "ログインまたはデータ同期がタイムアウトしました。鳴潮を終了してから再度取得してください",
     "captured": "取得が完了し、履歴に保存されました",
     "transfer": {
       "running": "エクスポートサービスが実行中です",
@@ -296,7 +337,7 @@
       "label": "補助 SDK",
       "details": "SDK の状態とダウンロード詳細",
       "title": "収集環境の準備が必要です",
-      "description": "WeGame 版には追加のログインコンポーネントが必要です。ダウンロード完了後、ゲームを起動して実績を収集できます",
+      "description": "WeGame 版には追加のログインコンポーネントが必要です。ダウンロード後にゲームを起動して進捗を取得できます",
       "size": "約 {{total}} MB のダウンロード",
       "checking": "確認中",
       "checkFailed": "確認失敗",
@@ -313,7 +354,7 @@
       "versionMismatch": "ゲームの実行ファイルが公式版と異なるため、互換性を確認できません。ゲームの更新を確認するか、後でもう一度お試しください",
       "incompatible": "互換性未確認",
       "readyTitle": "収集の準備ができました",
-      "readyDescription": "「収集開始」でゲームを起動すると、ゲームに入った後に実績が自動収集されます",
+      "readyDescription": "「取得を開始」を押すとゲームが起動し、ゲームに入ると自動で進捗を取得します",
       "compatibilityTitle": "収集環境をまだ準備できません",
       "checkingTitle": "収集環境を確認中",
       "checkingDescription": "必要なログインコンポーネントとダウンロード内容を確認しています。しばらくお待ちください",
@@ -341,7 +382,7 @@
       "checkUpdates": "更新を確認",
       "download": "ダウンロード",
       "delete": "削除",
-      "deleteConfirm": "SDK を削除しますか？ゲームファイル、ログイン設定、実績プロファイルは保持されます",
+      "deleteConfirm": "SDK を削除しますか？ゲームファイル、ログイン設定、アカウントの記録は保持されます",
       "resourceVersion": "リソースバージョン {{version}}",
       "availableVersion": "利用可能なバージョン {{version}}",
       "transferProgress": "{{received}} / {{total}} MB"
@@ -364,7 +405,7 @@
     }
   },
   "ui": {
-    "shareAchievements": "実績を共有",
+    "shareAchievements": "実績の進捗を共有",
     "shareImportTitle": "共有された実績をインポート",
     "shareOverwrite": "{{name}} には保存済みのデータ（{{existing}}）があります。共有リンクには達成状況のみが含まれます。上書きすると元の進捗と達成日時が失われます。上書きしますか？",
     "shareInvalid": "実績の共有リンクが無効か、図鑑と一致しません",
@@ -372,10 +413,10 @@
     "moreActions": "その他の操作",
     "exportTool": {
       "title": "WwBox の紹介",
-      "description": "WwBox で『鳴潮』の実績進捗を取得し、記録を直接閲覧・絞り込み・管理できます",
+      "description": "『鳴潮』の進捗を取得し、アカウントごとに管理できます",
       "step1": "WwBox をダウンロードして開く",
-      "step2": "実績ページで取得ウィンドウを開き、取得を開始してゲームにログインすると、進捗が自動で読み取られ保存されます",
-      "step3": "取得後は実績を直接確認できます。JSON ファイルにエクスポートしてここにインポートすることもできます",
+      "step2": "実績または任務画面から取得を開始し、ゲームにログインします。",
+      "step3": "アプリで進捗を確認するか、共有リンクをブラウザで開いて確認できます",
       "watchVideo": "紹介動画を見る",
       "platform": "Windows x64",
       "start": "今すぐダウンロード",
@@ -391,7 +432,6 @@
     },
     "allVersions": "すべてのバージョン",
     "searchAchievementOn": "{{site}} でこの実績を検索",
-    "hideCompleted": "未達成のみ表示",
     "hiddenOnly": "隠し実績のみ表示",
     "missingTitle": "この言語のタイトルがありません",
     "missingDescription": "この言語の説明がありません",
@@ -406,7 +446,6 @@
     "category": "カテゴリー",
     "library": "ライブラリー",
     "archive": "実績アーカイブ",
-    "importAchievementFile": "実績ファイルをインポート",
     "receivePrompt": "デスクトップアプリから送信された実績アーカイブをインポートしますか？ブラウザーに確認が表示されたら、ローカルネットワークへのアクセスを許可してください",
     "confirmReceive": "インポート",
     "importHint": "アカウントをインポートして達成状況を確認できます",
@@ -414,9 +453,7 @@
     "retryAck": "確認を再試行",
     "receiveDesktop": "デスクトップから受信",
     "loadingArchive": "実績アーカイブを読み込み中…",
-    "startArchive": "実績アーカイブから始めましょう",
     "organizing": "カテゴリー、達成状況、翻訳を整理中",
-    "startHint": "WwBox で実績を取得するか、既存の実績ファイルを選択してください",
     "accounts": "アカウントアーカイブ",
     "deleteArchivePrompt": "UID {{uid}} のローカルアーカイブを削除し、既定のアカウントに戻りますか？",
     "resetDefaultArchivePrompt": "既定のアカウントの実績のチェックをすべて解除して、初期状態に戻しますか？",
@@ -427,8 +464,8 @@
     "stageAchievements": "段階実績",
     "catalogStats": {
       "summary": "収録数 {{total}} 件、達成可能数 {{achievable}} 件",
-      "title": "図鑑の統計",
-      "total": "図鑑の総数",
+      "title": "実績統計",
+      "total": "実績総数",
       "collected": "一覧の収録数",
       "collectedCount": "{{value0}} 件",
       "excluded": "除外された実績",
@@ -448,7 +485,7 @@
     "exclusivePair": "二者択一",
     "exclusiveChoice": "いずれか一つ",
     "astrite": "星声",
-    "search": "タイトル、説明、実績 ID を検索…",
+    "search": "タイトルまたは説明を検索…",
     "allStatus": "すべての状態",
     "finished": "達成済み",
     "unfinished": "未達成",
@@ -470,12 +507,9 @@
     "noMatchesHint": "別のキーワードを試すか、絞り込み条件を減らしてください",
     "clearFilters": "検索と絞り込みをクリア",
     "archivesError": "アカウントアーカイブを読み込めません",
-    "noExport": "実績記録が見つかりません。WwBox で実績を取得するか、実績ファイルをインポートしてください",
     "readError": "読み込みに失敗しました。もう一度お試しください",
-    "fileTooLarge": "ファイルが 32 MB を超えています。実績のエクスポートファイルを選択してください",
     "importSuccess": "実績記録をインポートして保存しました",
     "downloadStarted": "ダウンロードを開始しました",
-    "jsonError": "JSON 形式が無効です。完全なエクスポートファイルを選択してください",
     "importError": "インポートに失敗しました",
     "ackRetry": "アーカイブは保存されましたが、デスクトップへの確認に失敗しました。確認を再試行できます",
     "connectionError": "接続に失敗しました",
@@ -489,8 +523,7 @@
     "hiddenUntilCompleted": "隠し実績：達成後に表示",
     "previousReward": "現在ゲーム内では非表示",
     "replacedStage": "次の段階に置き換えられました",
-    "invalidExport": "完全な v2/v3 実績エクスポートではありません。このプロジェクトからエクスポートした実績ファイル を使用してください",
-    "invalidCount": "実績数または ID の検証に失敗しました。ファイルが不完全な可能性があります",
+    "invalidCatalog": "実績図鑑のデータが無効です",
     "invalidCategory": "カテゴリーの所属が一致しません",
     "invalidReferences": "カテゴリーの参照が欠落または重複しています",
     "incompleteCatalog": "カテゴリー一覧に通常の実績がすべて含まれていません",
@@ -501,23 +534,16 @@
     "exclusionDuplicate": "実績の除外設定に重複した ID があります",
     "invalidAccountCount": "実績数または ID の検証に失敗しました",
     "duplicateGroups": "グループの状態が重複しています",
-    "invalidAccount": "アカウントの進捗ファイルが無効です：",
+    "invalidAccount": "アカウントの進捗データが無効です：",
     "group": "グループ {{value0}}",
     "categoryId": "カテゴリー {{value0}}",
-    "receiveError": "受信未完了：{{value0}}。デスクトップアプリを開いたままローカルネットワークへのアクセスを許可するか、実績ファイルをインポートしてください",
+    "receiveError": "受信未完了：{{value0}}。デスクトップアプリを開いたままローカルネットワークへのアクセスを許可してください",
     "serviceError": "ローカルサービスが {{value0}} を返しました。デスクトップアプリから再送信してください",
     "ackError": "受信確認に失敗しました（{{value0}}）",
     "unknownCatalog": "{{count}} 件の新しい実績が未収録です。ウェブサイトのカタログを更新してください。元の進捗は保持されています",
     "unknownRewards": "{{count}} 件の実績は進捗不明です（星声 {{astrite}} 個）。達成済み・未達成の報酬には含まれていません",
     "appTitle": "鳴潮 · 実績アーカイブ",
-    "textLanguage": "実績テキストの言語",
-    "importFileGuide": {
-      "description": "実績ファイルはアカウントの実績進捗を記録した JSON ファイルです。WwBox で実績を取得した後にエクスポートできます",
-      "noFile": "ファイルがまだない場合は、WwBox と使い方をご確認ください",
-      "hasFile": "エクスポート済みの .json ファイルがある場合は、ローカルファイルを選択してください",
-      "viewTool": "WwBox について",
-      "selectFile": "ローカルファイルを選択"
-    }
+    "textLanguage": "実績テキストの言語"
   },
   "native": {
     "webView2Missing": "使用可能な Microsoft Edge WebView2 ランタイムが見つかりません",
@@ -534,9 +560,8 @@
     "startup": "デスクトップ画面を起動できません。Microsoft Edge WebView2 Runtime をインストールしてください",
     "assetsMissing": "デスクトップ画面のリソースがありません",
     "invalidSettings": "設定が無効です",
-    "running": "エクスポート実行中です",
+    "running": "別の操作を実行中です。しばらくしてからもう一度お試しください",
     "unsupportedFormat": "未対応のエクスポート形式です",
-    "jsonFilter": "実績 JSON|*.json",
     "gameFilter": "鳴潮の実行ファイル|*.exe",
     "unknownCommand": "不明なデスクトップコマンドです",
     "chooseGame": "Wuthering Waves.exe を選択してください",
@@ -567,11 +592,15 @@
     "gameName": "鳴潮",
     "moreComingSoon": "追加機能を開発中",
     "title": "WwBox",
-    "achievements": "実績管理",
     "export": "実績エクスポート",
     "settings": "設定",
     "achievementsDescription": "ゲームプロセスからデータを収集し、未達成の実績を絞り込み、収集状況を確認",
-    "downloadWindows": "Windows 版をダウンロード",
+    "downloadClient": "クライアントをダウンロード",
+    "qqGroup": "交流用QQグループ",
+    "copyQqGroupNumber": "グループ番号をコピー",
+    "qqGroupNumberCopied": "グループ番号をコピーしました",
+    "qqGroupNumberCopyFailed": "グループ番号をコピーできませんでした",
+    "joinQqGroup": "グループに参加",
     "exportDescription": "ゲームから実績を読み取り、アカウントデータを出力",
     "introduction": "鳴潮プレイヤーのための便利ツール"
   },
@@ -597,9 +626,15 @@
     "frontendVersion": "フロントエンドリソースのバージョン"
   },
   "capture": {
-    "title": "実績を取得",
+    "title": "ゲームの進捗を取得",
+    "launcher": "KURO GAMES ランチャー",
+    "gameClient": "『鳴潮』のゲーム本体",
+    "launchHint": "ゲームやランチャー（WeGame を含む）を事前に起動しないでください。WwBox がゲームを自動で起動します",
+    "closePrograms": "{{programs}}を終了してから取得を開始してください",
     "running": "取得中、クリックして確認",
     "saved": "取得完了、記録を更新しました",
-    "return": "実績に戻る"
+    "return": "実績に戻る",
+    "achievementsOnly": "実績のみ更新しました。任務の進捗に変更はありません。",
+    "questsOnly": "任務のみ更新しました。実績の進捗に変更はありません。"
   }
 }

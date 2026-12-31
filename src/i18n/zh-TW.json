@@ -1,4 +1,46 @@
 {
+  "quests": {
+    "progress": "任務進度",
+    "description": "從遊戲程序採集資料，篩選未完成任務，查看任務獎勵",
+    "search": "搜尋任務",
+    "version": "版本",
+    "stars": "只看有星聲",
+    "direct": "任務獎勵共 {{astrite}} 星聲",
+    "hidden": "隱藏任務",
+    "permanent": "常駐活動",
+    "other": "其他",
+    "item": "物品 {{id}}",
+    "guide": "在 {{site}} 搜尋攻略",
+    "prerequisites": "未完成的前置任務",
+    "commissions": "還需完成 {{count}} 項委託",
+    "choice": "任選一條路線",
+    "stages": "階段任務",
+    "related": "關聯任務",
+    "empty": "找不到符合的任務",
+    "bounty": "怪客懸賞令",
+    "stories": "古今多少故事",
+    "couriers": "快遞員",
+    "courierArea": "{{area}}（{{action}}）",
+    "share": "分享任務進度",
+    "shareImportTitle": "匯入分享的任務進度",
+    "reset": "清空任務進度",
+    "resetPrompt": "清空{{name}}的所有任務勾選紀錄？帳號和成就進度將保留",
+    "deleteArchivePrompt": "刪除 UID {{uid}} 的本機任務檔案並返回預設帳號？成就進度將保留",
+    "overwrite": "{{name}} 已有任務進度。要用匯入的 {{count}} 項已完成任務覆寫本機紀錄嗎？",
+    "invalid": "任務分享連結無效或與目前的任務目錄不相容",
+    "imported": "已匯入任務進度",
+    "cleared": "已清空任務進度",
+    "achievementStars": "關聯成就星聲已獲 {{current}} / {{total}}",
+    "otherChosen": "已選另一項",
+    "shared": "多項任務共用，僅計一次",
+    "link": {
+      "completion": "完成任務或階段",
+      "step": "任務步驟",
+      "all": "需滿足全部條件",
+      "any": "滿足任一條件",
+      "related": "相關成就"
+    }
+  },
   "echoMap": {
     "echoDistribution": "聲骸分布",
     "previousRegion": "上一個地區 · {{name}}",
@@ -52,7 +94,7 @@
     "normal": "普通重力",
     "reverse": "反重力",
     "details": "點位詳情",
-    "share": "分享地圖",
+    "share": "分享聲骸地圖",
     "shareInvalid": "地圖分享連結無效或資料不符",
     "shareUnsupported": "暫不支援此版本的地圖連結，請更新應用程式或重新整理網頁",
     "copyLink": "複製地圖連結",
@@ -74,10 +116,11 @@
     "position": "定位"
   },
   "common": {
+    "unfinishedOnly": "只看未完成",
+    "retry": "重新載入",
     "languageAuto": "自動（{{language}}）",
     "close": "關閉",
     "archiveActions": "檔案操作",
-    "exportAchievementFile": "匯出成就檔案",
     "defaultAccount": "預設帳號",
     "deleteArchive": "刪除檔案",
     "archiveDeleted": "已刪除檔案",
@@ -135,7 +178,6 @@
     "openWebsite": "開啟成就網頁",
     "exportLogs": "匯出日誌",
     "logsSaved": "日誌已儲存",
-    "achievementFileSaved": "成就檔案已儲存",
     "exportOptions": "匯出選項",
     "history": "歷史紀錄",
     "noHistory": "完成匯出後，紀錄將顯示在這裡",
@@ -164,7 +206,7 @@
       "in": "放大",
       "reset": "重設"
     },
-    "capture": "擷取成就",
+    "capture": "擷取遊戲進度",
     "start": "開始擷取",
     "cancel": "停止擷取",
     "browser": "開啟接收頁面",
@@ -180,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "準備就緒",
-        "body": "請點擊右側按鈕開始擷取"
+        "body": "點選右側按鈕啟動遊戲並開始擷取"
       },
       "preparing": {
         "title": "正在準備擷取",
@@ -192,15 +234,15 @@
       },
       "login": {
         "title": "等待登入",
-        "body": "請登入並進入遊戲，成就同步後會自動開始擷取"
+        "body": "請登入並進入遊戲，資料同步後會自動開始採集"
       },
       "reading": {
-        "title": "正在擷取成就",
-        "body": "正在讀取並驗證成就進度，請保持遊戲執行"
+        "title": "正在擷取遊戲進度",
+        "body": "正在驗證進度資料，請勿關閉遊戲"
       },
       "closing": {
         "title": "正在退出鳴潮",
-        "body": "成就已讀取，正在關閉本次啟動的遊戲"
+        "body": "讀取完畢，正在關閉本次啟動的遊戲"
       },
       "stopping": {
         "title": "正在停止擷取",
@@ -230,11 +272,11 @@
         "preflight": "啟動前檢查",
         "launch": "啟動遊戲",
         "window": "等待遊戲視窗",
-        "login": "等待登入和成就同步",
+        "login": "等待登入和資料同步",
         "heap": "取得受控堆積快照",
-        "model": "定位和讀取成就模型",
-        "validation": "驗證成就快照",
-        "save": "儲存成就",
+        "model": "定位並讀取進度資料",
+        "validation": "驗證進度資料",
+        "save": "儲存遊戲進度",
         "close": "關閉遊戲"
       },
       "reason": {
@@ -246,16 +288,15 @@
         "runtimeUnreadable": "無法讀取遊戲執行階段 coreclr.dll",
         "unsupportedRuntime": "目前的遊戲執行階段與支援版本不相符",
         "heapFailed": "無法取得或解析受控堆積快照",
-        "modelMissing": "在堆積快照中找不到成就模型",
-        "modelAmbiguous": "在堆積快照中找到多個成就模型",
-        "fieldMissing": "讀取成就資料時缺少必要欄位 {{field}}",
+        "modelMissing": "在堆積快照中找不到進度資料模型",
+        "modelAmbiguous": "在堆積快照中找到多個進度資料模型",
+        "fieldMissing": "進度資料缺少必要欄位 {{field}}",
         "memoryRead": "無法讀取遊戲程序的記憶體",
-        "invalidModel": "成就模型未通過結構驗證",
+        "invalidModel": "進度資料結構不符合預期",
         "unstable": "嘗試 {{attempts}} 次後仍無法取得穩定快照",
         "resourcesChanged": "擷取期間遊戲資源已變更，請重新擷取",
         "accountUnknown": "無法識別本次登入的 UID，請確認已登入後重新擷取",
-        "accountChanged": "擷取期間登入帳號已變更，請重新擷取",
-        "saveFailed": "無法儲存成就檔案"
+        "accountChanged": "擷取期間登入帳號已變更，請重新擷取"
       }
     },
     "captureNotice": {
@@ -274,7 +315,7 @@
     },
     "acknowledge": "知道了",
     "windowTimeout": "等待遊戲視窗逾時，請退出鳴潮後重新開始擷取",
-    "loginTimeout": "等待登入或成就同步逾時，請退出鳴潮後重新開始擷取",
+    "loginTimeout": "等待登入或資料同步逾時，請關閉鳴潮後重新擷取",
     "captured": "擷取完成，已儲存至歷史紀錄",
     "transfer": {
       "running": "匯出服務正在執行",
@@ -296,7 +337,7 @@
       "label": "輔助 SDK",
       "details": "查看 SDK 狀態與下載詳情",
       "title": "需要準備採集環境",
-      "description": "WeGame 版本需要額外的登入元件，下載完成後即可啟動遊戲並採集成就",
+      "description": "WeGame 版需要額外的登入元件，下載後即可啟動遊戲並擷取進度",
       "size": "需下載約 {{total}} MB",
       "checking": "檢查中",
       "checkFailed": "檢查失敗",
@@ -313,7 +354,7 @@
       "versionMismatch": "目前遊戲程式與官方版本不一致，暫時無法確認相容性，請檢查遊戲更新或稍後重試",
       "incompatible": "相容性待確認",
       "readyTitle": "擷取環境已就緒",
-      "readyDescription": "點擊「開始採集」啟動遊戲，進入遊戲後將自動採集成就",
+      "readyDescription": "點選「開始擷取」啟動遊戲，進入遊戲後會自動擷取進度",
       "compatibilityTitle": "暫時無法準備採集環境",
       "checkingTitle": "正在檢查採集環境",
       "checkingDescription": "正在確認所需登入元件和下載內容，請稍候",
@@ -341,7 +382,7 @@
       "checkUpdates": "檢查更新",
       "download": "下載",
       "delete": "刪除",
-      "deleteConfirm": "刪除工具箱管理的輔助 SDK？遊戲檔案、登入設定和成就檔案將保留",
+      "deleteConfirm": "刪除工具箱管理的輔助 SDK？遊戲檔案、登入設定和帳號檔案將保留",
       "resourceVersion": "資源版本 {{version}}",
       "availableVersion": "可用資源版本 {{version}}",
       "transferProgress": "{{received}} / {{total}} MB"
@@ -364,7 +405,7 @@
     }
   },
   "ui": {
-    "shareAchievements": "分享成就",
+    "shareAchievements": "分享成就進度",
     "shareImportTitle": "匯入分享的成就",
     "shareOverwrite": "{{name}} 已有本機檔案（{{existing}}）。分享連結只有完成狀態，覆蓋後會失去原有進度和完成時間。仍要覆蓋嗎？",
     "shareInvalid": "成就分享連結無效或與圖鑑不符",
@@ -372,10 +413,10 @@
     "moreActions": "更多操作",
     "exportTool": {
       "title": "嗚嗚工具箱介紹",
-      "description": "使用嗚嗚工具箱擷取《鳴潮》的帳號成就進度，直接查看、篩選和管理檔案",
+      "description": "擷取《鳴潮》遊戲進度，依帳號管理檔案",
       "step1": "下載並開啟嗚嗚工具箱",
-      "step2": "在成就頁面開啟擷取視窗，開始擷取後登入遊戲，成就進度會自動讀取並儲存",
-      "step3": "擷取完成後可直接查看成就，也可匯出 JSON 檔案並在此匯入",
+      "step2": "在成就進度或任務進度頁面開始採集，然後登入遊戲",
+      "step3": "擷取後可直接查看進度，或開啟分享連結在網頁上查看",
       "watchVideo": "觀看介紹影片",
       "platform": "Windows x64",
       "start": "立即下載",
@@ -391,7 +432,6 @@
     },
     "allVersions": "所有版本",
     "searchAchievementOn": "在 {{site}} 搜尋此成就",
-    "hideCompleted": "只看未完成",
     "hiddenOnly": "只看隱藏成就",
     "missingTitle": "目前語言缺少標題",
     "missingDescription": "目前語言缺少描述",
@@ -406,7 +446,6 @@
     "category": "分類",
     "library": "資料庫",
     "archive": "成就檔案",
-    "importAchievementFile": "匯入成就檔案",
     "receivePrompt": "要匯入桌面程式傳送的成就檔案嗎？如果瀏覽器詢問，請允許存取本機網路",
     "confirmReceive": "確認匯入",
     "importHint": "匯入帳號後查看完成進度",
@@ -414,9 +453,7 @@
     "retryAck": "重試確認",
     "receiveDesktop": "接收桌面匯出",
     "loadingArchive": "正在讀取你的成就檔案…",
-    "startArchive": "從一份成就檔案開始",
     "organizing": "整理分類、進度與多語言文字",
-    "startHint": "使用嗚嗚工具箱擷取成就，或選擇現有的成就檔案",
     "accounts": "帳號檔案",
     "deleteArchivePrompt": "刪除 UID {{uid}} 的本機檔案並返回預設帳號？",
     "resetDefaultArchivePrompt": "清除預設帳號的所有成就勾選記錄並恢復初始狀態？",
@@ -427,8 +464,8 @@
     "stageAchievements": "階段成就",
     "catalogStats": {
       "summary": "收錄 {{total}} 項，可完成 {{achievable}} 項",
-      "title": "圖鑑統計",
-      "total": "圖鑑總數",
+      "title": "成就統計",
+      "total": "成就總數",
       "collected": "列表收錄",
       "collectedCount": "{{value0}} 條",
       "excluded": "排除成就",
@@ -448,7 +485,7 @@
     "exclusivePair": "二選一",
     "exclusiveChoice": "任選其一",
     "astrite": "星聲",
-    "search": "搜尋標題、描述或成就 ID…",
+    "search": "搜尋標題或描述…",
     "allStatus": "全部狀態",
     "finished": "已完成",
     "unfinished": "未完成",
@@ -470,12 +507,9 @@
     "noMatchesHint": "試試其他關鍵字，或放寬篩選條件",
     "clearFilters": "清除搜尋與篩選",
     "archivesError": "無法讀取帳號檔案清單",
-    "noExport": "找不到成就檔案，請使用嗚嗚工具箱擷取成就，或匯入成就檔案",
     "readError": "讀取失敗，請重試",
-    "fileTooLarge": "檔案超過 32 MB，請確認選擇的是成就匯出檔案",
     "importSuccess": "成就檔案已匯入並儲存",
     "downloadStarted": "已開始下載",
-    "jsonError": "JSON 格式錯誤，請選擇完整的匯出檔案",
     "importError": "匯入失敗",
     "ackRetry": "檔案已儲存，但桌面確認未完成，可重試確認",
     "connectionError": "連線失敗",
@@ -489,8 +523,7 @@
     "hiddenUntilCompleted": "隱藏成就，完成後顯示",
     "previousReward": "遊戲內暫未顯示",
     "replacedStage": "已被下一階段取代",
-    "invalidExport": "檔案不是完整的 v2/v3 成就匯出。請使用本專案匯出的成就檔案",
-    "invalidCount": "成就數量或 ID 驗證失敗，檔案可能不完整",
+    "invalidCatalog": "成就圖鑑資料無效",
     "invalidCategory": "分類歸屬不一致",
     "invalidReferences": "分類參照缺失或重複",
     "incompleteCatalog": "分類目錄未包含全部一般成就",
@@ -501,23 +534,16 @@
     "exclusionDuplicate": "成就排除設定包含重複 ID",
     "invalidAccountCount": "成就數量或 ID 驗證失敗",
     "duplicateGroups": "分類狀態重複",
-    "invalidAccount": "帳號進度檔案無效：",
+    "invalidAccount": "帳號進度資料無效：",
     "group": "小類 {{value0}}",
     "categoryId": "分類 {{value0}}",
-    "receiveError": "接收未完成：{{value0}}。請保持桌面程式開啟，並允許網站存取本機網路；也可匯入成就檔案",
+    "receiveError": "接收未完成：{{value0}}。請保持桌面程式開啟，並允許網站存取本機網路",
     "serviceError": "本機服務回傳 {{value0}}，請在桌面程式重新傳送",
     "ackError": "接收確認失敗（{{value0}}）",
     "unknownCatalog": "有 {{count}} 項新成就尚未收錄，請更新網頁目錄；原始進度已保留",
     "unknownRewards": "另有 {{count}} 項進度未知，對應 {{astrite}} 星聲，未計入已完成或未完成獎勵",
     "appTitle": "鳴潮 · 成就檔案",
-    "textLanguage": "成就文字語言",
-    "importFileGuide": {
-      "description": "成就檔案是記錄帳號成就進度的 JSON 檔案，可在嗚嗚工具箱中擷取成就後匯出",
-      "noFile": "還沒有檔案？可以先瞭解嗚嗚工具箱及使用方法",
-      "hasFile": "已有匯出的 .json 檔案？直接選擇本機檔案即可",
-      "viewTool": "瞭解嗚嗚工具箱",
-      "selectFile": "選擇本機檔案"
-    }
+    "textLanguage": "成就文字語言"
   },
   "native": {
     "webView2Missing": "未偵測到可用的 Microsoft Edge WebView2 執行階段",
@@ -534,9 +560,8 @@
     "startup": "桌面介面啟動失敗。請確認已安裝 Microsoft Edge WebView2 Runtime",
     "assetsMissing": "桌面介面資源缺失",
     "invalidSettings": "設定無效",
-    "running": "正在匯出，請稍候",
+    "running": "其他操作正在進行中，請稍後再試",
     "unsupportedFormat": "不支援的匯出格式",
-    "jsonFilter": "成就 JSON|*.json",
     "gameFilter": "鳴潮執行檔|*.exe",
     "unknownCommand": "未知桌面命令",
     "chooseGame": "請選擇 Wuthering Waves.exe",
@@ -567,11 +592,15 @@
     "gameName": "鳴潮",
     "moreComingSoon": "更多功能，正在開發中",
     "title": "嗚嗚工具箱",
-    "achievements": "成就管理",
     "export": "成就匯出",
     "settings": "設定",
     "achievementsDescription": "從遊戲程序採集資料，篩選未完成成就，追蹤收集進度",
-    "downloadWindows": "下載 Windows 用戶端",
+    "downloadClient": "下載用戶端",
+    "qqGroup": "交流 QQ 群",
+    "copyQqGroupNumber": "複製群號",
+    "qqGroupNumberCopied": "已複製群號",
+    "qqGroupNumberCopyFailed": "複製群號失敗",
+    "joinQqGroup": "點擊加入群聊",
     "exportDescription": "從遊戲讀取成就並匯出帳號資料",
     "introduction": "為鳴潮玩家打造的實用工具"
   },
@@ -597,9 +626,15 @@
     "frontendVersion": "前端資源版本"
   },
   "capture": {
-    "title": "擷取成就",
+    "title": "擷取遊戲進度",
+    "launcher": "庫洛遊戲啟動器",
+    "gameClient": "鳴潮遊戲程序",
+    "launchHint": "請勿事先啟動遊戲或開啟任何啟動器（包括 WeGame），工具箱會自動啟動遊戲",
+    "closePrograms": "請先關閉{{programs}}，再開始擷取",
     "running": "正在擷取，點擊查看",
     "saved": "擷取完成，檔案已更新",
-    "return": "返回成就"
+    "return": "返回成就",
+    "achievementsOnly": "僅更新了成就，任務進度保持不變",
+    "questsOnly": "僅更新了任務，成就進度保持不變"
   }
 }

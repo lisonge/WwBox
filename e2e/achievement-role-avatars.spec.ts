@@ -20,7 +20,7 @@ test('role avatars and hidden badges have separate positions and preserve card c
   await page.goto('/achievement')
 
   const search = page.getByTestId('搜索成就')
-  await search.fill('302098')
+  await search.fill('下一位传奇黑客')
   const lucyRow = page.getByTestId('成就卡片 302098')
   const lucy = lucyRow.locator('.achievement-role-avatars img')
   const hiddenBadge = lucyRow.locator('.hidden-badge')
@@ -49,7 +49,7 @@ test('role avatars and hidden badges have separate positions and preserve card c
   await expect(page.locator('.achievement-detail-roles')).toHaveText('指定角色：露西')
   await page.getByTestId('关闭详情').click()
 
-  await search.fill('300147')
+  await search.fill('静音模式')
   const roverRow = page.getByTestId('成就卡片 300147')
   const rover = roverRow.locator('.achievement-role-avatars')
   const spectroAvatar = rover.locator('img')
@@ -86,7 +86,7 @@ test('role avatars and hidden badges have separate positions and preserve card c
   await page.evaluate(() => {
     Math.random = () => 0.75
   })
-  await search.fill('300148')
+  await search.fill('黯淡的光影')
   const havocAvatar = page.getByTestId('成就卡片 300148').locator('.achievement-role-avatars img')
   await expect(havocAvatar).toHaveCount(1)
   await expect(havocAvatar).toHaveAttribute('data-role-id', '1605')
@@ -94,11 +94,11 @@ test('role avatars and hidden badges have separate positions and preserve card c
   await page.reload()
   await expect(havocAvatar).toHaveCount(1)
   await expect(havocAvatar).toHaveAttribute('data-role-id', '1604')
-  await search.fill('300147')
+  await search.fill('静音模式')
   await expect(spectroAvatar).toHaveCount(1)
   await expect(spectroAvatar).toHaveAttribute('data-role-id', '1502')
 
-  await search.fill('100108')
+  await search.fill('激光中起舞')
   const hiddenOnly = page.getByTestId('成就卡片 100108')
   const standaloneBadge = hiddenOnly.locator('.hidden-badge')
   await expect(standaloneBadge).toBeVisible()
@@ -108,7 +108,7 @@ test('role avatars and hidden badges have separate positions and preserve card c
   expect(standaloneBox.y - hiddenCardBox.y).toBeCloseTo(6)
   await expect(hiddenOnly.locator('.achievement-role-avatars')).toHaveCount(0)
 
-  await search.fill('100101')
+  await search.fill('抛瓦！')
   await expect(page.getByTestId('成就卡片 100101')).toBeVisible()
   await expect(page.locator('.achievement-role-avatars')).toHaveCount(0)
 })

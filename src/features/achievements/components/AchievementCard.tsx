@@ -11,7 +11,7 @@ import {
 } from '#src/features/achievements/lib/data.ts'
 import { AchievementEmblem } from './AchievementEmblem.tsx'
 import { AchievementSearch } from './AchievementSearch.tsx'
-import { useAchievementHighlight } from './useAchievementHighlight.ts'
+import { useSearchHighlight } from '#src/lib/useSearchHighlight.ts'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
@@ -33,8 +33,8 @@ function AchievementSummary({
   const title = plainText(item.texts[language]?.title)
   const description = plainText(item.texts[language]?.description)
   const version = item.version
-  const titleRef = useAchievementHighlight(title, query)
-  const descriptionRef = useAchievementHighlight(description, query)
+  const titleRef = useSearchHighlight(title, query)
+  const descriptionRef = useSearchHighlight(description, query)
 
   return (
     <span className="achievement-info pointer-events-none z-10 col-start-2 flex min-w-0 flex-col gap-1 group-data-[muted=true]/card:text-(--color-muted)/85 narrow:gap-0.5">

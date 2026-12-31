@@ -1,4 +1,46 @@
 {
+  "quests": {
+    "progress": "Quest progress",
+    "description": "Collect data from the game process, filter incomplete quests, and check quest rewards",
+    "search": "Search quests",
+    "version": "Version",
+    "stars": "With Astrite only",
+    "direct": "{{astrite}} Astrite in quest rewards",
+    "hidden": "Hidden Quests",
+    "permanent": "Permanent Events",
+    "other": "Other",
+    "item": "Item {{id}}",
+    "guide": "Find a guide on {{site}}",
+    "prerequisites": "Unfinished prerequisites",
+    "commissions": "Commissions left · {{count}}",
+    "choice": "Choose one route",
+    "stages": "Quest stages",
+    "related": "Related quests",
+    "empty": "No matching quests",
+    "bounty": "Stranger Bounties",
+    "stories": "Tales of the Past and Present",
+    "couriers": "Couriers",
+    "courierArea": "{{area}} ({{action}})",
+    "share": "Share quest progress",
+    "shareImportTitle": "Import shared quest progress",
+    "reset": "Clear quest progress",
+    "resetPrompt": "Clear all quest checkmarks for {{name}}? Your account and achievement progress will be kept",
+    "deleteArchivePrompt": "Delete the local quest archive for UID {{uid}} and return to the default account? Achievement progress will be kept",
+    "overwrite": "{{name}} already has quest progress. Replace it with the imported record of completed quests ({{count}})?",
+    "invalid": "Invalid quest link or incompatible quest catalog",
+    "imported": "Quest progress imported",
+    "cleared": "Quest progress cleared",
+    "achievementStars": "Astrite earned from linked achievements {{current}} / {{total}}",
+    "otherChosen": "Other option chosen",
+    "shared": "Shared across quests and counted once",
+    "link": {
+      "completion": "Quest or stage completion",
+      "step": "Quest step",
+      "all": "All conditions required",
+      "any": "Any one condition",
+      "related": "Related achievement"
+    }
+  },
   "echoMap": {
     "echoDistribution": "Echo distribution",
     "previousRegion": "Previous region · {{name}}",
@@ -52,7 +94,7 @@
     "normal": "Normal gravity",
     "reverse": "Reverse gravity",
     "details": "Point details",
-    "share": "Share map",
+    "share": "Share Echo Map",
     "shareInvalid": "The link is invalid or doesn’t match the available map data",
     "shareUnsupported": "This link version isn’t supported. Update the app or refresh the page",
     "copyLink": "Copy map link",
@@ -74,10 +116,11 @@
     "position": "Locate"
   },
   "common": {
+    "unfinishedOnly": "Incomplete only",
+    "retry": "Reload",
     "languageAuto": "Auto ({{language}})",
     "close": "Close",
     "archiveActions": "Archive actions",
-    "exportAchievementFile": "Export achievement file",
     "defaultAccount": "Default account",
     "deleteArchive": "Delete archive",
     "archiveDeleted": "Archive deleted",
@@ -135,7 +178,6 @@
     "openWebsite": "Open achievement website",
     "exportLogs": "Export logs",
     "logsSaved": "Logs saved",
-    "achievementFileSaved": "Achievement file saved",
     "exportOptions": "Export options",
     "history": "History",
     "noHistory": "Completed exports will appear here",
@@ -164,7 +206,7 @@
       "in": "Zoom in",
       "reset": "Reset"
     },
-    "capture": "Capture achievements",
+    "capture": "Capture game progress",
     "start": "Start capture",
     "cancel": "Stop capture",
     "browser": "Open receiver",
@@ -180,7 +222,7 @@
     "captureStatus": {
       "ready": {
         "title": "Ready",
-        "body": "Click the button on the right to start capture"
+        "body": "Click the button on the right to launch the game and start capture"
       },
       "preparing": {
         "title": "Preparing capture",
@@ -192,15 +234,15 @@
       },
       "login": {
         "title": "Waiting for sign-in",
-        "body": "Sign in and enter the game. Capture starts automatically once achievements sync"
+        "body": "Sign in and enter the game. Capture starts automatically after sync."
       },
       "reading": {
-        "title": "Capturing achievements",
-        "body": "Reading and verifying achievement progress. Keep the game running"
+        "title": "Capturing game progress",
+        "body": "Keep the game running while your progress is verified"
       },
       "closing": {
         "title": "Closing Wuthering Waves",
-        "body": "Achievements read, closing the game started for this capture"
+        "body": "Data read. Closing the game launched for capture."
       },
       "stopping": {
         "title": "Stopping capture",
@@ -230,11 +272,11 @@
         "preflight": "Preflight checks",
         "launch": "Launching the game",
         "window": "Waiting for the game window",
-        "login": "Waiting for sign-in and achievement sync",
+        "login": "Waiting for sign-in and data sync",
         "heap": "Capturing the managed heap",
-        "model": "Locating and reading the achievement model",
-        "validation": "Validating the achievement snapshots",
-        "save": "Saving achievements",
+        "model": "Locating and reading progress data",
+        "validation": "Validating progress data",
+        "save": "Saving game progress",
         "close": "Closing the game"
       },
       "reason": {
@@ -246,16 +288,15 @@
         "runtimeUnreadable": "The game runtime coreclr.dll could not be read",
         "unsupportedRuntime": "The game runtime does not match the supported version",
         "heapFailed": "The managed heap snapshot could not be captured or parsed",
-        "modelMissing": "The achievement model was missing from the heap snapshot",
-        "modelAmbiguous": "Multiple achievement models were found in the heap snapshot",
-        "fieldMissing": "Required field {{field}} is missing from the achievement data",
+        "modelMissing": "The progress data model was missing from the heap snapshot",
+        "modelAmbiguous": "Multiple progress data models were found in the heap snapshot",
+        "fieldMissing": "Required field {{field}} is missing from the progress data",
         "memoryRead": "The game process memory could not be read",
-        "invalidModel": "The achievement model failed structural validation",
+        "invalidModel": "The progress data has an unexpected structure",
         "unstable": "No stable snapshot was captured after {{attempts}} attempts",
         "resourcesChanged": "Game resources changed during capture. Start a new capture",
         "accountUnknown": "Could not identify the signed-in UID. Confirm you are signed in and try again",
-        "accountChanged": "The signed-in account changed during capture. Start a new capture",
-        "saveFailed": "The achievements file could not be saved"
+        "accountChanged": "The signed-in account changed during capture. Start a new capture"
       }
     },
     "captureNotice": {
@@ -274,7 +315,7 @@
     },
     "acknowledge": "Got it",
     "windowTimeout": "The game window did not appear in time. Exit Wuthering Waves and start a new capture",
-    "loginTimeout": "Sign-in or achievement sync timed out. Exit Wuthering Waves and start a new capture",
+    "loginTimeout": "Sign-in or data sync timed out. Exit Wuthering Waves and start a new capture",
     "captured": "Capture complete and saved to history",
     "transfer": {
       "running": "Export service is running",
@@ -296,7 +337,7 @@
       "label": "Helper SDK",
       "details": "View SDK status and download details",
       "title": "Collection setup required",
-      "description": "The WeGame version requires additional sign-in components; once downloaded, you can launch the game and collect achievements",
+      "description": "The WeGame version requires extra sign-in components. Download them to launch the game and capture your progress",
       "size": "About {{total}} MB to download",
       "checking": "Checking",
       "checkFailed": "Check failed",
@@ -313,7 +354,7 @@
       "versionMismatch": "The game executable differs from the official version, so compatibility cannot be confirmed yet; check for game updates or try again later",
       "incompatible": "Compatibility unconfirmed",
       "readyTitle": "Ready to capture",
-      "readyDescription": "Click “Start collection” to launch the game; achievements will be collected automatically after you enter the game",
+      "readyDescription": "Select “Start capture” to launch the game. Capture starts automatically when you enter the game",
       "compatibilityTitle": "Unable to set up collection yet",
       "checkingTitle": "Checking collection setup",
       "checkingDescription": "Checking required sign-in components and downloads, please wait",
@@ -341,7 +382,7 @@
       "checkUpdates": "Check for updates",
       "download": "Download",
       "delete": "Delete",
-      "deleteConfirm": "Delete the SDK managed by the toolbox? Game files, login settings and achievement profiles will be kept",
+      "deleteConfirm": "Delete the SDK managed by WwBox? Game files, sign-in settings and account archives will be kept",
       "resourceVersion": "Resource version {{version}}",
       "availableVersion": "Available resource version {{version}}",
       "transferProgress": "{{received}} / {{total}} MB"
@@ -364,7 +405,7 @@
     }
   },
   "ui": {
-    "shareAchievements": "Share achievements",
+    "shareAchievements": "Share achievement progress",
     "shareImportTitle": "Import shared achievements",
     "shareOverwrite": "{{name}} already has a local archive ({{existing}}). The link contains only completion status. Replacing the archive will discard existing progress and completion times. Replace it?",
     "shareInvalid": "Invalid achievement link or mismatched catalog",
@@ -372,10 +413,10 @@
     "moreActions": "More actions",
     "exportTool": {
       "title": "About WwBox",
-      "description": "Use WwBox to capture your Wuthering Waves achievement progress and browse, filter and manage your archives",
+      "description": "Capture your Wuthering Waves progress and manage it by account",
       "step1": "Download and open WwBox",
-      "step2": "Open the capture window on the achievements page, start capture and sign in to the game to read and save your progress automatically",
-      "step3": "View achievements directly after capture, or export a JSON file and import it here",
+      "step2": "Start capture from Achievements or Quests, then sign in to the game.",
+      "step3": "View your progress in the app or open the share link in a browser",
       "watchVideo": "Watch video",
       "platform": "Windows x64",
       "start": "Download now",
@@ -391,7 +432,6 @@
     },
     "allVersions": "All versions",
     "searchAchievementOn": "Search for this achievement on {{site}}",
-    "hideCompleted": "Incomplete only",
     "hiddenOnly": "Hidden achievements only",
     "missingTitle": "Title unavailable in this language",
     "missingDescription": "Description unavailable in this language",
@@ -406,7 +446,6 @@
     "category": "Category",
     "library": "Library",
     "archive": "Achievement archive",
-    "importAchievementFile": "Import achievement file",
     "receivePrompt": "Import the achievement archive sent by the desktop app? Allow local network access if your browser asks",
     "confirmReceive": "Import",
     "importHint": "Import an account to view its progress",
@@ -414,9 +453,7 @@
     "retryAck": "Retry confirmation",
     "receiveDesktop": "Receive desktop export",
     "loadingArchive": "Loading your achievement archive…",
-    "startArchive": "Start with an achievement archive",
     "organizing": "Organizing categories, progress and translations",
-    "startHint": "Capture achievements with WwBox or select an existing achievement file",
     "accounts": "Account archives",
     "deleteArchivePrompt": "Delete the local archive for UID {{uid}} and return to the default account?",
     "resetDefaultArchivePrompt": "Clear all achievement checkmarks for the default account and restore its initial state?",
@@ -427,8 +464,8 @@
     "stageAchievements": "Achievement stages",
     "catalogStats": {
       "summary": "{{total}} catalogued, {{achievable}} achievable",
-      "title": "Catalog statistics",
-      "total": "Catalog total",
+      "title": "Achievement statistics",
+      "total": "Total achievements",
       "collected": "Listed achievements",
       "collectedCount": "{{value0}} entries",
       "excluded": "Excluded achievements",
@@ -448,7 +485,7 @@
     "exclusivePair": "Choose one of two",
     "exclusiveChoice": "Choose one",
     "astrite": "Astrite",
-    "search": "Search titles, descriptions or achievement IDs…",
+    "search": "Search titles or descriptions…",
     "allStatus": "All statuses",
     "finished": "Completed",
     "unfinished": "Incomplete",
@@ -470,12 +507,9 @@
     "noMatchesHint": "Try different keywords or fewer filters",
     "clearFilters": "Clear search and filters",
     "archivesError": "Unable to load account archives",
-    "noExport": "No achievement archive found. Capture achievements with WwBox or import an achievement file",
     "readError": "Unable to read the archive. Please retry",
-    "fileTooLarge": "The file exceeds 32 MB. Please select an achievement export",
     "importSuccess": "Achievement archive imported and saved",
     "downloadStarted": "Download started",
-    "jsonError": "Invalid JSON. Please choose a complete export file",
     "importError": "Import failed",
     "ackRetry": "Archive saved, but desktop confirmation failed. You can retry confirmation",
     "connectionError": "Connection failed",
@@ -489,8 +523,7 @@
     "hiddenUntilCompleted": "Hidden achievement; appears after completion",
     "previousReward": "Not currently shown in game",
     "replacedStage": "Replaced by the next stage",
-    "invalidExport": "This is not a complete v2/v3 achievement export. Use an achievement file exported by this project",
-    "invalidCount": "Achievement count or ID validation failed. The file may be incomplete",
+    "invalidCatalog": "Invalid achievement catalog",
     "invalidCategory": "Inconsistent category membership",
     "invalidReferences": "Missing or duplicate category references",
     "incompleteCatalog": "The category catalog does not include all regular achievements",
@@ -501,23 +534,16 @@
     "exclusionDuplicate": "The achievement exclusion configuration contains duplicate IDs",
     "invalidAccountCount": "Achievement count or ID validation failed",
     "duplicateGroups": "Duplicate group states",
-    "invalidAccount": "Invalid account progress file:",
+    "invalidAccount": "Invalid account progress:",
     "group": "Group {{value0}}",
     "categoryId": "Category {{value0}}",
-    "receiveError": "Transfer incomplete: {{value0}}. Keep the desktop app open and allow local network access, or import an achievement file",
+    "receiveError": "Transfer incomplete: {{value0}}. Keep the desktop app open and allow local network access",
     "serviceError": "Local service returned {{value0}}. Send again from the desktop app",
     "ackError": "Transfer confirmation failed ({{value0}})",
     "unknownCatalog": "{{count}} new achievements are missing from the catalog. Update the website catalog; raw progress is preserved",
     "unknownRewards": "{{count}} achievements have unknown progress ({{astrite}} Astrite), excluded from completed and incomplete rewards",
     "appTitle": "Wuthering Waves · Achievement Archive",
-    "textLanguage": "Achievement text language",
-    "importFileGuide": {
-      "description": "An achievement file is a JSON file containing your account’s achievement progress, which you can export after capturing achievements in WwBox",
-      "noFile": "No file yet? Learn about WwBox and how to use it",
-      "hasFile": "Already have an exported .json file? Select it from your device",
-      "viewTool": "Learn about WwBox",
-      "selectFile": "Select local file"
-    }
+    "textLanguage": "Achievement text language"
   },
   "native": {
     "webView2Missing": "No usable Microsoft Edge WebView2 Runtime detected",
@@ -534,9 +560,8 @@
     "startup": "Desktop UI failed to start. Please install Microsoft Edge WebView2 Runtime",
     "assetsMissing": "Desktop UI assets are missing",
     "invalidSettings": "Invalid settings",
-    "running": "An export is running",
+    "running": "Another operation is in progress. Try again later",
     "unsupportedFormat": "Unsupported export format",
-    "jsonFilter": "Achievement JSON|*.json",
     "gameFilter": "Wuthering Waves executable|*.exe",
     "unknownCommand": "Unknown desktop command",
     "chooseGame": "Select Wuthering Waves.exe",
@@ -567,11 +592,15 @@
     "gameName": "Wuthering Waves",
     "moreComingSoon": "More features are in development",
     "title": "WwBox",
-    "achievements": "Achievements",
     "export": "Export achievements",
     "settings": "Settings",
     "achievementsDescription": "Collect data from the game process, filter incomplete achievements, and track your progress",
-    "downloadWindows": "Download for Windows",
+    "downloadClient": "Download client",
+    "qqGroup": "QQ group",
+    "copyQqGroupNumber": "Copy group number",
+    "qqGroupNumberCopied": "Group number copied",
+    "qqGroupNumberCopyFailed": "Could not copy the group number",
+    "joinQqGroup": "Join group chat",
     "exportDescription": "Read achievements from the game and export account data",
     "introduction": "Practical tools for Wuthering Waves players"
   },
@@ -597,9 +626,15 @@
     "frontendVersion": "Frontend resource version"
   },
   "capture": {
-    "title": "Capture achievements",
+    "title": "Capture game progress",
+    "launcher": "Kuro Games Launcher",
+    "gameClient": "the Wuthering Waves game client",
+    "launchHint": "Don’t open the game or any launcher (including WeGame) beforehand. WwBox starts the game automatically",
+    "closePrograms": "Exit {{programs}} before starting capture",
     "running": "Capturing, click to view",
     "saved": "Capture complete, archive updated",
-    "return": "Back to achievements"
+    "return": "Back to achievements",
+    "achievementsOnly": "Achievements updated. Quest progress is unchanged.",
+    "questsOnly": "Quests updated. Achievement progress is unchanged."
   }
 }

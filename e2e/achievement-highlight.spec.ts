@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { serveGameFont } from './catalog-helpers.ts'
+
+test.beforeEach(serveGameFont)
 
 test('achievement matches are painted without changing layout', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
@@ -7,8 +10,7 @@ test('achievement matches are painted without changing layout', async ({ page })
   const card = page.locator('.achievement-card').filter({
     has: page.getByTestId('成就卡片 100108'),
   })
-  const highlighted = () =>
-    page.evaluate(() => CSS.highlights.get('achievement-search-match')?.size ?? 0)
+  const highlighted = () => page.evaluate(() => CSS.highlights.get('search-match')?.size ?? 0)
   const layout = () =>
     card
       .locator('.achievement-title-text, .achievement-description')
@@ -22,10 +24,7 @@ test('achievement matches are painted without changing layout', async ({ page })
   const color = () =>
     card
       .locator('.achievement-title-text')
-      .evaluate(
-        (element) => getComputedStyle(element, '::highlight(achievement-search-match)').color,
-      )
-  await search.fill('100108')
+      .evaluate((element) => getComputedStyle(element, '::highlight(search-match)').color)
   await expect(card).toBeVisible()
   expect(await highlighted()).toBe(0)
   const before = await layout()
@@ -33,7 +32,7 @@ test('achievement matches are painted without changing layout', async ({ page })
   await expect
     .poll(() =>
       card.evaluate((element) =>
-        Array.from(CSS.highlights.get('achievement-search-match') ?? [])
+        Array.from(CSS.highlights.get('search-match') ?? [])
           .filter((range) => element.contains(range.startContainer))
           .map(({ startContainer, startOffset, endOffset }) => [
             startContainer.parentElement?.classList[0],
@@ -57,7 +56,7 @@ test('achievement matches are painted without changing layout', async ({ page })
     await page
       .locator('#detail-title')
       .evaluate((element) =>
-        Array.from(CSS.highlights.get('achievement-search-match') ?? []).some(
+        Array.from(CSS.highlights.get('search-match') ?? []).some(
           ({ startContainer, startOffset, endOffset }) =>
             startContainer.parentElement === element &&
             startContainer.textContent?.slice(startOffset, endOffset) === '激光',

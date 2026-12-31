@@ -57,6 +57,9 @@
     background-color: var(--color-selection);
     color: var(--color-text);
   }
+  ::highlight(search-match) {
+    color: var(--color-search-match);
+  }
 }
 
 /* The marker is centered on the parent list’s border. */

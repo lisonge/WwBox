@@ -147,14 +147,14 @@ test('archive deletion can be cancelled from both toolbar layouts', async ({ pag
   await page.goto('/achievement')
   const actions = page.locator('.topbar-records')
   await revealArchiveActions(page)
-  await expect(page.getByTestId('export-achievement-file')).toBeVisible()
+  await expect(page.getByTestId('share-achievements')).toBeVisible()
   await page.getByTestId('删除档案').click()
   await expect(page.locator('dialog[open]')).toBeVisible()
   await expect(page.locator('.archive-actions-menu')).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(page.locator('dialog[open]')).toHaveCount(0)
   await expect(actions.getByTestId(isMobile ? '档案更多操作' : '删除档案')).toBeEnabled()
-  await expect(page.locator('.topbar-actions').getByTestId('import-achievement-file')).toBeVisible()
+  await expect(page.locator('.topbar-actions').getByTestId('export-tool-intro')).toBeVisible()
 })
 
 test('version popup retains focus and dismisses on Escape or outside clicks', async ({ page }) => {

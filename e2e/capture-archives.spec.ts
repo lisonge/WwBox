@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import type { ArchiveExportRequest } from '#src/platform/generated/bindings.ts'
-import { revealArchiveActions, selectValue } from './select-helpers.ts'
+import { receiveAccount } from './catalog-helpers.ts'
+import { revealArchiveActions } from './select-helpers.ts'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -105,9 +105,9 @@ test('desktop achievement shares use the public site', async ({ page }) => {
 test('capture prevents closing until explicit cancel stops it', async ({ page }, info) => {
   await page.goto('/achievement/export?mock=1')
   await expect(page).toHaveURL('/achievement?mock=1')
-  await expect(page.getByTestId('app-navigation').locator('a')).toHaveCount(4)
+  await expect(page.getByTestId('app-navigation').locator('a')).toHaveCount(5)
   const trigger = page.getByTestId('capture-open')
-  await expect(page.getByTestId('import-achievement-file')).toHaveCount(0)
+  await expect(page.locator('.topbar input[type=file]')).toHaveCount(0)
   await trigger.click()
   await expect(page.getByTestId('capture-dialog')).toBeVisible()
   expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('calls')!))).not.toContain(
@@ -145,11 +145,7 @@ test('completed capture replaces the matching archive while preserving default a
 }) => {
   await page.goto('/achievement')
   for (const uid of [null, '22222', '12345']) {
-    await page.getByTestId('导入成就 JSON 文件').setInputFiles({
-      name: 'account.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(account(uid, true, '2027-01-01T00:00:00Z'))),
-    })
+    await receiveAccount(page, account(uid, true, '2027-01-01T00:00:00Z'))
     await expect(page.getByTestId('账号档案')).toHaveAttribute(
       'data-value',
       uid ? 'uid:' + uid : 'default',
@@ -223,7 +219,6 @@ async function mockNativeArchives(page: Page) {
             return JSON.stringify(records);
           },
           archiveWrite: async () => { throw new Error('Native capture must not write the archive again'); },
-          archiveExport: request => window.exportArchive(request),
         };
       }
     `,
@@ -247,46 +242,6 @@ test('native capture selects the committed archive without writing it back', asy
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:12345')
   await page.reload()
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:12345')
-})
-
-test('native archive export reports only confirmed saves and allows retry', async ({ page }) => {
-  await mockNativeArchives(page)
-  const snapshot = account('12345', true, '2026-01-02T12:34:56+08:00')
-  await page.addInitScript((record) => {
-    localStorage.setItem('native-records', JSON.stringify({ ['uid:' + record.uid]: record }))
-  }, snapshot)
-  const requests: ArchiveExportRequest[] = []
-  let result = 'cancel'
-  await page.exposeFunction('exportArchive', (request: ArchiveExportRequest) => {
-    requests.push(request)
-    if (result === 'error') throw new Error('Write failed')
-    return result === 'saved'
-  })
-  const downloads: string[] = []
-  page.on('download', (download) => downloads.push(download.suggestedFilename()))
-  async function exportFile() {
-    await revealArchiveActions(page)
-    await page.getByTestId('export-achievement-file').click()
-    await expect(page.locator('.archive-actions button').first()).toBeEnabled()
-  }
-
-  await page.goto('/achievement')
-  await exportFile()
-  expect(requests[0].fileName).toMatch(/^Wuthering-Waves-Achievement-unknown-.*\.json$/)
-  expect(JSON.parse(requests[0].data).uid).toBeNull()
-  await expect(page.locator('.w-message')).toHaveCount(0)
-
-  await selectValue(page, page.getByTestId('账号档案'), 'uid:12345')
-  result = 'error'
-  await exportFile()
-  await expect(page.locator('.w-message[data-type="error"]')).toHaveText('无法保存成就文件')
-  result = 'saved'
-  await exportFile()
-  await expect(page.locator('.w-message[data-type="success"]')).toHaveText('成就文件已保存')
-  expect(requests).toHaveLength(3)
-  expect(requests[2].fileName).toBe('Wuthering-Waves-Achievement-12345-20260102-043456Z.json')
-  expect(JSON.parse(requests[2].data)).toEqual(snapshot)
-  expect(downloads).toEqual([])
 })
 
 test('capture layout stays stable through stages and failure', async ({ page }) => {

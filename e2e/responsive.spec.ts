@@ -24,7 +24,7 @@ test('archive actions move between the toolbar and the popover on resize', async
   await page.setViewportSize({ width: 1440, height: 900 })
   await expect(more).toHaveCount(0)
   await expect(page.locator('.archive-actions-menu')).toHaveCount(0)
-  for (const id of ['share-achievements', 'export-achievement-file', '删除档案']) {
+  for (const id of ['share-achievements', '删除档案']) {
     const action = page.locator('.topbar-records').getByTestId(id)
     await expect(action).toBeVisible()
     await expect(action).toHaveCSS('width', '36px')
@@ -67,7 +67,7 @@ test('page toolbar stays above independently scrolling categories and achievemen
   await page.mouse.wheel(0, 600)
   await expect.poll(async () => (await header.boundingBox())!.y).toBe(original.y)
   await expect(header.getByTestId('账号档案')).toBeVisible()
-  await expect(header.getByTestId('import-achievement-file')).toBeVisible()
+  await expect(header.getByTestId('export-tool-intro')).toBeVisible()
   await expect(header.getByTestId('share-achievements')).toBeVisible()
 })
 

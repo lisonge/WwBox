@@ -1,4 +1,8 @@
 import type { ComponentProps } from 'react'
+
+export const outlinedButtonClass =
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-(--color-border) px-4 py-2 text-sm font-medium hover:bg-(--color-surface-hover)'
+
 export type WButtonProps = ComponentProps<'button'> & {
   loading?: boolean
   blurOnPointerClick?: boolean
