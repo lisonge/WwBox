@@ -4,6 +4,13 @@ import { appendFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
+export function mirrorConfig(kind: string | undefined, version: string | undefined) {
+  if (kind !== 'native' && kind !== 'frontend') throw new Error('Expected frontend or native')
+  if (!version || !/^\d+\.\d+\.\d+$/.test(version))
+    throw new Error('Expected published npm version')
+  return { packageName: kind === 'native' ? 'wwbox-setup' : 'wwbox-ui', version }
+}
+
 export function releaseConfig(kind: string | undefined, env = process.env, now = Date.now()) {
   if (kind !== 'native' && kind !== 'frontend') throw new Error('Expected frontend or native')
   let tag = ''
@@ -21,8 +28,7 @@ export function releaseConfig(kind: string | undefined, env = process.env, now =
   return {
     kind,
     tag,
-    version,
-    packageName: kind === 'native' ? 'wwbox-setup' : 'wwbox-ui',
+    ...mirrorConfig(kind, version),
     directory: join('artifacts', 'release', kind),
     asset: `WwBox_${version}_x64-setup.exe`,
   }
@@ -69,7 +75,7 @@ export function publishRelease(config: ReturnType<typeof releaseConfig>, run = r
 }
 
 export async function triggerMirrorSync(
-  { packageName, version }: ReturnType<typeof releaseConfig>,
+  { packageName, version }: ReturnType<typeof mirrorConfig>,
   request = fetch,
   wait = () => delay(15_000),
 ) {
@@ -100,8 +106,9 @@ export async function triggerMirrorSync(
   console.log(`Requested npmmirror sync for ${packageName}@${version}: ${url}/${task.id}/log`)
 }
 
-if (import.meta.main) {
-  const [action, kind] = process.argv.slice(2)
+async function main() {
+  const [action, kind, version] = process.argv.slice(2)
+  if (action === 'sync') return triggerMirrorSync(mirrorConfig(kind, version))
   const config = releaseConfig(kind)
   if (action === 'prepare') {
     if (!process.env.GITHUB_ENV) throw new Error('Missing GITHUB_ENV')
@@ -113,9 +120,9 @@ if (import.meta.main) {
       await writeFile('release-config.json', JSON.stringify({ version: config.version }))
   } else if (action === 'publish') {
     publishRelease(config)
-  } else if (action === 'sync') {
-    await triggerMirrorSync(config)
   } else {
     throw new Error('Expected prepare, publish or sync')
   }
 }
+
+if (import.meta.main) await main()

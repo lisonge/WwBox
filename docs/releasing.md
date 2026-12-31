@@ -33,7 +33,11 @@ UI 更新不提供更新日志，资源就绪后仅提示刷新界面。UI 仅�
 }
 ```
 
-推送 `vX.Y.Z` 标签触发 `release-setup.yml`。单个 `windows-latest` job 依次构建内置 UI、运行 Rust 测试、构建 EXE 和 NSIS setup，并发布，无需跨 job 传递 UI artifact。两个发布工作流共用 `scripts/desktop/release.ts`，由 `prepare` 为 setup 校验标签、为 UI 生成时间戳，并准备版本配置，`publish` 发布 npm 包，并仅为桌面端创建 GitHub Release。
+推送 `vX.Y.Z` 标签触发 `release-setup.yml`。单个 `windows-latest` job 依次构建内置 UI、EXE 和 NSIS setup 并发布。两个发布工作流共用 `scripts/desktop/release.ts`，由 `prepare` 为 setup 校验标签、为 UI 生成时间戳，并准备版本配置，`publish` 发布 npm 包，并仅为桌面端创建 GitHub Release。
+
+不同标签无法直接复用彼此的 GitHub Actions 缓存。推送到 `main` 时，如果改动涉及 Rust 依赖清单、锁文件、工具链或缓存配置，`cache-rust.yml` 会检查 Windows Release 缓存。未命中时会构建内置 UI 和不带安装包的 Tauri Release，供后续标签发布复用编译好的依赖。也可以在 `main` 上手动运行该工作流。发布无需等待缓存预热，未命中时正常编译。
+
+两个发布工作流都不运行测试。仅手动触发的 `test.yml` 在 Windows 上执行桌面打包测试、Tauri 测试、实际 pnpm 包安装测试、bindings 一致性检查以及 protocol、rust-probe 和 transfer 测试。测试结果不阻塞发布。
 
 版本 Release 提供 `WwBox_X.Y.Z_x64-setup.exe`，首次安装与原生更新共用这个安装包；`wwbox-setup@X.Y.Z` npm 包提供同一个安装程序和更新清单，包含版本、更新说明及 `installer: "nsis"`。setup 使用 `downloadBootstrapper`，首次安装时若缺少 WebView2，会联网下载引导程序并静默安装运行时。已有版本低于 `minimumWebview2Version` 时，setup 会尝试调用 Edge Update 升级。安装和卸载程序使用项目图标，支持简体中文、繁体中文、英文、日文、韩文、德文、西班牙文、法文、葡萄牙文和泰文；不显示语言选择弹窗，自动跟随系统语言，不支持的系统语言使用英文。
 
@@ -47,7 +51,7 @@ Debug 使用 `%LOCALAPPDATA%/WwBoxData-dev/` 保存数据，从 EXE 同级的 `f
 
 两个 npm 包独立发布：`wwbox-ui` 手动触发并生成 `0.1.<Unix 毫秒时间戳>`，`wwbox-setup` 对应 `vX.Y.Z`；客户端按 SemVer 比较版本，不使用整数更新编号。
 
-发布成功后，两个工作流分别为 `wwbox-setup` 和 `wwbox-ui` 触发一次 npmmirror 同步。如果 npm 官方源暂时返回 404，工作流会每 15 秒检查一次，最多等待约 5 分钟。新版本可见后，工作流提交同步请求并输出任务日志链接。同步步骤失败不会改变发布结果。
+发布成功后，两个工作流使用 `actions: write` 权限触发独立的 `sync-npmmirror.yml`，传入包类型和本次发布的 npm 版本号，无需等待同步完成。如果 npm 官方源暂时返回 404，同步工作流会每 15 秒检查一次，最多等待约 5 分钟。新版本可见后，工作流提交同步请求并输出任务日志链接。触发或同步失败不影响发布结果。需要补同步时，可手动选择 `native`（`wwbox-setup`）或 `frontend`（`wwbox-ui`），填写已发布的版本号，不带 `v` 前缀。
 
 仅应用语言为简体中文（`zh-CN`）时使用 `https://registry.npmmirror.com`，繁体中文及其他语言使用 `https://registry.npmjs.org`。每次检查按当前持久化语言选择源，从 `/<包名>/latest` 获取完整元数据；下载使用该元数据的 `dist.tarball`，不发起 HEAD 请求；从 GET 响应读取下载总大小，有 Content-Length 时显示百分比，没有时仅显示已下载大小。镜像尚未同步时可能暂时看不到新版。
 

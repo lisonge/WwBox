@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { join } from 'node:path'
-import { publishRelease, releaseConfig, triggerMirrorSync } from './release.ts'
+import { mirrorConfig, publishRelease, releaseConfig, triggerMirrorSync } from './release.ts'
 
 test('setup releases require stable tags', () => {
   const config = releaseConfig('native', { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v0.2.0' })
@@ -88,12 +88,23 @@ test('publication errors stop subsequent operations', () => {
   }
 })
 
-test('mirror sync waits for the published version and queues one task for the right package', async () => {
-  const setup = releaseConfig('native', { GITHUB_REF_TYPE: 'tag', GITHUB_REF_NAME: 'v1.2.3' })
-  const ui = releaseConfig('frontend', {
-    GITHUB_EVENT_NAME: 'workflow_dispatch',
-    UI_VERSION: '0.1.1796993445000',
+test('standalone mirror sync requires the exact published version and package kind', () => {
+  assert.deepEqual(mirrorConfig('native', '1.2.3'), {
+    packageName: 'wwbox-setup',
+    version: '1.2.3',
   })
+  assert.deepEqual(mirrorConfig('frontend', '0.1.1796993445000'), {
+    packageName: 'wwbox-ui',
+    version: '0.1.1796993445000',
+  })
+  for (const version of [undefined, '', 'latest', 'v1.2.3'])
+    assert.throws(() => mirrorConfig('frontend', version))
+  assert.throws(() => mirrorConfig('other', '1.2.3'))
+})
+
+test('mirror sync waits for the published version and queues one task for the right package', async () => {
+  const setup = mirrorConfig('native', '1.2.3')
+  const ui = mirrorConfig('frontend', '0.1.1796993445000')
   for (const config of [setup, ui]) {
     const calls: Request[] = []
     let waits = 0

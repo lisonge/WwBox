@@ -1,0 +1,40 @@
+name: cache-rust
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cache-rust.yml'
+      - 'mise.toml'
+      - '.cargo/config.toml'
+      - 'src-tauri/Cargo.*'
+      - 'crates/route-planner/Cargo.*'
+      - 'crates/protocol/Cargo.toml'
+      - 'crates/rust-probe/Cargo.toml'
+permissions:
+  contents: read
+jobs:
+  warm:
+    runs-on: windows-latest
+    env:
+      MISE_ENABLE_TOOLS: node,pnpm,rust
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      # Tags can restore the default branch's cache but cannot share caches with other tags.
+      - uses: Swatinem/rust-cache@v2
+        id: rust
+        with:
+          shared-key: setup-release
+          cmd-format: mise exec -- {0}
+          workspaces: |
+            src-tauri
+            crates/route-planner
+          lookup-only: true
+      - name: Compile release dependencies on cache miss
+        if: steps.rust.outputs.cache-hit != 'true'
+        run: |
+          mise exec -- pnpm install --frozen-lockfile &&
+          mise exec -- rustup target add wasm32-unknown-unknown &&
+          mise exec -- pnpm build:ui &&
+          mise exec -- pnpm exec tauri build --no-bundle

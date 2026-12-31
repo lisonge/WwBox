@@ -1,0 +1,29 @@
+name: sync-npmmirror
+run-name: Sync npmmirror for ${{ inputs.kind }} ${{ inputs.version }}
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        type: choice
+        options: [native, frontend]
+        required: true
+      version:
+        description: Published npm version
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      MISE_ENABLE_TOOLS: node
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - name: Wait for npm and request mirror sync
+        timeout-minutes: 6
+        env:
+          KIND: ${{ inputs.kind }}
+          VERSION: ${{ inputs.version }}
+        run: mise exec -- node scripts/desktop/release.ts sync "$KIND" "$VERSION"
