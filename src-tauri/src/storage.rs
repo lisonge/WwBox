@@ -1,4 +1,6 @@
 mod achievements;
+#[cfg(test)]
+pub mod legacy_capture;
 mod quests;
 mod settings;
 

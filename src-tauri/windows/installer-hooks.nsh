@@ -19,7 +19,7 @@ LangString WwBoxCleanupError 1054 "ไม่สามารถลบข้อม
 
 Var WwBoxCleanupFailed
 
-; WeGame stores junctions to the original game. Never recurse into reparse points.
+; Legacy data may contain junctions to the original game. Never recurse into reparse points.
 Function un.RemoveWwBoxDataDirectory
   Exch $0
   Push $1
