@@ -21,23 +21,24 @@ import { WSvg } from '#src/components/ui/WSvg.tsx'
 
 const sidebarNavColumns = 'grid grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-(--nav-gap)'
 
-function NavProgress({
-  countClass,
-  finished,
-  total,
-  alwaysShowCount,
-}: {
-  countClass: string
-  finished?: number
-  total?: number
-  alwaysShowCount?: boolean
-}) {
-  const { t } = useTranslation()
-  const completed = total !== undefined && total > 0 && finished === total
+type ProgressCounts = { finished: number; total: number }
 
+function ProgressBadge({ finished, total }: ProgressCounts) {
+  return (
+    <span
+      data-completed={total > 0 && finished === total}
+      className="nav-percentage shrink-0 rounded-sm bg-(--color-accent)/9 px-[5px] py-px text-[11px] leading-4 font-medium whitespace-nowrap text-(--color-accent) tabular-nums data-[completed=true]:bg-(--color-gold)/11 data-[completed=true]:text-(--color-gold)"
+    >
+      {total ? `${Math.floor((finished * 100) / total)}%` : '—'}
+    </span>
+  )
+}
+
+function NavProgress({ finished, total }: ProgressCounts) {
+  const { t } = useTranslation()
   return (
     <span className="nav-progress inline-flex flex-none items-center">
-      {completed && !alwaysShowCount ? (
+      {total > 0 && finished === total ? (
         <WTooltip text={t('ui.finished')}>
           <WSvg
             className="nav-completion-icon text-(--color-gold)"
@@ -47,8 +48,8 @@ function NavProgress({
           />
         </WTooltip>
       ) : (
-        <span className={`nav-count text-[10px] whitespace-nowrap ${countClass}`}>
-          {finished ?? '—'}/{total ?? '—'}
+        <span className="nav-count text-[10px] whitespace-nowrap opacity-85">
+          {finished}/{total}
         </span>
       )}
     </span>
@@ -78,7 +79,7 @@ export function ViewerSidebar({
   const summary = useMemo(() => summarize(mainItems, exclusiveById), [mainItems, exclusiveById])
   const { categoryCounts, groupCounts } = useMemo(() => {
     function countBy(key: 'categoryId' | 'groupId') {
-      const counts = new Map<number, { finished: number; total: number }>()
+      const counts = new Map<number, ProgressCounts>()
       for (const members of units) {
         const finished = Number(members.some(isFinished))
         for (const id of new Set(members.map((item) => item[key]))) {
@@ -103,7 +104,6 @@ export function ViewerSidebar({
     >
       <SidebarOverview
         testId="成就统计"
-        progressLabel={tr('ui.achievementProgress')}
         hiddenLabel={tr('ui.hidden')}
         summary={
           data
@@ -127,17 +127,22 @@ export function ViewerSidebar({
                 data-selected={selectedCategory === category.id && selectedGroup === null}
                 data-active-parent={selectedCategory === category.id && selectedGroup !== null}
                 onClick={() => navigate(category.id)}
-                className={`category-nav-row ${sidebarNavColumns} w-full rounded-md py-2 pr-(--nav-inset) pl-(--category-inset) text-start text-[12px] text-(--color-nav-section) hover:bg-(--color-nav-hover) hover:text-(--color-accent) data-[active-parent=true]:text-(--color-nav-text) data-[active-parent=true]:font-semibold data-[selected=true]:bg-(--color-nav-selection) data-[selected=true]:text-(--color-accent)`}
+                className={`category-nav-row ${sidebarNavColumns} relative w-full rounded-md py-2 pr-(--nav-inset) pl-(--category-inset) text-start text-[12px] text-(--color-nav-section) hover:bg-(--color-nav-hover) hover:text-(--color-accent) data-[active-parent=true]:text-(--color-nav-text) data-[selected=true]:bg-(--color-nav-selection) data-[selected=true]:text-(--color-accent)`}
               >
                 {icon ? (
                   <WMaskIcon src={imageUrl(icon)} size={17} className="justify-self-center" />
                 ) : (
                   <span />
                 )}
-                <WEllipsis className="nav-label">
-                  {titleOf(category, language, tr('ui.categoryId', { value0: category.id }))}
-                </WEllipsis>
-                <NavProgress finished={finished} total={total} countClass="text-inherit" />
+                <span className="flex min-w-0 items-center gap-2">
+                  <WEllipsis
+                    className={`nav-label ${selectedCategory === category.id ? 'font-semibold' : ''}`}
+                  >
+                    {titleOf(category, language, tr('ui.categoryId', { value0: category.id }))}
+                  </WEllipsis>
+                  <ProgressBadge finished={finished} total={total} />
+                </span>
+                <NavProgress finished={finished} total={total} />
               </WButton>
               <div className="sub-navigation mt-0.5 mr-1.5 mb-1 ml-[calc(var(--category-inset)+8px)] flex flex-col gap-0.5 border-l-(length:--sub-nav-line-width) border-l-(--color-nav-border) pl-(--sub-nav-inset) [--sub-nav-inset:10px] [--sub-nav-line-width:1px]">
                 {category.groups.map((group) => {
@@ -155,11 +160,7 @@ export function ViewerSidebar({
                       <WEllipsis className="nav-label flex-1">
                         {titleOf(group, language, tr('ui.group', { value0: group.id }))}
                       </WEllipsis>
-                      <NavProgress
-                        finished={finished}
-                        total={total}
-                        countClass="text-inherit opacity-85"
-                      />
+                      <NavProgress finished={finished} total={total} />
                     </WButton>
                   )
                 })}

@@ -492,19 +492,25 @@ test('the card can toggle again before the first change finishes saving', async 
   await expect(row).toHaveAttribute('data-completed', 'false')
 })
 
-test('sidebar shows a check in place of counts for completed categories and groups', async ({
+test('sidebar shows integer percentages and checks only for completed categories and groups', async ({
   page,
 }) => {
   const data = createAchievementView(parseCatalog(JSON.parse(await serializeCatalog())))
-  const categoryId = data.categories[0].id
+  const remaining = data.achievements.find(
+    (item) => item.categoryId === data.categories[1].id && !item.exclusiveGroupId,
+  )!
   for (const item of data.achievements) {
-    if (item.categoryId === categoryId) item.status = 'completed'
+    if (item !== remaining) item.status = 'completed'
   }
   await page.goto('/achievement')
-  await seedAccount(page, accountFixture(data))
   const categories = page.locator('.category-nav-row')
+  await expect(categories.locator('.nav-percentage')).toHaveText(['0%', '0%', '0%', '0%'])
+  await seedAccount(page, accountFixture(data))
   const menu = page.getByTestId('打开导航')
   if (await menu.isVisible()) await menu.click()
+  await expect(page.locator('.nav-overview .nav-percentage')).toHaveText('99%')
+  await expect(categories.locator('.nav-percentage')).toHaveText(['100%', '99%', '100%', '100%'])
+  await expect(page.locator('.sub-navigation .nav-percentage')).toHaveCount(0)
   await expect(categories.first().locator('.nav-completion-icon')).toBeVisible()
   await expect(categories.first().locator('.nav-count')).toHaveCount(0)
   await expect(categories.nth(1).locator('.nav-completion-icon')).toHaveCount(0)

@@ -81,17 +81,28 @@
   }
 }
 
-/* The marker is centered on the parent list’s border. */
+.category-nav-row[data-selected='true']::before,
 .sub-navigation button[data-selected='true']::before {
   content: '';
   position: absolute;
-  left: calc(-1 * var(--sub-nav-inset) - var(--sub-nav-line-width) / 2);
-  inset-block: 5px;
   width: 3px;
   border-radius: 2px;
   background: var(--color-nav-gold);
-  transform: translateX(-50%);
   pointer-events: none;
+}
+
+.category-nav-row[data-selected='true']::before {
+  left: -7px;
+  top: 50%;
+  height: 22px;
+  transform: translateY(-50%);
+}
+
+/* Center the group marker on the parent list’s border. */
+.sub-navigation button[data-selected='true']::before {
+  left: calc(-1 * var(--sub-nav-inset) - var(--sub-nav-line-width) / 2);
+  inset-block: 5px;
+  transform: translateX(-50%);
 }
 
 [hidden] {

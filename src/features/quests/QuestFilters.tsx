@@ -37,11 +37,7 @@ export function QuestSidebar({
   )
   return (
     <ViewerNavigation store={useQuestStore} testId="quest-navigation" open={open} onClose={onClose}>
-      <SidebarOverview
-        testId="quest-summary"
-        progressLabel={t('quests.progress')}
-        summary={list.summary}
-      />
+      <SidebarOverview testId="quest-summary" summary={list.summary} />
       <div data-field="kind" className="shrink-0 pt-3">
         {Array.from(list.kindLabels, ([id, label]) => {
           const { total, finished } = list.kindProgress.get(id)!
@@ -51,7 +47,7 @@ export function QuestSidebar({
               key={id}
               data-option={id}
               data-selected={checked}
-              className="grid w-full grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-(--nav-gap) rounded-md py-[7px] pr-(--nav-inset) pl-(--category-inset) text-start text-[13px] text-(--color-nav-muted) not-last:mb-[2px] enabled:hover:bg-(--color-nav-hover) enabled:hover:text-(--color-accent) data-[selected=true]:bg-(--color-nav-selection) data-[selected=true]:font-semibold data-[selected=true]:text-(--color-accent)"
+              className="category-nav-row relative grid w-full grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-(--nav-gap) rounded-md py-[7px] pr-(--nav-inset) pl-(--category-inset) text-start text-[13px] text-(--color-nav-muted) not-last:mb-[2px] enabled:hover:bg-(--color-nav-hover) enabled:hover:text-(--color-accent) data-[selected=true]:bg-(--color-nav-selection) data-[selected=true]:font-semibold data-[selected=true]:text-(--color-accent)"
               onClick={() => {
                 update({ kind: checked ? '' : id })
                 onClose()
