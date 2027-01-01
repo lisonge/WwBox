@@ -35,7 +35,7 @@
     "test:quests": "node --test scripts/quests/*.test.ts",
     "test:map": "pnpm map:build && cargo test --manifest-path crates/route-planner/Cargo.toml && node --test src/features/echo-map/*.test.ts scripts/echo-map/*.test.ts",
     "test:ui": "node --test src/core/**/*.test.ts src/lib/*.test.ts src/features/achievements/lib/*.test.ts scripts/achievements/*.test.ts",
-    "test:rust": "cargo test --manifest-path crates/protocol/Cargo.toml && cargo test --manifest-path crates/rust-probe/Cargo.toml && cargo test --manifest-path crates/transfer/Cargo.toml && pnpm test:tauri",
+    "test:rust": "cargo test --manifest-path crates/protocol/Cargo.toml && cargo test --locked --manifest-path crates/game-local/Cargo.toml && cargo test --manifest-path crates/rust-probe/Cargo.toml && cargo test --manifest-path crates/transfer/Cargo.toml && pnpm test:tauri",
     "test:tauri": "cargo test --manifest-path src-tauri/Cargo.toml",
     "test:tauri:window": "node scripts/desktop/tauri-smoke.ts",
     "test:tauri:resources": "node scripts/desktop/tauri-update-smoke.ts",

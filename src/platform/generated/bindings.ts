@@ -156,7 +156,7 @@ export type FrontendStatus_Serialize = {
 	received?: number | null,
 };
 
-export type GameChannel = "official" | "wegame" | "bilibili" | "global" | "unknown";
+export type GameChannel = "official" | "wegame" | "bilibili" | "global" | "globalOfficial" | "globalSteam" | "globalEpic" | "unknown";
 
 export type GamePathRequest = {
 	gamePath: string,

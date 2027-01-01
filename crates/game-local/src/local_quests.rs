@@ -1,8 +1,44 @@
 use chrono::{Local, NaiveDateTime};
+use regex::Regex;
 use rusqlite::{Connection, OpenFlags, OptionalExtension};
 use serde_json::Value;
-use std::{collections::BTreeSet, path::Path};
-use wuwa_rust_probe::game;
+use std::{collections::BTreeSet, fs, path::Path, sync::LazyLock};
+
+fn log(root: &Path) -> std::io::Result<String> {
+    let mut bytes = fs::read(root.join("Client/Saved/Logs/Client.log"))?;
+    let start = if bytes.starts_with(&[239, 187, 191]) {
+        3
+    } else {
+        0
+    };
+    if bytes.get(start) != Some(&b'[') {
+        for b in &mut bytes[start..] {
+            *b ^= if *b & 1 == 1 { 0xa5 } else { 0xef };
+        }
+    }
+    Ok(String::from_utf8_lossy(&bytes[start..]).into_owned())
+}
+
+fn has_log_timestamp(line: &str) -> bool {
+    let Some((time, _)) = line.strip_prefix('[').and_then(|s| s.split_once(']')) else {
+        return false;
+    };
+    static TIMESTAMP: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+            r"^[0-9]{4}[.-][0-9]{2}[.-][0-9]{2}[- T][0-9]{2}[.:][0-9]{2}[.:][0-9]{2}[:.][0-9]{3}$",
+        )
+        .unwrap()
+    });
+    TIMESTAMP.is_match(time)
+}
+
+fn current_uid(line: &str) -> Option<&str> {
+    static UID: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)(?:设置\s*当前|\b(?:set\s*)?current)\s*uid\s*[:：=]?\s*(?:\[\s*uid\s*[:：=]\s*)?([1-9][0-9]*)(?:\]|\s|$)").unwrap()
+    });
+    let id = UID.captures(line)?.get(1)?.as_str();
+    has_log_timestamp(line).then_some(id)
+}
 
 #[derive(Debug, serde::Serialize, specta::Type, PartialEq)]
 #[serde(
@@ -31,7 +67,7 @@ fn snapshot(text: &str) -> Option<Snapshot> {
     // Stop at the last login even when its quest sync is missing or incomplete.
     let mut latest = None;
     for line in text.lines().rev() {
-        if let Some(uid) = game::current_uid(line, "") {
+        if let Some(uid) = current_uid(line) {
             return parse_quests(uid, latest?);
         }
         // The launcher's FinishedQuests and FinishQuestIdSet are only resource subsets.
@@ -100,7 +136,7 @@ fn matches_cache(db: &Connection, data: &Snapshot) -> rusqlite::Result<bool> {
 }
 
 pub fn read(root: &Path) -> LocalQuests {
-    let Some(data) = game::log(root).ok().and_then(|log| snapshot(&log)) else {
+    let Some(data) = log(root).ok().and_then(|log| snapshot(&log)) else {
         return LocalQuests::Unavailable;
     };
     let path = root.join("Client/Saved/LocalStorage/LocalStorage.db");
@@ -139,12 +175,26 @@ mod tests {
         else {
             panic!("No matching local snapshot");
         };
-        let expected = crate::storage::read(Path::new(&archive)).unwrap();
+        let expected = crate::read_json(Path::new(&archive)).unwrap();
         assert!(expected["uid"] == uid);
         let ids: BTreeSet<i32> =
             serde_json::from_value(expected["finishedQuestIds"].clone()).unwrap();
         assert_eq!(ids, finished_quest_ids.into_iter().collect());
         println!("Matched {} finished quests", ids.len());
+    }
+
+    #[test]
+    fn login_markers_require_a_timestamp_and_a_numeric_uid() {
+        assert_eq!(current_uid(UID), Some("123"));
+        assert_eq!(
+            current_uid("[2027-01-01 01:46:13.904] Set current UID: 456"),
+            Some("456")
+        );
+        assert_eq!(current_uid("Set current UID: 456"), None);
+        assert_eq!(
+            current_uid("[2027.01.01-01.46.13:904] Current UID: 0"),
+            None
+        );
     }
 
     #[test]

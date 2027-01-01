@@ -1,5 +1,5 @@
 use crate::capture::diagnostic::{document, export_logs};
-use crate::capture::local_quests::{self, LocalQuests};
+use wuwa_game_local::local_quests::{self, LocalQuests};
 use std::path::PathBuf;
 use wuwa_protocol::*;
 

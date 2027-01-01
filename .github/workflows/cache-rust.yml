@@ -11,6 +11,7 @@ on:
       - 'crates/route-planner/Cargo.*'
       - 'crates/protocol/Cargo.toml'
       - 'crates/rust-probe/Cargo.toml'
+      - 'crates/game-local/Cargo.*'
 permissions:
   contents: read
 jobs:

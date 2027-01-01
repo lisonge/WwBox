@@ -10,7 +10,11 @@ macro_rules! wire_enum {
         impl $name { pub fn as_str(self) -> &'static str { match self { $(Self::$variant => $wire),+ } } }
     };
 }
-wire_enum!(GameChannel { Official=>"official", WeGame=>"wegame", Bilibili=>"bilibili", Global=>"global", Unknown=>"unknown" });
+wire_enum!(GameChannel {
+    Official=>"official", WeGame=>"wegame", Bilibili=>"bilibili",
+    Global=>"global", GlobalOfficial=>"globalOfficial", GlobalSteam=>"globalSteam",
+    GlobalEpic=>"globalEpic", Unknown=>"unknown"
+});
 wire_enum!(ResourceTier { Sd=>"sd", Hd=>"hd", Uhd=>"uhd" });
 wire_enum!(Quality { Auto=>"auto", Sd=>"sd", Hd=>"hd", Uhd=>"uhd" });
 wire_enum!(Language { Auto=>"auto", ZhCn=>"zh-CN", ZhTw=>"zh-TW", En=>"en", Ja=>"ja", Ko=>"ko", De=>"de", Es=>"es", Fr=>"fr", Pt=>"pt", Th=>"th" });
@@ -93,6 +97,13 @@ pub struct ZoomRequest {
 #[serde(rename_all = "camelCase")]
 pub struct GamePathRequest {
     pub game_path: String,
+}
+/// A discovered local game installation and its distribution channel.
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct GameInstall {
+    pub path: String,
+    pub channel: GameChannel,
 }
 #[derive(Clone, Debug, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]

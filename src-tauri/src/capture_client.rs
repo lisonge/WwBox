@@ -125,7 +125,7 @@ impl<'a> Environment<'a> {
         let bilibili = match launcher::channel(game) {
             GameChannel::Official | GameChannel::WeGame => false,
             GameChannel::Bilibili => true,
-            GameChannel::Global | GameChannel::Unknown => return None,
+            _ => return None,
         };
         Some(Self { data, bilibili })
     }

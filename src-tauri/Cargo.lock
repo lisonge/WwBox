@@ -5415,6 +5415,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "wuwa-game-local"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "regex",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "specta",
+ "windows-sys 0.59.0",
+ "winreg 0.55.0",
+ "wuwa-protocol",
+]
+
+[[package]]
 name = "wuwa-protocol"
 version = "0.1.0"
 dependencies = [
@@ -5453,7 +5469,6 @@ dependencies = [
  "reqwest 0.12.28",
  "rfd",
  "ring",
- "rusqlite",
  "semver",
  "serde",
  "serde_json",
@@ -5470,6 +5485,7 @@ dependencies = [
  "uuid",
  "windows-sys 0.61.2",
  "winreg 0.55.0",
+ "wuwa-game-local",
  "wuwa-protocol",
  "wuwa-rust-probe",
  "zip",
