@@ -406,7 +406,8 @@
     "gameRunning": "ゲームが起動中です。ゲームを終了してから実績を取得してください",
     "invalidCredentials": "ログイン情報が無効または期限切れです。再ログイン後、ゲームを終了してから再度取得してください",
     "networkFailed": "ネットワーク取得に失敗しました。接続を確認して再試行してください",
-    "quitApplication": "アプリを終了"
+    "quitApplication": "アプリを終了",
+    "diagnosticsTitle": "ログをエクスポート"
   },
   "contentLanguages": {
     "zh-Hans": "简体中文",
@@ -457,7 +458,18 @@
     "edit": "設定を変更",
     "configure": "ゲームを設定",
     "notConfigured": "ゲームのインストール先が未設定です",
-    "frontendVersion": "フロントエンドリソースのバージョン"
+    "frontendVersion": "フロントエンドリソースのバージョン",
+    "diagnosticsExport": "ログをエクスポート",
+    "diagnosticsDescription": "問題の調査に役立つ実行ログをエクスポートできます",
+    "diagnosticsContents": "過去 7 日間の実行ログと取得できた診断情報を ZIP ファイルにまとめます",
+    "diagnosticsSave": "ログファイルをエクスポート",
+    "diagnosticsPrivacy": "ログは端末内にのみ保存され、自動送信されません。共有前に個人情報が含まれていないかご確認ください",
+    "feedback": "問題を報告",
+    "feedbackInstructions": "問題の内容と再現手順を記載し、エクスポートした ZIP ファイルを添付してください",
+    "githubIssues": "GitHub Issues",
+    "diagnosticsExported": "ログをエクスポートしました",
+    "diagnosticsEmpty": "エクスポートできるログはまだありません",
+    "logs": "ログ"
   },
   "capture": {
     "accountRiskTitle": "アカウントに関する注意事項",
@@ -476,6 +488,7 @@
     "retryHint": "進捗を更新するには、該当キャラクターでログインし、ゲームを終了してから再度取得してください",
     "warning": "上書きすると一部の実績進捗が元に戻る可能性があります",
     "replace": "上書きする",
-    "back": "取得画面に戻る"
+    "back": "取得画面に戻る",
+    "globalUnsupportedLog": "ログインログを共有いただくと、グローバル版への対応に役立ちます。収集したログの認証情報はマスクされます"
   }
 }

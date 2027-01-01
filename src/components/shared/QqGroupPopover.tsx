@@ -9,7 +9,13 @@ import { qqGroupNumber, useToolboxStore } from '#src/stores/toolbox.ts'
 
 const qqGroupUrl = 'https://qm.qq.com/q/UR95nWFDAO'
 
-export function QqGroupPopover() {
+export function QqGroupPopover({
+  className = '',
+  testId = 'home-qq-group',
+}: {
+  className?: string
+  testId?: string
+}) {
   const { t } = useTranslation()
   const copyQqGroupNumber = useToolboxStore((state) => state.copyQqGroupNumber)
   return (
@@ -45,8 +51,8 @@ export function QqGroupPopover() {
       )}
     >
       <WButton
-        className={`${outlinedButtonClass} data-[expanded=true]:bg-(--color-surface-hover)`}
-        data-testid="home-qq-group"
+        className={`${outlinedButtonClass} data-[expanded=true]:bg-(--color-surface-hover) ${className}`}
+        data-testid={testId}
       >
         <WSvg name="qq" size={20} className="dark:drop-shadow-[0_0_1px_#ffffffa0]" />
         {t('toolbox.qqGroup')}

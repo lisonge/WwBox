@@ -30,6 +30,12 @@ export const commands = {
 	 */
 	achievementNetworkRead: (request: GamePathRequest) => typedError<NetworkCapture, HostError_Serialize>(__TAURI_INVOKE("achievement_network_read", { request })),
 	questLocalRead: (request: GamePathRequest) => typedError<LocalQuests, HostError_Serialize>(__TAURI_INVOKE("quest_local_read", { request })),
+	/**
+	 *  Exports the collected global-capture diagnostics as a zip via a save
+	 *  dialog. Returns the destination path, or None when the dialog is
+	 *  cancelled; errors with DiagnosticsEmpty when nothing was collected yet.
+	 */
+	diagnosticsExport: () => typedError<string | null, HostError_Serialize>(__TAURI_INVOKE("diagnostics_export")),
 	archivesRead: () => typedError<string, HostError_Serialize>(__TAURI_INVOKE("archives_read")),
 	questArchivesRead: () => typedError<string, HostError_Serialize>(__TAURI_INVOKE("quest_archives_read")),
 	questArchiveWrite: (data: string) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("quest_archive_write", { data })),
@@ -110,7 +116,7 @@ export type DesktopState_Serialize = {
 
 export type DownloadFailure = "integrityFailed" | "saveFailed" | "downloadFailed";
 
-export type ErrorCode = "busy" | "invalidGamePath" | "invalidSettings" | "tooLarge" | "invalidRequest" | "nativeInstallDisabled" | "globalUnsupported" | "unknownGameChannel" | "gameRunning" | "invalidCredentials" | "networkFailed" | "internal";
+export type ErrorCode = "busy" | "invalidGamePath" | "invalidSettings" | "tooLarge" | "invalidRequest" | "nativeInstallDisabled" | "globalUnsupported" | "unknownGameChannel" | "gameRunning" | "invalidCredentials" | "networkFailed" | "diagnosticsEmpty" | "internal";
 
 export type ExploreItem = {
 	id: number,

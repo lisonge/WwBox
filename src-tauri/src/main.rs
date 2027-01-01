@@ -5,6 +5,7 @@ mod debug_ui;
 mod events;
 mod host;
 mod locale;
+mod logging;
 mod net;
 mod operations;
 mod storage;
@@ -40,6 +41,12 @@ fn main() {
         })
     };
     let data = storage::data_dir().expect("application data directory");
+    let _log_guard = logging::init(&data);
+    tracing::info!(
+        version = env!("CARGO_PKG_VERSION"),
+        data = %data.display(),
+        "starting wwbox"
+    );
     // Host::new marks a pending UI update as trying. Only do that if its WebView can run.
     if !webview2::check_runtime(&data) {
         return;
@@ -126,7 +133,7 @@ fn main() {
                         let url = url.to_string();
                         tauri::async_runtime::spawn_blocking(move || {
                             if let Err(error) = open::that_detached(url) {
-                                eprintln!("Failed to open external link: {error}");
+                                tracing::warn!("Failed to open external link: {error}");
                             }
                         });
                     }

@@ -39,7 +39,7 @@ fn runtime_issue<'a>(current: Option<&'a str>, minimum: &str) -> Option<Issue<'a
 
 pub fn check_runtime(data: &Path) -> bool {
     let version = tauri::webview_version()
-        .inspect_err(|error| eprintln!("WebView2 Runtime unavailable: {error}"))
+        .inspect_err(|error| tracing::error!("WebView2 Runtime unavailable: {error}"))
         .ok();
     let Some(issue) = runtime_issue(version.as_deref(), MINIMUM) else {
         return true;
@@ -77,7 +77,7 @@ fn show_prompt(issue: Issue<'_>, language: Language) {
         return;
     }
     if let Err(error) = open::that_detached(DOWNLOAD_URL) {
-        eprintln!("Failed to open the WebView2 download URL: {error}");
+        tracing::warn!("Failed to open the WebView2 download URL: {error}");
         let description = format!("{}\n\n{DOWNLOAD_URL}", text("webView2OpenFailed"));
         if !ask(description, text("webView2CopyLink")) {
             return;
@@ -85,7 +85,7 @@ fn show_prompt(issue: Issue<'_>, language: Language) {
         let message = match arboard::Clipboard::new().and_then(|mut c| c.set_text(DOWNLOAD_URL)) {
             Ok(()) => text("webView2LinkCopied"),
             Err(error) => {
-                eprintln!("Failed to copy the WebView2 download URL: {error}");
+                tracing::warn!("Failed to copy the WebView2 download URL: {error}");
                 text("webView2CopyFailed")
             }
         };

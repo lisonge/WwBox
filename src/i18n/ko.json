@@ -406,7 +406,8 @@
     "gameRunning": "게임이 실행 중입니다. 게임을 종료한 후 업적을 수집해 주세요",
     "invalidCredentials": "로그인 정보가 유효하지 않거나 만료되었습니다. 다시 로그인한 뒤 게임을 종료하고 다시 수집해 주세요",
     "networkFailed": "네트워크 수집에 실패했습니다. 연결을 확인한 뒤 다시 시도해 주세요",
-    "quitApplication": "앱 종료"
+    "quitApplication": "앱 종료",
+    "diagnosticsTitle": "로그 내보내기"
   },
   "contentLanguages": {
     "zh-Hans": "简体中文",
@@ -457,7 +458,18 @@
     "edit": "설정 변경",
     "configure": "게임 설정",
     "notConfigured": "게임 설치 경로가 설정되지 않았습니다",
-    "frontendVersion": "프런트엔드 리소스 버전"
+    "frontendVersion": "프런트엔드 리소스 버전",
+    "diagnosticsExport": "로그 내보내기",
+    "diagnosticsDescription": "문제 해결에 도움이 되는 실행 로그를 내보낼 수 있습니다",
+    "diagnosticsContents": "최근 7일간의 실행 로그와 수집된 진단 정보를 ZIP 파일로 저장합니다",
+    "diagnosticsSave": "로그 파일 내보내기",
+    "diagnosticsPrivacy": "로그는 기기에만 저장되며 자동으로 업로드되지 않습니다. 공유하기 전에 개인 정보가 포함되어 있는지 확인해 주세요",
+    "feedback": "문제 신고",
+    "feedbackInstructions": "문제와 재현 방법을 설명하고 내보낸 ZIP 파일을 첨부해 주세요",
+    "githubIssues": "GitHub Issues",
+    "diagnosticsExported": "로그를 내보냈습니다",
+    "diagnosticsEmpty": "아직 내보낼 로그가 없습니다",
+    "logs": "로그"
   },
   "capture": {
     "accountRiskTitle": "계정 관련 주의 사항",
@@ -476,6 +488,7 @@
     "retryHint": "진행도를 갱신하려면 해당 캐릭터로 로그인한 뒤 게임을 종료하고 다시 수집해 주세요",
     "warning": "덮어쓰면 일부 업적 진행도가 되돌려질 수 있습니다",
     "replace": "그래도 덮어쓰기",
-    "back": "수집 화면으로 돌아가기"
+    "back": "수집 화면으로 돌아가기",
+    "globalUnsupportedLog": "로그인 로그를 공유해 주시면 글로벌 서버 지원에 도움이 됩니다. 수집한 로그에서는 로그인 인증 정보를 숨깁니다"
   }
 }

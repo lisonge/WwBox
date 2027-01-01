@@ -406,7 +406,8 @@
     "gameRunning": "O jogo ainda está aberto. Feche-o antes de coletar as conquistas",
     "invalidCredentials": "As credenciais são inválidas ou expiraram. Faça login novamente, feche o jogo e tente outra vez",
     "networkFailed": "A captura pela rede falhou; verifique a conexão e tente novamente",
-    "quitApplication": "Sair do aplicativo"
+    "quitApplication": "Sair do aplicativo",
+    "diagnosticsTitle": "Exportar logs"
   },
   "contentLanguages": {
     "zh-Hans": "简体中文",
@@ -457,7 +458,18 @@
     "edit": "Editar configurações",
     "configure": "Configurar jogo",
     "notConfigured": "Nenhum caminho de instalação do jogo configurado",
-    "frontendVersion": "Versão dos recursos do frontend"
+    "frontendVersion": "Versão dos recursos do frontend",
+    "diagnosticsExport": "Exportar logs",
+    "diagnosticsDescription": "Exporte os logs para nos ajudar a investigar o problema",
+    "diagnosticsContents": "Salve os logs do aplicativo dos últimos 7 dias e os dados de diagnóstico disponíveis em um arquivo ZIP",
+    "diagnosticsSave": "Exportar arquivo de log",
+    "diagnosticsPrivacy": "Os logs ficam no dispositivo e não são enviados automaticamente. Verifique se há dados pessoais antes de compartilhá-los",
+    "feedback": "Relatar um problema",
+    "feedbackInstructions": "Descreva o problema e as etapas para reproduzi-lo e anexe o arquivo ZIP exportado",
+    "githubIssues": "GitHub Issues",
+    "diagnosticsExported": "Logs exportados",
+    "diagnosticsEmpty": "Ainda não há logs para exportar",
+    "logs": "Logs"
   },
   "capture": {
     "accountRiskTitle": "Risco para sua conta",
@@ -476,6 +488,7 @@
     "retryHint": "Para atualizar o progresso, faça login com este personagem, feche o jogo e colete o progresso novamente",
     "warning": "Sobrescrever pode reverter parte do progresso de conquistas",
     "replace": "Substituir mesmo assim",
-    "back": "Voltar à coleta"
+    "back": "Voltar à coleta",
+    "globalUnsupportedLog": "Compartilhar os logs de login nos ajuda a adicionar suporte à versão global. As credenciais ficam ocultas nos logs coletados"
   }
 }

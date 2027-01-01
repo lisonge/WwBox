@@ -406,7 +406,8 @@
     "gameRunning": "遊戲仍在執行中，請先關閉遊戲再採集成就",
     "invalidCredentials": "憑證無效或已過期，請重新登入遊戲，關閉遊戲後再採集",
     "networkFailed": "網路採集失敗，請檢查網路後重試",
-    "quitApplication": "退出應用程式"
+    "quitApplication": "退出應用程式",
+    "diagnosticsTitle": "匯出日誌"
   },
   "contentLanguages": {
     "zh-Hans": "简体中文",
@@ -457,7 +458,18 @@
     "edit": "修改設定",
     "configure": "設定遊戲",
     "notConfigured": "尚未設定遊戲安裝路徑",
-    "frontendVersion": "前端資源版本"
+    "frontendVersion": "前端資源版本",
+    "diagnosticsExport": "匯出日誌",
+    "diagnosticsDescription": "遇到問題時，可匯出執行日誌協助排查",
+    "diagnosticsContents": "將最近 7 天的執行日誌和可用的診斷資訊打包成 ZIP 檔案",
+    "diagnosticsSave": "匯出日誌檔案",
+    "diagnosticsPrivacy": "日誌僅儲存在本機，不會自動上傳。分享前請檢查檔案是否包含個人資訊",
+    "feedback": "問題回報",
+    "feedbackInstructions": "請描述遇到的問題和重現步驟，並附上匯出的日誌檔案",
+    "githubIssues": "GitHub Issues",
+    "diagnosticsExported": "日誌已匯出",
+    "diagnosticsEmpty": "暫無可匯出的日誌",
+    "logs": "日誌"
   },
   "capture": {
     "accountRiskTitle": "帳號風險提示",
@@ -476,6 +488,7 @@
     "retryHint": "如需更新進度，請以對應角色登入遊戲，關閉遊戲後再採集",
     "warning": "覆蓋可能導致部分成就進度回退",
     "replace": "仍要覆寫",
-    "back": "返回採集"
+    "back": "返回採集",
+    "globalUnsupportedLog": "工具會嘗試收集登入日誌並隱藏登入憑證。分享這些日誌有助於我們新增國際服支援"
   }
 }

@@ -406,7 +406,8 @@
     "gameRunning": "游戏仍在运行，请先关闭游戏再采集成就",
     "invalidCredentials": "凭证无效或已过期，请重新登录游戏，关闭游戏后再采集",
     "networkFailed": "网络采集失败，请检查网络后重试",
-    "quitApplication": "退出应用"
+    "quitApplication": "退出应用",
+    "diagnosticsTitle": "导出日志"
   },
   "contentLanguages": {
     "zh-Hans": "简体中文",
@@ -457,7 +458,18 @@
     "edit": "修改设置",
     "configure": "配置游戏",
     "notConfigured": "尚未配置游戏安装路径",
-    "frontendVersion": "前端资源版本"
+    "frontendVersion": "前端资源版本",
+    "diagnosticsExport": "导出日志",
+    "diagnosticsDescription": "遇到问题时，可导出运行日志帮助排查",
+    "diagnosticsContents": "将最近 7 天的运行日志和可用的诊断信息打包为 ZIP 文件",
+    "diagnosticsSave": "导出日志文件",
+    "diagnosticsPrivacy": "日志仅保存在本地，不会自动上传。分享前请检查文件中是否包含个人信息",
+    "feedback": "问题反馈",
+    "feedbackInstructions": "请描述遇到的问题和复现步骤，并附上导出的日志文件",
+    "githubIssues": "GitHub Issues",
+    "diagnosticsExported": "日志已导出",
+    "diagnosticsEmpty": "暂无可导出的日志",
+    "logs": "日志"
   },
   "capture": {
     "accountRiskTitle": "账号风险提示",
@@ -476,6 +488,7 @@
     "retryHint": "如需更新进度，请用对应角色登录游戏，关闭游戏后再采集",
     "warning": "覆盖可能导致部分成就进度回退",
     "replace": "仍然覆盖",
-    "back": "返回采集"
+    "back": "返回采集",
+    "globalUnsupportedLog": "工具会尝试收集登录日志并隐藏登录凭据。分享这些日志有助于我们适配国际服"
   }
 }

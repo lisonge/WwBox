@@ -406,7 +406,8 @@
     "gameRunning": "Das Spiel läuft noch. Schließe es, bevor du Erfolge erfasst",
     "invalidCredentials": "Die Anmeldedaten sind ungültig oder abgelaufen. Melde dich erneut an, schließe das Spiel und versuche es noch einmal",
     "networkFailed": "Netzwerk-Abruf fehlgeschlagen; Verbindung prüfen und erneut versuchen",
-    "quitApplication": "Anwendung beenden"
+    "quitApplication": "Anwendung beenden",
+    "diagnosticsTitle": "Logs exportieren"
   },
   "contentLanguages": {
     "zh-Hans": "简体中文",
@@ -457,7 +458,18 @@
     "edit": "Einstellungen ändern",
     "configure": "Spiel konfigurieren",
     "notConfigured": "Kein Installationspfad des Spiels konfiguriert",
-    "frontendVersion": "Frontend-Ressourcenversion"
+    "frontendVersion": "Frontend-Ressourcenversion",
+    "diagnosticsExport": "Logs exportieren",
+    "diagnosticsDescription": "Bei Problemen helfen die exportierten Protokolle bei der Fehlersuche",
+    "diagnosticsContents": "Die App-Protokolle der letzten 7 Tage und verfügbare Diagnosedaten werden als ZIP-Datei gespeichert",
+    "diagnosticsSave": "Logdatei exportieren",
+    "diagnosticsPrivacy": "Die Protokolle bleiben auf deinem Gerät und werden nicht automatisch hochgeladen. Prüfe sie vor dem Teilen auf persönliche Daten",
+    "feedback": "Problem melden",
+    "feedbackInstructions": "Beschreibe das Problem und die Schritte zur Reproduktion und füge die exportierte ZIP-Datei bei",
+    "githubIssues": "GitHub Issues",
+    "diagnosticsExported": "Logs exportiert",
+    "diagnosticsEmpty": "Noch keine Logs zum Exportieren",
+    "logs": "Logs"
   },
   "capture": {
     "accountRiskTitle": "Risiko für dein Konto",
@@ -476,6 +488,7 @@
     "retryHint": "Um den Fortschritt zu aktualisieren, melde dich mit diesem Charakter an, schließe das Spiel und erfasse den Fortschritt erneut",
     "warning": "Überschreiben kann einige Erfolgsfortschritte zurücksetzen",
     "replace": "Trotzdem überschreiben",
-    "back": "Zurück zur Erfassung"
+    "back": "Zurück zur Erfassung",
+    "globalUnsupportedLog": "Mit deinen Anmeldeprotokollen hilfst du uns, die globale Version zu unterstützen. Zugangsdaten werden in den erfassten Protokollen unkenntlich gemacht"
   }
 }

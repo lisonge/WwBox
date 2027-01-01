@@ -92,6 +92,7 @@ for (const language of appLanguages)
         site: 'SITE',
         language: 'English',
         programs: 'Wuthering Waves',
+        path: 'C:/logs/global-capture.log',
       })
       assert.ok(!rendered.includes('{{'), `${language}.${key}: interpolation failed`)
     }

@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { tr } from '#src/i18n/index.ts'
+import { useDiagnosticsStore } from '../diagnostics.ts'
 import { wMessage } from '../message.ts'
 import type { Section } from '#src/core/accounts/index.ts'
 import type { PendingAchievement } from './achievements.ts'
@@ -45,6 +46,15 @@ export const useCaptureStore = create<CaptureState>((set, get) => ({
       if (result === 'saved') get().show(null)
       else if (result) set({ pending: result })
     } catch (error) {
+      if (
+        section === 'achievements' &&
+        error instanceof Error &&
+        'code' in error &&
+        error.code === 'globalUnsupported'
+      ) {
+        useDiagnosticsStore.getState().open('globalUnsupported')
+        return
+      }
       wMessage.error(error instanceof Error ? error.message : tr('ui.storageSaveError'))
     } finally {
       set({ running: null })

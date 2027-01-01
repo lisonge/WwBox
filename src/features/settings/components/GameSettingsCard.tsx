@@ -6,7 +6,7 @@ export function GameSettingsCard() {
   const { loaded, pending, state } = useDesktopStore()
   const busy = useDelayedLoading(pending || state.busy)
   return (
-    <div className="p-4" data-testid="game-settings-card">
+    <div className="flex flex-col gap-4 p-4" data-testid="game-settings-card">
       <GamePathInput disabled={!loaded} busy={busy} />
     </div>
   )

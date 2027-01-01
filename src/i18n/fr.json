@@ -406,7 +406,8 @@
     "gameRunning": "Le jeu est encore ouvert. Fermez-le avant de récupérer les succès",
     "invalidCredentials": "Les identifiants sont invalides ou ont expiré. Reconnectez-vous, fermez le jeu et réessayez",
     "networkFailed": "Échec de la capture réseau ; vérifiez la connexion puis réessayez",
-    "quitApplication": "Quitter l’application"
+    "quitApplication": "Quitter l’application",
+    "diagnosticsTitle": "Exporter les journaux"
   },
   "contentLanguages": {
     "zh-Hans": "简体中文",
@@ -457,7 +458,18 @@
     "edit": "Modifier les paramètres",
     "configure": "Configurer le jeu",
     "notConfigured": "Aucun chemin d’installation du jeu configuré",
-    "frontendVersion": "Version des ressources du frontend"
+    "frontendVersion": "Version des ressources du frontend",
+    "diagnosticsExport": "Exporter les journaux",
+    "diagnosticsDescription": "Exportez les journaux pour nous aider à identifier le problème",
+    "diagnosticsContents": "Enregistrez les journaux des 7 derniers jours et les données de diagnostic disponibles dans un fichier ZIP",
+    "diagnosticsSave": "Exporter le fichier journal",
+    "diagnosticsPrivacy": "Les journaux restent sur votre appareil et ne sont pas envoyés automatiquement. Vérifiez s’ils contiennent des données personnelles avant de les partager",
+    "feedback": "Signaler un problème",
+    "feedbackInstructions": "Décrivez le problème et les étapes pour le reproduire, puis joignez le fichier ZIP exporté",
+    "githubIssues": "GitHub Issues",
+    "diagnosticsExported": "Journaux exportés",
+    "diagnosticsEmpty": "Aucun journal à exporter pour le moment",
+    "logs": "Journaux"
   },
   "capture": {
     "accountRiskTitle": "Risque pour votre compte",
@@ -476,6 +488,7 @@
     "retryHint": "Pour actualiser votre progression, connectez-vous avec ce personnage, fermez le jeu et récupérez à nouveau votre progression",
     "warning": "Écraser peut annuler une partie de la progression des succès",
     "replace": "Remplacer quand même",
-    "back": "Retour à la collecte"
+    "back": "Retour à la collecte",
+    "globalUnsupportedLog": "Le partage des journaux de connexion nous aide à prendre en charge la version internationale. Les identifiants sont masqués dans les journaux collectés"
   }
 }

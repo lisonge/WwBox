@@ -19,6 +19,7 @@ mod secrets {
 pub mod crypto;
 #[cfg(test)]
 pub(crate) mod fixtures;
+pub mod diagnostics;
 pub mod frame;
 pub mod loginfo;
 pub mod pb;

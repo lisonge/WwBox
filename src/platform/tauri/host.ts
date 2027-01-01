@@ -19,6 +19,7 @@ const errorKeys = {
   gameRunning: 'native.gameRunning',
   invalidCredentials: 'native.invalidCredentials',
   networkFailed: 'native.networkFailed',
+  diagnosticsEmpty: 'settings.diagnosticsEmpty',
   internal: 'desktop.failed',
 } as const satisfies Record<ErrorCode, string>
 
@@ -40,9 +41,11 @@ export async function createTauriHost(emit: (message: HostMessage) => void): Pro
         const result = await Reflect.apply(command, undefined, args)
         if (result.status === 'ok') return result.data
         const code: ErrorCode = result.error?.code ?? 'internal'
-        throw new Error(tr(errorKeys[code] ?? errorKeys.internal), {
+        const error = new Error(tr(errorKeys[code] ?? errorKeys.internal), {
           cause: result.error?.diagnostic ?? code,
         })
+        ;(error as Error & { code: ErrorCode }).code = code
+        throw error
       },
     ]),
   ) as Host

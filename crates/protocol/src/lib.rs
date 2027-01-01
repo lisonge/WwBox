@@ -26,7 +26,7 @@ wire_enum!(ErrorCode {
     TooLarge=>"tooLarge", InvalidRequest=>"invalidRequest", NativeInstallDisabled=>"nativeInstallDisabled",
     GlobalUnsupported=>"globalUnsupported", UnknownGameChannel=>"unknownGameChannel",
     GameRunning=>"gameRunning", InvalidCredentials=>"invalidCredentials",
-    NetworkFailed=>"networkFailed", Internal=>"internal"
+    NetworkFailed=>"networkFailed", DiagnosticsEmpty=>"diagnosticsEmpty", Internal=>"internal"
 });
 
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]

@@ -37,12 +37,15 @@ async fn run_async<T>(
 fn wire_result<T>(operation: anyhow::Result<T>) -> std::result::Result<T, HostError> {
     operation.map_err(|error| {
         if let Some(known) = error.downcast_ref::<HostError>() {
+            tracing::warn!(code = ?known.code, diagnostic = ?known.diagnostic, "command failed");
             return known.clone();
         }
-        HostError {
+        let internal = HostError {
             code: ErrorCode::Internal,
             diagnostic: Some(format!("{error:#}")),
-        }
+        };
+        tracing::error!(code = ?internal.code, diagnostic = ?internal.diagnostic, "command failed");
+        internal
     })
 }
 
@@ -75,6 +78,7 @@ pub fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             game::game_channel,
             capture::achievement_network_read,
             capture::quest_local_read,
+            capture::diagnostics_export,
             archives::archives_read,
             archives::quest_archives_read,
             archives::quest_archive_write,

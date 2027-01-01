@@ -38,7 +38,7 @@ pub fn watch_builds(window: tauri::WebviewWindow, host: Arc<Host>) {
             }
             loaded = Some(modified);
             if let Err(error) = window.reload() {
-                eprintln!("Failed to reload Debug UI: {error}");
+                tracing::warn!("Failed to reload Debug UI: {error}");
             }
         }
     });

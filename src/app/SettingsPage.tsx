@@ -18,6 +18,7 @@ import {
   settingsButtonClass,
 } from '#src/features/settings/components/SettingsSection.tsx'
 import { DesktopUpdate } from '#src/features/settings/components/DesktopUpdate.tsx'
+import { LogsExportRow } from '#src/features/settings/components/LogsExportRow.tsx'
 import { useFrontendUpdateStore } from '#src/stores/updates/frontend.ts'
 
 export default function SettingsPage() {
@@ -95,6 +96,11 @@ export default function SettingsPage() {
                 </WTooltip>
               </div>
             </SettingsRow>
+          </SettingsSection>
+        )}
+        {captureAvailable && (
+          <SettingsSection title={t('settings.logs')}>
+            <LogsExportRow />
           </SettingsSection>
         )}
         <SettingsSection title={t('settings.about')}>

@@ -406,7 +406,8 @@
     "gameRunning": "The game is still running. Close it before capturing achievements",
     "invalidCredentials": "Your login credentials are invalid or expired. Sign in again, then close the game and retry",
     "networkFailed": "Network capture failed; check the connection and try again",
-    "quitApplication": "Quit application"
+    "quitApplication": "Quit application",
+    "diagnosticsTitle": "Export Logs"
   },
   "contentLanguages": {
     "zh-Hans": "简体中文",
@@ -457,7 +458,18 @@
     "edit": "Edit settings",
     "configure": "Configure game",
     "notConfigured": "No game installation path configured",
-    "frontendVersion": "Frontend resource version"
+    "frontendVersion": "Frontend resource version",
+    "diagnosticsExport": "Export logs",
+    "diagnosticsDescription": "Export logs to help troubleshoot a problem",
+    "diagnosticsContents": "Save the last 7 days of application logs and any available diagnostics in a ZIP file",
+    "diagnosticsSave": "Export log file",
+    "diagnosticsPrivacy": "Logs stay on your device and are never uploaded automatically. Check for personal information before sharing",
+    "feedback": "Report a problem",
+    "feedbackInstructions": "Describe the problem, list the steps to reproduce it and attach the exported ZIP file",
+    "githubIssues": "GitHub Issues",
+    "diagnosticsExported": "Logs exported",
+    "diagnosticsEmpty": "No logs available to export yet",
+    "logs": "Logs"
   },
   "capture": {
     "accountRiskTitle": "Account risk",
@@ -476,6 +488,7 @@
     "retryHint": "To update progress, sign in with this character, close the game and capture again",
     "warning": "Overwriting may undo some achievement progress",
     "replace": "Overwrite anyway",
-    "back": "Back to capture"
+    "back": "Back to capture",
+    "globalUnsupportedLog": "Sharing login logs can help us support the global version. Login credentials are redacted from collected logs"
   }
 }

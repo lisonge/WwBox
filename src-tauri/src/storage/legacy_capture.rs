@@ -350,7 +350,7 @@ fn clean(data: &Path) -> io::Result<()> {
 
 pub fn cleanup(data: &Path) {
     if let Err(error) = clean(data) {
-        eprintln!("Legacy capture cleanup incomplete, will retry on next startup: {error}");
+        tracing::warn!("Legacy capture cleanup incomplete, will retry on next startup: {error}");
     }
 }
 

@@ -406,7 +406,8 @@
     "gameRunning": "El juego sigue abierto. Ciérralo antes de capturar los logros",
     "invalidCredentials": "Las credenciales no son válidas o han caducado. Vuelve a iniciar sesión, cierra el juego e inténtalo de nuevo",
     "networkFailed": "La captura por red falló; comprueba la conexión e inténtalo de nuevo",
-    "quitApplication": "Salir de la aplicación"
+    "quitApplication": "Salir de la aplicación",
+    "diagnosticsTitle": "Exportar registros"
   },
   "contentLanguages": {
     "zh-Hans": "简体中文",
@@ -457,7 +458,18 @@
     "edit": "Editar ajustes",
     "configure": "Configurar juego",
     "notConfigured": "No se ha configurado la ruta de instalación del juego",
-    "frontendVersion": "Versión de recursos del frontend"
+    "frontendVersion": "Versión de recursos del frontend",
+    "diagnosticsExport": "Exportar registros",
+    "diagnosticsDescription": "Exporta los registros para ayudarnos a investigar el problema",
+    "diagnosticsContents": "Guarda los registros de la aplicación de los últimos 7 días y los datos de diagnóstico disponibles en un archivo ZIP",
+    "diagnosticsSave": "Exportar archivo de registro",
+    "diagnosticsPrivacy": "Los registros se guardan en tu dispositivo y no se suben automáticamente. Comprueba si contienen datos personales antes de compartirlos",
+    "feedback": "Informar de un problema",
+    "feedbackInstructions": "Describe el problema y los pasos para reproducirlo y adjunta el archivo ZIP exportado",
+    "githubIssues": "GitHub Issues",
+    "diagnosticsExported": "Registros exportados",
+    "diagnosticsEmpty": "Aún no hay registros para exportar",
+    "logs": "Registros"
   },
   "capture": {
     "accountRiskTitle": "Riesgo para tu cuenta",
@@ -476,6 +488,7 @@
     "retryHint": "Para actualizar el progreso, inicia sesión con este personaje, cierra el juego y vuelve a capturar el progreso",
     "warning": "Sobrescribir puede revertir parte del progreso de logros",
     "replace": "Sobrescribir de todos modos",
-    "back": "Volver a la recopilación"
+    "back": "Volver a la recopilación",
+    "globalUnsupportedLog": "Compartir los registros de inicio de sesión nos ayuda a añadir compatibilidad con la versión global. Las credenciales se ocultan en los registros recopilados"
   }
 }

@@ -295,6 +295,16 @@ async function mockNativeArchives(page: Page, installs?: GameInstall[]) {
           gameDetectAll: async () => installs ?? mock.gameDetectAll(),
           gameChannel: async (request) =>
             installs?.find(i => i.path === request.gamePath)?.channel ?? mock.gameChannel(request),
+          diagnosticsExport: async () => {
+            sessionStorage.setItem('log-exports', String(Number(sessionStorage.getItem('log-exports')) + 1))
+            const result = sessionStorage.getItem('log-result')
+            if (result === 'empty') throw { code: 'diagnosticsEmpty' }
+            if (result === 'save') {
+              await new Promise(resolve => window.addEventListener('finish-export', resolve, { once: true }))
+              return 'C:/wwbox-log.zip'
+            }
+            return null
+          },
           achievementNetworkRead: async (request) => {
             const code = sessionStorage.getItem('capture-error')
             if (code) {
@@ -328,6 +338,83 @@ async function mockNativeArchives(page: Page, installs?: GameInstall[]) {
     `,
     }),
   )
+}
+
+test('settings opens log feedback before saving and supports cancel, retry and success', async ({
+  page,
+}) => {
+  await mockNativeArchives(page)
+  await page.goto('/settings')
+  await page.getByTestId('logs-export-open').click()
+  const dialog = page.getByTestId('logs-export-dialog')
+  const save = dialog.getByTestId('logs-export-save')
+  const exports = () => page.evaluate(() => sessionStorage.getItem('log-exports'))
+  await expect(dialog).toContainText('最近 7 天')
+  await expect(dialog).not.toContainText('国际服')
+  await expect(dialog.getByText('GitHub Issues')).toHaveAttribute(
+    'href',
+    'https://github.com/lisonge/WwBox/issues',
+  )
+  await expect(dialog.getByTestId('logs-qq-group')).toBeVisible()
+  expect(await exports()).toBeNull()
+
+  await save.click()
+  await expect.poll(exports).toBe('1')
+  await expect(save).toBeEnabled()
+  await expect(page.locator('.w-message')).toHaveCount(0)
+  await page.evaluate(() => sessionStorage.setItem('log-result', 'empty'))
+  await save.click()
+  await expect(dialog.locator('.w-message')).toHaveText('暂无可导出的日志')
+  await dialog.locator('.w-message-close').click()
+  await page.evaluate(() => sessionStorage.setItem('log-result', 'save'))
+  await save.click()
+  await expect(save).toBeDisabled()
+  await expect(save).toHaveAttribute('data-busy', 'visible')
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-export')))
+  await expect(dialog.locator('.w-message')).toHaveText('日志已导出')
+  await expect(save).toBeEnabled()
+  expect(await exports()).toBe('3')
+  await dialog.locator('.w-dialog-header button').click()
+  await expect(dialog).toBeHidden()
+})
+
+test('log feedback shows the QQ code and copies the group number without closing the dialog', async ({
+  page,
+  isMobile,
+}) => {
+  await mockNativeArchives(page)
+  await page.goto('/settings')
+  await page.getByTestId('logs-export-open').click()
+  const dialog = page.getByTestId('logs-export-dialog')
+  const trigger = dialog.getByTestId('logs-qq-group')
+  const panel = dialog.getByTestId('qq-group-popover')
+  if (isMobile) await trigger.tap()
+  else await trigger.hover()
+  await expect(panel.locator('canvas')).toBeInViewport({ ratio: 1 })
+  await expect(panel.getByTestId('qq-group-join')).toHaveAttribute(
+    'href',
+    'https://qm.qq.com/q/UR95nWFDAO',
+  )
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async (value) => sessionStorage.setItem('copied', value)
+  })
+  await panel.getByTestId('qq-group-number').click()
+  await expect(dialog.locator('.w-message')).toHaveText('已复制群号')
+  expect(await page.evaluate(() => sessionStorage.getItem('copied'))).toBe('964266906')
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByTestId('logs-export-save')).toBeEnabled()
+})
+
+async function checkGlobalDiagnostics(page: Page) {
+  const dialog = page.getByTestId('logs-export-dialog')
+  await expect(dialog).toContainText('暂不支持采集国际服成就')
+  await expect(dialog.getByTestId('logs-export-save')).toBeEnabled()
+  await expect(page.locator('.w-message')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page.getByTestId('capture-start')).toBeEnabled()
 }
 
 test('only manual detection reports missing installations and keeps the existing path', async ({
@@ -399,7 +486,9 @@ test('multiple installs require confirmation and keep the saved choice on reopen
   await expect(path).toHaveValue(steam)
   await page.evaluate(() => sessionStorage.setItem('capture-error', 'globalUnsupported'))
   await page.getByTestId('capture-start').click()
-  await expect(page.locator('.w-message')).toHaveText('暂不支持采集国际服成就')
+  await page.getByTestId('logs-export-save').click()
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('log-exports'))).toBe('1')
+  await checkGlobalDiagnostics(page)
   expect(await page.evaluate(() => sessionStorage.getItem('rejected-path'))).toBe(steam)
   await expect(page.getByTestId('capture-dialog')).toBeVisible()
   expect(await page.evaluate(() => sessionStorage.getItem('capture-reads'))).toBeNull()
@@ -433,14 +522,16 @@ test('settings and capture share the installation and block global achievement r
     if (i > 0) await page.locator('#game-path').fill(installs[i].path)
     await page.getByTestId('capture-start').click()
     await expect(page.getByTestId('game-channel')).toHaveText(label)
-    await expect(page.locator('.w-message')).toHaveText('暂不支持采集国际服成就')
+    await checkGlobalDiagnostics(page)
     expect(await page.evaluate(() => sessionStorage.getItem('rejected-path'))).toBe(
       installs[i].path,
     )
-    await page.locator('.w-message-close').click()
-    await expect(page.locator('.w-message')).toHaveCount(0)
   }
   expect(await page.evaluate(() => sessionStorage.getItem('capture-reads'))).toBeNull()
+  await page.keyboard.press('Escape')
+  await page.getByTestId('app-nav-settings').click()
+  await page.getByTestId('logs-export-open').click()
+  await expect(page.getByTestId('logs-export-dialog')).not.toContainText('国际服')
 })
 
 test('achievement capture uses the host verdict even when the displayed channel is official', async ({
@@ -458,11 +549,15 @@ test('achievement capture uses the host verdict even when the displayed channel 
   ]) {
     await page.evaluate((code) => sessionStorage.setItem('capture-error', code), code)
     await start.click()
-    await expect(page.locator('.w-message')).toHaveText(message)
+    if (code === 'globalUnsupported') {
+      await checkGlobalDiagnostics(page)
+    } else {
+      await expect(page.locator('.w-message')).toHaveText(message)
+      await page.locator('.w-message-close').click()
+      await expect(page.locator('.w-message')).toHaveCount(0)
+    }
     await expect(start).toBeEnabled()
     await expect(page.locator('#game-path')).toHaveValue(path)
-    await page.locator('.w-message-close').click()
-    await expect(page.locator('.w-message')).toHaveCount(0)
   }
   expect(await page.evaluate(() => localStorage.getItem('native-records'))).toBeNull()
 })

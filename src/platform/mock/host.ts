@@ -102,6 +102,7 @@ export function createMockHost(emit: (message: HostMessage) => void, demo = fals
       return [{ path, channel: path === gamePath ? 'wegame' : 'unknown' }]
     },
     gameChannel: (params) => (params.gamePath.trim() === gamePath ? 'wegame' : 'unknown'),
+    diagnosticsExport: () => null,
     zoomGet: () => zoom,
     zoomAdjust: ({ direction }) => {
       zoom =
