@@ -3,6 +3,7 @@
   "requiredCapabilities": {
     "game.channel": 1,
     "achievement.network": 2,
+    "diagnostics.export": 1,
     "quest.local": 1,
     "achievement.archives": 1
   }

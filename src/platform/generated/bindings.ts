@@ -31,7 +31,8 @@ export const commands = {
 	achievementNetworkRead: (request: GamePathRequest) => typedError<NetworkCapture, HostError_Serialize>(__TAURI_INVOKE("achievement_network_read", { request })),
 	questLocalRead: (request: GamePathRequest) => typedError<LocalQuests, HostError_Serialize>(__TAURI_INVOKE("quest_local_read", { request })),
 	/**
-	 *  Exports the collected global-capture diagnostics as a zip via a save
+	 *  Exports every log file under `<data>/logs` (rolling `app.*.log` plus
+	 *  collected diagnostics such as `global-capture.log`) as a zip via a save
 	 *  dialog. Returns the destination path, or None when the dialog is
 	 *  cancelled; errors with DiagnosticsEmpty when nothing was collected yet.
 	 */

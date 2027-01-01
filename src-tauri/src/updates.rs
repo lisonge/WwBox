@@ -52,6 +52,7 @@ pub fn capabilities() -> BTreeMap<String, u32> {
     [
         ("game.channel", 1),
         ("achievement.network", 2),
+        ("diagnostics.export", 1),
         ("quest.local", 1),
         ("achievement.archives", 1),
         ("frontend.update", 1),
@@ -249,6 +250,7 @@ mod tests {
         assert!(compatible(&ui));
         assert_eq!(ui.required_capabilities["game.channel"], 1);
         assert_eq!(ui.required_capabilities["achievement.network"], 2);
+        assert_eq!(ui.required_capabilities["diagnostics.export"], 1);
         assert_eq!(ui.required_capabilities["quest.local"], 1);
     }
 
