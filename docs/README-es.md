@@ -15,7 +15,7 @@ Descargar: [GitHub Release](https://github.com/lisonge/WwBox/releases/latest)
 
 - Compatible con temas claro y oscuro y 10 idiomas
 - [Progreso de logros](https://ww.songe.li/achievement) · Lee el progreso de la memoria del proceso del juego, filtra los logros pendientes y consulta el total de astrita
-- [Progreso de misiones](https://ww.songe.li/quest) · Lee el progreso de la memoria del proceso del juego, filtra las misiones pendientes y consulta requisitos y recompensas
+- [Progreso de misiones](https://ww.songe.li/quest) · Lee tu progreso en los registros locales del juego, filtra las misiones pendientes y consulta requisitos y recompensas
 - [Mapa de Ecos](https://ww.songe.li/map) · Filtra Ecos por efecto Sonata y COST, genera una ruta y guárdala como imagen
 - Más funciones están en desarrollo
 

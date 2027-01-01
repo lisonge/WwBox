@@ -1,6 +1,6 @@
 # 构建与发布
 
-仓库：`https://github.com/lisonge/WwBox`。前端资源、原生 EXE 和展示页分别发布，不要求同步升级。
+仓库为 [lisonge/WwBox](https://github.com/lisonge/WwBox)。网站、桌面前端资源和 Windows 安装包分别发布，可以独立升级。
 
 ## 前端资源更新
 
@@ -37,15 +37,15 @@ UI 更新不提供更新日志，资源就绪后仅提示刷新界面。UI 仅�
 
 不同标签无法直接复用彼此的 GitHub Actions 缓存。推送到 `main` 时，如果改动涉及 Rust 依赖清单、锁文件、工具链或缓存配置，`cache-rust.yml` 会检查 Windows Release 缓存。未命中时会构建内置 UI 和不带安装包的 Tauri Release，供后续标签发布复用编译好的依赖。也可以在 `main` 上手动运行该工作流。发布无需等待缓存预热，未命中时正常编译。
 
-两个发布工作流都不运行测试。仅手动触发的 `test.yml` 在 Windows 上执行桌面打包测试、Tauri 测试、实际 pnpm 包安装测试、bindings 一致性检查以及 protocol、rust-probe 和 transfer 测试。测试结果不阻塞发布。
+两个发布工作流都不运行测试。仅手动触发的 `test.yml` 在 Windows 上执行桌面打包测试、Tauri 测试、实际 pnpm 包安装测试、bindings 一致性检查以及 protocol、game-local 和 rust-probe 测试。测试结果不阻塞发布。
 
 版本 Release 提供 `WwBox_X.Y.Z_x64-setup.exe`，首次安装与原生更新共用这个安装包；`wwbox-setup@X.Y.Z` npm 包提供同一个安装程序和更新清单，包含版本、更新说明及 `installer: "nsis"`。setup 使用 `downloadBootstrapper`，首次安装时若缺少 WebView2，会联网下载引导程序并静默安装运行时。已有版本低于 `minimumWebview2Version` 时，setup 会尝试调用 Edge Update 升级。安装和卸载程序使用项目图标，支持简体中文、繁体中文、英文、日文、韩文、德文、西班牙文、法文、葡萄牙文和泰文；不显示语言选择弹窗，自动跟随系统语言，不支持的系统语言使用英文。
 
-正式客户端在应用内检查更新、下载 setup 并显示进度，支持取消和重试。下载完成后校验整个 tgz 的 npm integrity 并解包；用户确认重启且无采集任务时启动 NSIS 的 `/P /UPDATE /R` 升级模式并退出。安装目录使用当前 EXE 所在目录，安装器更新程序和卸载信息，保留快捷方式，成功后重新启动应用。启动安装器失败时保留当前窗口；后续安装错误由安装器处理，不再使用裸 EXE 替换及 `.update-old` 回滚。下载完成不代表安装完成。
+正式客户端在应用内检查更新、下载 setup 并显示进度，支持取消和重试。下载完成后校验整个 tgz 的 npm integrity 并解包。用户确认重启且无采集任务时，客户端以 NSIS 的 `/P /UPDATE /R` 升级模式启动安装器并退出。安装器在当前 EXE 所在目录更新程序和卸载信息，保留快捷方式，成功后重新启动应用。如果安装器未能启动，客户端会保留当前窗口。启动后的安装错误由安装器处理。
 
-Debug 使用 `%LOCALAPPDATA%/WwBoxData-dev/` 保存数据，从 EXE 同级的 `frontend/` 目录加载界面。前端资源和桌面安装包的自动、手动更新检查均已关闭。验证线上更新请使用 Release 构建，线上版本需高于本地版本。所选 registry 尚未提供 `wwbox-setup/latest` 时，正式版手动检查会提示清单不存在。
+Debug 不检查更新。验证线上更新请使用 Release 构建，线上版本需高于本地版本。所选 registry 尚未提供 `wwbox-setup/latest` 时，正式版手动检查会提示清单不存在。
 
-当前稳定通道仅接受 `X.Y.Z` 正式版本标签。前端与原生使用各自版本号；GitHub latest 指向原生正式版，UI 发布不创建 GitHub Release。WwBox 使用独立的数据目录和网页存储，不提供旧应用的自动升级与数据迁移。
+稳定通道仅接受 `vX.Y.Z` 正式版本标签。GitHub latest 指向原生正式版。用户数据目录与档案迁移范围见[桌面宿主](desktop.md)。
 
 ## npm 分发与 OIDC
 
@@ -61,16 +61,16 @@ Debug 使用 `%LOCALAPPDATA%/WwBoxData-dev/` 保存数据，从 EXE 同级的 `f
 
 发布前可运行 `mise exec -- pnpm exec node --test scripts/desktop/*.test.ts` 验证打包，然后运行 `mise exec -- cargo test --manifest-path src-tauri/Cargo.toml real_pnpm_packages_install -- --ignored` 验证 Rust 客户端读取实际 pnpm 产物。
 
-## 展示页与原网站
+## 网站部署
 
-网站由 `build:website` 构建到 `dist-web/`。桌面安装包与前端更新包使用 `build:ui` 生成的 `dist/`，其中还包含宿主所需的版本信息和原生翻译。展示模式通过网站的 `/achievement?showcase=1` 访问，模拟流程不会启动游戏或访问本机文件。
+网站由 `build:website` 构建到 `dist-web/`，展示模式复用网站产物。除 `index.html` 外，静态资源都位于 `assets/`，文件名包含内容哈希。[Netlify 配置](../netlify.toml)为 `/assets/*` 设置一年强缓存。网站与桌面前端产物的区别见[开发指南](development.md)。
 
 推送到 `main` 后，`deploy-website.yml` 自动部署网站，也可在该分支手动运行。CI 不读取或上传本机采集样本、账号档案或诊断数据。桌面 UI 更新由 `release-ui.yml` 手动发布，安装包由版本标签触发发布。
 
-安装器使用 Tauri/NSIS 内置翻译，泰语的 Tauri 专用文案由 `src-tauri/languages/Thai.nsh` 补充，通过 `customLanguageFiles` 注册。升级 Tauri 时核对补充文件中的键与上游 English.nsh 一致，保留 NSIS 变量与模板占位符。setup 的语言选择独立于应用内偏好。
+## 安装与卸载
+
+安装器使用 Tauri/NSIS 内置翻译。[安装器配置](../src-tauri/tauri.conf.json)通过 `customLanguageFiles` 注册 [Thai.nsh](../src-tauri/languages/Thai.nsh)、[SimpChinese.nsh](../src-tauri/languages/SimpChinese.nsh) 和 [TradChinese.nsh](../src-tauri/languages/TradChinese.nsh)。泰语文件补充 Tauri 专用文案，简繁中文文件使用本地化应用名称。升级 Tauri 时核对补充文件中的键与上游 English.nsh 一致，保留 NSIS 变量与模板占位符。
 
 安装程序默认将程序文件安装到 `%LOCALAPPDATA%/WwBox/`，正式用户数据位于 `%LOCALAPPDATA%/WwBoxData/`。卸载时仅在勾选删除用户数据且不是升级操作时清理正式数据；Debug 数据不受影响。清理目录联接时只删除联接本身，不遍历其目标。旧版混放在安装目录中的数据不自动迁移或清理。
 
 安装与卸载向导、Windows 已安装应用列表、开始菜单和桌面快捷方式在中文系统上显示“呜呜工具箱”，其他系统显示“WwBox”；名称在安装或升级时确定，不读取应用内语言偏好。内部产品名、卸载注册表键、目录名和 `li.songe.wwbox` 标识保持稳定，发布者为 `lisonge`。
-
-旧版客户端使用带签名的清单格式，不能读取当前可读 JSON 清单；切换时需从 GitHub Release 手动安装新版客户端，并为两个 npm 包发布新版本。

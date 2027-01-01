@@ -15,7 +15,7 @@ Download: [GitHub Release](https://github.com/lisonge/WwBox/releases/latest)
 
 - Unterstützt helle und dunkle Designs sowie 10 Sprachen
 - [Erfolgsfortschritt](https://ww.songe.li/achievement) · Fortschritt aus dem Speicher des Spielprozesses auslesen, offene Erfolge filtern und Astrite summieren
-- [Questfortschritt](https://ww.songe.li/quest) · Fortschritt aus dem Speicher des Spielprozesses auslesen, offene Quests filtern und Vorquests und Belohnungen prüfen
+- [Questfortschritt](https://ww.songe.li/quest) · Fortschritt aus lokalen Spieldaten auslesen, offene Quests filtern und Vorquests und Belohnungen prüfen
 - [Echo-Karte](https://ww.songe.li/map) · Echos nach Sonateneffekt und COST filtern, eine Route erstellen und als Bild speichern
 - Weitere Funktionen sind in Entwicklung
 

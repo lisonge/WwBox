@@ -1,53 +1,46 @@
-# 呜呜工具箱 · 共享 UI
+# 共享前端
 
-使用 React、TypeScript、Zustand 和 Vite，网页与桌面共用工具箱首页 `/`、成就 `/achievement`、任务 `/quest`、声骸地图 `/map` 和设置 `/settings`。桌面端可在成就和任务页面发起采集。
+网页与 Windows 桌面端共用 React、TypeScript、Zustand 和 Vite。运行、预览、构建及测试命令见[开发指南](development.md)，组件边界、样式和文案要求见 [UI 规范](ui-conventions.md)。
 
-## 启动
+## 路由与分享
 
-按 [开发指南](development.md) 安装依赖后，在仓库根目录启动：
+[路由表](../src/app/App.tsx)定义页面入口，[路由模块](../src/app/route-modules.ts)负责按需加载页面、预加载图鉴和读取档案。
 
-```powershell
-mise exec -- pnpm dev
-```
+| 页面     | 路径           | 主要功能                                 |
+| -------- | -------------- | ---------------------------------------- |
+| 工具箱   | `/`            | 网页和桌面共同的首页                     |
+| 成就     | `/achievement` | 图鉴、筛选、手动标记、账号进度和统计     |
+| 任务     | `/quest`       | 任务进度、手动修改和关联成就             |
+| 声骸地图 | `/map`         | 筛选声骸、规划路线、分享和导出路线图     |
+| 设置     | `/settings`    | 语言、主题及桌面端的游戏路径、缩放和更新 |
 
-打开 <http://127.0.0.1:14231>。
+`/achievement/s/:token` 和 `/quest/s/:token` 用于导入完成状态，处理完后返回对应页面。成就链接不包含具体进度和原始完成时间。`/map/s/:token` 还原地图、楼层、筛选条件及所分享的路线。分享编码分别位于 [src/core/share/](../src/core/share/) 和 [地图分享模块](../src/features/echo-map/share/)。
 
-## 声骸地图
+## 业务状态与数据流
 
-打开 `/map`，按合鸣套装和 COST 筛选候选声骸，勾选目标后生成路线或导出路线图。网页和桌面都通过 Web Worker 调用 Rust WASM。点位和多语言文本随界面发布。游戏图标和底图瓦片在简体中文界面从库街区 CDN 加载，其他语言使用 jsDelivr。首次显示和导出图片需要联网。
+1. `src/app/` 组织页面和路由，`src/features/` 提供成就、任务、地图与设置组件。页面订阅 `src/stores/` 下的 Zustand Store。
+2. [账号 Store](../src/stores/accounts.ts)维护当前账号和跨页面索引。`src/core/accounts/` 统一处理 UID、进度模型与各类数据的更新时间。只有任务记录的 UID 不会自动生成成就档案。
+3. 桌面端从成就或任务页面发起采集。[成就采集状态](../src/stores/achievements/capture.ts)与[任务进度](../src/stores/quests/viewer.ts)分别管理对应页面的操作。
+4. `src/core/archives/` 处理档案读写和冲突判断。读取到更早的本地任务记录时，用户可确认覆盖或取消。
+5. `src/core/catalog/` 加载并缓存图鉴。展示时将静态目录、翻译、[排除规则](../data/achievement-exclusions.README.md)和账号进度合并。成就档案保留图鉴中尚未出现的 ID，更新图鉴后可重新解析。
 
-Git 中的 `data/echo-map/source/echo-spawns.json` 保存筛选后、合并前的野外实体，`map-points.json` 保存聚落、导航点、楼层连接和地区信息。开发启动和构建会自动生成 `data/build/game-points.json`，无需安装游戏。只调整合并算法时，可运行 `mise exec -- pnpm map:build:points` 单独生成点位。输入数据和生成代码的 SHA-256 缓存键保存在 `artifacts/echo-map/points-cache.json`，键匹配且产物存在时跳过生成。
+## 账号与持久化
 
-运行 `mise exec -- pnpm map:points` 从本机游戏 Client 目录的关卡资源和固定版本的游戏配置更新点位源数据、图标及十种语言的文本。安装位置可通过 `WUWA_CLIENT` 指定，生成图标需要 ffmpeg。`mise exec -- pnpm map:sync` 会同时更新声骸目录和库街区底图配置。已有明文资源可通过 `mise exec -- pnpm map:local` 离线重新生成，覆盖范围和剩余缺口见[本地资源核验](echo-map-local-resources.md)。运行 `mise exec -- pnpm map:validate` 校验地图数据，运行 `mise exec -- pnpm test:map` 检验计算核心及实际路线。
+每个 UID 的成就和任务分别保存，无 UID 的记录使用默认账号。浏览器数据库名为 `wwbox-achievements`。桌面端使用原生档案文件，也会使用 WebView2 自己的 IndexedDB。
 
-## 数据与功能
+| 数据       | 普通网页                     | Windows 桌面端                                        |
+| ---------- | ---------------------------- | ----------------------------------------------------- |
+| 成就       | IndexedDB，v3 账号进度       | `accounts/<UID>.json`，v3                             |
+| 任务       | IndexedDB，前端可解析 v1、v2 | `quests/<UID>.json`，原生读写要求 v2                  |
+| 语言与主题 | localStorage                 | `settings.json`，宿主注入初始值                       |
 
-- 默认展示 `data/achievement-catalog.json` 生成的公开图鉴（账号进度全部未知）。如果当前浏览器保存过进度，则优先恢复已存档案。开发和生产服务都不读取个人 `artifacts/`。
-- 网页仍兼容旧客户端发送的档案，通过本机临时服务接收，保存到 IndexedDB 后向旧客户端确认。
-- 成就和任务可通过分享链接导入完成状态。成就链接不包含具体进度和原始完成时间。
-- 每个 UID 只保存一份档案。无 UID 的快照归到默认账号。使用独立的 `wwbox-achievements` 数据库，不迁移旧应用档案。覆盖较新的档案前会要求确认。
-- 可以在成就详情标记完成状态。编辑更新档案时间并保存在浏览器。删除 UID 档案后会回到默认账号。默认账号始终可用。
-- 支持按小类筛选、按标题或描述搜索，以及隐藏已完成成就。搜索同时匹配当前文本语言和简体中文。列表在独立滚动容器中按需渲染。
-- 仅展示四大类成就。展示模型由独立静态目录和 v3 账号进度合并生成，不带档案版本号；本地档案保留全部原始账号 ID，便于静态目录更新后重新合并。星声统计只包含单项成就奖励，不把成就星数当作星声，也不混入分类奖励。
-- 切换文本语言保留真实缺失值；不会用其他语言静默补齐。详情中可同时查看全部语言原文、隐藏原因、阶段关系及原始进度。
-- 支持桌面和移动端、键盘导航、`/` 聚焦搜索、`Esc` 关闭详情。
+[任务模型](../src/core/accounts/quests.ts)支持把 v1 已完成 ID 转换为 v2 记录。v2 将采集结果与手动修改分开保存。[桌面宿主说明](desktop.md)列出了数据根目录及档案迁移行为。清除浏览器站点数据会移除该站点的本地档案。
 
-语言切换同时更新界面和成就文本。成就定义与多语言文本来自静态目录，账号档案仅保存进度。档案保存在当前浏览器的 IndexedDB，清理站点数据后需要重新导入。
+## 成就图鉴
 
-## 构建和检查
+初次打开成就页时展示公开图鉴，账号进度未知。已有档案时恢复所选账号。列表支持小类筛选、隐藏已完成项和搜索，搜索同时匹配当前语言与简体中文。按 `/` 聚焦搜索，按 `Esc` 关闭详情。详情可对照各语言原文、阶段关系及原始进度，翻译缺失时会明确提示。星声统计只计单项成就奖励，不含分类奖励和成就星数。
 
-```powershell
-mise exec -- pnpm build:website
-mise exec -- pnpm preview --outDir dist-web
-mise exec -- pnpm test:ui
-mise exec -- pnpm format:check
-```
-
-`build:website` 将网站输出到 `dist-web/`。除 `index.html` 外，资源都位于 `assets/`，文件名包含内容哈希。地图、点位和成就图鉴 JSON 按需加载。Netlify 通过 `netlify.toml` 为 `/assets/*` 设置一年强缓存。游戏图片直链记录在 `src/data/image-links.json`，字体使用库洛 CDN。生产预览地址为 <http://127.0.0.1:14232>。
-
-启动开发服务器后，访问 `/achievement?mock=1` 可用浏览器模拟桌面宿主，预览资源档位图标、缩放控件和采集状态。示例目录含 HD 和 UHD 两档资源。
-
-桌面端运行 `mise exec -- pnpm build:ui`，产物为 `dist/`，其中还包含 Tauri 和前端更新包使用的版本信息与原生翻译。展示入口为 `/achievement?showcase=1`。开发启动和构建会自动从 `data/achievement-catalog.json` 生成公开图鉴和缓存哈希，也可运行 `mise exec -- pnpm generate:catalog` 手动生成。
+开发启动与构建会从 `data/achievement-catalog.json` 生成公开图鉴和缓存哈希。浏览器将校验、解压后的图鉴缓存在 IndexedDB。可以用 `mise exec -- pnpm generate:catalog` 单独生成。
 
 运行 `mise exec -- pnpm achievement:sync` 更新图鉴，无需传版本号。脚本复用热更新检测核对官方版本和本机挂载的补丁（可用 `WUWA_CLIENT` 指定 Client 目录）。检测失败或本机补丁与官方不一致时停止写入，不改动地图检测基线。第三方导出版本与官方不同只会提示警告，图鉴及新增成就的版本取自 `scripts/echo-map/lib/game-source.ts` 固定修订的 `Resource Version`。
 
@@ -55,23 +48,10 @@ mise exec -- pnpm format:check
 
 `mise exec -- pnpm achievement:sync --check` 只比对当前固定快照，不要求它是最新版本，也不写入图鉴。设置 `WUWA_MAP_OFFLINE=1` 可用本地缓存和图鉴记录的版本离线比对。
 
-浏览器将解压并校验过的图鉴 JSON 对象保存在 IndexedDB。图鉴版本相同时会直接读取缓存。
+## 声骸地图
 
-网页交接测试使用[虚构账号样本](../fixtures/README.md)。从仓库根目录运行 `mise exec -- pnpm test:e2e`，命令会先发布本机交接测试服务，再使用 Edge 验证桌面和移动端。仅运行交接测试时，可先从根目录运行 `mise exec -- pnpm publish:test-host`。
+按合鸣套装和 COST 筛选声骸，选定目标后可生成路线或导出路线图。网页和桌面都通过 Web Worker 调用 Rust WASM。点位与多语言文本随界面发布。首次显示远程图片和导出未缓存的地图需要联网。
 
-## 主要文件
+Git 中的 `data/echo-map/source/echo-spawns.json` 保存筛选后、合并前的野外实体，`map-points.json` 保存聚落、导航点、楼层连接和地区信息。开发启动和构建会自动生成 `data/build/game-points.json`，无需安装游戏。只调整合并算法时，可运行 `mise exec -- pnpm map:build:points` 单独生成点位。输入数据和生成代码的 SHA-256 缓存键保存在 `artifacts/echo-map/points-cache.json`，键匹配且产物存在时跳过生成。
 
-- `src/app/HomePage.tsx`：工具箱功能入口。
-- `src/features/achievements/`：成就浏览、采集和档案业务。
-- `src/features/quests/`：任务进度和档案。
-- `src/features/echo-map/`：声骸地图和路线规划。
-- `src/features/settings/`：设置页面与相关组件。
-- `src/platform/`：Tauri、浏览器和测试宿主适配。
-- `src/stores/`：共享偏好与各功能的 Zustand 状态。
-- `src/features/achievements/lib/data.ts`：数据类型、导入校验、筛选、统计与纯文本处理。
-- `src/styles.css`：Tailwind 入口与响应式页面样式。
-- `src/features/achievements/lib/handoff.ts`：桌面本机传输协议。
-- `src/features/achievements/lib/archives.ts`：浏览器档案的 IndexedDB 存储。
-- `vite.config.ts`：React、Tailwind 和浏览器兼容检查插件。
-- `src/features/achievements/lib/data.test.ts`、`e2e/viewer.spec.ts`：真实数据与浏览器回归验证。
-  排除规则见 [成就排除配置](../data/achievement-exclusions.README.md)。
+运行 `mise exec -- pnpm map:points` 从本机游戏的 Client 目录和固定版本的配置更新点位、图标与十种语言文本。可用 `WUWA_CLIENT` 指定 Client 目录，生成图标需要 FFmpeg。`mise exec -- pnpm map:sync` 还会同步声骸目录和底图配置。离线重建、图片分发与瓦片修正见[地图与图片资源](echo-map-local-resources.md)。

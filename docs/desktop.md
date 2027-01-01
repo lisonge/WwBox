@@ -12,6 +12,8 @@
 
 库洛游戏启动器可选择根目录的 `launcher.exe` 或版本目录中的 `launcher_main.exe`、`launcher.exe`。自动档位优先采用已安装资源中启动器选中的档位。运行 `mise exec -- cargo test --manifest-path src-tauri/Cargo.toml installed_game_preflight -- --ignored --nocapture` 可只读检查本机游戏路径、运行时文件是否可读、自动档位和包体类型，无需启动游戏。
 
+在任务页面可从[本地游戏记录](../crates/game-local/src/local_quests.rs)读取最近登录角色的任务进度，无需启动游戏。
+
 ## WeGame
 
 采集环境使用本机 WeGame 主程序和官服登录 SDK，两个渠道的主程序可以不同。采集时优先使用已校验的本地 SDK，缺失或损坏时联网获取官服清单。可在设置中主动检查更新。原始安装不被改写，Content 和 Saved/Resources 使用目录联接共享大型资源，Saved 和 SDK 登录数据独立保留。
@@ -19,6 +21,8 @@
 目前通过模拟安装目录覆盖了版本检查、资源共享、取消和 SDK 更新时保留登录数据；尚未在真实 WeGame 账号中完成登录采集验收。
 
 ## 数据与更新
+
+`host.hostInfo()` 返回宿主版本、协议主版本和能力表。当前主版本为 3。更新前会对照 `config/ui-release.json` 检查协议及所需能力，拒绝不兼容的前端。
 
 正式版数据位于 `%LOCALAPPDATA%/WwBoxData/`，Debug 位于 `%LOCALAPPDATA%/WwBoxData-dev/`，两者独立。窗口位置、大小与最大化状态保存在各自目录的 `.window-state.json` 中；正式版首次使用时复制原先共享的窗口状态，Debug 不导入。两版使用不同的单实例标识，可同时运行。不再读取或迁移 `%USERPROFILE%` 下的旧数据。Debug 的 `WUWA_TAURI_DATA_DIR` 覆盖路径继续用于隔离测试，不触发迁移：
 
