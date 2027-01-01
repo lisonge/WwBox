@@ -1,3 +1,4 @@
+import type { AccountData } from '#src/core/accounts/achievements.ts'
 import type { APIResponse, Page, Request } from '@playwright/test'
 import { createAchievementView, parseCatalog } from '#src/core/catalog/model.ts'
 import { exportPayload, type AchievementView } from '#src/core/accounts/achievement-view.ts'
@@ -20,26 +21,22 @@ export function requestPath(request: Request) {
   return url.pathname + url.search
 }
 
-export async function receiveAccount(page: Page, payload: unknown) {
-  const port = new URL(page.url()).port
-  await page.route(
-    '**/v1/export',
-    (route) =>
-      route.fulfill({
-        json: {
-          version: 1,
-          transferId: 'a'.repeat(32),
-          expiresAt: new Date(Date.now() + 60000).toISOString(),
-          payload,
-        },
-      }),
-    { times: 1 },
-  )
-  await page.route('**/v1/ack', (route) => route.fulfill({ status: 204 }), { times: 1 })
-  await page.evaluate((port) => {
-    location.hash = 'handoff=v1&port=' + port + '&key=' + 'a'.repeat(64)
-  }, port)
-  await page.getByTestId('confirm-desktop-import').click()
+export async function seedAccount(page: Page, data: AccountData) {
+  await page.getByTestId('成就列表').waitFor({ state: 'attached' })
+  await page.evaluate(async (data) => {
+    const viewerPath = '/src/stores/achievements/viewer.ts'
+    const archivesPath = '/src/core/archives/achievements.ts'
+    const { useViewerStore, flushAchievementEdits } = (await import(
+      viewerPath
+    )) as typeof import('#src/stores/achievements/viewer.ts')
+    const { saveArchive } = (await import(
+      archivesPath
+    )) as typeof import('#src/core/archives/achievements.ts')
+    await flushAchievementEdits()
+    const { conflict } = await saveArchive(data)
+    if (conflict) throw new Error('Fixture is older than the saved archive')
+    await useViewerStore.getState().refreshArchives({ resetPosition: true })
+  }, data)
 }
 
 export function accountFixture(data: AchievementView) {

@@ -1,21 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useViewerStore } from '#src/stores/achievements/viewer.ts'
 import { ViewerLayout } from '#src/components/shared/ViewerLayout.tsx'
 import { ViewerSidebar } from '#src/features/achievements/components/ViewerSidebar.tsx'
 import { ViewerHeader } from '#src/features/achievements/components/ViewerHeader.tsx'
 import { ViewerAchievements } from '#src/features/achievements/components/ViewerAchievements.tsx'
-import { ViewerImportDialogs } from '#src/features/achievements/components/ViewerImportDialogs.tsx'
+import { ShareImportDialog } from '#src/features/achievements/components/ShareImportDialog.tsx'
 import { ExportToolDownloadDialog } from '#src/components/shared/ExportToolDownloadDialog.tsx'
 import { ExportToolIntro } from '#src/components/shared/ExportToolIntro.tsx'
 import { useViewerCatalog } from '#src/features/achievements/components/useViewerCatalog.ts'
 import './AchievementsPage.css'
 
 export default function AchievementsPage() {
-  const connect = useViewerStore((state) => state.connect)
   const catalog = useViewerCatalog()
   const [navigationOpen, setNavigationOpen] = useState(false)
   const [toolOpen, setToolOpen] = useState(false)
-  useEffect(connect, [connect])
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
@@ -35,7 +33,7 @@ export default function AchievementsPage() {
         </div>
       </ViewerLayout>
       <ExportToolIntro open={toolOpen} onOpenChange={setToolOpen} />
-      <ViewerImportDialogs />
+      <ShareImportDialog />
       <ExportToolDownloadDialog />
     </div>
   )

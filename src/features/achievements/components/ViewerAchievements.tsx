@@ -10,7 +10,6 @@ import { AchievementFilters } from './AchievementFilters.tsx'
 import { AchievementList } from './AchievementList.tsx'
 import { AchievementCard } from './AchievementCard.tsx'
 import { AchievementDetailDialog } from './AchievementDetailDialog.tsx'
-import { ViewerReceiveStatus } from './ViewerImportDialogs.tsx'
 import type { ViewerCatalog } from './useViewerCatalog.ts'
 import { ArchiveNoMatches } from '#src/components/shared/ArchiveNoMatches.tsx'
 import { WButton } from '#src/components/ui/WButton.tsx'
@@ -22,11 +21,10 @@ const emptyStateClass =
 export function ViewerAchievements({ catalog }: { catalog: ViewerCatalog }) {
   const { data, mainItems, stagesById, exclusiveById, units } = catalog
   const load = useViewerStore((state) => state.load)
-  const capturing = useCaptureStore((state) => state.running)
+  const capturing = useCaptureStore((state) => !!state.running)
   const { t: tr } = useTranslation()
   const {
     busy,
-    receiving,
     pendingImport,
     setAchievementCompleted,
     filters: storedFilters,
@@ -37,7 +35,6 @@ export function ViewerAchievements({ catalog }: { catalog: ViewerCatalog }) {
     useShallow(
       ({
         busy,
-        receiving,
         pendingImport,
         setAchievementCompleted,
         view: { filters },
@@ -46,7 +43,6 @@ export function ViewerAchievements({ catalog }: { catalog: ViewerCatalog }) {
         update,
       }) => ({
         busy,
-        receiving,
         pendingImport,
         setAchievementCompleted,
         filters,
@@ -96,7 +92,6 @@ export function ViewerAchievements({ catalog }: { catalog: ViewerCatalog }) {
   return (
     <>
       <div className="main-content mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col px-10 pb-4 compact:px-[25px] narrow:px-3.5 narrow:pb-2.5">
-        <ViewerReceiveStatus />
         {!data && busy ? null : !data ? (
           <div className={`ui-section empty-state mt-8 ${emptyStateClass}`}>
             <WButton className="mt-4 text-(--color-accent)" onClick={() => void load()}>
@@ -128,7 +123,7 @@ export function ViewerAchievements({ catalog }: { catalog: ViewerCatalog }) {
                   exclusiveAlternative={
                     !isFinished(item) && (exclusiveById.get(item.id)?.some(isFinished) ?? false)
                   }
-                  disabled={receiving || !!pendingImport || busy || capturing}
+                  disabled={!!pendingImport || busy || capturing}
                   onToggle={() => void setAchievementCompleted(item.id, !isFinished(item))}
                   onOpenDetails={() => {
                     setSelectedId(item.id)

@@ -106,7 +106,7 @@ test('browser settings hide native features without starting a desktop session',
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  expect(requests.some((url) => url.includes('/src/platform/browser-host.ts'))).toBe(false)
+  expect(requests.some((url) => url.includes('/src/platform/browser/host.ts'))).toBe(false)
   expect(
     await page.evaluate(() => sessionStorage.getItem('wuwa-desktop-preview-settings')),
   ).toBeNull()

@@ -25,16 +25,15 @@ export function ViewerHeader({
 }) {
   const archives = useArchiveList('achievements')
   const { t: tr } = useTranslation()
-  const { activeKey, busy, receiving, switchAccount } = useViewerStore(
-    useShallow(({ activeKey, busy, receiving, switchAccount }) => ({
+  const { activeKey, busy, switchAccount } = useViewerStore(
+    useShallow(({ activeKey, busy, switchAccount }) => ({
       activeKey,
       busy,
-      receiving,
       switchAccount,
     })),
   )
   const running = useCaptureStore((s) => !!s.running)
-  const feedback = useDelayedLoading(busy || receiving || running)
+  const feedback = useDelayedLoading(busy || running)
   const { data, mainItems, exclusiveById } = catalog
   const language = usePreferencesStore((state) => contentLanguageCodes[state.language])
   const exclusiveGroups = useMemo(() => [...new Set(exclusiveById.values())], [exclusiveById])
@@ -62,13 +61,13 @@ export function ViewerHeader({
         testId="账号档案"
         archives={archives}
         activeKey={activeKey}
-        busy={(busy || receiving) && feedback}
+        busy={busy && feedback}
         switchAccount={switchAccount}
         onOpenNavigation={onOpenNavigation}
         actions={(inline) => <ArchiveActions inline={inline} busy={feedback} />}
       />
       <div className="topbar-actions ml-auto flex shrink-0">
-        <CaptureButton onOpenTool={onOpenTool} busy={running && feedback} />
+        <CaptureButton onOpenTool={onOpenTool} />
       </div>
     </div>
   )

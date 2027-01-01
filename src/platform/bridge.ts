@@ -41,12 +41,12 @@ let adapter: Promise<Host> | undefined
 export const host = lazyHost(
   () =>
     (adapter ??= isTauri
-      ? import('./tauri-host.ts').then((m) => m.createTauriHost(emit))
+      ? import('#src/platform/tauri/host.ts').then((m) => m.createTauriHost(emit))
       : isTestHost
-        ? import('./test-host.ts').then((m) => m.createTestHost(emit))
+        ? import('#src/platform/mock/test-host.ts').then((m) => m.createTestHost(emit))
         : isMockHost
-          ? import('./mock-host.ts').then((m) => m.createMockHost(emit, isShowcase))
-          : import('./browser-host.ts').then((m) => m.createBrowserHost())),
+          ? import('#src/platform/mock/host.ts').then((m) => m.createMockHost(emit, isShowcase))
+          : import('#src/platform/browser/host.ts').then((m) => m.createBrowserHost())),
 )
 let initialSettings: Promise<DesktopSettings> | undefined
 export const getInitialDesktopSettings = () =>

@@ -1,23 +1,24 @@
 import { revealArchiveActions } from './select-helpers.ts'
-import {
-  catalogUrl,
-  receiveAccount,
-  accountFixture,
-  readPreviewResponse,
-} from './catalog-helpers.ts'
+import { catalogUrl, seedAccount, accountFixture, readPreviewResponse } from './catalog-helpers.ts'
 import { selectValue, expectOptions } from './select-helpers.ts'
 import { test, expect } from '@playwright/test'
 
-test('legacy full exports and numeric account UIDs are rejected', async ({ page }) => {
-  await page.goto('/achievement')
-  const catalog = await readPreviewResponse(await page.request.get(catalogUrl))
-  await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'default')
-  for (const payload of [catalog, { ...accountFixture(catalog), uid: 10001 }]) {
-    await receiveAccount(page, payload)
-    await expect(page.locator('.w-message[data-type="error"]').last()).toBeVisible()
-    await page.getByTestId('cancel-desktop-import').click()
-    await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'default')
-  }
+test('public preview has no account progress', async ({ page }) => {
+  const response = await page.request.get(catalogUrl)
+  const data = await readPreviewResponse(response)
+  expect(data.account).toBeNull()
+  expect(data.achievements).toHaveLength(1414)
+  expect(
+    data.achievements
+      .filter((item) => item.texts['zh-Hans']?.title === '行于未明')
+      .map(({ id }) => id),
+  ).toEqual([200141])
+  expect(
+    data.achievements.every(
+      (a: { status: string; currentProgress: unknown; hasGetReward: unknown }) =>
+        a.status === 'unknown' && a.currentProgress === null && a.hasGetReward === null,
+    ),
+  ).toBe(true)
 })
 
 test('compact account uses the same cached PNG as the public catalog', async ({ page }) => {
@@ -31,7 +32,7 @@ test('compact account uses the same cached PNG as the public catalog', async ({ 
   })
   await page.goto('/achievement')
   await expect(page.getByTestId('成就列表')).toHaveAttribute('data-count', String(catalog.count))
-  await receiveAccount(page, {
+  await seedAccount(page, {
     schemaVersion: 3,
     kind: 'account-progress',
     complete: true,
@@ -62,13 +63,13 @@ test('compact account uses the same cached PNG as the public catalog', async ({ 
   await expect(page.getByTestId('completed-astrite')).toHaveText(String(item.astrite))
 })
 
-test('UID archives replace matching accounts and anonymous imports share the default account', async ({
+test('UID archives replace matching accounts and anonymous archives use the default account', async ({
   page,
 }) => {
   await page.goto('/achievement')
   const data = await readPreviewResponse(await page.request.get(catalogUrl))
-  async function receive(uid: string | null, stars: number, capturedAt: string) {
-    await receiveAccount(
+  async function saveFixture(uid: string | null, stars: number, capturedAt: string) {
+    await seedAccount(
       page,
       accountFixture({
         ...data,
@@ -84,11 +85,11 @@ test('UID archives replace matching accounts and anonymous imports share the def
     await expect(page.getByTestId('completed-astrite')).toHaveText(
       String(data.achievements.slice(0, stars).reduce((sum, item) => sum + item.astrite, 0)),
     )
-    await expect(page.getByTestId('旧档案导入确认')).toHaveCount(0)
+    await expect(page.getByTestId('share-import-dialog')).toHaveCount(0)
   }
-  await receive('10001', 11, '2020-01-02T00:00:00+08:00')
-  await receive('10002', 22, '2020-01-02T00:00:00+08:00')
-  await receive('10001', 33, '2020-01-01T17:00:00Z')
+  await saveFixture('10001', 11, '2020-01-02T00:00:00+08:00')
+  await saveFixture('10002', 22, '2020-01-02T00:00:00+08:00')
+  await saveFixture('10001', 33, '2020-01-01T17:00:00Z')
   await expectOptions(page, '账号档案', 3)
   await selectValue(page, page.getByTestId('账号档案'), 'uid:10002')
   await expect(page.getByTestId('completed-astrite')).toHaveText(
@@ -98,8 +99,8 @@ test('UID archives replace matching accounts and anonymous imports share the def
   await expect(page.getByTestId('completed-astrite')).toHaveText(
     String(data.achievements.slice(0, 22).reduce((sum, item) => sum + item.astrite, 0)),
   )
-  await receive(null, 44, '2020-01-02T00:00:00+08:00')
-  await receive(null, 55, '2020-01-01T17:00:00Z')
+  await saveFixture(null, 44, '2020-01-02T00:00:00+08:00')
+  await saveFixture(null, 55, '2020-01-01T17:00:00Z')
   await expectOptions(page, '账号档案', 3)
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'default')
 })
@@ -180,11 +181,66 @@ test('WwBox creates a fresh default account independently of old anonymous archi
       async () =>
         (await indexedDB.databases()).find((db) => db.name === 'wwbox-achievements')?.version,
     ),
-  ).toBe(1)
+  ).toBe(2)
   await expectOptions(page, '账号档案', 1)
 })
 
-test('edits advance the archive timestamp, older imports need approval, and deletion returns to default', async ({
+test('opening a v1 database preserves the selected UID and both progress files', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const catalog = await readPreviewResponse(await page.request.get(catalogUrl))
+  const data = { ...accountFixture(catalog), uid: '123456789' }
+  const quest = {
+    schemaVersion: 2,
+    kind: 'quest-progress',
+    uid: data.uid,
+    finishedQuestIds: [164750000],
+    manualOverrides: { '239850000': true },
+  }
+  await page.evaluate(
+    ({ data, quest }) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('wwbox-achievements', 1)
+        open.onupgradeneeded = () => {
+          const key = 'uid:' + data.uid
+          const meta = open.result.createObjectStore('exports')
+          meta.put(key, 'active')
+          meta.put(quest, 'quests:' + key)
+          open.result.createObjectStore('accounts').put(data, key)
+        }
+        open.onsuccess = () => {
+          open.result.close()
+          resolve()
+        }
+        open.onerror = () => reject(open.error)
+      }),
+    { data, quest },
+  )
+  await page.goto('/achievement')
+  await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:123456789')
+  const upgraded = await page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('wwbox-achievements')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const db = open.result
+          const tx = db.transaction(['exports', 'accounts', 'extras'])
+          const account = tx.objectStore('accounts').get('uid:123456789')
+          const file = tx.objectStore('exports').get('quests:uid:123456789')
+          tx.oncomplete = () => {
+            db.close()
+            resolve({ data: account.result, quest: file.result })
+          }
+          tx.onabort = () => reject(tx.error)
+        }
+      }),
+  )
+  expect(upgraded).toEqual({ data, quest })
+})
+
+test('edits advance the archive timestamp and deletion returns to the saved default account', async ({
   page,
 }) => {
   await page.goto('/achievement')
@@ -192,9 +248,6 @@ test('edits advance the archive timestamp, older imports need approval, and dele
   const capturedAt = '2020-01-02T00:00:00.000Z'
   const snapshot = { ...catalog, uid: '10001', capturedAt }
   const account = page.getByTestId('账号档案')
-  async function receive() {
-    await receiveAccount(page, accountFixture(snapshot))
-  }
   async function editFirstAchievement(initialProgress: string) {
     await page
       .getByTestId(/^查看成就详情 /)
@@ -214,7 +267,7 @@ test('edits advance the archive timestamp, older imports need approval, and dele
   await expect(account).toHaveAttribute('data-value', 'default')
   await expect(page.locator('.nav-overview .nav-count')).toHaveText('0/1406')
   await editFirstAchievement('0/1')
-  await receive()
+  await seedAccount(page, accountFixture(snapshot))
   await expect(account).toHaveAttribute('data-value', 'uid:10001')
   const archiveTime = account.locator('.archive-account-time')
   const importedTime = await archiveTime.innerText()
@@ -224,21 +277,6 @@ test('edits advance the archive timestamp, older imports need approval, and dele
   await expect(account).toHaveAttribute('data-value', 'uid:10001')
   await expect(page.locator('.nav-overview .nav-count')).toHaveText('1/1406')
 
-  await receive()
-  const overwritePrompt = page.getByTestId('旧档案导入确认')
-  await expect(overwritePrompt).toBeVisible()
-  await expect(overwritePrompt).toContainText('早于已保存的档案')
-  await expect(page.getByTestId('取消导入旧档案')).toHaveText('保留本地档案')
-  await expect(page.getByTestId('确认导入旧档案')).toHaveText('覆盖本地档案')
-  await page.getByTestId('取消导入旧档案').click()
-  await expect(page.locator('.nav-overview .nav-count')).toHaveText('1/1406')
-  await receive()
-  await page.getByTestId('确认导入旧档案').click()
-  await expect(page.locator('.w-message[data-type="success"]').last()).toHaveText(
-    '成就档案已导入并保存',
-  )
-  await expect(page.locator('.nav-overview .nav-count')).toHaveText('0/1406')
-  await expect(overwritePrompt).toHaveCount(0)
   await expectOptions(page, '账号档案', 2)
 
   await revealArchiveActions(page)

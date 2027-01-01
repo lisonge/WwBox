@@ -20,7 +20,6 @@ jobs:
             crates/protocol
             crates/game-local
             crates/rust-probe
-            crates/transfer
       - run: mise exec -- pnpm install --frozen-lockfile
       - run: mise exec -- pnpm exec node --test scripts/desktop/*.test.ts
       - run: mise exec -- rustup target add wasm32-unknown-unknown
@@ -31,4 +30,3 @@ jobs:
       - run: mise exec -- cargo test --locked --manifest-path crates/protocol/Cargo.toml
       - run: mise exec -- cargo test --locked --manifest-path crates/game-local/Cargo.toml
       - run: mise exec -- cargo test --manifest-path crates/rust-probe/Cargo.toml
-      - run: mise exec -- cargo test --manifest-path crates/transfer/Cargo.toml

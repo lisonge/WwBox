@@ -16,11 +16,11 @@ test('incompatible frontend updates stay silent while native updates still appea
       systemLanguage: 'zh-CN',
     }
   })
-  await page.route('**/src/platform/tauri-host.ts*', (route) =>
+  await page.route('**/src/platform/tauri/host.ts*', (route) =>
     route.fulfill({
       contentType: 'application/javascript',
       body: `
-      import { createMockHost } from '/src/platform/mock-host.ts';
+      import { createMockHost } from '/src/platform/mock/host.ts';
       export async function createTauriHost(emit) {
         return {
           ...createMockHost(emit),
@@ -103,7 +103,7 @@ test('frontend updates use refresh wording and wait for capture to finish', asyn
   await expect(dialog).not.toContainText('0.1.0 → 0.1.1')
   await expect(dialog).not.toContainText('UI release notes')
   await expect(dialog).toContainText('资源已下载，刷新界面即可应用更新')
-  await expect(dialog).toContainText('采集或传输完成后即可刷新界面')
+  await expect(dialog).toContainText('采集完成后即可刷新界面')
   await expect(dialog).not.toContainText('重启')
   const apply = dialog.getByText('刷新并更新', { exact: true })
   await expect(apply).toBeDisabled()
@@ -136,11 +136,11 @@ test('manual and background frontend checks share one in-flight status request',
       systemLanguage: 'zh-CN',
     }
   })
-  await page.route('**/src/platform/tauri-host.ts*', (route) =>
+  await page.route('**/src/platform/tauri/host.ts*', (route) =>
     route.fulfill({
       contentType: 'application/javascript',
       body: `
-      import { createMockHost } from '/src/platform/mock-host.ts';
+      import { createMockHost } from '/src/platform/mock/host.ts';
       export async function createTauriHost(emit) {
         let until = 0, checks = 0, active = 0, maxActive = 0;
         return {

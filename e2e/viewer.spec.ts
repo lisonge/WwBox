@@ -1,6 +1,6 @@
 import { serializeCatalog } from '#root/build/public-catalog.ts'
 import { parseCatalog, createAchievementView } from '#src/core/catalog/model.ts'
-import { catalogUrl, receiveAccount, accountFixture } from './catalog-helpers.ts'
+import { catalogUrl, seedAccount, accountFixture } from './catalog-helpers.ts'
 import { expect, test, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
@@ -48,7 +48,7 @@ async function importSampleAccount(page: Page, mode: 'filters' | 'stars') {
   data.starCount = data.achievements
     .filter((item) => completed.has(item.id))
     .reduce((sum, item) => sum + item.astrite, 0)
-  await receiveAccount(page, accountFixture(data))
+  await seedAccount(page, accountFixture(data))
   await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:10001')
 }
 
@@ -501,7 +501,7 @@ test('sidebar shows a check in place of counts for completed categories and grou
     if (item.categoryId === categoryId) item.status = 'completed'
   }
   await page.goto('/achievement')
-  await receiveAccount(page, accountFixture(data))
+  await seedAccount(page, accountFixture(data))
   const categories = page.locator('.category-nav-row')
   const menu = page.getByTestId('打开导航')
   if (await menu.isVisible()) await menu.click()

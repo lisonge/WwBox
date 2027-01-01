@@ -38,15 +38,14 @@ function AchievementDetail({
   const { t: tr } = useTranslation()
   const imageUrl = useImageUrl()
   const capturing = useCaptureStore((state) => !!state.running)
-  const { busy, receiving, pendingImport, setAchievementCompleted } = useViewerStore(
-    useShallow(({ busy, receiving, pendingImport, setAchievementCompleted }) => ({
+  const { busy, pendingImport, setAchievementCompleted } = useViewerStore(
+    useShallow(({ busy, pendingImport, setAchievementCompleted }) => ({
       busy,
-      receiving,
       pendingImport,
       setAchievementCompleted,
     })),
   )
-  const feedback = useDelayedLoading(busy || receiving || capturing)
+  const feedback = useDelayedLoading(busy || capturing)
   const completed = isFinished(item)
   const showManualProgress =
     data.uid === null && item.currentProgress === null && item.maxProgress === null

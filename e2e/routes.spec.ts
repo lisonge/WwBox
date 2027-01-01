@@ -41,7 +41,7 @@ test('viewer preloads settings without connecting the desktop host', async ({ pa
   await page.goto('/achievement')
   await expect(page.locator('.achievement-row').first()).toBeVisible()
   await expect.poll(() => requests.includes('/src/app/SettingsPage.tsx')).toBe(true)
-  expect(requests).not.toContain('/src/platform/browser-host.ts')
+  expect(requests).not.toContain('/src/platform/browser/host.ts')
 })
 
 test('legacy export route redirects into the achievement module', async ({ page }) => {
@@ -51,11 +51,10 @@ test('legacy export route redirects into the achievement module', async ({ page 
   await expect(page.getByTestId('app-navigation').locator('a')).toHaveCount(5)
 })
 
-test('old achievement paths preserve desktop handoff and query options', async ({ page }) => {
-  await page.goto('/achievements?source=desktop#handoff=v1&port=14231&key=' + 'a'.repeat(64))
-  await expect(page.getByTestId('desktop-import-dialog')).toBeVisible()
-  await expect(page).toHaveURL('/achievement?source=desktop')
-  await page.getByTestId('cancel-desktop-import').click()
+test('old achievement paths preserve query options and fragments', async ({ page }) => {
+  await page.goto('/achievements?source=desktop#section')
+  await expect(page).toHaveURL('/achievement?source=desktop#section')
+  await expect(page.getByTestId('成就列表')).toBeVisible()
 
   await page.goto('/achievements/export?mock=1')
   await expect(page).toHaveURL('/achievement?mock=1')
@@ -84,7 +83,7 @@ test('404 routes load independently and link back to the toolbox', async ({ page
   }
   expect(requests).toContain('/src/app/NotFound.tsx')
   expect(
-    requests.filter((path) => path === catalogUrl || path === '/src/platform/browser-host.ts'),
+    requests.filter((path) => path === catalogUrl || path === '/src/platform/browser/host.ts'),
   ).toEqual([])
 
   await page.getByText('返回首页').click()

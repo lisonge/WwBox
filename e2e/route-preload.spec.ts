@@ -17,7 +17,7 @@ test('web routes preload after the first page commits without initializing unope
   })
   const homeRequest = page.waitForRequest((request) => isHome(new URL(request.url())))
   try {
-    await page.goto('/#handoff=invalid', { waitUntil: 'commit' })
+    await page.goto('/#section', { waitUntil: 'commit' })
     await homeRequest
     expect(requested).not.toContain('/src/app/SettingsPage.tsx')
     expect(requested).not.toContain('/src/app/AchievementsPage.tsx')
@@ -34,14 +34,13 @@ test('web routes preload after the first page commits without initializing unope
     'NotFound',
   ])
     await expect.poll(() => requested.includes(`/src/app/${module}.tsx`)).toBe(true)
-  // Wait for the viewer store itself to evaluate, including its former URL side effect.
   await page.evaluate(async (path) => {
     await import(path)
   }, '/src/stores/achievements/viewer.ts')
-  await expect(page).toHaveURL('/#handoff=invalid')
+  await expect(page).toHaveURL('/#section')
   expect(requested).not.toContain(catalogUrl)
   expect(requested).not.toContain('/data/build/quest-catalog.json')
-  expect(requested).not.toContain('/src/platform/browser-host.ts')
+  expect(requested).not.toContain('/src/platform/browser/host.ts')
   expect(
     await page.evaluate(async () => (await indexedDB.databases()).map((db) => db.name)),
   ).not.toContain('wwbox-achievements')
@@ -51,7 +50,7 @@ test('web routes preload after the first page commits without initializing unope
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.getByTestId('app-nav-home').click()
   await expect(page.locator('.app-route')).toHaveCSS('animation-name', 'none')
-  await page.goto('/achievement#handoff=invalid')
-  await expect(page.locator('.w-message[data-type=error]')).toContainText('接收链接无效')
+  await page.goto('/achievement')
+  await expect(page.getByTestId('成就列表')).toBeVisible()
   await expect(page).toHaveURL('/achievement')
 })

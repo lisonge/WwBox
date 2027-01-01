@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { receiveAccount } from './catalog-helpers.ts'
+import { seedAccount } from './catalog-helpers.ts'
 import { revealArchiveActions } from './select-helpers.ts'
 
 test.beforeEach(async ({ page }) => {
@@ -88,9 +88,9 @@ test.beforeEach(async ({ page }) => {
 })
 
 const account = (uid: string | null, finished: boolean, capturedAt = '2026-01-01T00:00:00Z') => ({
-  schemaVersion: 3,
-  kind: 'account-progress',
-  complete: true,
+  schemaVersion: 3 as const,
+  kind: 'account-progress' as const,
+  complete: true as const,
   uid,
   capturedAt,
   resourceFingerprint: 'test',
@@ -340,7 +340,7 @@ test('completed capture replaces the matching archive while preserving default a
 }) => {
   await page.goto('/achievement')
   for (const uid of [null, '22222', '12345']) {
-    await receiveAccount(page, account(uid, true, '2027-01-01T00:00:00Z'))
+    await seedAccount(page, account(uid, true, '2027-01-01T00:00:00Z'))
     await expect(page.getByTestId('账号档案')).toHaveAttribute(
       'data-value',
       uid ? 'uid:' + uid : 'default',
@@ -392,11 +392,11 @@ async function mockNativeArchives(page: Page) {
       systemLanguage: 'zh-CN',
     }
   })
-  await page.route('**/src/platform/tauri-host.ts*', (route) =>
+  await page.route('**/src/platform/tauri/host.ts*', (route) =>
     route.fulfill({
       contentType: 'application/javascript',
       body: `
-      import { createMockHost } from '/src/platform/mock-host.ts';
+      import { createMockHost } from '/src/platform/mock/host.ts';
       export async function createTauriHost(emit) {
         let state = { stage: 'ready', busy: false, error: null, history: [] };
         let records = JSON.parse(localStorage.getItem('native-records') || '{}');

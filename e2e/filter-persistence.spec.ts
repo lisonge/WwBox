@@ -1,9 +1,4 @@
-import {
-  catalogUrl,
-  receiveAccount,
-  accountFixture,
-  readPreviewResponse,
-} from './catalog-helpers.ts'
+import { catalogUrl, seedAccount, accountFixture, readPreviewResponse } from './catalog-helpers.ts'
 import { expect, test, type Page } from '@playwright/test'
 import { selectValue } from './select-helpers.ts'
 
@@ -105,13 +100,13 @@ test('all filters persist when opening a new browser tab or reopening the page',
   await expectFilters(reopened, 'another tab', '3.7', true)
 })
 
-test('import and account switching retain filters and refresh the completed snapshot', async ({
+test('loading an archive and switching accounts retain filters and refresh the completed snapshot', async ({
   page,
 }) => {
   await page.goto('/achievement')
   await setFilters(page)
   const catalog = await readPreviewResponse(await page.request.get(catalogUrl))
-  await receiveAccount(
+  await seedAccount(
     page,
     accountFixture({
       ...catalog,

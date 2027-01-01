@@ -1,4 +1,4 @@
-import { receiveAccount, accountFixture } from './catalog-helpers.ts'
+import { seedAccount, accountFixture } from './catalog-helpers.ts'
 import { expect, test } from '@playwright/test'
 import { buildAchievementCatalog, readCatalog } from '#root/build/public-catalog.ts'
 import { createAchievementView } from '#src/core/catalog/model.ts'
@@ -49,7 +49,7 @@ test('SVG completion tooltips open, position, dismiss and reopen without errors'
     if (item.categoryId === categoryId) item.status = 'completed'
   }
   await page.goto('/achievement')
-  await receiveAccount(page, accountFixture(data))
+  await seedAccount(page, accountFixture(data))
   const menu = page.getByTestId('打开导航')
   if (await menu.isVisible()) await menu.click()
   const icon = page.locator('.category-nav-row').first().locator('.nav-completion-icon')

@@ -97,7 +97,7 @@ export function QuestHeader({ onOpenNavigation }: { onOpenNavigation: () => void
         name="quest"
         url={url}
         heading={t('quests.share')}
-        copyLabel={t('desktop.transfer.copyLink')}
+        copyLabel={t('common.copyLink')}
         close={close}
         copy={copy}
       />

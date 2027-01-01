@@ -41,7 +41,7 @@ export function ArchiveActions({ inline, busy }: { inline: boolean; busy: BusySt
         name="achievement"
         url={url}
         heading={t('ui.shareAchievements')}
-        copyLabel={t('desktop.transfer.copyLink')}
+        copyLabel={t('common.copyLink')}
         close={close}
         copy={copy}
       />

@@ -1,5 +1,5 @@
-import type { Host, HostMessage } from './host.ts'
-import type { DesktopSettings, DesktopState, ResourceTier } from './bridge.ts'
+import type { Host, HostMessage } from '#src/platform/host.ts'
+import type { DesktopSettings, DesktopState, ResourceTier } from '#src/platform/bridge.ts'
 import { tr } from '#src/i18n/index.ts'
 import release from '#root/config/ui-release.json' with { type: 'json' }
 

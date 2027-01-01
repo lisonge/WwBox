@@ -1,5 +1,10 @@
-import { commands, events, PROTOCOL_MAJOR, type ErrorCode } from './generated/bindings.ts'
-import type { Host, HostMessage } from './host.ts'
+import {
+  commands,
+  events,
+  PROTOCOL_MAJOR,
+  type ErrorCode,
+} from '#src/platform/generated/bindings.ts'
+import type { Host, HostMessage } from '#src/platform/host.ts'
 import { tr } from '#src/i18n/index.ts'
 
 const errorKeys = {

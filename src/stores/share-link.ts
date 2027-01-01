@@ -31,7 +31,7 @@ export function createShareDialog(
     async copy(url) {
       try {
         await navigator.clipboard.writeText(url)
-        wMessage.success(tr('desktop.transfer.linkCopied'))
+        wMessage.success(tr('common.linkCopied'))
       } catch {
         wMessage.error(tr('native.webView2CopyFailed'))
       }

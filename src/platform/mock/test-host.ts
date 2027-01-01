@@ -1,4 +1,4 @@
-import type { Host, HostMessage } from './host.ts'
+import type { Host, HostMessage } from '#src/platform/host.ts'
 import { tr } from '#src/i18n/index.ts'
 type Message = HostMessage | { id: string; result?: unknown; error?: string; event?: undefined }
 declare global {

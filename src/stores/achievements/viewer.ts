@@ -1,3 +1,4 @@
+import { selectCapturedArchive } from '#src/features/achievements/lib/archives.ts'
 import { useAccountsStore } from '#src/stores/accounts.ts'
 import { tr } from '#src/i18n/index.ts'
 import { parseAccount } from '#src/core/accounts/achievements.ts'
@@ -9,20 +10,8 @@ import {
   type ArchivePage,
 } from '../page-persistence.ts'
 import { z } from 'zod'
-import {
-  acknowledge,
-  parseTicket,
-  receiveExport,
-  type Ticket,
-} from '#src/features/achievements/lib/handoff.ts'
-import { selectCapturedArchive } from '#src/features/achievements/lib/archives.ts'
-import { archiveKey, defaultArchiveKey } from '#src/core/accounts/identity.ts'
 import { deleteArchive, saveArchive } from '#src/core/archives/achievements.ts'
-import {
-  getLoadedCatalog,
-  loadCatalog,
-  loadAccount,
-} from '#src/core/catalog/achievements.ts'
+import { getLoadedCatalog, loadCatalog, loadAccount } from '#src/core/catalog/achievements.ts'
 import {
   exportPayload,
   parseAccountView,
@@ -39,6 +28,8 @@ import {
 import { useCaptureStore } from './capture.ts'
 import { decodeV1, sharedArchive } from '#src/core/share/achievements.ts'
 import { parseShareToken } from '#src/core/share/link.ts'
+
+import { archiveKey, defaultArchiveKey } from '#src/core/accounts/identity.ts'
 
 const initialFilters: ViewerFilters = {
   query: '',
@@ -61,11 +52,8 @@ const viewSchema = archiveLayoutSchema.extend({
 
 interface ViewerStore extends ArchivePage {
   view: z.infer<typeof viewSchema>
-  ticket: ReturnType<typeof parseTicket>
-  receipt: string | null
-  receiving: boolean
   data: AchievementView | null
-  pendingImport: (ArchiveImport & { existingTime: string }) | null
+  pendingImport: { data: AchievementView; existingTime: string } | null
   busy: boolean
   hiddenCompletedIds?: ReadonlySet<number>
   update(patch: Partial<ViewerFilters>): void
@@ -75,22 +63,15 @@ interface ViewerStore extends ArchivePage {
     resetPosition?: boolean
     select?: string
   }): Promise<void>
-  saveImport(input: ArchiveImport, approvedTime?: string): Promise<void>
   acceptCapture(uid: string): Promise<void>
+  saveShare(data: AchievementView, approvedTime?: string): Promise<void>
   importShare(token: string, signal: AbortSignal): Promise<void>
   confirmImport(accept: boolean): Promise<void>
-  receive(): Promise<void>
-  cancelReceive(): void
-  finishReceive(ticket: Ticket, receipt: string): Promise<void>
   switchAccount(id: string): Promise<void>
   deleteAccount(key: string): Promise<void>
   setAchievementCompleted(id: number, completed: boolean): Promise<void>
   load(signal?: AbortSignal): Promise<void>
-  connect(): () => void
 }
-type ArchiveImport =
-  | { data: AchievementView; ticket?: never; fromShare: true }
-  | { data: AchievementView; ticket: Ticket; transferId: string; fromShare?: never }
 let initialLoad: AbortSignal | undefined
 type CompletionEdit = {
   id: number
@@ -99,6 +80,9 @@ type CompletionEdit = {
 }
 const completionQueue: CompletionEdit[] = []
 let completionSave: Promise<void> | undefined
+export async function flushAchievementEdits() {
+  await completionSave
+}
 
 function applyCompletion(data: AchievementView, { id, completed, exclusive }: CompletionEdit) {
   return editAchievement(data, id, completed, getLoadedCatalog(), exclusive)
@@ -112,9 +96,6 @@ export const useViewerStore = createArchiveStore<ViewerStore>(
   'achievements',
   viewSchema,
   (set, get) => ({
-    ticket: null,
-    receipt: null,
-    receiving: false,
     data: null,
     activeKey: defaultArchiveKey,
     pendingImport: null,
@@ -185,28 +166,20 @@ export const useViewerStore = createArchiveStore<ViewerStore>(
       await selectCapturedArchive(uid)
       await get().refreshArchives({ resetPosition: true })
     },
-    async saveImport(input, approvedTime) {
+    async saveShare(data, approvedTime) {
       if (useCaptureStore.getState().running) return
-      if (input.ticket && input.ticket !== get().ticket) return
-      const { conflict } = await saveArchive(
-        exportPayload(input.data),
-        approvedTime,
-        input.fromShare,
-      )
+      const { conflict } = await saveArchive(exportPayload(data), approvedTime, true)
       if (conflict) {
-        if (!input.ticket || input.ticket === get().ticket)
-          set({ pendingImport: { ...input, existingTime: conflict } })
+        set({ pendingImport: { data, existingTime: conflict } })
         return
       }
       set((state) => {
         state.pendingImport = null
-        if (input.fromShare) state.view.listPosition = null
+        state.view.listPosition = null
       })
-      if (input.ticket && input.ticket === get().ticket) set({ receipt: input.transferId })
-      // A share link redirects to the viewer route, which loads the selected archive.
-      if (!input.fromShare || approvedTime) await get().refreshArchives({ resetPosition: true })
+      // The initial share redirect loads the archive. Confirmation happens on the viewer page.
+      if (approvedTime) await get().refreshArchives({ resetPosition: true })
       wMessage.success(tr('ui.importSuccess'))
-      if (input.ticket) await get().finishReceive(input.ticket, input.transferId)
     },
     async importShare(token, signal) {
       const share = parseShareToken(token)
@@ -233,63 +206,30 @@ export const useViewerStore = createArchiveStore<ViewerStore>(
           wMessage.error(tr('ui.shareUnsupported'))
           return
         }
-        await get().saveImport({ data: sharedArchive(catalog, snapshot), fromShare: true })
+        await get().saveShare(sharedArchive(catalog, snapshot))
       } catch (error) {
         wMessage.error(error instanceof Error ? error.message : tr('ui.importError'))
       }
     },
     async confirmImport(accept) {
-      const { pendingImport, busy, receiving } = get()
-      if (!pendingImport || busy || receiving) return
+      const { pendingImport, busy } = get()
+      if (!pendingImport || busy) return
       if (!accept) {
         set({ pendingImport: null })
-        if (pendingImport.ticket && pendingImport.ticket === get().ticket) get().cancelReceive()
         return
       }
       set({ busy: true })
       try {
-        await get().saveImport(pendingImport, pendingImport.existingTime)
+        await get().saveShare(pendingImport.data, pendingImport.existingTime)
       } catch (error) {
         wMessage.error(error instanceof Error ? error.message : tr('ui.importError'))
       } finally {
         set({ busy: false })
       }
     },
-    cancelReceive() {
-      if (!get().receiving && !get().receipt) set({ ticket: null })
-    },
-    async finishReceive(ticket, receipt) {
-      if (ticket !== get().ticket) return
-      try {
-        await acknowledge(ticket, receipt)
-      } catch {
-        // Keep the receipt available for retry after the archive has been saved.
-        return
-      }
-      if (ticket === get().ticket) set({ ticket: null, receipt: null })
-    },
-    async receive() {
-      const { ticket, receiving, receipt, busy, pendingImport } = get()
-      if (!ticket || receiving || busy || pendingImport) return
-      set({ receiving: true })
-      try {
-        if (completionSave) await completionSave
-        if (receipt) await get().finishReceive(ticket, receipt)
-        else await get().saveImport({ ...(await receiveExport(ticket)), ticket })
-      } catch (error) {
-        if (ticket === get().ticket)
-          wMessage.error(
-            tr('ui.receiveError', {
-              value0: error instanceof Error ? error.message : tr('ui.connectionError'),
-            }),
-          )
-      } finally {
-        set({ receiving: false })
-      }
-    },
     async switchAccount(id) {
-      const { activeKey, busy, receiving, pendingImport } = get()
-      if (id === activeKey || busy || receiving || pendingImport) return
+      const { activeKey, busy, pendingImport } = get()
+      if (id === activeKey || busy || pendingImport) return
       set({ busy: true })
       try {
         if (completionSave) await completionSave
@@ -302,8 +242,8 @@ export const useViewerStore = createArchiveStore<ViewerStore>(
     },
     async deleteAccount(key) {
       if (useCaptureStore.getState().running) return
-      const { data, activeKey, busy, receiving, pendingImport } = get()
-      if (!data || key !== activeKey || busy || receiving || pendingImport) return
+      const { data, activeKey, busy, pendingImport } = get()
+      if (!data || key !== activeKey || busy || pendingImport) return
       set({ busy: true })
       try {
         if (completionSave) await completionSave
@@ -318,8 +258,8 @@ export const useViewerStore = createArchiveStore<ViewerStore>(
     },
     async setAchievementCompleted(id, completed) {
       if (useCaptureStore.getState().running) return
-      const { data, activeKey, busy, receiving, pendingImport } = get()
-      if (!data || activeKey !== archiveKey(data.uid) || busy || receiving || pendingImport) return
+      const { data, activeKey, busy, pendingImport } = get()
+      if (!data || activeKey !== archiveKey(data.uid) || busy || pendingImport) return
       const ids = getExclusiveAchievements(data.achievements)
         .get(id)
         ?.map((item) => item.id)
@@ -396,27 +336,6 @@ export const useViewerStore = createArchiveStore<ViewerStore>(
           set({ busy: false })
         }
       }
-    },
-    connect() {
-      function acceptTicket() {
-        if (!location.hash.includes('handoff=')) return
-        const ticket = parseTicket(location.hash)
-        history.replaceState(history.state, '', location.pathname + location.search)
-        if (!ticket) {
-          wMessage.error(tr('ui.invalidTicket'))
-          return
-        }
-        const current = get().ticket
-        if (current?.key === ticket.key && current.port === ticket.port) return
-        set((state) => {
-          state.ticket = ticket
-          state.receipt = null
-          if (state.pendingImport?.ticket) state.pendingImport = null
-        })
-      }
-      window.addEventListener('hashchange', acceptTicket)
-      acceptTicket()
-      return () => window.removeEventListener('hashchange', acceptTicket)
     },
   }),
 )
