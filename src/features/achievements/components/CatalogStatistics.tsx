@@ -1,11 +1,11 @@
 import { StatisticsDialog } from '#src/components/shared/StatisticsDialog.tsx'
 import { useTranslation } from 'react-i18next'
-import type { AchievementView } from '#src/features/achievements/lib/model.ts'
-import { plainText, type Achievement } from '#src/features/achievements/lib/data.ts'
+import type { AchievementView } from '#src/core/catalog/model.ts'
+import { plainText, type Achievement } from '#src/core/accounts/achievement-view.ts'
 import {
   getDuplicateAchievementId,
   type ExclusionReason,
-} from '#src/features/achievements/lib/exclusions.ts'
+} from '#src/core/catalog/exclusions.ts'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 
 type AchievementText = Pick<Achievement, 'id' | 'texts'>

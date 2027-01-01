@@ -1,3 +1,5 @@
+import type { OlderCapture } from '#src/core/capture/quests.ts'
+import { useAccountsStore } from '#src/stores/accounts.ts'
 import { useCaptureStore } from './achievements/capture.ts'
 import { z } from 'zod'
 import {
@@ -5,27 +7,18 @@ import {
   initialLayout,
   createArchiveStore,
   type ArchivePage,
-} from './page-persistence.ts'
+} from '#src/stores/page-persistence.ts'
 import { shallow } from 'zustand/vanilla/shallow'
-import { defaultArchiveKey, archiveKey } from '#src/features/achievements/lib/archives.ts'
-import {
-  deleteQuestArchive,
-  type OlderCapture,
-  readQuestArchives,
-  writeQuestProgress,
-} from '#src/features/quests/archives.ts'
+import { defaultArchiveKey, archiveKey } from '#src/core/accounts/identity.ts'
+import { deleteArchive } from '#src/core/archives/achievements.ts'
+import { deleteQuestArchive, writeQuestProgress } from '#src/core/archives/quests.ts'
 import { tr } from '#src/i18n/index.ts'
-import { completionStatus, parseAccount } from '#src/features/achievements/lib/account.ts'
-import { wMessage } from './message.ts'
-import { createShareDialog } from './share-link.ts'
-import { loadQuestCatalog } from '#src/features/quests/catalog.ts'
-import {
-  decodeQuestShare,
-  encodeQuestShare,
-  type QuestFile,
-  type QuestArchive,
-  questIds,
-} from '#src/features/quests/progress.ts'
+import { completionStatus, parseAccount } from '#src/core/accounts/achievements.ts'
+import { wMessage } from '#src/stores/message.ts'
+import { createShareDialog } from '#src/stores/share-link.ts'
+import { loadQuestCatalog } from '#src/core/catalog/quests.ts'
+import { decodeQuestShare, encodeQuestShare } from '#src/core/share/quests.ts'
+import { type QuestFile, type QuestArchive, questIds } from '#src/core/accounts/quests.ts'
 
 const viewSchema = archiveLayoutSchema.extend({
   filters: z.object({
@@ -46,7 +39,6 @@ const defaults: QuestFilters = {
   versions: [],
 }
 interface State extends ArchivePage {
-  archives: Awaited<ReturnType<typeof readQuestArchives>>['archives']
   ids: number[]
   hiddenCompletedIds: number[]
   completedAchievements: number[]
@@ -72,19 +64,23 @@ interface State extends ArchivePage {
   deleteProgress(): Promise<void>
 }
 
-function snapshot({ activeKey, archives, ids }: State): QuestArchive {
-  const current = archives.find((a) => a.key === activeKey)
+function snapshot({ activeKey, ids }: State): QuestArchive {
+  const current = useAccountsStore.getState().index[activeKey]
   return {
     kind: 'quest-progress',
     schemaVersion: 1,
     uid: current?.uid ?? null,
-    updatedAt: current?.capturedAt,
+    updatedAt: current?.quests?.updatedAt,
     ids,
   }
 }
 
 const pendingEdits: { id: number; complete: boolean }[] = []
 let progressSave: Promise<void> | undefined
+
+export async function flushQuestEdits() {
+  await progressSave
+}
 
 async function readLocalCapture() {
   const { useDesktopStore } = await import('./desktop.ts')
@@ -101,7 +97,6 @@ async function readLocalCapture() {
 }
 
 export const useQuestStore = createArchiveStore<State>('quests', viewSchema, (set, get) => ({
-  archives: [],
   activeKey: defaultArchiveKey,
   ids: [],
   hiddenCompletedIds: [],
@@ -142,7 +137,7 @@ export const useQuestStore = createArchiveStore<State>('quests', viewSchema, (se
     set({ busy: true })
     try {
       if (progressSave) await progressSave
-      const { archives, activeKey, raw, file, catalog } = await readQuestArchives(select)
+      const { activeKey, raw, file, catalog } = await useAccountsStore.getState().loadQuests(select)
       const completedAchievements = raw
         ? parseAccount(raw)
             .achievements.filter(completionStatus)
@@ -159,7 +154,6 @@ export const useQuestStore = createArchiveStore<State>('quests', viewSchema, (se
           state.view.listPosition = null
           state.revision++
         }
-        state.archives = archives
         state.activeKey = activeKey
         state.file = file
         state.ids = ids
@@ -210,10 +204,8 @@ export const useQuestStore = createArchiveStore<State>('quests', viewSchema, (se
               return
             }
             state.file = saved
-            const account = state.archives.find((a) => a.key === activeKey)
-            if (account) account.capturedAt = saved.updatedAt
-            else state.archives.push({ key: activeKey, uid: null, capturedAt: saved.updatedAt })
           })
+          if (saved) useAccountsStore.getState().questSaved(activeKey, saved)
         }
       } finally {
         progressSave = undefined
@@ -284,6 +276,16 @@ export const useQuestStore = createArchiveStore<State>('quests', viewSchema, (se
     try {
       if (progressSave) await progressSave
       await deleteQuestArchive(activeKey)
+      // An account can appear in the quest picker through its achievements
+      // archive alone. Deleting only the (absent) quest archive would report
+      // success yet leave the entry listed forever, so remove the achievements
+      // archive too when no quest data backs the account.
+      if (
+        activeKey !== defaultArchiveKey &&
+        !useAccountsStore.getState().index[activeKey]?.quests
+      ) {
+        await deleteArchive(activeKey)
+      }
       await get().load(undefined, { resetPosition: true })
       wMessage.success(
         tr(activeKey === defaultArchiveKey ? 'quests.cleared' : 'common.archiveDeleted'),

@@ -1,7 +1,7 @@
 import baseJson from '#root/data/build/map-base.json?raw'
 import coverageUrl from '#root/data/build/map-coverage.json?url'
 import pointsUrl from '#root/data/build/game-points.json?url'
-import { createProgressCatalog } from '#src/lib/progress-catalog.ts'
+import { createProgressCatalog } from '#src/core/catalog/cache.ts'
 import type { MapBase, MapCoverage, MapDataset, MapPointLocations } from '../domain/types.ts'
 import { mapCatalogDataSchema } from '../domain/schema.ts'
 import { selectMapDataset } from '../domain/map-data.ts'

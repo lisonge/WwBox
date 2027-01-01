@@ -4,7 +4,7 @@ import {
   getAchievementStages,
   getAchievementUnits,
   getExclusiveAchievements,
-} from '#src/features/achievements/lib/data.ts'
+} from '#src/core/accounts/achievement-view.ts'
 
 export function useViewerCatalog() {
   const data = useViewerStore((state) => state.data)

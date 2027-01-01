@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Achievement } from '#src/features/achievements/lib/data.ts'
+import type { Achievement } from '#src/core/accounts/achievement-view.ts'
 import { useViewerStore } from '#src/stores/achievements/viewer.ts'
 import { useArchiveVirtualizer } from '#src/lib/useArchiveVirtualizer.ts'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'

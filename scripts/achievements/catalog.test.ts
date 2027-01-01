@@ -4,7 +4,7 @@ import { readCatalog } from '#root/build/public-catalog.ts'
 import { validateCatalog } from '../generate-catalog-data.ts'
 import { versionFor } from './collect.ts'
 import { exclusiveGroups, roleRequirement } from './rules.ts'
-import { createAchievementView } from '#src/features/achievements/lib/model.ts'
+import { createAchievementView } from '#src/core/catalog/model.ts'
 
 test('only new main-menu IDs receive the current release, including on repeated syncs', () => {
   const history = new Map([

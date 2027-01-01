@@ -14,7 +14,7 @@ import {
   titleOf,
   type Achievement,
   type AchievementView,
-} from '#src/features/achievements/lib/data.ts'
+} from '#src/core/accounts/achievement-view.ts'
 import { AchievementSearch } from './AchievementSearch.tsx'
 import { useSearchHighlight } from '#src/lib/useSearchHighlight.ts'
 import { WDialog } from '#src/components/ui/WDialog.tsx'

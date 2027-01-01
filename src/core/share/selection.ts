@@ -1,4 +1,4 @@
-import { rankSelection, unrankSelection } from '#src/features/achievements/share/combinadic.ts'
+import { rankSelection, unrankSelection } from './combinadic.ts'
 export const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 
 export function uint(value: bigint) {

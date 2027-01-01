@@ -8,7 +8,7 @@ import {
   isFinished,
   plainText,
   type Achievement,
-} from '#src/features/achievements/lib/data.ts'
+} from '#src/core/accounts/achievement-view.ts'
 import { AchievementEmblem } from './AchievementEmblem.tsx'
 import { AchievementSearch } from './AchievementSearch.tsx'
 import { useSearchHighlight } from '#src/lib/useSearchHighlight.ts'

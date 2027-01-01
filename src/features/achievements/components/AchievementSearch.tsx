@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { plainText, type Achievement } from '#src/features/achievements/lib/data.ts'
+import { plainText, type Achievement } from '#src/core/accounts/achievement-view.ts'
 import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
 import { guideSearch } from '#src/lib/guide-search.ts'

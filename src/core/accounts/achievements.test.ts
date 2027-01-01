@@ -9,10 +9,10 @@ import {
   exportPayload,
   summarize,
   type Filters,
-} from './data.ts'
-import { accountSchema } from './account.ts'
+} from './achievement-view.ts'
+import { accountSchema } from './achievements.ts'
 import { serializeCatalog } from '#root/build/public-catalog.ts'
-import { parseCatalog, createAchievementView } from './model.ts'
+import { parseCatalog, createAchievementView } from '#src/core/catalog/model.ts'
 
 const catalog = parseCatalog(JSON.parse(await serializeCatalog()))
 const preview = createAchievementView(catalog)
@@ -23,6 +23,7 @@ test('imports reject full exports and non-string UIDs', () => {
   assert.equal(current.schemaVersion, 3)
   assert.doesNotThrow(() => parseCompact(current))
   assert.throws(() => parseCompact(catalog))
+  assert.throws(() => parseCompact(preview))
   for (const uid of [10001, '0010001', ' 10001 ', undefined]) {
     assert.throws(() => parseCompact({ ...current, uid }))
   }

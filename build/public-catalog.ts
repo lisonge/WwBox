@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { parseCatalog, type CatalogAchievement } from '#src/features/achievements/lib/model.ts'
+import { parseCatalog, type CatalogAchievement } from '#src/core/catalog/model.ts'
 
 type Texts = Record<string, { title: string | null; description?: string | null }>
 interface Item extends Pick<

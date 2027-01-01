@@ -5,7 +5,7 @@ import { useViewerStore } from '#src/stores/achievements/viewer.ts'
 import { contentLanguageCodes } from '#src/i18n/resources.ts'
 import { usePreferencesStore } from '#src/stores/preferences.ts'
 
-import { filterAchievements, isFinished } from '#src/features/achievements/lib/data.ts'
+import { filterAchievements, isFinished } from '#src/core/accounts/achievement-view.ts'
 import { AchievementFilters } from './AchievementFilters.tsx'
 import { AchievementList } from './AchievementList.tsx'
 import { AchievementCard } from './AchievementCard.tsx'

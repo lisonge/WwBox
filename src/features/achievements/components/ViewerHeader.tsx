@@ -1,6 +1,7 @@
+import { useArchiveList } from '#src/stores/accounts.ts'
 import { ArchiveToolbar } from '#src/components/shared/ArchiveToolbar.tsx'
 import { useMemo } from 'react'
-import { summarize } from '#src/features/achievements/lib/data.ts'
+import { summarize } from '#src/core/accounts/achievement-view.ts'
 import { contentLanguageCodes } from '#src/i18n/resources.ts'
 import { usePreferencesStore } from '#src/stores/preferences.ts'
 import { CatalogStatistics } from './CatalogStatistics.tsx'
@@ -20,10 +21,10 @@ export function ViewerHeader({
   onOpenTool: () => void
   onOpenNavigation: () => void
 }) {
+  const archives = useArchiveList('achievements')
   const { t: tr } = useTranslation()
-  const { archives, activeKey, busy, receiving, switchAccount } = useViewerStore(
-    useShallow(({ archives, activeKey, busy, receiving, switchAccount }) => ({
-      archives,
+  const { activeKey, busy, receiving, switchAccount } = useViewerStore(
+    useShallow(({ activeKey, busy, receiving, switchAccount }) => ({
       activeKey,
       busy,
       receiving,

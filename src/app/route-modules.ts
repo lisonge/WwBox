@@ -14,7 +14,7 @@ export const routeModules = {
 const progress = {
   '/achievement': {
     page: () => Promise.all([routeModules.viewer(), routeModules.achievements()]),
-    catalog: async () => (await import('#src/features/achievements/lib/catalog.ts')).loadCatalog(),
+    catalog: async () => (await import('#src/core/catalog/achievements.ts')).loadCatalog(),
     load: async (signal: AbortSignal) => {
       const { useViewerStore } = await import('#src/stores/achievements/viewer.ts')
       if (!signal.aborted) await useViewerStore.getState().load(signal)
@@ -22,7 +22,7 @@ const progress = {
   },
   '/quest': {
     page: routeModules.quests,
-    catalog: async () => (await import('#src/features/quests/catalog.ts')).loadQuestCatalog(),
+    catalog: async () => (await import('#src/core/catalog/quests.ts')).loadQuestCatalog(),
     load: async (signal: AbortSignal) => {
       const { useQuestStore } = await import('#src/stores/quests.ts')
       if (!signal.aborted) await useQuestStore.getState().load(undefined, { signal })

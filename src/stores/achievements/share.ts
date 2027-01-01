@@ -1,6 +1,6 @@
 import { createShareDialog } from '../share-link.ts'
-import { getLoadedCatalog } from '#src/features/achievements/lib/catalog.ts'
-import { encodeV1 } from '#src/features/achievements/share/v1.ts'
+import { getLoadedCatalog } from '#src/core/catalog/achievements.ts'
+import { encodeV1 } from '#src/core/share/achievements.ts'
 import { useViewerStore } from './viewer.ts'
 
 export const useAchievementShare = createShareDialog(

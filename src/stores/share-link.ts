@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { tr } from '#src/i18n/index.ts'
 import { shareOrigin } from '#src/lib/environment.ts'
-import { sharePath } from '#src/lib/share.ts'
+import { sharePath } from '#src/core/share/link.ts'
 import { wMessage } from '#src/stores/message.ts'
 interface ShareDialog {
   url: string | null

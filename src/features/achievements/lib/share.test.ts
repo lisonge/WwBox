@@ -2,16 +2,16 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import { readCatalog, buildAchievementCatalog } from '#root/build/public-catalog.ts'
-import { createAchievementView } from './model.ts'
+import { createAchievementView } from '#src/core/catalog/model.ts'
 import {
   getExclusiveAchievements,
   summarize,
   isFinished,
   exportPayload,
   parseAccountView,
-} from './data.ts'
-import { decodeV1, encodeV1, shareIds, sharedArchive } from '../share/v1.ts'
-import { rankSelection, unrankSelection } from '../share/combinadic.ts'
+} from '#src/core/accounts/achievement-view.ts'
+import { decodeV1, encodeV1, shareIds, sharedArchive } from '#src/core/share/achievements.ts'
+import { rankSelection, unrankSelection } from '#src/core/share/combinadic.ts'
 
 const catalog = buildAchievementCatalog(await readCatalog())
 const preview = createAchievementView(catalog)

@@ -1,3 +1,4 @@
+import { useArchiveList } from '#src/stores/accounts.ts'
 import { useShallow } from 'zustand/react/shallow'
 import { CaptureButton } from '#src/components/shared/CaptureButton.tsx'
 import { ExportToolDownloadDialog } from '#src/components/shared/ExportToolDownloadDialog.tsx'
@@ -14,11 +15,11 @@ const QuestCaptureDialog = lazy(() => import('./QuestCaptureDialog.tsx'))
 
 export function QuestHeader({ onOpenNavigation }: { onOpenNavigation: () => void }) {
   const { t } = useTranslation()
+  const archives = useArchiveList('quests')
   const running = useCaptureStore((s) => s.running)
   const [toolOpen, setToolOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
   const {
-    archives,
     activeKey,
     busy,
     capturing,
@@ -30,7 +31,6 @@ export function QuestHeader({ onOpenNavigation }: { onOpenNavigation: () => void
     deleteProgress,
   } = useQuestStore(
     useShallow((s) => ({
-      archives: s.archives,
       activeKey: s.activeKey,
       busy: s.busy,
       capturing: s.capturing,

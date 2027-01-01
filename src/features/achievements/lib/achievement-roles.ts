@@ -1,4 +1,4 @@
-import type { Achievement } from './model.ts'
+import type { Achievement } from '#src/core/catalog/model.ts'
 import roleData from '#src/data/roles.json' with { type: 'json' }
 
 type Role = {

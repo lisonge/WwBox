@@ -1,7 +1,7 @@
 import { tr } from '#src/i18n/index.ts'
 import { z } from 'zod'
 import configuration from '#src/data/achievement-exclusions.json' with { type: 'json' }
-import type { Achievement } from './data.ts'
+import type { Achievement } from '#src/core/accounts/achievement-view.ts'
 
 const reasonSchema = z.enum([
   'deprecated',

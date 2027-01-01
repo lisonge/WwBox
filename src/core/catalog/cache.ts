@@ -1,4 +1,4 @@
-import { read, withArchives } from '#src/features/achievements/lib/archives.ts'
+import { read, withArchives } from '#src/platform/browser/database.ts'
 import { tr } from '#src/i18n/index.ts'
 
 type CachedCatalog<T> = { version: string; format: number; data: T }

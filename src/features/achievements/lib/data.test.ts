@@ -10,9 +10,9 @@ import {
   progressRatio,
   summarize,
   type Filters,
-} from './data.ts'
-import { parseCatalog, createAchievementView, createCatalogAchievement } from './model.ts'
-import { exclusionReason } from './exclusions.ts'
+} from '#src/core/accounts/achievement-view.ts'
+import { parseCatalog, createAchievementView, createCatalogAchievement } from '#src/core/catalog/model.ts'
+import { exclusionReason } from '#src/core/catalog/exclusions.ts'
 import { serializeCatalog } from '#root/build/public-catalog.ts'
 
 const catalog = parseCatalog(JSON.parse(await serializeCatalog()))

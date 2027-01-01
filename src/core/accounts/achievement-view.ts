@@ -1,13 +1,13 @@
 import { tr } from '#src/i18n/index.ts'
-import { exclusionReason } from './exclusions.ts'
-import { parseAccount, type AccountData } from './account.ts'
+import { exclusionReason } from '#src/core/catalog/exclusions.ts'
+import { parseAccount, type AccountData } from './achievements.ts'
 import {
   createAchievementView,
   type Achievement,
   type AchievementCatalog,
   type AchievementView,
-} from './model.ts'
-export type { Achievement, AchievementView, Category, Group } from './model.ts'
+} from '#src/core/catalog/model.ts'
+export type { Achievement, AchievementView, Category, Group } from '#src/core/catalog/model.ts'
 
 export function parseAccountView(input: unknown, catalog?: AchievementCatalog): AchievementView {
   const account = parseAccount(input)

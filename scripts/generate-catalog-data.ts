@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { buildAchievementCatalog, readCatalog, type Catalog } from '#root/build/public-catalog.ts'
-import { createAchievementView } from '#src/features/achievements/lib/model.ts'
-import { gameVersions, shareIds } from '#src/features/achievements/share/v1.ts'
+import { createAchievementView } from '#src/core/catalog/model.ts'
+import { gameVersions, shareIds } from '#src/core/share/achievements.ts'
 import { buildQuestCatalog } from '#root/build/quest-catalog.ts'
 
 export function validateCatalog(source: Catalog) {

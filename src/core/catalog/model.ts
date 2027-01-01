@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { tr } from '#src/i18n/index.ts'
-import { completionStatus, type AccountData } from './account.ts'
+import { completionStatus, type AccountData } from '#src/core/accounts/achievements.ts'
 import { exclusionReason, type ExclusionReason } from './exclusions.ts'
 
 const texts = z.record(

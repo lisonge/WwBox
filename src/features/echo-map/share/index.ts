@@ -1,4 +1,4 @@
-import { parseShareToken, sharePath } from '#src/lib/share.ts'
+import { parseShareToken, sharePath } from '#src/core/share/link.ts'
 import { sessionSchema, type Session } from '../domain/session.ts'
 import type { MapBase } from '../domain/types.ts'
 import { decodeV1, encodeV1 } from './v1.ts'

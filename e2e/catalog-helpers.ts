@@ -1,6 +1,6 @@
 import type { APIResponse, Page, Request } from '@playwright/test'
-import { createAchievementView, parseCatalog } from '#src/features/achievements/lib/model.ts'
-import { exportPayload, type AchievementView } from '#src/features/achievements/lib/data.ts'
+import { createAchievementView, parseCatalog } from '#src/core/catalog/model.ts'
+import { exportPayload, type AchievementView } from '#src/core/accounts/achievement-view.ts'
 
 export const catalogUrl = '/data/build/achievement-catalog.json'
 

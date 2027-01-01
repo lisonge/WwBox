@@ -1,7 +1,7 @@
-import { isFinished, type AchievementView } from '../lib/data.ts'
-import { createAchievementView, type AchievementCatalog } from '../lib/model.ts'
+import { isFinished, type AchievementView } from '#src/core/accounts/achievement-view.ts'
+import { createAchievementView, type AchievementCatalog } from '#src/core/catalog/model.ts'
 import { tr } from '#src/i18n/index.ts'
-import { alphabet, encodeSelection, shareReader } from '#src/lib/share-selection.ts'
+import { alphabet, encodeSelection, shareReader } from '#src/core/share/selection.ts'
 
 const dynamicId = 400205
 

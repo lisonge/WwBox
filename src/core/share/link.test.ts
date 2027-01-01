@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { parseShareToken, sharePath } from './share.ts'
+import { parseShareToken, sharePath } from './link.ts'
 
 test('share links keep the protocol version and URL-safe payload in one segment', () => {
   assert.equal(sharePath('/achievement', 1, 'EAAAA'), '/achievement/s/1.EAAAA')

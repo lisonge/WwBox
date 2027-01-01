@@ -1,6 +1,6 @@
 import { tr } from '#src/i18n/index.ts'
-import { loadAccount } from './catalog.ts'
-import type { AchievementView } from './data.ts'
+import { loadAccount } from '#src/core/catalog/achievements.ts'
+import type { AchievementView } from '#src/core/accounts/achievement-view.ts'
 
 export interface Ticket {
   port: number

@@ -1,6 +1,7 @@
+import { useAccountsStore } from '#src/stores/accounts.ts'
 import { tr } from '#src/i18n/index.ts'
-import { parseAccount } from '#src/features/achievements/lib/account.ts'
-import { createAchievementView } from '#src/features/achievements/lib/model.ts'
+import { parseAccount } from '#src/core/accounts/achievements.ts'
+import { createAchievementView } from '#src/core/catalog/model.ts'
 import {
   archiveLayoutSchema,
   initialLayout,
@@ -14,34 +15,30 @@ import {
   receiveExport,
   type Ticket,
 } from '#src/features/achievements/lib/handoff.ts'
-import {
-  archiveKey,
-  defaultArchiveKey,
-  deleteArchive,
-  editArchive,
-  readArchives,
-  saveArchive,
-  selectCapturedArchive,
-} from '#src/features/achievements/lib/archives.ts'
+import { selectCapturedArchive } from '#src/features/achievements/lib/archives.ts'
+import { archiveKey, defaultArchiveKey } from '#src/core/accounts/identity.ts'
+import { deleteArchive, saveArchive } from '#src/core/archives/achievements.ts'
 import {
   getLoadedCatalog,
   loadCatalog,
   loadAccount,
-} from '#src/features/achievements/lib/catalog.ts'
+} from '#src/core/catalog/achievements.ts'
 import {
+  exportPayload,
+  parseAccountView,
   editAchievement,
   getExclusiveAchievements,
   isFinished,
   type AchievementView,
-} from '#src/features/achievements/lib/data.ts'
+} from '#src/core/accounts/achievement-view.ts'
 import { wMessage } from '#src/stores/message.ts'
 import {
   equalViewerFilters,
   type ViewerFilters,
 } from '#src/features/achievements/lib/viewer-filters.ts'
 import { useCaptureStore } from './capture.ts'
-import { decodeV1, sharedArchive } from '#src/features/achievements/share/v1.ts'
-import { parseShareToken } from '#src/lib/share.ts'
+import { decodeV1, sharedArchive } from '#src/core/share/achievements.ts'
+import { parseShareToken } from '#src/core/share/link.ts'
 
 const initialFilters: ViewerFilters = {
   query: '',
@@ -68,7 +65,6 @@ interface ViewerStore extends ArchivePage {
   receipt: string | null
   receiving: boolean
   data: AchievementView | null
-  archives: Awaited<ReturnType<typeof readArchives>>['archives']
   pendingImport: (ArchiveImport & { existingTime: string }) | null
   busy: boolean
   hiddenCompletedIds?: ReadonlySet<number>
@@ -120,7 +116,6 @@ export const useViewerStore = createArchiveStore<ViewerStore>(
     receipt: null,
     receiving: false,
     data: null,
-    archives: [],
     activeKey: defaultArchiveKey,
     pendingImport: null,
     busy: true,
@@ -153,13 +148,16 @@ export const useViewerStore = createArchiveStore<ViewerStore>(
     },
     async refreshArchives({ signal, resetPosition = false, select } = {}) {
       const current = () => !signal || (!signal.aborted && initialLoad === signal)
-      const [snapshot, catalog] = await Promise.allSettled([readArchives(select), loadCatalog()])
+      const [snapshot, catalog] = await Promise.allSettled([
+        useAccountsStore.getState().loadAchievements(select),
+        loadCatalog(),
+      ])
       if (!current()) return
       if (snapshot.status === 'rejected') throw snapshot.reason
-      const { archives, activeKey, raw } = snapshot.value
+      const { activeKey, raw } = snapshot.value
       if (catalog.status === 'rejected') {
         // Keep the account picker available even when the catalog is offline.
-        set({ archives, activeKey, data: null })
+        set({ activeKey, data: null })
         throw catalog.reason
       }
       const next = createAchievementView(
@@ -167,7 +165,6 @@ export const useViewerStore = createArchiveStore<ViewerStore>(
         raw === undefined ? null : parseAccount(raw),
       )
       set((state) => {
-        state.archives = archives
         state.activeKey = activeKey
         state.data = next
         if (
@@ -191,7 +188,11 @@ export const useViewerStore = createArchiveStore<ViewerStore>(
     async saveImport(input, approvedTime) {
       if (useCaptureStore.getState().running) return
       if (input.ticket && input.ticket !== get().ticket) return
-      const { conflict } = await saveArchive(input.data, approvedTime, input.fromShare)
+      const { conflict } = await saveArchive(
+        exportPayload(input.data),
+        approvedTime,
+        input.fromShare,
+      )
       if (conflict) {
         if (!input.ticket || input.ticket === get().ticket)
           set({ pendingImport: { ...input, existingTime: conflict } })
@@ -343,14 +344,18 @@ export const useViewerStore = createArchiveStore<ViewerStore>(
           while (completionQueue.length) {
             const edits = completionQueue.splice(0)
             try {
-              const { raw, ...state } = await editArchive(
-                activeKey,
-                committed,
-                (stored) => applyEdits(stored, edits),
-                getLoadedCatalog(),
-              )
+              const { raw, activeKey: selected } = await useAccountsStore
+                .getState()
+                .editAchievements(activeKey, (stored) =>
+                  exportPayload(
+                    applyEdits(
+                      stored ? parseAccountView(stored, getLoadedCatalog()) : committed,
+                      edits,
+                    ),
+                  ),
+                )
               const snapshot = {
-                ...state,
+                activeKey: selected,
                 data: raw === undefined ? null : await loadAccount(raw),
               }
               if (snapshot.activeKey !== activeKey || !snapshot.data) {
@@ -365,7 +370,7 @@ export const useViewerStore = createArchiveStore<ViewerStore>(
                 return
               }
               committed = snapshot.data
-              set({ archives: snapshot.archives, data: applyEdits(committed, completionQueue) })
+              set({ data: applyEdits(committed, completionQueue) })
             } catch (error) {
               set({ data: applyEdits(committed, completionQueue) })
               wMessage.error(error instanceof Error ? error.message : tr('ui.storageSaveError'))

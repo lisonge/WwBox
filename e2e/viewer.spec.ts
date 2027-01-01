@@ -1,5 +1,5 @@
 import { serializeCatalog } from '#root/build/public-catalog.ts'
-import { parseCatalog, createAchievementView } from '#src/features/achievements/lib/model.ts'
+import { parseCatalog, createAchievementView } from '#src/core/catalog/model.ts'
 import { catalogUrl, receiveAccount, accountFixture } from './catalog-helpers.ts'
 import { expect, test, type Page } from '@playwright/test'
 

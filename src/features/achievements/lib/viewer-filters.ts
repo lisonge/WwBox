@@ -1,4 +1,4 @@
-import type { Filters } from './data.ts'
+import type { Filters } from '#src/core/accounts/achievement-view.ts'
 
 export type ViewerFilters = Required<
   Pick<Filters, 'query' | 'category' | 'group' | 'hideCompleted' | 'visibility'>

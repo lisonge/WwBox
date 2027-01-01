@@ -1,5 +1,5 @@
-import { encodeQuestShare } from '#src/features/quests/progress.ts'
-import { sharePath } from '#src/lib/share.ts'
+import { encodeQuestShare } from '#src/core/share/quests.ts'
+import { sharePath } from '#src/core/share/link.ts'
 import { expect, test } from '@playwright/test'
 import { expectOptions, selectValue } from './select-helpers.ts'
 

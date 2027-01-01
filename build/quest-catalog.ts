@@ -6,7 +6,7 @@ import { contentLanguageCodes } from '#src/i18n/resources.ts'
 import {
   getAchievementUnits,
   getExclusiveAchievements,
-} from '#src/features/achievements/lib/data.ts'
+} from '#src/core/accounts/achievement-view.ts'
 
 type Source = Awaited<ReturnType<typeof collectQuests>>
 type Texts = Record<string, { title: string | null }>

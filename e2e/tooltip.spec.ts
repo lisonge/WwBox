@@ -1,7 +1,7 @@
 import { receiveAccount, accountFixture } from './catalog-helpers.ts'
 import { expect, test } from '@playwright/test'
 import { buildAchievementCatalog, readCatalog } from '#root/build/public-catalog.ts'
-import { createAchievementView } from '#src/features/achievements/lib/model.ts'
+import { createAchievementView } from '#src/core/catalog/model.ts'
 
 test('keyboard tooltips respect the delay, blur and Escape before opening', async ({ page }) => {
   await page.goto('/settings?mock=1')

@@ -1,13 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {
-  decodeQuestShare,
-  encodeQuestShare,
-  markQuest,
-  parseQuestArchive,
-  questIds,
-  rawProgress,
-} from '../../src/features/quests/progress.ts'
+import { decodeQuestShare, encodeQuestShare } from '#src/core/share/quests.ts'
+import { markQuest, parseQuestArchive, questIds, rawProgress } from '#src/core/accounts/quests.ts'
 import type { Quest } from '../../build/quest-catalog.ts'
 
 const group = { id: 1, requiredIds: [1, 2], alternativeIds: [3, 4] } as Quest
