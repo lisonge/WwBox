@@ -1,50 +1,42 @@
 import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
-import { useArchiveList, useAccountsStore } from '#src/stores/accounts.ts'
+import { useArchiveList } from '#src/stores/accounts.ts'
 import { useShallow } from 'zustand/react/shallow'
 import { CaptureButton } from '#src/components/shared/CaptureButton.tsx'
 import { ExportToolDownloadDialog } from '#src/components/shared/ExportToolDownloadDialog.tsx'
 import { ExportToolIntro } from '#src/components/shared/ExportToolIntro.tsx'
-import { useCaptureStore, captureAvailable } from '#src/stores/achievements/capture.ts'
+import { captureAvailable } from '#src/lib/environment.ts'
+import { useCaptureStore } from '#src/stores/capture/index.ts'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArchiveToolbar, ArchiveButtons } from '#src/components/shared/ArchiveToolbar.tsx'
 import { ShareLinkDialog } from '#src/components/shared/ShareLinkDialog.tsx'
 import { WConfirmDialog } from '#src/components/ui/WConfirmDialog.tsx'
+import { useAccountsStore } from '#src/stores/accounts.ts'
 import { useQuestStore, useQuestShare } from '#src/stores/quests/viewer.ts'
 
 const QuestCaptureDialog = lazy(() => import('./QuestCaptureDialog.tsx'))
 
 export function QuestHeader({ onOpenNavigation }: { onOpenNavigation: () => void }) {
-  const { t } = useTranslation()
   const archives = useArchiveList('quests')
+  const { t } = useTranslation()
+  const show = useCaptureStore((s) => s.show)
   const running = useCaptureStore((s) => s.running)
   const [toolOpen, setToolOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
-  const {
-    activeKey,
-    busy,
-    capturing,
-    setCaptureOpen,
-    load,
-    saveImport,
-    pending,
-    cancelImport,
-    deleteProgress,
-  } = useQuestStore(
-    useShallow((s) => ({
-      activeKey: s.activeKey,
-      busy: s.busy,
-      capturing: s.capturing,
-      setCaptureOpen: s.setCaptureOpen,
-      load: s.load,
-      saveImport: s.saveImport,
-      pending: s.pending,
-      cancelImport: s.cancelImport,
-      deleteProgress: s.deleteProgress,
-    })),
-  )
+  const { activeKey, busy, load, saveImport, pending, cancelImport, deleteProgress } =
+    useQuestStore(
+      useShallow((s) => ({
+        activeKey: s.activeKey,
+        busy: s.busy,
+        load: s.load,
+        saveImport: s.saveImport,
+        pending: s.pending,
+        cancelImport: s.cancelImport,
+        deleteProgress: s.deleteProgress,
+      })),
+    )
   const { url, open, close, copy } = useQuestShare()
-  const feedback = useDelayedLoading(busy || running || capturing)
+  const feedback = useDelayedLoading(busy || !!running)
   const account = (uid?: string | null) => (uid ? 'UID ' + uid : t('common.defaultAccount'))
   const uid = archives.find((a) => a.key === activeKey)?.uid
   // An account without quest data is listed only through its achievements
@@ -78,8 +70,8 @@ export function QuestHeader({ onOpenNavigation }: { onOpenNavigation: () => void
       <div className="topbar-actions ml-auto flex shrink-0">
         <CaptureButton
           onOpenTool={() => setToolOpen(true)}
-          onCapture={() => setCaptureOpen(true)}
-          loading={capturing && feedback}
+          onCapture={() => show('quests')}
+          loading={running === 'quests' && feedback}
           busy={captureAvailable && feedback}
         />
       </div>

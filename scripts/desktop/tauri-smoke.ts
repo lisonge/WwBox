@@ -11,7 +11,6 @@ await writeFile(
   `${directory}/settings.json`,
   JSON.stringify({
     gamePath: '',
-    quality: 'auto',
     language: 'zh-CN',
     theme: 'dark',
     zoom: 1,
@@ -186,7 +185,20 @@ try {
     await page.getByTestId('app-navigation').locator('a[href="/"]').click()
     await page.getByTestId('app-nav-achievements').click()
     await page.getByTestId('capture-open').click()
-    await expect(page.getByTestId('game-settings-card')).toBeVisible()
+    await expect(page.getByTestId('capture-start')).toBeVisible()
+    await expect(page.locator('#game-path')).toBeEnabled()
+    const picker = page.getByTestId('game-install-dialog')
+    if (await picker.isVisible()) {
+      const confirm = picker.getByTestId('game-install-confirm')
+      await expect(confirm).toBeDisabled()
+      await picker.getByTestId('game-install-path').first().click()
+      await expect(confirm).toBeEnabled()
+      await picker.screenshot({ path: `${directory}/install-picker.png` })
+      await confirm.click()
+      await expect(picker).toBeHidden()
+      await expect(page.getByTestId('game-channel')).toBeVisible()
+      await expect(page.getByTestId('capture-dialog')).toBeVisible()
+    }
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await expect(page.getByTestId('desktop-check-update')).toHaveCount(0)
@@ -205,21 +217,34 @@ try {
     assert.equal((await frontendStatus()).status, 'idle')
     assert.deepEqual(await invoke('update.check'), { status: 'updateNotConfigured' })
     await assert.rejects(invoke('zoom.adjust', { direction: 'larger' }))
-    await assert.rejects(invoke('game.quality'))
-    await assert.rejects(invoke('game.quality', { gamePath: 123 }))
+    await assert.rejects(invoke('game.channel'))
+    await assert.rejects(invoke('game.channel', { gamePath: 123 }))
     await assert.rejects(invoke('unknown.command'))
     await assert.rejects(
-      invoke('export.start'),
+      invoke('achievement.networkRead', { gamePath: '' }),
       (error: unknown) =>
         JSON.stringify(error).includes('invalidGamePath') ||
         String(error).includes('invalidGamePath'),
     )
-    assert.equal(info.capabilities.wegame, 1)
+    const install = `${directory}/global-install`
+    const gamePath = `${install}/Wuthering Waves.exe`
+    const binaries = `${install}/Client/Binaries/Win64`
+    await mkdir(binaries, { recursive: true })
+    await writeFile(gamePath, '')
+    await writeFile(`${binaries}/Client-Win64-Shipping.exe`, '')
+    await writeFile(`${install}/launcherDownloadConfig.json`, JSON.stringify({ appId: 50004 }))
+    await assert.rejects(invoke('achievement.networkRead', { gamePath }), /globalUnsupported/)
+    assert.equal((await invoke<{ busy: boolean }>('state.get')).busy, false)
+    assert.deepEqual(await invoke('quest.localRead', { gamePath }), { status: 'unavailable' })
+    assert.equal((await invoke<{ busy: boolean }>('state.get')).busy, false)
+    assert.equal(info.capabilities['game.channel'], 1)
+    assert.equal(info.capabilities['achievement.network'], 2)
+    assert.equal(info.capabilities['quest.local'], 1)
     assert.equal(info.frontendVersion, version)
     const state = await invoke<{ history: { id: string; uid: string }[] }>('state.get')
     assert(state.history.some((entry) => entry.uid === payload.uid))
     assert.equal(await invoke('zoom.get'), 100)
-    await page.getByTestId('close-capture').click()
+    await page.keyboard.press('Escape')
     await page.getByTestId('app-nav-settings').click()
     const zoomPanel = page.getByTestId('desktop-zoom')
     assert.equal(await invoke('zoom.adjust', { direction: 'in' }), 110)
@@ -256,12 +281,11 @@ try {
       .poll(async () => JSON.parse(await readFile(`${directory}/settings.json`, 'utf8')).gamePath)
       .toBe('')
     await invoke('preferences.save', { language: 'en', theme: 'light' })
-    await invoke('settings.save', { gamePath: '', quality: 'sd' })
+    await invoke('settings.save', { gamePath: '' })
     const savedSettings = JSON.parse(await readFile(`${directory}/settings.json`, 'utf8'))
     assert.equal(savedSettings.language, 'en')
     assert.equal(savedSettings.theme, 'light')
-    assert.equal(savedSettings.quality, 'sd')
-    await invoke('settings.save', { gamePath: '', quality: 'auto' })
+    assert.equal(savedSettings.gamePath, '')
     await page.evaluate(() => {
       localStorage.setItem('wuwa-language', 'zh-CN')
       localStorage.setItem('wuwa-theme', 'dark')
@@ -272,17 +296,31 @@ try {
     await expect(page.locator('#game-path')).toBeEditable()
     await page.getByTestId('app-nav-achievements').click()
     await page.getByTestId('capture-open').click()
-    await page.getByTestId('Start capture').click()
-    await expect(page.getByTestId('game-settings-card')).toBeVisible()
+    await expect(page.locator('#game-path')).toBeEnabled()
+    if (await picker.isVisible()) {
+      await page.keyboard.press('Escape')
+      await expect(picker).toBeHidden()
+    }
+    await page.locator('#game-path').fill('')
+    await page.getByTestId('capture-start').click()
+    await expect(page.getByTestId('capture-start')).toBeVisible()
     await expect(page.getByTestId('capture-dialog')).toBeVisible()
     await expect(page).toHaveURL(/\/achievement$/)
     const detected = await invoke<string | null>('game.detect')
     if (detected) {
-      const quality = await invoke<{
-        selected: string | null
-        localTiers: string[]
-      }>('game.quality', { gamePath: detected })
-      assert(quality && Array.isArray(quality.localTiers))
+      const channel = await invoke<string>('game.channel', { gamePath: detected })
+      assert(
+        [
+          'official',
+          'wegame',
+          'bilibili',
+          'global',
+          'globalOfficial',
+          'globalSteam',
+          'globalEpic',
+          'unknown',
+        ].includes(channel),
+      )
     }
     await page.evaluate(async () => {
       await (window as any).__TAURI_INTERNALS__.invoke('archive_delete', { key: 'uid:123456789' })
@@ -308,6 +346,7 @@ try {
             'zoom compatibility',
             'preference reload',
             'invalid game error',
+            'capture channel restrictions and busy state reset',
             'game detection',
             'archive deletion',
           ],

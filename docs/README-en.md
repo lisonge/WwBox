@@ -14,7 +14,7 @@ Download: [GitHub Release](https://github.com/lisonge/WwBox/releases/latest)
 ## Features
 
 - Supports light and dark themes and 10 languages
-- [Achievement Progress](https://ww.songe.li/achievement) · Read progress from game process memory, filter unfinished achievements, and check Astrite totals
+- [Achievement Progress](https://ww.songe.li/achievement) · Fetch achievement progress online, filter unfinished achievements, and check Astrite totals
 - [Quest Progress](https://ww.songe.li/quest) · Read quest progress from local game records, filter unfinished quests, and check prerequisites and rewards
 - [Echo Map](https://ww.songe.li/map) · Filter Echoes by Sonata Effect and COST, generate a farming route, and export it as an image
 - More features are in development

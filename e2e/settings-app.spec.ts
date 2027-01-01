@@ -40,16 +40,14 @@ test('settings are expanded and global decoration survives navigation', async ({
   await page.screenshot({ path: testInfo.outputPath('settings-light.png') })
   await openCapture(page)
   await expect(page).toHaveURL('/achievement?mock=1')
-  await expect(page.getByTestId('game-settings-card')).toBeVisible()
+  await expect(page.getByTestId('capture-start')).toBeVisible()
   await expect(page.locator('#game-path')).toBeVisible()
   await expect(page.locator('.home-butterflies')).toHaveCount(1)
   await expect(page.locator('.home-butterflies')).toHaveAttribute('data-instance', 'original')
   await page.screenshot({ path: testInfo.outputPath('export.png') })
 })
 
-test('game settings persist and capture locks settings and dialog until stopped', async ({
-  page,
-}) => {
+test('game settings persist across capture and settings pages', async ({ page }) => {
   await page.goto('/settings?mock=1')
   await openGameSettings(page)
   const path = page.locator('#game-path')
@@ -57,21 +55,11 @@ test('game settings persist and capture locks settings and dialog until stopped'
   await expect(page.getByTestId('save-game-settings')).toHaveCount(0)
   await expect(page.getByTestId('自动检测游戏安装路径')).toHaveText('')
   await path.fill('D:/Saved/Game.exe')
-  await page.getByTestId('resource-quality').click()
-  await page.locator('.w-select-option[data-value=hd]').click()
-  await page.getByText('仍然切换', { exact: true }).click()
+  await path.blur()
+  await expect(page.getByTestId('game-channel')).toHaveText('未识别')
   await openCapture(page)
   await expect(page.locator('#game-path')).toHaveValue('D:/Saved/Game.exe')
-  await page.getByTestId('sdk-prepare').click()
-  await expect(page.getByTestId('停止采集')).toBeEnabled()
-  await expect(path).toBeDisabled()
-  await expect(page.getByTestId('close-capture')).toBeDisabled()
-  await page.keyboard.press('Escape')
-  await expect(page.getByTestId('capture-dialog')).toBeVisible()
-  await expect(page.getByTestId('停止采集')).toBeEnabled()
-  await page.getByTestId('停止采集').click()
-  await expect(page.getByTestId('开始采集')).toBeEnabled()
-  await expect(page.getByTestId('close-capture')).toBeEnabled()
+  await expect(page.getByTestId('capture-start')).toBeEnabled()
   await revealToolbarActions(page)
   await openGameSettings(page)
   await expect(path).toBeEnabled()
@@ -81,7 +69,7 @@ test('game settings persist and capture locks settings and dialog until stopped'
   await expect(page).toHaveURL('/?mock=1')
   await openCapture(page)
   await expect(path).toHaveValue('D:/Saved/Game.exe')
-  await expect(page.getByTestId('开始采集')).toBeEnabled()
+  await expect(page.getByTestId('capture-start')).toBeEnabled()
 })
 
 test('browser settings hide native features without starting a desktop session', async ({
@@ -94,7 +82,6 @@ test('browser settings hide native features without starting a desktop session',
   for (const selector of [
     '#game-path',
     '[data-testid="desktop-zoom"]',
-    '[data-testid="desktop-export-logs"]',
     '[data-testid="desktop-check-update"]',
     '[data-testid="frontend-update"]',
   ]) {
@@ -117,10 +104,10 @@ test('failed saves retain drafts and capture events continue while another page 
 }) => {
   await page.addInitScript(() => {
     let listener: (event: { data: unknown }) => void
-    let settings = { gamePath: 'C:/Original/Game.exe', quality: 'auto', language: 'zh-CN' }
-    let state = { stage: 'ready', busy: false, error: null }
+    let settings = { gamePath: 'C:/Original/Game.exe', language: 'zh-CN' }
+    let state = { busy: false }
     window.addEventListener('test-capture', () => {
-      state = { ...state, stage: 'login', busy: true }
+      state = { busy: !state.busy }
       listener({ data: { event: 'state', data: state } })
     })
     Object.defineProperty(window, '__WUWA_TEST_HOST__', {
@@ -138,8 +125,7 @@ test('failed saves retain drafts and capture events continue while another page 
             if (message.method === 'state.get') result = state
             if (message.method === 'zoom.get') result = 100
             if (message.method === 'update.check') result = { status: 'checked', release: null }
-            if (message.method === 'game.quality')
-              result = { selected: 'hd', localTiers: ['hd'], wegame: false }
+            if (message.method === 'game.channel') result = 'official'
             if (message.method === 'settings.save') {
               if (!sessionStorage.getItem('allow-save')) error = 'Save rejected'
               else {
@@ -151,10 +137,6 @@ test('failed saves retain drafts and capture events continue while another page 
                     gamePath === 'D:/Kuro/launcher.exe' ? 'F:/Games/Wuthering Waves.exe' : gamePath,
                 }
               }
-            }
-            if (message.method === 'export.cancel') {
-              state = { ...state, stage: 'cancelled', busy: false }
-              queueMicrotask(() => listener({ data: { event: 'state', data: state } }))
             }
             queueMicrotask(() => listener({ data: { id: message.id, result, error } }))
           },
@@ -187,10 +169,12 @@ test('failed saves retain drafts and capture events continue while another page 
   await page.locator('#game-path').fill('"D:/Kuro/launcher.exe"')
   await page.locator('#game-path').blur()
   await expect(page.locator('#game-path')).toHaveValue('F:/Games/Wuthering Waves.exe')
+  await expect(page.getByTestId('game-channel')).toHaveText('官服')
   await page.getByTestId('app-nav-home').click()
   await page.evaluate(() => window.dispatchEvent(new Event('test-capture')))
   await openCapture(page)
-  await expect(page.getByTestId('停止采集')).toBeEnabled()
-  await page.getByTestId('停止采集').click()
-  await expect(page.getByTestId('开始采集')).toBeEnabled()
+  await expect(page.getByTestId('capture-start')).toBeDisabled()
+  await expect(page.locator('#game-path')).toBeDisabled()
+  await page.evaluate(() => window.dispatchEvent(new Event('test-capture')))
+  await expect(page.getByTestId('capture-start')).toBeEnabled()
 })

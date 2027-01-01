@@ -12,7 +12,7 @@ mise exec -- pnpm install --frozen-lockfile
 mise exec -- pnpm dev
 ```
 
-开发地址为 <http://127.0.0.1:14231>。浏览器访问 `/achievement?mock=1` 可预览桌面交互。`/achievement?showcase=1` 使用展示模式，可预览成就采集界面并用示例数据演示任务采集。真实采集只在 Tauri 宿主中执行。
+开发地址为 <http://127.0.0.1:14231>。浏览器访问 `/achievement?mock=1` 可预览桌面交互。`/achievement?showcase=1` 使用展示模式，可预览成就采集界面并用示例数据演示任务采集。真实网络采集只在 Tauri 宿主中执行。
 
 ## 工作区结构
 
@@ -20,7 +20,7 @@ mise exec -- pnpm dev
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | `src/`                                     | [共享前端](frontend.md)，包含页面、业务组件、Store、数据模型及平台适配                                       |
 | `src-tauri/`                               | [Windows 桌面宿主](desktop.md)、原生命令、存储、更新和安装器配置                                             |
-| `crates/`                                  | `protocol` 定义协议，`game-local` 处理本地游戏数据，`rust-probe` 负责进程采集，`route-planner` 负责路线规划 |
+| `crates/`                                  | `protocol` 定义协议，`game-local` 处理本地游戏数据，`game-client` 负责网络采集，`route-planner` 负责路线规划 |
 | `scripts/`                                 | 前端构建、桌面绑定与发布、成就和任务等数据生成脚本                                                           |
 | `data/`、`src/data/`                       | 静态图鉴和地图源数据，以及前端配置、派生清单和 CDN 链接                                                      |
 | `docs/`、`research/`                       | [文档索引](README.md)与[静态资源核验工具](research/static-strings.md)                                        |
@@ -46,6 +46,10 @@ Windows 桌面开发使用已安装的 WebView2。`build:ui` 成功后会把界�
 
 Release 输出为 `src-tauri/target/release/wwbox.exe` 和 `src-tauri/target/release/bundle/nsis/WwBox_<版本>_x64-setup.exe`。独立构建时可将 `dist/` 交给 Windows 构建环境。安装器与宿主使用 [Tauri 配置](../src-tauri/tauri.conf.json)中的 `minimumWebview2Version`，网页兼容提示使用其主版本号作为 Chromium 下限。发布流程见[构建与发布](releasing.md)。
 
+## 本地密钥配置
+
+`crates/game-client` 的 RSA 密钥和握手测试样本不进入仓库。本地构建时，[构建脚本](../crates/game-client/build.rs)会读取进程环境变量；如果缺失，就向上查找仓库根目录的 `.env`。需要配置 `WUWA_CLIENT_RSA_N_HEX`、`WUWA_CLIENT_RSA_D_HEX`、`WUWA_FIXTURE_KEY_BLOB_HEX` 和 `WUWA_FIXTURE_UNWRAPPED_KEY_HEX` 四个纯十六进制变量，`.env` 本身由 Git 忽略。CI 和发布流程通过同名 GitHub Actions Secrets 注入，缺少或格式错误时构建会给出明确报错。
+
 ## 测试与样本
 
 按改动范围选择命令。涉及桌面宿主的测试需要先有桌面前端产物，窗口测试还需要 Debug EXE。
@@ -56,7 +60,7 @@ Release 输出为 `src-tauri/target/release/wwbox.exe` 和 `src-tauri/target/rel
 | `mise exec -- pnpm test:quests`       | 任务数据脚本                                                     |
 | `mise exec -- pnpm map:validate`      | 地图数据一致性                                                   |
 | `mise exec -- pnpm test:map`          | 地图构建、Rust 路线规划与地图逻辑                                |
-| `mise exec -- pnpm test:rust`         | 协议、本地游戏数据、进程采集和 Tauri 宿主                      |
+| `mise exec -- pnpm test:rust`         | 协议、本地游戏数据、网络客户端和 Tauri 宿主                      |
 | `mise exec -- pnpm test:e2e`          | Playwright 使用 Edge 验证桌面与移动视口                          |
 | `mise exec -- pnpm test:tauri:window` | 启动隔离的 Debug 窗口，使用 `artifacts/tauri-smoke/`，不启动游戏 |
 | `mise exec -- pnpm format:check`      | Prettier 格式检查                                                |

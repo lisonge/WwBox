@@ -41,7 +41,6 @@ fn load(dir: &Path) -> Result<Value> {
         ("gamePath", json!("")),
         ("language", json!("auto")),
         ("theme", json!("auto")),
-        ("quality", json!("auto")),
         ("zoom", json!(1.0)),
     ] {
         if value.get(key).is_none() {
@@ -61,8 +60,22 @@ mod tests {
         assert_eq!(
             serde_json::to_value(settings).unwrap(),
             json!({
-                "gamePath":"", "language":"auto", "theme":"auto", "quality":"auto", "zoom":1.0
+                "gamePath":"", "language":"auto", "theme":"auto", "zoom":1.0
             })
         );
+    }
+    #[test]
+    fn saving_legacy_settings_preserves_the_path_and_preferences() {
+        let dir = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        let path = dir.join("settings.json");
+        let expected = json!({
+            "gamePath": "D:/Games/Wuthering Waves.exe", "language": "en", "theme": "dark", "zoom": 1.25
+        });
+        let mut legacy = expected.clone();
+        legacy["quality"] = json!("hd");
+        write(&path, &legacy).unwrap();
+        settings(&dir).unwrap().save(&dir).unwrap();
+        assert_eq!(read(&path).unwrap(), expected);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

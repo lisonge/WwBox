@@ -1,7 +1,6 @@
 mod archives;
 mod capture;
 mod game;
-mod sdk;
 mod settings;
 mod updates;
 mod window;
@@ -71,14 +70,10 @@ pub fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             window::zoom_get,
             window::zoom_adjust,
             game::game_detect,
+            game::game_detect_all,
             game::game_choose,
-            game::game_quality,
-            sdk::sdk_has_files,
-            sdk::sdk_check,
-            sdk::sdk_prepare,
-            sdk::sdk_delete,
-            capture::export_start,
-            capture::export_cancel,
+            game::game_channel,
+            capture::achievement_network_read,
             capture::quest_local_read,
             archives::archives_read,
             archives::quest_archives_read,
@@ -87,9 +82,6 @@ pub fn bindings() -> tauri_specta::Builder<tauri::Wry> {
             archives::archive_write,
             archives::archive_delete,
             archives::folder_open,
-            capture::collection_open_diagnostics,
-            capture::collection_copy_diagnostics,
-            capture::collection_export_logs,
             updates::update_check,
             updates::update_defer,
             updates::update_download,

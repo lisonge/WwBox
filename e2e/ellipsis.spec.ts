@@ -5,37 +5,18 @@ import de from '#src/i18n/de.json' with { type: 'json' }
 import zh from '#src/i18n/zh-CN.json' with { type: 'json' }
 import { selectValue, openCapture } from './select-helpers.ts'
 
-test('desktop capture description wraps and translates without an overflow tooltip', async ({
-  page,
-}) => {
+test('capture shows the channel without a permanent hint in both languages', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/achievement?mock=1')
-  await openCapture(page)
-  const description = page.locator('.desktop-description')
-  await expect(description).toHaveText(zh.capture.launchHint)
-  await selectValue(page, page.locator('.w-language-switch'), 'de')
-  await openCapture(page)
-  await expect(description).toHaveText(de.capture.launchHint)
-  await expect(description).toHaveCSS('white-space', 'normal')
-  await expect(description).toHaveCSS('overflow-wrap', 'anywhere')
-  const narrowHeight = await description.evaluate((element) => element.clientHeight)
-  expect(await description.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
-    true,
-  )
-  await page.clock.install()
-
-  for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 900 })
-    await description.hover()
-    await page.clock.runFor(500)
-    await expect(description).toHaveText(de.capture.launchHint)
-    await expect(description).not.toHaveAttribute('data-truncated')
-    await expect(description).not.toHaveAttribute('title')
-    await expect(page.locator('.w-tooltip')).toHaveCount(0)
+  for (const locale of [zh, de]) {
+    if (locale === de) await selectValue(page, page.locator('.w-language-switch'), 'de')
+    await openCapture(page)
+    const dialog = page.getByTestId('capture-dialog')
+    await expect(dialog.getByTestId('game-channel')).toHaveText(locale.desktop.channel.wegame)
+    await expect(dialog.getByTestId('capture-hint')).toHaveCount(0)
+    await expect(dialog.getByTestId('capture-start')).toHaveText(locale.desktop.start)
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
   }
-  await expect
-    .poll(() => description.evaluate((element) => element.clientHeight))
-    .toBeLessThan(narrowHeight)
 })
 
 test('sidebar ellipsis tooltip follows actual overflow, resizing and language changes', async ({

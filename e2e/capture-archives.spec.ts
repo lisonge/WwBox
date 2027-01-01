@@ -1,38 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
-import { seedAccount } from './catalog-helpers.ts'
 import { revealArchiveActions } from './select-helpers.ts'
+import type { GameInstall } from '#src/platform/generated/bindings.ts'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     let listener: (event: { data: unknown }) => void
-    let state: any = { stage: 'ready', busy: false, error: null, history: [] }
-    const records: Record<string, unknown> = {}
-    const emit = () => listener({ data: { event: 'state', data: state } })
-    window.addEventListener('capture-state', (event) => {
-      state = { ...state, ...(event as CustomEvent).detail }
-      emit()
-    })
-    window.addEventListener('capture-result', (event) => {
-      if (window.__WUWA_TAURI__) return
-      const data = (event as CustomEvent).detail
-      records['uid:' + data.uid] = data
-      state = {
-        ...state,
-        stage: 'completed',
-        busy: false,
-        history: [
-          {
-            id: crypto.randomUUID(),
-            uid: data.uid,
-            exportedAt: data.capturedAt,
-            totalCount: data.count,
-            completedCount: data.completedCount,
-            starCount: data.starCount,
-          },
-        ],
-      }
-      emit()
-    })
     Object.defineProperty(window, '__WUWA_TEST_HOST__', {
       value: {
         webview: {
@@ -47,18 +19,19 @@ test.beforeEach(async ({ page }) => {
               result = {
                 gamePath: sessionStorage.getItem('questPath') ? '' : 'C:/Game.exe',
                 language: 'zh-CN',
-                quality: 'auto',
               }
-            if (message.method === 'state.get') result = state
+            if (message.method === 'state.get') result = { busy: false }
             if (message.method === 'zoom.get') result = 100
             if (message.method === 'update.check') result = { status: 'checked', release: null }
-            if (message.method === 'game.quality')
-              result = { selected: 'hd', localTiers: ['hd'], wegame: false }
-            if (message.method === 'archives.read') result = JSON.stringify(records)
+            const channel = sessionStorage.getItem('questChannel') || 'official'
+            if (message.method === 'game.channel') result = channel
+            if (message.method === 'game.detectAll') result = []
+            if (message.method === 'archives.read') result = JSON.stringify({})
             const recovery = sessionStorage.getItem('questPath')
             if (recovery) {
               const gamePath = 'D:/Games/Wuthering Waves.exe'
-              if (message.method === 'game.detect' && recovery === 'detect') result = gamePath
+              if (message.method === 'game.detectAll' && recovery === 'detect')
+                result = [{ path: gamePath, channel }]
               if (message.method === 'game.choose' && recovery === 'choose') result = gamePath
               if (message.method === 'settings.save' && message.params?.gamePath === gamePath)
                 result = message.params
@@ -71,14 +44,6 @@ test.beforeEach(async ({ page }) => {
                   ...JSON.parse(sessionStorage.getItem('localQuests') ?? '{}'),
                 }
             }
-            if (message.method === 'export.start') {
-              state = { ...state, stage: 'reading', busy: true }
-              queueMicrotask(emit)
-            }
-            if (message.method === 'export.cancel') {
-              state = { ...state, stage: 'cancelled', busy: false }
-              queueMicrotask(emit)
-            }
             queueMicrotask(() => listener({ data: { id: message.id, result } }))
           },
         },
@@ -88,9 +53,9 @@ test.beforeEach(async ({ page }) => {
 })
 
 const account = (uid: string | null, finished: boolean, capturedAt = '2026-01-01T00:00:00Z') => ({
-  schemaVersion: 3 as const,
-  kind: 'account-progress' as const,
-  complete: true as const,
+  schemaVersion: 3,
+  kind: 'account-progress',
+  complete: true,
   uid,
   capturedAt,
   resourceFingerprint: 'test',
@@ -142,16 +107,15 @@ for (const recovery of ['detect', 'choose', 'cancel']) {
     const calls: string[] = await page.evaluate(() => JSON.parse(sessionStorage.getItem('calls')!))
     const actions = calls.filter((method) =>
       [
-        'game.detect',
+        'game.detectAll',
         'game.choose',
         'settings.save',
         'quest.localRead',
-        'export.start',
-        'sdk.prepare',
+        'achievement.networkRead',
       ].includes(method),
     )
     expect(actions).toEqual([
-      'game.detect',
+      'game.detectAll',
       ...(recovery === 'detect' ? [] : ['game.choose']),
       ...(recovery === 'cancel' ? [] : ['settings.save', 'quest.localRead']),
     ])
@@ -167,6 +131,7 @@ test('quest capture accepts a pasted path and retries in the same dialog after a
 }) => {
   await page.addInitScript(() => {
     sessionStorage.setItem('questPath', 'paste')
+    sessionStorage.setItem('questChannel', 'globalSteam')
     sessionStorage.setItem('localQuests', JSON.stringify({ status: 'conflict' }))
   })
   await page.goto('/quest')
@@ -177,6 +142,7 @@ test('quest capture accepts a pasted path and retries in the same dialog after a
   await path.fill('"D:/Games/Wuthering Waves.exe"')
   await start.click()
   await expect(page.getByText(/账号或任务记录不一致/)).toBeVisible()
+  await expect(dialog.getByTestId('game-channel')).toHaveText('国际服（Steam）')
   await expect(page.getByTestId('quest-older-dialog')).toHaveCount(0)
   await expect(path).toHaveValue('D:/Games/Wuthering Waves.exe')
   await expect(page.getByTestId('quest-account')).toHaveAttribute('data-value', 'default')
@@ -254,7 +220,8 @@ test('older quest capture can be retried or explicitly saved with manual complet
 
   await record('2026-02-01T00:00:00Z', two)
   await open.click()
-  await expect(dialog).toContainText('建议先登录游戏')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByTestId('capture-hint')).toHaveCount(0)
   await start.click()
   await expect(count).toHaveText('2/499')
   await page.locator('[data-quest-id] input').first().check()
@@ -297,88 +264,7 @@ test('desktop achievement shares use the public site', async ({ page }) => {
   )
 })
 
-test('capture prevents closing until explicit cancel stops it', async ({ page }, info) => {
-  await page.goto('/achievement/export?mock=1')
-  await expect(page).toHaveURL('/achievement?mock=1')
-  await expect(page.getByTestId('app-navigation').locator('a')).toHaveCount(5)
-  const trigger = page.getByTestId('capture-open')
-  await expect(page.locator('.topbar input[type=file]')).toHaveCount(0)
-  await trigger.click()
-  await expect(page.getByTestId('capture-dialog')).toBeVisible()
-  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('calls')!))).not.toContain(
-    'export.start',
-  )
-  await page.getByTestId('开始采集').click()
-  await expect(trigger).toHaveAttribute('data-running', 'true')
-  await expect(page.getByTestId('app-nav-achievements').locator('svg')).toHaveAttribute(
-    'data-icon',
-    'achievement-tab',
-  )
-  await expect(trigger.locator('svg')).toHaveAttribute('data-icon', 'scan')
-  await expect(page.getByTestId('app-navigation').locator('.animate-spin')).toHaveCount(0)
-  await expect(page.getByTestId('capture-dialog').locator('.animate-spin')).toBeVisible()
-  await page.screenshot({ path: info.outputPath('capture-running.png') })
-  await page.keyboard.press('Escape')
-  await expect(page.getByTestId('capture-dialog')).toBeVisible()
-  await expect(page.getByTestId('close-capture')).toBeDisabled()
-  await expect(page.getByText('关闭此窗口后，采集仍会继续')).toHaveCount(0)
-  await expect(page.getByText('后台继续', { exact: true })).toHaveCount(0)
-  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('calls')!))).not.toContain(
-    'export.cancel',
-  )
-  await expect(page.getByTestId('停止采集')).toBeEnabled()
-  await page.getByTestId('停止采集').click()
-  await expect(trigger).toHaveAttribute('data-running', 'false')
-  await expect(page.getByTestId('开始采集')).toBeEnabled()
-  await expect(page.getByTestId('close-capture')).toBeEnabled()
-  await page.keyboard.press('Escape')
-  await expect(page.getByTestId('capture-dialog')).toHaveCount(0)
-})
-
-test('completed capture replaces the matching archive while preserving default and other accounts', async ({
-  page,
-}) => {
-  await page.goto('/achievement')
-  for (const uid of [null, '22222', '12345']) {
-    await seedAccount(page, account(uid, true, '2027-01-01T00:00:00Z'))
-    await expect(page.getByTestId('账号档案')).toHaveAttribute(
-      'data-value',
-      uid ? 'uid:' + uid : 'default',
-    )
-    await expect(page.getByTestId('账号档案')).toBeEnabled()
-  }
-  await page.getByTestId('capture-open').click()
-  await page.getByTestId('开始采集').click()
-  await expect(page.getByTestId('close-capture')).toBeDisabled()
-  await page.evaluate(
-    (data) => window.dispatchEvent(new CustomEvent('capture-result', { detail: data })),
-    account('12345', false),
-  )
-  await expect(page.locator('.w-message')).toContainText('采集完成，档案已更新')
-  await expect(page.getByTestId('capture-dialog')).toHaveCount(0)
-  await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:12345')
-  const records = await page.evaluate(async () => {
-    const db = await new Promise<IDBDatabase>((resolve) => {
-      const request = indexedDB.open('wwbox-achievements')
-      request.onsuccess = () => resolve(request.result)
-    })
-    const rows = await new Promise<any[]>((resolve) => {
-      const request = db.transaction('accounts').objectStore('accounts').getAll()
-      request.onsuccess = () => resolve(request.result)
-    })
-    db.close()
-    return rows
-  })
-  expect(records).toHaveLength(3)
-  expect(records.find((row) => row.uid === '12345').completedCount).toBe(0)
-  expect(records.find((row) => row.uid === null).completedCount).toBe(1)
-  expect(records.find((row) => row.uid === '22222').completedCount).toBe(1)
-  await page.reload()
-  await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:12345')
-  await expect(page.getByTestId('capture-open')).toHaveAttribute('data-running', 'false')
-})
-
-async function mockNativeArchives(page: Page) {
+async function mockNativeArchives(page: Page, installs?: GameInstall[]) {
   await page.addInitScript(() => {
     window.__WUWA_TAURI__ = true
     window.__WUWA_SETTINGS__ = { gamePath: '', language: 'zh-CN', theme: 'auto' }
@@ -392,86 +278,322 @@ async function mockNativeArchives(page: Page) {
       systemLanguage: 'zh-CN',
     }
   })
-  await page.route('**/src/platform/tauri/host.ts*', (route) =>
+  // Keep the real Tauri error mapping and mock the generated command responses.
+  await page.route('**/src/platform/generated/bindings.ts*', (route) =>
     route.fulfill({
       contentType: 'application/javascript',
       body: `
       import { createMockHost } from '/src/platform/mock/host.ts';
-      export async function createTauriHost(emit) {
-        let state = { stage: 'ready', busy: false, error: null, history: [] };
-        let records = JSON.parse(localStorage.getItem('native-records') || '{}');
-        window.addEventListener('capture-result', ({ detail: data }) => {
-          records['uid:' + data.uid] = data;
-          localStorage.setItem('native-records', JSON.stringify(records));
-          state = { ...state, stage: 'completed', history: [{ id: 'capture-1', uid: data.uid, exportedAt: data.capturedAt, totalCount: data.count, completedCount: data.completedCount }] };
-          emit({ event: 'state', data: state });
-        });
+      export const PROTOCOL_MAJOR = 3
+      const event = { listen: async () => () => {} }
+      export const events = { stateChanged: event, zoomChanged: event, updateDownloadChanged: event }
+      function handlers() {
+        const mock = createMockHost(() => {}, true)
+        const installs = ${JSON.stringify(installs)}
         return {
-          ...createMockHost(emit),
-          stateGet: async () => state,
-          archivesRead: async () => {
-            sessionStorage.setItem('native-reads', String(Number(sessionStorage.getItem('native-reads') || 0) + 1));
-            return JSON.stringify(records);
+          ...mock,
+          gameDetectAll: async () => installs ?? mock.gameDetectAll(),
+          gameChannel: async (request) =>
+            installs?.find(i => i.path === request.gamePath)?.channel ?? mock.gameChannel(request),
+          achievementNetworkRead: async (request) => {
+            const code = sessionStorage.getItem('capture-error')
+            if (code) {
+              sessionStorage.setItem('rejected-path', request.gamePath)
+              throw { code }
+            }
+            sessionStorage.setItem('capture-reads', String(Number(sessionStorage.getItem('capture-reads')) + 1))
+            sessionStorage.setItem('capture-path', request.gamePath)
+            await new Promise(resolve => window.addEventListener('finish-read', resolve, { once: true }))
+            if (sessionStorage.getItem('read-error')) throw new Error('Read failed')
+            return mock.achievementNetworkRead(request)
           },
-          archiveWrite: async () => { throw new Error('Native capture must not write the archive again'); },
-        };
+          archivesRead: async () => localStorage.getItem('native-records') || '{}',
+          archiveWrite: async (raw) => {
+            const data = JSON.parse(raw)
+            const records = JSON.parse(localStorage.getItem('native-records') || '{}')
+            records['uid:' + data.uid] = data
+            localStorage.setItem('native-records', JSON.stringify(records))
+          },
+        }
       }
+      export const commands = Object.fromEntries(Object.entries(handlers()).map(([key, run]) => [
+        key, async (...args) => {
+          try { return { status: 'ok', data: await run(...args) } }
+          catch (error) {
+            if (error instanceof Error) throw error
+            return { status: 'error', error }
+          }
+        }
+      ]))
     `,
     }),
   )
 }
 
-test('native capture selects the committed archive without writing it back', async ({ page }) => {
-  await mockNativeArchives(page)
-  await page.goto('/achievement')
-  await expect(page.getByTestId('账号档案')).toBeEnabled()
-  await page.getByTestId('app-nav-home').click()
-  const reads = await page.evaluate(() => Number(sessionStorage.getItem('native-reads')))
-  await page.evaluate(
-    (data) => window.dispatchEvent(new CustomEvent('capture-result', { detail: data })),
-    account('12345', false),
-  )
-  await expect(page.locator('.w-message')).toContainText('采集完成，档案已更新')
-  expect(await page.evaluate(() => Number(sessionStorage.getItem('native-reads')))).toBe(reads + 1)
-  await page.getByTestId('app-nav-achievements').click()
-  await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:12345')
-  await page.reload()
-  await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:12345')
-})
-
-test('capture layout stays stable through stages and failure', async ({ page }) => {
+test('only manual detection reports missing installations and keeps the existing path', async ({
+  page,
+}) => {
+  await mockNativeArchives(page, [])
   await page.goto('/achievement')
   await page.getByTestId('capture-open').click()
-  await expect(page.getByTestId('开始采集')).toBeEnabled()
-  const bounds = () =>
-    page.getByTestId('capture-dialog').evaluate((element) => {
-      const card = element.querySelector<HTMLElement>('.desktop-card')!
-      const dialog = element as HTMLElement
-      return [dialog.offsetTop, dialog.offsetHeight, card.offsetTop, card.offsetHeight]
-    })
-  const initial = await bounds()
-  await page.getByTestId('开始采集').click()
-  for (const stage of ['starting', 'login', 'reading', 'closing', 'stopping']) {
-    await page.evaluate(
-      (stage) =>
-        window.dispatchEvent(
-          new CustomEvent('capture-state', {
-            detail: { stage, busy: true },
-          }),
-        ),
-      stage,
-    )
-    await expect.poll(bounds).toEqual(initial)
-  }
-  await page.evaluate(() =>
-    window.dispatchEvent(
-      new CustomEvent('capture-state', {
-        detail: { stage: 'failed', busy: false, error: 'Capture failed' },
-      }),
+  const path = page.locator('#game-path')
+  await expect(path).toBeEnabled()
+  await expect(page.locator('.w-message')).toHaveCount(0)
+  await path.fill('D:/Old/Wuthering Waves.exe')
+  await page.getByTestId('自动检测游戏安装路径').click()
+  await expect(page.locator('.w-message')).toContainText('未检测到游戏')
+  await expect(path).toHaveValue('D:/Old/Wuthering Waves.exe')
+  await expect(page.getByTestId('game-install-dialog')).toHaveCount(0)
+})
+
+test('multiple installs require confirmation and keep the saved choice on reopen or cancel', async ({
+  page,
+}) => {
+  const steam =
+    'D:/SteamLibrary/steamapps/common/Wuthering Waves/Wuthering Waves Game/Wuthering Waves.exe'
+  await mockNativeArchives(page, [
+    { path: steam, channel: 'globalSteam' },
+    { path: steam.toLowerCase().replaceAll('/', '\\'), channel: 'globalSteam' },
+    { path: 'D:/Kuro/Wuthering Waves.exe', channel: 'official' },
+    { path: 'E:/Kuro/Wuthering Waves.exe', channel: 'official' },
+  ])
+  await page.goto('/achievement')
+  const open = page.getByTestId('capture-open')
+  const dialog = page.getByTestId('game-install-dialog')
+  const confirm = dialog.getByTestId('game-install-confirm')
+  const choice = dialog.getByTestId('game-install-globalSteam')
+  const path = page.locator('#game-path')
+  const detect = page.getByTestId('自动检测游戏安装路径')
+  await open.click()
+  await expect(dialog).toBeVisible()
+  await expect(confirm).toHaveText('确定')
+  await expect(confirm).toBeDisabled()
+  await expect(dialog.getByTestId('game-install-official')).toHaveCount(2)
+  const fullPath = choice.getByTestId('game-install-path')
+  await expect(fullPath).toHaveText(steam)
+  expect(
+    await fullPath.evaluate(
+      (el) =>
+        el.clientHeight > parseFloat(getComputedStyle(el).lineHeight) &&
+        el.scrollWidth <= el.clientWidth,
     ),
-  )
-  await expect(page.locator('.w-message')).toContainText('Capture failed')
-  await expect(page.getByTestId('close-capture')).toBeEnabled()
+  ).toBe(true)
+  await choice.click()
+  await expect(path).toHaveValue('')
+  await confirm.click()
+  await expect(dialog).toBeHidden()
+  await expect(path).toHaveValue(steam)
+  await expect(page.getByTestId('game-channel')).toHaveText('国际服（Steam）')
+  await expect(page.locator('.w-message')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('capture-dialog')).toBeHidden()
+  await open.click()
+  await expect(detect).toBeEnabled()
+  await expect(dialog).toBeHidden()
+  await detect.click()
+  await expect(choice).toHaveAttribute('data-current', 'true')
+  await expect(choice).toHaveAttribute('data-selected', 'true')
+  await dialog.getByTestId('game-install-official').last().click()
+  await dialog.getByText('取消').click()
+  await expect(dialog).toBeHidden()
+  await expect(path).toHaveValue(steam)
+  await page.evaluate(() => sessionStorage.setItem('capture-error', 'globalUnsupported'))
+  await page.getByTestId('capture-start').click()
+  await expect(page.locator('.w-message')).toHaveText('暂不支持采集国际服成就')
+  expect(await page.evaluate(() => sessionStorage.getItem('rejected-path'))).toBe(steam)
   await expect(page.getByTestId('capture-dialog')).toBeVisible()
-  expect(await bounds()).toEqual(initial)
+  expect(await page.evaluate(() => sessionStorage.getItem('capture-reads'))).toBeNull()
+})
+
+test('settings and capture share the installation and block global achievement reads', async ({
+  page,
+}) => {
+  const installs: GameInstall[] = [
+    { path: 'D:/Epic/Wuthering Waves.exe', channel: 'globalEpic' },
+    { path: 'D:/Global/Wuthering Waves.exe', channel: 'globalOfficial' },
+    { path: 'D:/Other/Wuthering Waves.exe', channel: 'global' },
+  ]
+  await mockNativeArchives(page, installs)
+  await page.goto('/settings')
+  const detect = page.getByTestId('自动检测游戏安装路径')
+  const dialog = page.getByTestId('game-install-dialog')
+  await detect.click()
+  await page.getByTestId('game-install-globalOfficial').click()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page.locator('#game-path')).toHaveValue('')
+  await detect.click()
+  await page.getByTestId('game-install-globalEpic').click()
+  await page.getByTestId('game-install-confirm').click()
+  await expect(page.getByTestId('game-channel')).toHaveText('国际服（Epic）')
+  await page.getByTestId('app-nav-achievements').click()
+  await page.getByTestId('capture-open').click()
+  await page.evaluate(() => sessionStorage.setItem('capture-error', 'globalUnsupported'))
+  for (const [i, label] of ['国际服（Epic）', '国际服（官方）', '国际服'].entries()) {
+    if (i > 0) await page.locator('#game-path').fill(installs[i].path)
+    await page.getByTestId('capture-start').click()
+    await expect(page.getByTestId('game-channel')).toHaveText(label)
+    await expect(page.locator('.w-message')).toHaveText('暂不支持采集国际服成就')
+    expect(await page.evaluate(() => sessionStorage.getItem('rejected-path'))).toBe(
+      installs[i].path,
+    )
+    await page.locator('.w-message-close').click()
+    await expect(page.locator('.w-message')).toHaveCount(0)
+  }
+  expect(await page.evaluate(() => sessionStorage.getItem('capture-reads'))).toBeNull()
+})
+
+test('achievement capture uses the host verdict even when the displayed channel is official', async ({
+  page,
+}) => {
+  const path = 'D:/Kuro/Wuthering Waves.exe'
+  await mockNativeArchives(page, [{ path, channel: 'official' }])
+  await page.goto('/achievement')
+  await page.getByTestId('capture-open').click()
+  const start = page.getByTestId('capture-start')
+  for (const [code, message] of [
+    ['unknownGameChannel', '无法识别游戏渠道，请检查游戏安装路径后重试'],
+    ['globalUnsupported', '暂不支持采集国际服成就'],
+    ['gameRunning', '游戏仍在运行，请先关闭游戏再采集成就'],
+  ]) {
+    await page.evaluate((code) => sessionStorage.setItem('capture-error', code), code)
+    await start.click()
+    await expect(page.locator('.w-message')).toHaveText(message)
+    await expect(start).toBeEnabled()
+    await expect(page.locator('#game-path')).toHaveValue(path)
+    await page.locator('.w-message-close').click()
+    await expect(page.locator('.w-message')).toHaveCount(0)
+  }
+  expect(await page.evaluate(() => localStorage.getItem('native-records'))).toBeNull()
+})
+
+test('capture locks immediately and only shows loading for a slow read', async ({ page }) => {
+  await mockNativeArchives(page)
+  await page.clock.install()
+  await page.goto('/achievement')
+  await page.getByTestId('capture-open').click()
+  const dialog = page.getByTestId('capture-dialog')
+  const start = dialog.getByTestId('capture-start')
+  const path = dialog.locator('#game-path')
+  const close = dialog.locator('.w-dialog-header button')
+  const icon = start.locator('svg')
+  await expect(path).toHaveValue(/Wuthering Waves\.exe$/)
+  await expect(start).toBeEnabled()
+  await start.hover()
+  await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 1000))
+  const background = await start.evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((animation) => animation.finished))
+    return getComputedStyle(el).backgroundColor
+  })
+  await page.evaluate(() => sessionStorage.setItem('read-error', '1'))
+  const finish = () => page.evaluate(() => window.dispatchEvent(new Event('finish-read')))
+  const reads = () => page.evaluate(() => sessionStorage.getItem('capture-reads'))
+
+  await start.click()
+  await expect.poll(reads).toBe('1')
+  await page.clock.fastForward(100)
+  for (const control of [start, path, close]) {
+    await expect(control).toBeDisabled()
+    await expect(control).toHaveCSS('opacity', '1')
+  }
+  await expect(start).toHaveCSS('background-color', background)
+  await expect(icon).toHaveAttribute('data-icon', 'play')
+  await start.evaluate((el) => (el as HTMLButtonElement).click())
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeVisible()
+  expect(await reads()).toBe('1')
+  await finish()
+  await expect(page.locator('.w-message')).toContainText('Read failed')
+  await expect(start).toBeEnabled()
+
+  await start.click()
+  await expect.poll(reads).toBe('2')
+  await page.clock.fastForward(150)
+  await expect(icon).toHaveAttribute('data-icon', 'play')
+  await page.clock.fastForward(100)
+  await expect(start.locator('[data-icon="loader-circle"]')).toHaveCSS('opacity', '1')
+  await expect(start).toHaveCSS('opacity', '0.4')
+  await expect(path).toHaveCSS('opacity', '0.55')
+  await finish()
+  await expect(start).toBeEnabled()
+  await expect(icon).toHaveAttribute('data-icon', 'play')
+  await expect(path).toBeEnabled()
+  await expect(close).toBeEnabled()
+})
+
+test('capture reads the selected path, locks the dialog and replaces only the matching archive', async ({
+  page,
+}) => {
+  await mockNativeArchives(page)
+  await page.addInitScript(
+    (records) => {
+      if (!localStorage.getItem('native-records'))
+        localStorage.setItem('native-records', JSON.stringify(records))
+    },
+    {
+      default: account(null, true),
+      'uid:22222': account('22222', true),
+      'uid:123456789': account('123456789', false),
+    },
+  )
+  await page.goto('/achievement')
+  await page.getByTestId('capture-open').click()
+  const dialog = page.getByTestId('capture-dialog')
+  const path = dialog.locator('#game-path')
+  await expect(path).toHaveValue(/Wuthering Waves\.exe$/)
+  const start = page.getByTestId('capture-start')
+  await start.click()
+  await expect
+    .poll(() => page.evaluate(() => sessionStorage.getItem('capture-path')))
+    .toBe(await path.inputValue())
+  await expect(path).toBeDisabled()
+  await expect(start).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-read')))
+  await expect(page.locator('.w-message')).toContainText('采集完成，档案已更新')
+  await expect(dialog).toBeHidden()
+  const records = await page.evaluate(() => JSON.parse(localStorage.getItem('native-records')!))
+  expect(records.default).toEqual(account(null, true))
+  expect(records['uid:22222']).toEqual(account('22222', true))
+  expect(records['uid:123456789'].resourceFingerprint).toBe('preview')
+  await page.reload()
+  await expect(page.getByTestId('账号档案')).toHaveAttribute('data-value', 'uid:123456789')
+})
+
+test('confirming an older achievement capture commits the preview without a second read', async ({
+  page,
+}) => {
+  await mockNativeArchives(page)
+  const original = account('123456789', false, '2099-01-01T00:00:00Z')
+  await page.addInitScript((data) => {
+    localStorage.setItem('native-records', JSON.stringify({ 'uid:123456789': data }))
+  }, original)
+  await page.goto('/achievement')
+  await page.getByTestId('capture-open').click()
+  await page.getByTestId('capture-start').click()
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('capture-reads'))).toBe('1')
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-read')))
+  await expect(page.getByTestId('capture-overwrite-dialog')).toBeVisible()
+  const saved = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('native-records')!)['uid:123456789'])
+  expect(await saved()).toEqual(original)
+  await page.getByTestId('capture-overwrite').click()
+  await expect(page.getByTestId('capture-dialog')).toBeHidden()
+  expect(await page.evaluate(() => sessionStorage.getItem('capture-reads'))).toBe('1')
+  expect((await saved()).resourceFingerprint).toBe('preview')
+})
+
+test('failed capture leaves archives unchanged and allows retry', async ({ page }) => {
+  await mockNativeArchives(page)
+  await page.goto('/achievement')
+  await page.evaluate(() => sessionStorage.setItem('read-error', '1'))
+  await page.getByTestId('capture-open').click()
+  const start = page.getByTestId('capture-start')
+  await start.click()
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('capture-path'))).toBeTruthy()
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-read')))
+  await expect(page.locator('.w-message')).toContainText('Read failed')
+  await expect(start).toBeEnabled()
+  expect(await page.evaluate(() => localStorage.getItem('native-records'))).toBeNull()
 })

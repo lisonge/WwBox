@@ -3,7 +3,8 @@
     "progress": "任務の進捗",
     "description": "ローカルの記録から任務進捗を読み込み、未達成の任務や報酬を確認",
     "capture": {
-      "hint": "任務の進捗はローカルのゲーム記録から読み取ります。ログインしてゲームの世界に入ってから取得を開始してください",
+      "localReadTitle": "リスクは一切ありません",
+      "localRead": "端末に保存されたゲームの記録を読み取るだけで、一切変更しません",
       "olderTitle": "ローカルのゲーム記録が古くなっています",
       "older": "ローカルのゲーム記録は UID {{uid}} の保存済みデータより古いものです",
       "time": "記録日時",
@@ -195,8 +196,6 @@
       "debugInstallDisabled": "Debug 版では更新の確認とダウンロードができますが、正式版はインストールできません。正式版のインストーラーを別途実行してください"
     },
     "openWebsite": "実績サイトを開く",
-    "exportLogs": "ログをエクスポート",
-    "logsSaved": "ログを保存しました",
     "exportOptions": "エクスポートオプション",
     "history": "履歴",
     "noHistory": "エクスポートが完了すると、ここに履歴が表示されます",
@@ -206,199 +205,24 @@
     "achievementPoints": "実績ポイント",
     "web": "ウェブサイトにエクスポート",
     "subtitle": "鳴潮 · デスクトップ",
-    "quality": {
-      "detected": "ローカルリソースを検出しました",
-      "choose": "リソース画質を検出できません。インストール済みの画質を選択してください",
-      "label": "リソース画質",
-      "auto": "自動（{{tier}}）",
-      "unknown": "未検出",
-      "sd": "標準画質",
-      "hd": "高画質",
-      "uhd": "超高画質",
-      "unavailableTitle": "選択したリソースが見つかりません",
-      "unavailableBody": "この品質のローカルリソースが見つかりません。ゲーム起動時にエラーや追加ダウンロードが発生する可能性があります。切り替えますか？",
-      "continueSwitch": "切り替える"
-    },
     "zoom": {
       "label": "画面のズーム",
       "out": "縮小",
       "in": "拡大",
       "reset": "リセット"
     },
-    "capture": "ゲームの進捗を取得",
     "start": "取得を開始",
-    "cancel": "取得を停止",
-    "browser": "受信ページを開く",
     "settings": "設定",
     "game": "ゲームのインストール先",
     "choose": "ゲームの実行ファイルを選択",
     "detect": "ゲームのインストール先を自動検出",
     "gamePlaceholder": "Wuthering Waves.exe を選択",
     "notFound": "ゲームが見つかりません。Wuthering Waves.exe を手動で選択してください",
-    "resend": "既存のエクスポートを送信",
     "folder": "フォルダーを開く",
     "unavailable": "デスクトップアプリでこのページを開いてください",
-    "captureStatus": {
-      "ready": {
-        "title": "収集環境の準備が完了しました",
-        "body": "鳴潮の起動後にログインしてゲームに入ると、進捗が自動で取得されます"
-      },
-      "preparing": {
-        "title": "取得を準備中",
-        "body": "ゲームのインストール先と実行環境を確認しています"
-      },
-      "starting": {
-        "title": "鳴潮を起動中",
-        "body": "起動に時間がかかる場合があります。手動でゲームを起動せず、そのままお待ちください",
-        "elapsed": "待機時間 {{seconds}} 秒"
-      },
-      "login": {
-        "title": "ゲームへの入場待ち",
-        "body": "すでに開いている鳴潮のウィンドウでログインし、ゲームに入ってください。データの同期後、自動で取得を開始します"
-      },
-      "reading": {
-        "title": "ゲームの進捗を取得中",
-        "body": "進捗データを確認しています。ゲームを終了しないでください"
-      },
-      "closing": {
-        "title": "鳴潮を終了中",
-        "body": "読み取りが完了しました。今回起動したゲームを終了しています。"
-      },
-      "stopping": {
-        "title": "取得を停止中",
-        "body": "しばらくお待ちください"
-      },
-      "wegamePreparing": {
-        "title": "収集環境を準備中",
-        "body": "実績収集には専用のクライアントを使用します。ローカルのゲームリソースを共有し、不足しているファイルのみダウンロードします"
-      },
-      "wegameDownloading": {
-        "title": "ダウンロード中",
-        "body": "ダウンロード後に自動設定します。このウィンドウを閉じてもダウンロードは続行します"
-      },
-      "wegameLinking": {
-        "title": "収集環境を準備中",
-        "body": "必要なコンポーネントを設定しています。完了後に収集を開始できます"
-      }
-    },
-    "captureDiagnostics": {
-      "stage": "段階：{{stage}}",
-      "code": "エラーコード：{{code}}",
-      "nativeCode": "システムエラーコード：{{code}}",
-      "copy": "診断情報をコピー",
-      "open": "診断フォルダーを開く",
-      "copied": "診断情報をコピーしました",
-      "phase": {
-        "preflight": "起動前の確認",
-        "launch": "ゲームを起動",
-        "window": "ゲームウィンドウを待機",
-        "login": "ログインとデータ同期を待機",
-        "heap": "マネージドヒープの取得",
-        "model": "進捗データの検索と読み取り",
-        "validation": "進捗データの検証",
-        "save": "ゲームの進捗の保存",
-        "close": "ゲームの終了"
-      },
-      "reason": {
-        "unexpected": "取得を完了できませんでした",
-        "exporterBusy": "別の取得処理が実行中です",
-        "gameRunning": "鳴潮を終了してから取得をやり直してください",
-        "gameMissing": "有効な鳴潮のインストール先を選択してください",
-        "runtimeMissing": "ゲームのランタイム coreclr.dll が見つかりません",
-        "runtimeUnreadable": "ゲームのランタイム coreclr.dll を読み取れませんでした",
-        "unsupportedRuntime": "ゲームのランタイムが対応バージョンと一致しません",
-        "heapFailed": "マネージドヒープのスナップショットを取得または解析できませんでした",
-        "modelMissing": "ヒープのスナップショットに進捗データモデルが見つかりませんでした",
-        "modelAmbiguous": "ヒープのスナップショットに複数の進捗データモデルが見つかりました",
-        "fieldMissing": "進捗データに必須フィールド {{field}} がありません",
-        "memoryRead": "ゲームプロセスのメモリを読み取れませんでした",
-        "invalidModel": "進捗データの構造が想定と異なります",
-        "unstable": "{{attempts}} 回試行しましたが、安定したスナップショットを取得できませんでした",
-        "resourcesChanged": "取得中にゲームのリソースが変更されました。取得をやり直してください",
-        "accountUnknown": "ログイン中の UID を確認できませんでした。ログインを確認してから取得をやり直してください",
-        "accountChanged": "取得中にログイン中のアカウントが変更されました。取得をやり直してください"
-      }
-    },
-    "captureNotice": {
-      "failed": {
-        "title": "取得が中断されました",
-        "body": "取得を完了できませんでした"
-      },
-      "gameExited": {
-        "title": "鳴潮が終了しました",
-        "body": "取得を中断しました。「取得を開始」を押してやり直してください。ゲームが自動で再起動した場合は、先にゲームを終了してください"
-      },
-      "closeFailed": {
-        "title": "鳴潮が起動したままです",
-        "body": "鳴潮を手動で終了して再試行してください。既存の記録は変更されていません"
-      }
-    },
-    "acknowledge": "了解",
-    "windowTimeout": "ゲームウィンドウが時間内に表示されませんでした。鳴潮を終了してから取得をやり直してください",
-    "loginTimeout": "ログインまたはデータ同期がタイムアウトしました。鳴潮を終了してから再度取得してください",
-    "captured": "取得が完了し、履歴に保存されました",
     "completed": "完了しました",
-    "cancelled": "取得を停止しました。再度取得する前に鳴潮を終了してください",
     "failed": "操作に失敗しました。もう一度お試しください",
     "loading": "デスクトップに接続中…",
-    "wegame": "WeGame",
-    "sdk": {
-      "channel": "ゲーム配信元",
-      "official": "中国版",
-      "wegame": "中国版（WeGame）",
-      "bilibili": "中国版（Bilibili）",
-      "global": "グローバル版",
-      "bilibiliMissing": "Bilibili のログインに必要なファイルがありません。インストール先を確認するか、ゲームを修復してください",
-      "unknown": "不明",
-      "label": "収集環境",
-      "title": "収集環境の準備が必要です",
-      "size": "約 {{total}} MiB のダウンロード",
-      "checking": "確認中",
-      "checkFailed": "確認失敗",
-      "missing": "未準備",
-      "outdated": "更新が必要",
-      "downloading": "ダウンロード中",
-      "preparing": "準備中",
-      "ready": "準備完了",
-      "close": "閉じる",
-      "retry": "再確認",
-      "prepare": "ダウンロードして準備",
-      "cancelDownload": "ダウンロードをキャンセル",
-      "stopPreparing": "準備を中断",
-      "incompatible": "有効な鳴潮のインストール先を選択してください",
-      "readyTitle": "収集環境の準備が完了しました",
-      "readyDescription": "「取得を開始」を押すとゲームが起動し、ゲームに入ると自動で進捗を取得します",
-      "compatibilityTitle": "収集環境をまだ準備できません",
-      "checkingTitle": "収集環境を確認中",
-      "checkFailedTitle": "収集環境を確認できません",
-      "updateTitle": "収集環境の更新が必要です",
-      "update": "更新",
-      "preparingTitle": "収集環境を準備中",
-      "downloadDescription": "ダウンロード後に自動設定します。このウィンドウを閉じてもダウンロードは続行します",
-      "downloadResumeDescription": "準備完了後に自動で収集を開始します。このウィンドウを閉じてもダウンロードは続行します",
-      "preparingDescription": "必要なコンポーネントを設定しています。完了後に収集を開始できます",
-      "prepareResumeDescription": "必要なコンポーネントを設定しています。準備完了後に自動で収集を開始します",
-      "failed": "準備失敗",
-      "cancelled": "中断済み",
-      "stopping": "中断中",
-      "failedTitle": "収集環境を準備できませんでした",
-      "stoppingTitle": "準備を中断中",
-      "failedDescription": "準備が完了しませんでした。再試行してください",
-      "stoppingDescription": "現在の処理を停止しています。しばらくお待ちください",
-      "retryPreparation": "再試行",
-      "continuedDescription": "準備が完了し、収集処理を再開しました。ゲーム内で操作を続けてください",
-      "usageHint": "実績収集には専用のクライアントを使用します。ローカルのゲームリソースを共有し、不足しているファイルのみダウンロードします",
-      "checkUpdates": "更新を確認",
-      "download": "準備",
-      "delete": "削除",
-      "deleteConfirm": "収集環境と旧ログインコンポーネントのキャッシュを削除しますか？ゲームファイル、ログイン設定、アカウントの記録は保持されます",
-      "availableVersion": "利用可能なバージョン {{version}}",
-      "transferProgress": "{{received}} / {{total}} MiB",
-      "downloadStart": "ダウンロードして収集開始",
-      "updateStart": "更新して収集開始",
-      "prepareStart": "準備して収集開始",
-      "storage": "{{size}} GiB"
-    },
     "frontend": {
       "version": "UI バージョン {{version}}",
       "check": "UI 更新を確認",
@@ -414,6 +238,20 @@
       "busy": "取得が完了すると画面を再読み込みできます",
       "applyFailed": "画面の更新を適用できませんでした。再試行してください",
       "recoverFailed": "画面を復元できませんでした。再試行してください"
+    },
+    "install": {
+      "title": "ゲームのインストール先を選択",
+      "current": "使用中"
+    },
+    "channel": {
+      "official": "中国版（公式）",
+      "wegame": "WeGame",
+      "bilibili": "Bilibili",
+      "global": "グローバル版",
+      "globalOfficial": "グローバル版（公式）",
+      "globalSteam": "グローバル版（Steam）",
+      "globalEpic": "グローバル版（Epic）",
+      "unknown": "不明"
     }
   },
   "ui": {
@@ -427,7 +265,7 @@
       "title": "WwBox の紹介",
       "description": "『鳴潮』の進捗を取得し、アカウントごとに管理できます",
       "step1": "WwBox をダウンロードして開く",
-      "step2": "実績は取得を開始してからゲームにログインしてください。任務はゲームの世界に入ってから取得を開始してください",
+      "step2": "ログインしてゲームの世界に入ってから、ツールボックスの実績または任務ページで進捗を取得してください。実績を取得する前にゲームを終了してください",
       "step3": "アプリで進捗を確認するか、共有リンクをブラウザで開いて確認できます",
       "watchVideo": "紹介動画を見る",
       "platform": "Windows x64",
@@ -553,8 +391,6 @@
     "webView2LinkCopied": "リンクをコピーしました",
     "webView2CopyFailed": "リンクをコピーできません。手動でコピーしてください",
     "webView2OpenFailed": "ブラウザーを開けません。下のリンクをコピーしてブラウザーで開いてください",
-    "zipFilter": "ZIP アーカイブ (*.zip)|*.zip",
-    "logsSaveFailed": "ログのアーカイブを保存できませんでした",
     "startup": "デスクトップ画面を起動できません。Microsoft Edge WebView2 Runtime をインストールしてください",
     "assetsMissing": "デスクトップ画面のリソースがありません",
     "invalidSettings": "設定が無効です",
@@ -564,12 +400,13 @@
     "unknownCommand": "不明なデスクトップコマンドです",
     "chooseGame": "Wuthering Waves.exe を選択してください",
     "tooLarge": "エクスポートファイルが 32 MB を超えています",
-    "wegameVersionMismatch": "インストール済みのゲームプログラムが公式版と異なるため、収集環境を自動で準備できません。ゲームの更新を確認するか、後で再試行してください",
-    "wegameGameRunning": "鳴潮を終了してから取得をやり直してください",
     "alreadyRunning": "アプリはすでに起動しています。複数起動はできないため、開いているウィンドウをご利用ください",
     "protocolMismatch": "UI とクライアントのプロトコルに互換性がありません",
-    "quitApplication": "アプリを終了",
-    "quitCapturePrompt": "取得中です。アプリを終了すると取得が停止します。終了しますか？"
+    "unknownGameChannel": "ゲームの配信元を識別できません。インストール先を確認してから再試行してください",
+    "gameRunning": "ゲームが起動中です。ゲームを終了してから実績を取得してください",
+    "invalidCredentials": "ログイン情報が無効または期限切れです。再ログイン後、ゲームを終了してから再度取得してください",
+    "networkFailed": "ネットワーク取得に失敗しました。接続を確認して再試行してください",
+    "quitApplication": "アプリを終了"
   },
   "contentLanguages": {
     "zh-Hans": "简体中文",
@@ -592,7 +429,7 @@
     "title": "WwBox",
     "export": "実績エクスポート",
     "settings": "設定",
-    "achievementsDescription": "ゲームプロセスからデータを収集し、未達成の実績を絞り込み、収集状況を確認",
+    "achievementsDescription": "実績の進捗を取得し、未達成の実績を絞り込んで収集状況を確認",
     "downloadClient": "クライアントをダウンロード",
     "qqGroup": "交流用QQグループ",
     "copyQqGroupNumber": "グループ番号をコピー",
@@ -608,7 +445,6 @@
     "updates": "更新と診断",
     "about": "アプリについて",
     "description": "外観、ゲーム設定、更新を管理します",
-    "pathHelp": "ゲームの実行ファイルを選択し、パスやリソース品質の変更後に保存してください",
     "save": "ゲーム設定を保存",
     "saved": "設定を保存しました",
     "unsaved": "未保存のゲーム設定があります",
@@ -624,17 +460,22 @@
     "frontendVersion": "フロントエンドリソースのバージョン"
   },
   "capture": {
+    "accountRiskTitle": "アカウントに関する注意事項",
+    "accountRisk": "本ツールはゲームへのログインを再現し、進捗を読み取るだけで、ゲームへのデータの書き込みは行いません。開発者が何度も試した限りでは問題ありませんでしたが、ご利用は自己責任でお願いします",
     "title": "ゲームの進捗を取得",
     "howTo": "進捗の取得方法",
     "short": "進捗を取得",
-    "launcher": "KURO GAMES ランチャー",
-    "gameClient": "『鳴潮』のゲーム本体",
-    "launchHint": "WwBox が鳴潮を自動で起動します。取得前および取得中は、ゲームやランチャー（WeGame を含む）を手動で起動しないでください",
-    "closePrograms": "{{programs}}を終了してから取得を開始してください",
-    "running": "取得中、クリックして確認",
     "saved": "取得完了、記録を更新しました",
     "return": "実績に戻る",
-    "achievementsOnly": "実績のみ更新しました。任務の進捗に変更はありません。",
-    "questsOnly": "任務のみ更新しました。実績の進捗に変更はありません。"
+    "globalUnsupported": "グローバル版の実績取得にはまだ対応していません",
+    "olderTitle": "取得データは保存済みより古いものです",
+    "older": "今回の取得した実績進捗は UID {{uid}} の保存済みデータより古いものです",
+    "time": "記録日時",
+    "existing": "保存済み",
+    "incoming": "今回の取得分",
+    "retryHint": "進捗を更新するには、該当キャラクターでログインし、ゲームを終了してから再度取得してください",
+    "warning": "上書きすると一部の実績進捗が元に戻る可能性があります",
+    "replace": "上書きする",
+    "back": "取得画面に戻る"
   }
 }

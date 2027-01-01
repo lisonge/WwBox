@@ -3,7 +3,8 @@
     "progress": "Quest progress",
     "description": "Read local quest progress, filter unfinished quests and view rewards",
     "capture": {
-      "hint": "Quest progress comes from local game records. For the latest progress, sign in and enter the game world before capturing",
+      "localReadTitle": "No risk whatsoever",
+      "localRead": "The tool only reads local game records without changing them",
       "olderTitle": "Older local game record",
       "older": "The local game record is older than the saved progress for UID {{uid}}",
       "time": "Record time",
@@ -195,8 +196,6 @@
       "debugInstallDisabled": "Debug builds can check for and download updates but cannot install the release version; run the release installer separately"
     },
     "openWebsite": "Open achievement website",
-    "exportLogs": "Export logs",
-    "logsSaved": "Logs saved",
     "exportOptions": "Export options",
     "history": "History",
     "noHistory": "Completed exports will appear here",
@@ -206,199 +205,24 @@
     "achievementPoints": "Achievement points",
     "web": "Export to website",
     "subtitle": "Wuthering Waves · Desktop",
-    "quality": {
-      "detected": "Local resources detected",
-      "choose": "Could not detect asset quality. Select the tier you have installed",
-      "label": "Asset quality",
-      "auto": "Automatic ({{tier}})",
-      "unknown": "Unrecognized",
-      "sd": "Standard definition",
-      "hd": "High definition",
-      "uhd": "Ultra high definition",
-      "unavailableTitle": "Selected resources not detected",
-      "unavailableBody": "Local resources for this tier were not detected. The game may fail to start or require additional downloads. Switch anyway?",
-      "continueSwitch": "Switch anyway"
-    },
     "zoom": {
       "label": "Interface zoom",
       "out": "Zoom out",
       "in": "Zoom in",
       "reset": "Reset"
     },
-    "capture": "Capture game progress",
     "start": "Start capture",
-    "cancel": "Stop capture",
-    "browser": "Open receiver",
     "settings": "Settings",
     "game": "Game installation path",
     "choose": "Choose game executable",
     "detect": "Detect game installation path automatically",
     "gamePlaceholder": "Select Wuthering Waves.exe",
     "notFound": "Game not found. Please choose Wuthering Waves.exe manually",
-    "resend": "Send existing export",
     "folder": "Open folder",
     "unavailable": "Please open this page in the desktop client",
-    "captureStatus": {
-      "ready": {
-        "title": "Capture environment ready",
-        "body": "Sign in and enter the game. WwBox will capture your progress automatically"
-      },
-      "preparing": {
-        "title": "Preparing capture",
-        "body": "Checking the game installation path and runtime"
-      },
-      "starting": {
-        "title": "Starting Wuthering Waves",
-        "body": "The game may take a while to open. Please wait and do not launch it yourself",
-        "elapsed": "Elapsed: {{seconds}} s"
-      },
-      "login": {
-        "title": "Waiting for you to enter the game",
-        "body": "Use the open Wuthering Waves window to sign in and enter the game. Capture starts automatically after sync"
-      },
-      "reading": {
-        "title": "Capturing game progress",
-        "body": "Keep the game running while your progress is verified"
-      },
-      "closing": {
-        "title": "Closing Wuthering Waves",
-        "body": "Data read. Closing the game launched for capture."
-      },
-      "stopping": {
-        "title": "Stopping capture",
-        "body": "Please wait"
-      },
-      "wegamePreparing": {
-        "title": "Preparing collection setup",
-        "body": "Achievement capture uses a separate client that shares local game resources and downloads only missing files"
-      },
-      "wegameDownloading": {
-        "title": "Downloading",
-        "body": "Required components will be configured after downloading; closing this window will not interrupt the download"
-      },
-      "wegameLinking": {
-        "title": "Preparing collection setup",
-        "body": "Configuring required components; you can start collecting when setup is complete"
-      }
-    },
-    "captureDiagnostics": {
-      "stage": "Stage: {{stage}}",
-      "code": "Error code: {{code}}",
-      "nativeCode": "System error code: {{code}}",
-      "copy": "Copy diagnostic information",
-      "open": "Open diagnostics folder",
-      "copied": "Diagnostic information copied",
-      "phase": {
-        "preflight": "Preflight checks",
-        "launch": "Launching the game",
-        "window": "Waiting for the game window",
-        "login": "Waiting for sign-in and data sync",
-        "heap": "Capturing the managed heap",
-        "model": "Locating and reading progress data",
-        "validation": "Validating progress data",
-        "save": "Saving game progress",
-        "close": "Closing the game"
-      },
-      "reason": {
-        "unexpected": "The capture could not be completed",
-        "exporterBusy": "Another capture is already running",
-        "gameRunning": "Exit Wuthering Waves and start a new capture",
-        "gameMissing": "Select a valid Wuthering Waves installation path",
-        "runtimeMissing": "The game runtime coreclr.dll is missing",
-        "runtimeUnreadable": "The game runtime coreclr.dll could not be read",
-        "unsupportedRuntime": "The game runtime does not match the supported version",
-        "heapFailed": "The managed heap snapshot could not be captured or parsed",
-        "modelMissing": "The progress data model was missing from the heap snapshot",
-        "modelAmbiguous": "Multiple progress data models were found in the heap snapshot",
-        "fieldMissing": "Required field {{field}} is missing from the progress data",
-        "memoryRead": "The game process memory could not be read",
-        "invalidModel": "The progress data has an unexpected structure",
-        "unstable": "No stable snapshot was captured after {{attempts}} attempts",
-        "resourcesChanged": "Game resources changed during capture. Start a new capture",
-        "accountUnknown": "Could not identify the signed-in UID. Confirm you are signed in and try again",
-        "accountChanged": "The signed-in account changed during capture. Start a new capture"
-      }
-    },
-    "captureNotice": {
-      "failed": {
-        "title": "Capture stopped",
-        "body": "The capture could not be completed"
-      },
-      "gameExited": {
-        "title": "Wuthering Waves has closed",
-        "body": "Capture was interrupted. Select “Start capture” to try again. If the game restarted automatically, exit it first"
-      },
-      "closeFailed": {
-        "title": "Wuthering Waves is still running",
-        "body": "Close Wuthering Waves manually and retry; the existing archive is unchanged"
-      }
-    },
-    "acknowledge": "Got it",
-    "windowTimeout": "The game window did not appear in time. Exit Wuthering Waves and start a new capture",
-    "loginTimeout": "Sign-in or data sync timed out. Exit Wuthering Waves and start a new capture",
-    "captured": "Capture complete and saved to history",
     "completed": "Complete",
-    "cancelled": "Capture stopped. Exit Wuthering Waves before starting another capture",
     "failed": "Operation failed. Please try again",
     "loading": "Connecting to desktop…",
-    "wegame": "WeGame",
-    "sdk": {
-      "channel": "Game channel",
-      "official": "Mainland China",
-      "wegame": "Mainland China (WeGame)",
-      "bilibili": "Mainland China (Bilibili)",
-      "global": "Global",
-      "bilibiliMissing": "Bilibili login components are missing. Check the installation path or repair the game.",
-      "unknown": "Unknown",
-      "label": "Capture environment",
-      "title": "Collection setup required",
-      "size": "About {{total}} MiB to download",
-      "checking": "Checking",
-      "checkFailed": "Check failed",
-      "missing": "Not set up",
-      "outdated": "Update required",
-      "downloading": "Downloading",
-      "preparing": "Preparing",
-      "ready": "Ready",
-      "close": "Close",
-      "retry": "Check again",
-      "prepare": "Download and set up",
-      "cancelDownload": "Cancel download",
-      "stopPreparing": "Stop preparation",
-      "incompatible": "Select a valid Wuthering Waves installation path",
-      "readyTitle": "Capture environment ready",
-      "readyDescription": "Select “Start capture” to launch the game. Capture starts automatically when you enter the game",
-      "compatibilityTitle": "Unable to set up collection yet",
-      "checkingTitle": "Checking collection setup",
-      "checkFailedTitle": "Unable to check collection setup",
-      "updateTitle": "Collection setup needs an update",
-      "update": "Update",
-      "preparingTitle": "Preparing collection setup",
-      "downloadDescription": "Required components will be configured after downloading; closing this window will not interrupt the download",
-      "downloadResumeDescription": "Collection will start automatically after setup; closing this window will not interrupt the download",
-      "preparingDescription": "Configuring required components; you can start collecting when setup is complete",
-      "prepareResumeDescription": "Configuring required components; collection will start automatically after setup",
-      "failed": "Setup failed",
-      "cancelled": "Interrupted",
-      "stopping": "Stopping",
-      "failedTitle": "Could not prepare collection setup",
-      "stoppingTitle": "Stopping setup",
-      "failedDescription": "Setup did not complete; please try again",
-      "stoppingDescription": "Stopping the current task, please wait",
-      "retryPreparation": "Retry",
-      "continuedDescription": "Setup is complete and collection has resumed; continue in the game",
-      "usageHint": "Achievement capture uses a separate client that shares local game resources and downloads only missing files",
-      "checkUpdates": "Check for updates",
-      "download": "Set up",
-      "delete": "Delete",
-      "deleteConfirm": "Delete the capture environment and cached legacy sign-in components? Game files, sign-in settings and account archives will be kept",
-      "availableVersion": "Available resource version {{version}}",
-      "transferProgress": "{{received}} / {{total}} MiB",
-      "downloadStart": "Download and start capture",
-      "updateStart": "Update and start capture",
-      "prepareStart": "Set up and start capture",
-      "storage": "{{size}} GiB"
-    },
     "frontend": {
       "version": "UI version {{version}}",
       "check": "Check UI updates",
@@ -414,6 +238,20 @@
       "busy": "Wait for capture to finish before refreshing the interface",
       "applyFailed": "Could not apply the interface update; try again",
       "recoverFailed": "Could not restore the interface; try again"
+    },
+    "install": {
+      "title": "Select a game installation",
+      "current": "Current"
+    },
+    "channel": {
+      "official": "China (Official)",
+      "wegame": "WeGame",
+      "bilibili": "Bilibili",
+      "global": "Global",
+      "globalOfficial": "Global (Official)",
+      "globalSteam": "Global (Steam)",
+      "globalEpic": "Global (Epic)",
+      "unknown": "Unknown"
     }
   },
   "ui": {
@@ -427,7 +265,7 @@
       "title": "About WwBox",
       "description": "Capture your Wuthering Waves progress and manage it by account",
       "step1": "Download and open WwBox",
-      "step2": "For achievements, start capturing before signing in. For quests, enter the game world before starting capture",
+      "step2": "Sign in and enter the game world, then capture progress on the Achievements or Quests page in the toolbox. Close the game before capturing achievements",
       "step3": "View your progress in the app or open the share link in a browser",
       "watchVideo": "Watch video",
       "platform": "Windows x64",
@@ -553,8 +391,6 @@
     "webView2LinkCopied": "Link copied",
     "webView2CopyFailed": "Could not copy the link. Copy it manually",
     "webView2OpenFailed": "Could not open the browser. Copy the link below and open it in your browser",
-    "zipFilter": "ZIP archive (*.zip)|*.zip",
-    "logsSaveFailed": "Could not save the log archive",
     "startup": "Desktop UI failed to start. Please install Microsoft Edge WebView2 Runtime",
     "assetsMissing": "Desktop UI assets are missing",
     "invalidSettings": "Invalid settings",
@@ -564,12 +400,13 @@
     "unknownCommand": "Unknown desktop command",
     "chooseGame": "Select Wuthering Waves.exe",
     "tooLarge": "The export file exceeds 32 MB",
-    "wegameVersionMismatch": "The installed game executable differs from the official version, so the capture environment cannot be prepared automatically. Check for game updates or try again later",
-    "wegameGameRunning": "Exit Wuthering Waves and start a new capture",
     "alreadyRunning": "The app is already running and cannot be opened again; please use the existing window",
     "protocolMismatch": "The UI and client protocols are incompatible",
-    "quitApplication": "Quit application",
-    "quitCapturePrompt": "Capture is still running. Quitting will stop capture. Quit now?"
+    "unknownGameChannel": "Could not identify the game distribution. Check the installation path and try again",
+    "gameRunning": "The game is still running. Close it before capturing achievements",
+    "invalidCredentials": "Your login credentials are invalid or expired. Sign in again, then close the game and retry",
+    "networkFailed": "Network capture failed; check the connection and try again",
+    "quitApplication": "Quit application"
   },
   "contentLanguages": {
     "zh-Hans": "简体中文",
@@ -592,7 +429,7 @@
     "title": "WwBox",
     "export": "Export achievements",
     "settings": "Settings",
-    "achievementsDescription": "Collect data from the game process, filter incomplete achievements, and track your progress",
+    "achievementsDescription": "Collect achievement progress, filter unfinished achievements, and track your collection",
     "downloadClient": "Download client",
     "qqGroup": "QQ group",
     "copyQqGroupNumber": "Copy group number",
@@ -608,7 +445,6 @@
     "updates": "Updates and diagnostics",
     "about": "About",
     "description": "Manage appearance, game configuration and updates",
-    "pathHelp": "Choose the game executable and save after changing its path or resource tier",
     "save": "Save game configuration",
     "saved": "Configuration saved",
     "unsaved": "Unsaved game configuration",
@@ -624,17 +460,22 @@
     "frontendVersion": "Frontend resource version"
   },
   "capture": {
+    "accountRiskTitle": "Account risk",
+    "accountRisk": "This tool simulates a game login to read your progress without writing any data back to the game. The developer tested it several times without issues, but you use it at your own risk",
     "title": "Capture game progress",
     "howTo": "How to capture progress",
     "short": "Capture",
-    "launcher": "Kuro Games Launcher",
-    "gameClient": "the Wuthering Waves game client",
-    "launchHint": "WwBox launches Wuthering Waves automatically. Before and during capture, do not open the game or any launcher (including WeGame) yourself",
-    "closePrograms": "Exit {{programs}} before starting capture",
-    "running": "Capturing, click to view",
     "saved": "Capture complete, archive updated",
     "return": "Back to achievements",
-    "achievementsOnly": "Achievements updated. Quest progress is unchanged.",
-    "questsOnly": "Quests updated. Achievement progress is unchanged."
+    "globalUnsupported": "Achievement capture is not yet supported for the global version",
+    "olderTitle": "The capture is older than the saved archive",
+    "older": "The captured achievement progress is older than the saved archive for UID {{uid}}",
+    "time": "Record time",
+    "existing": "Saved",
+    "incoming": "New capture",
+    "retryHint": "To update progress, sign in with this character, close the game and capture again",
+    "warning": "Overwriting may undo some achievement progress",
+    "replace": "Overwrite anyway",
+    "back": "Back to capture"
   }
 }

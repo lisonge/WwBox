@@ -1,24 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { openCapture } from './select-helpers.ts'
 
-test('resource popover does not resize the capture dialog', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/settings?mock=1')
-  await openCapture(page)
-  const dialog = page.getByTestId('capture-dialog')
-  await expect(dialog).toBeVisible()
-  await dialog.evaluate(async (element) => {
-    await Promise.all(element.getAnimations().map((animation) => animation.finished))
-  })
-  const height = await dialog.evaluate((element) => (element as HTMLElement).offsetHeight)
-  await page.getByTestId('resource-quality').click()
-  await expect(page.locator('.w-select-popover:popover-open')).toBeVisible()
-  expect(await dialog.evaluate((element) => (element as HTMLElement).offsetHeight)).toBe(height)
-  await page.locator('.w-select-option[data-value=hd]').click()
-  await expect(page.locator('.w-select-popover')).toHaveCount(0)
-  expect(await dialog.evaluate((element) => (element as HTMLElement).offsetHeight)).toBe(height)
-})
-
 test('capture ignores backdrop clicks and still closes with Escape', async ({ page }) => {
   await page.goto('/achievement?mock=1')
   await openCapture(page)
@@ -39,16 +21,11 @@ test('capture settings stay in the dialog and return to capture after saving', a
   await page.mouse.click(2, 2)
   await expect(settings).toHaveAttribute('data-state', 'open')
   await settings.locator('#game-path').fill('D:/Capture/Game.exe')
-  await settings.getByTestId('resource-quality').click()
-  await page.locator('.w-select-option[data-value=hd]').click()
-  await page.getByTestId('command-confirm-accept').click()
-
-  await expect(page.getByTestId('capture-dialog')).toHaveAttribute('data-state', 'open')
+  await settings.locator('#game-path').blur()
+  await settings.getByTestId('capture-start').click()
+  await expect(page.locator('.w-message')).toContainText('此操作需要桌面客户端')
   await expect(settings.locator('#game-path')).toHaveValue('D:/Capture/Game.exe')
-  await expect(page.getByText('关闭介绍', { exact: true })).toHaveCount(0)
-  await page.getByTestId('sdk-prepare').click()
-  await expect(page.getByTestId('停止采集')).toBeEnabled()
-  await page.getByTestId('停止采集').click()
+  await expect(settings.getByTestId('capture-start')).toBeEnabled()
 })
 
 test('missing game configuration shows a message in capture', async ({ page }) => {
@@ -58,7 +35,7 @@ test('missing game configuration shows a message in capture', async ({ page }) =
   await page.getByTestId('capture-dialog').locator('#game-path').fill('')
   await page.getByTestId('capture-dialog').locator('#game-path').blur()
   await expect(page.getByTestId('game-settings-dialog')).toHaveCount(0)
-  await page.getByTestId('开始采集').click()
+  await page.getByTestId('capture-start').click()
   await expect(page.getByTestId('game-settings-dialog')).toHaveCount(0)
   await expect(page.getByTestId('capture-dialog')).toHaveAttribute('data-state', 'open')
   await expect(page.locator('.w-message')).toContainText('请选择 Wuthering Waves.exe')

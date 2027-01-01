@@ -3,7 +3,8 @@
     "progress": "Progreso de misiones",
     "description": "Lee el progreso local, filtra las misiones pendientes y consulta sus recompensas",
     "capture": {
-      "hint": "El progreso de las misiones se lee de los datos locales. Inicia sesión y entra en el mundo del juego antes de iniciar la recopilación",
+      "localReadTitle": "Sin ningún riesgo",
+      "localRead": "La herramienta solo lee los datos locales del juego sin modificarlos",
       "olderTitle": "Datos locales anteriores",
       "older": "Los datos locales son anteriores al progreso guardado del UID {{uid}}",
       "time": "Fecha y hora",
@@ -195,8 +196,6 @@
       "debugInstallDisabled": "Las versiones Debug pueden buscar y descargar actualizaciones, pero no instalar la versión final; ejecuta su instalador por separado"
     },
     "openWebsite": "Abrir sitio de logros",
-    "exportLogs": "Exportar registros",
-    "logsSaved": "Registros guardados",
     "exportOptions": "Opciones de exportación",
     "history": "Historial",
     "noHistory": "Las exportaciones completadas aparecerán aquí",
@@ -206,199 +205,24 @@
     "achievementPoints": "Puntos de logros",
     "web": "Exportar al sitio web",
     "subtitle": "Wuthering Waves · Escritorio",
-    "quality": {
-      "detected": "Recursos locales detectados",
-      "choose": "No se pudo detectar la calidad de los recursos. Selecciona la calidad instalada",
-      "label": "Calidad de recursos",
-      "auto": "Automática ({{tier}})",
-      "unknown": "Sin detectar",
-      "sd": "Definición estándar",
-      "hd": "Alta definición",
-      "uhd": "Ultra alta definición",
-      "unavailableTitle": "Recursos seleccionados no detectados",
-      "unavailableBody": "No se detectaron recursos locales para este nivel. El juego podría fallar al iniciar o requerir descargas adicionales. ¿Cambiar de todos modos?",
-      "continueSwitch": "Cambiar igualmente"
-    },
     "zoom": {
       "label": "Zoom de la interfaz",
       "out": "Reducir",
       "in": "Ampliar",
       "reset": "Restablecer"
     },
-    "capture": "Capturar progreso del juego",
     "start": "Iniciar captura",
-    "cancel": "Detener captura",
-    "browser": "Abrir página de recepción",
     "settings": "Ajustes",
     "game": "Ruta de instalación del juego",
     "choose": "Seleccionar ejecutable del juego",
     "detect": "Detectar la ruta de instalación del juego automáticamente",
     "gamePlaceholder": "Selecciona Wuthering Waves.exe",
     "notFound": "No se encontró el juego. Selecciona Wuthering Waves.exe manualmente",
-    "resend": "Enviar exportación existente",
     "folder": "Abrir carpeta",
     "unavailable": "Abre esta página en la aplicación de escritorio",
-    "captureStatus": {
-      "ready": {
-        "title": "Entorno de captura listo",
-        "body": "Inicia sesión y entra en el juego. La captura comenzará automáticamente"
-      },
-      "preparing": {
-        "title": "Preparando la captura",
-        "body": "Comprobando la ruta de instalación del juego y el entorno de ejecución"
-      },
-      "starting": {
-        "title": "Iniciando Wuthering Waves",
-        "body": "El juego puede tardar en abrirse. Espera y no lo inicies manualmente",
-        "elapsed": "Espera: {{seconds}} s"
-      },
-      "login": {
-        "title": "Esperando a que entres al juego",
-        "body": "Inicia sesión y entra al juego en la ventana de Wuthering Waves que ya está abierta. La captura comenzará automáticamente tras la sincronización"
-      },
-      "reading": {
-        "title": "Capturando el progreso del juego",
-        "body": "Mantén el juego abierto mientras se verifica tu progreso"
-      },
-      "closing": {
-        "title": "Cerrando Wuthering Waves",
-        "body": "Lectura completada. Cerrando el juego iniciado para la recopilación."
-      },
-      "stopping": {
-        "title": "Deteniendo la captura",
-        "body": "Espera un momento"
-      },
-      "wegamePreparing": {
-        "title": "Preparando el entorno de recopilación",
-        "body": "La captura de logros usa un cliente independiente que comparte los recursos locales y solo descarga los archivos que faltan"
-      },
-      "wegameDownloading": {
-        "title": "Descargando",
-        "body": "Los componentes se configurarán tras la descarga; cerrar esta ventana no la interrumpirá"
-      },
-      "wegameLinking": {
-        "title": "Preparando el entorno de recopilación",
-        "body": "Configurando los componentes necesarios; podrás iniciar la recopilación al terminar"
-      }
-    },
-    "captureDiagnostics": {
-      "stage": "Etapa: {{stage}}",
-      "code": "Código de error: {{code}}",
-      "nativeCode": "Código de error del sistema: {{code}}",
-      "copy": "Copiar información de diagnóstico",
-      "open": "Abrir carpeta de diagnóstico",
-      "copied": "Información de diagnóstico copiada",
-      "phase": {
-        "preflight": "Comprobaciones previas",
-        "launch": "Inicio del juego",
-        "window": "Espera de la ventana del juego",
-        "login": "Espera del inicio de sesión y la sincronización de datos",
-        "heap": "Captura del montón administrado",
-        "model": "Localización y lectura de los datos de progreso",
-        "validation": "Validación de los datos de progreso",
-        "save": "Guardado del progreso del juego",
-        "close": "Cierre del juego"
-      },
-      "reason": {
-        "unexpected": "No se pudo completar la captura",
-        "exporterBusy": "Ya hay otra captura en curso",
-        "gameRunning": "Cierra Wuthering Waves e inicia otra captura",
-        "gameMissing": "Selecciona una ruta de instalación válida de Wuthering Waves",
-        "runtimeMissing": "Falta el archivo coreclr.dll del entorno de ejecución del juego",
-        "runtimeUnreadable": "No se pudo leer el archivo coreclr.dll del juego",
-        "unsupportedRuntime": "El entorno de ejecución del juego no coincide con la versión compatible",
-        "heapFailed": "No se pudo capturar o analizar el montón administrado",
-        "modelMissing": "No se encontró el modelo de datos de progreso en la instantánea de la memoria dinámica",
-        "modelAmbiguous": "Se encontraron varios modelos de datos de progreso en la instantánea de la memoria dinámica",
-        "fieldMissing": "Falta el campo obligatorio {{field}} en los datos de progreso",
-        "memoryRead": "No se pudo leer la memoria del proceso del juego",
-        "invalidModel": "Los datos de progreso tienen una estructura inesperada",
-        "unstable": "No se obtuvo una captura estable tras {{attempts}} intentos",
-        "resourcesChanged": "Los recursos del juego cambiaron durante la captura. Inicia otra captura",
-        "accountUnknown": "No se pudo identificar el UID de la cuenta activa. Comprueba que hayas iniciado sesión y vuelve a intentarlo",
-        "accountChanged": "La cuenta activa cambió durante la captura. Inicia otra captura"
-      }
-    },
-    "captureNotice": {
-      "failed": {
-        "title": "Captura interrumpida",
-        "body": "No se pudo completar la captura"
-      },
-      "gameExited": {
-        "title": "Wuthering Waves se ha cerrado",
-        "body": "La captura se ha interrumpido. Pulsa «Iniciar captura» para reintentar. Si el juego se ha reiniciado automáticamente, ciérralo primero"
-      },
-      "closeFailed": {
-        "title": "Wuthering Waves sigue abierto",
-        "body": "Cierra Wuthering Waves manualmente y reintenta; el archivo anterior no ha cambiado"
-      }
-    },
-    "acknowledge": "Entendido",
-    "windowTimeout": "La ventana del juego no ha aparecido a tiempo. Cierra Wuthering Waves e inicia otra captura",
-    "loginTimeout": "Se agotó el tiempo de espera para iniciar sesión o sincronizar los datos. Cierra Wuthering Waves e inicia otra captura",
-    "captured": "Captura completada y guardada en el historial",
     "completed": "Completado",
-    "cancelled": "Captura detenida. Cierra Wuthering Waves antes de iniciar otra captura",
     "failed": "La operación falló. Inténtalo de nuevo",
     "loading": "Conectando con el escritorio…",
-    "wegame": "WeGame",
-    "sdk": {
-      "channel": "Canal del juego",
-      "official": "China continental",
-      "wegame": "China continental (WeGame)",
-      "bilibili": "China continental (Bilibili)",
-      "global": "Global",
-      "bilibiliMissing": "Faltan archivos de inicio de sesión de Bilibili. Comprueba la ruta de instalación o repara el juego.",
-      "unknown": "Desconocido",
-      "label": "Entorno de captura",
-      "title": "Es necesario preparar la recopilación",
-      "size": "Descarga de unos {{total}} MiB",
-      "checking": "Comprobando",
-      "checkFailed": "Comprobación fallida",
-      "missing": "Sin preparar",
-      "outdated": "Actualización necesaria",
-      "downloading": "Descargando",
-      "preparing": "Preparando",
-      "ready": "Listo",
-      "close": "Cerrar",
-      "retry": "Volver a comprobar",
-      "prepare": "Descargar y preparar",
-      "cancelDownload": "Cancelar descarga",
-      "stopPreparing": "Detener preparación",
-      "incompatible": "Selecciona una ruta de instalación válida de Wuthering Waves",
-      "readyTitle": "Entorno de captura listo",
-      "readyDescription": "Pulsa «Iniciar captura» para abrir el juego. Tu progreso se capturará automáticamente al entrar",
-      "compatibilityTitle": "Aún no se puede preparar la recopilación",
-      "checkingTitle": "Comprobando el entorno de recopilación",
-      "checkFailedTitle": "No se pudo comprobar el entorno",
-      "updateTitle": "Es necesario actualizar el entorno",
-      "update": "Actualizar",
-      "preparingTitle": "Preparando el entorno de recopilación",
-      "downloadDescription": "Los componentes se configurarán tras la descarga; cerrar esta ventana no la interrumpirá",
-      "downloadResumeDescription": "La recopilación comenzará automáticamente tras la preparación; cerrar esta ventana no interrumpirá la descarga",
-      "preparingDescription": "Configurando los componentes necesarios; podrás iniciar la recopilación al terminar",
-      "prepareResumeDescription": "Configurando los componentes necesarios; la recopilación comenzará automáticamente al terminar",
-      "failed": "Preparación fallida",
-      "cancelled": "Interrumpida",
-      "stopping": "Deteniendo",
-      "failedTitle": "No se pudo preparar la recopilación",
-      "stoppingTitle": "Deteniendo la preparación",
-      "failedDescription": "La preparación no se completó; inténtalo de nuevo",
-      "stoppingDescription": "Deteniendo la tarea actual, espera un momento",
-      "retryPreparation": "Reintentar",
-      "continuedDescription": "La preparación terminó y la recopilación ha continuado; sigue los pasos en el juego",
-      "usageHint": "La captura de logros usa un cliente independiente que comparte los recursos locales y solo descarga los archivos que faltan",
-      "checkUpdates": "Buscar actualizaciones",
-      "download": "Preparar",
-      "delete": "Eliminar",
-      "deleteConfirm": "¿Eliminar el entorno y la caché de los componentes de inicio de sesión anteriores? Se conservarán los archivos del juego, los ajustes de inicio de sesión y los archivos de cuenta",
-      "availableVersion": "Versión disponible {{version}}",
-      "transferProgress": "{{received}} / {{total}} MiB",
-      "downloadStart": "Descargar e iniciar captura",
-      "updateStart": "Actualizar e iniciar captura",
-      "prepareStart": "Preparar e iniciar captura",
-      "storage": "{{size}} GiB"
-    },
     "frontend": {
       "version": "Versión de interfaz {{version}}",
       "check": "Buscar actualización de interfaz",
@@ -414,6 +238,20 @@
       "busy": "Espera a que termine la captura para recargar la interfaz",
       "applyFailed": "No se pudo aplicar la actualización de la interfaz; inténtalo de nuevo",
       "recoverFailed": "No se pudo restaurar la interfaz; inténtalo de nuevo"
+    },
+    "install": {
+      "title": "Seleccionar una instalación del juego",
+      "current": "Actual"
+    },
+    "channel": {
+      "official": "China (oficial)",
+      "wegame": "WeGame",
+      "bilibili": "Bilibili",
+      "global": "Global",
+      "globalOfficial": "Global (oficial)",
+      "globalSteam": "Global (Steam)",
+      "globalEpic": "Global (Epic)",
+      "unknown": "Desconocido"
     }
   },
   "ui": {
@@ -427,7 +265,7 @@
       "title": "Acerca de WwBox",
       "description": "Captura tu progreso en Wuthering Waves y gestiónalo por cuenta",
       "step1": "Descarga y abre WwBox",
-      "step2": "Para los logros, inicia la recopilación antes de iniciar sesión. Para las misiones, entra en el mundo del juego antes de recopilar los datos",
+      "step2": "Inicia sesión y entra en el mundo del juego. Captura tu progreso desde la página de logros o misiones de la herramienta. Cierra el juego antes de capturar los logros",
       "step3": "Consulta tu progreso en la aplicación o abre el enlace compartido en el navegador",
       "watchVideo": "Ver vídeo",
       "platform": "Windows x64",
@@ -553,8 +391,6 @@
     "webView2LinkCopied": "Enlace copiado",
     "webView2CopyFailed": "No se pudo copiar el enlace. Cópialo manualmente",
     "webView2OpenFailed": "No se pudo abrir el navegador. Copia el enlace de abajo y ábrelo en tu navegador",
-    "zipFilter": "Archivo ZIP (*.zip)|*.zip",
-    "logsSaveFailed": "No se pudo guardar el archivo de registros",
     "startup": "No se pudo iniciar la interfaz de escritorio. Instala Microsoft Edge WebView2 Runtime",
     "assetsMissing": "Faltan recursos de la interfaz de escritorio",
     "invalidSettings": "Ajustes no válidos",
@@ -564,12 +400,13 @@
     "unknownCommand": "Comando de escritorio desconocido",
     "chooseGame": "Selecciona Wuthering Waves.exe",
     "tooLarge": "El archivo de exportación supera los 32 MB",
-    "wegameVersionMismatch": "El ejecutable instalado difiere de la versión oficial y no se puede preparar automáticamente el entorno de captura. Busca actualizaciones del juego o inténtalo más tarde",
-    "wegameGameRunning": "Cierra Wuthering Waves e inicia otra captura",
     "alreadyRunning": "La aplicación ya está en ejecución y no se puede abrir otra instancia; utiliza la ventana existente",
     "protocolMismatch": "Los protocolos de interfaz y cliente son incompatibles",
-    "quitApplication": "Salir de la aplicación",
-    "quitCapturePrompt": "La obtención sigue en curso. Salir la detendrá. ¿Quieres salir?"
+    "unknownGameChannel": "No se pudo identificar la distribución del juego. Comprueba la ruta de instalación e inténtalo de nuevo",
+    "gameRunning": "El juego sigue abierto. Ciérralo antes de capturar los logros",
+    "invalidCredentials": "Las credenciales no son válidas o han caducado. Vuelve a iniciar sesión, cierra el juego e inténtalo de nuevo",
+    "networkFailed": "La captura por red falló; comprueba la conexión e inténtalo de nuevo",
+    "quitApplication": "Salir de la aplicación"
   },
   "contentLanguages": {
     "zh-Hans": "简体中文",
@@ -592,7 +429,7 @@
     "title": "WwBox",
     "export": "Exportar logros",
     "settings": "Ajustes",
-    "achievementsDescription": "Recopila datos del proceso del juego, filtra los logros sin completar y sigue tu progreso",
+    "achievementsDescription": "Obtén tu progreso, filtra los logros pendientes y sigue tu colección",
     "downloadClient": "Descargar cliente",
     "qqGroup": "Grupo de QQ",
     "copyQqGroupNumber": "Copiar número del grupo",
@@ -608,7 +445,6 @@
     "updates": "Actualizaciones y diagnóstico",
     "about": "Acerca de",
     "description": "Gestiona la apariencia, la configuración del juego y las actualizaciones",
-    "pathHelp": "Selecciona el ejecutable y guarda los cambios de ruta o nivel de recursos",
     "save": "Guardar configuración del juego",
     "saved": "Configuración guardada",
     "unsaved": "Configuración del juego sin guardar",
@@ -624,17 +460,22 @@
     "frontendVersion": "Versión de recursos del frontend"
   },
   "capture": {
+    "accountRiskTitle": "Riesgo para tu cuenta",
+    "accountRisk": "La herramienta simula el inicio de sesión en el juego y solo lee tu progreso, sin escribir datos en el juego. El desarrollador la probó varias veces sin problemas, pero la usas bajo tu propia responsabilidad",
     "title": "Capturar progreso del juego",
     "howTo": "Cómo capturar el progreso",
     "short": "Capturar",
-    "launcher": "el lanzador de Kuro Games",
-    "gameClient": "el cliente de Wuthering Waves",
-    "launchHint": "WwBox inicia Wuthering Waves automáticamente. Antes y durante la captura, no abras el juego ni ningún lanzador (incluido WeGame) por tu cuenta",
-    "closePrograms": "Cierra {{programs}} antes de iniciar la captura",
-    "running": "Obteniendo, haz clic para ver",
     "saved": "Obtención completada, archivo actualizado",
     "return": "Volver a los logros",
-    "achievementsOnly": "Se actualizaron los logros. El progreso de las misiones no cambió.",
-    "questsOnly": "Se actualizaron las misiones. El progreso de los logros no cambió."
+    "globalUnsupported": "La captura de logros aún no está disponible para la versión global",
+    "olderTitle": "La captura es anterior al archivo guardado",
+    "older": "El progreso de logros capturado es anterior al archivo guardado del UID {{uid}}",
+    "time": "Fecha y hora",
+    "existing": "Guardado",
+    "incoming": "Nueva lectura",
+    "retryHint": "Para actualizar el progreso, inicia sesión con este personaje, cierra el juego y vuelve a capturar el progreso",
+    "warning": "Sobrescribir puede revertir parte del progreso de logros",
+    "replace": "Sobrescribir de todos modos",
+    "back": "Volver a la recopilación"
   }
 }

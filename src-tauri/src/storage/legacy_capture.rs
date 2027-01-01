@@ -348,5 +348,11 @@ fn clean(data: &Path) -> io::Result<()> {
     Ok(())
 }
 
+pub fn cleanup(data: &Path) {
+    if let Err(error) = clean(data) {
+        eprintln!("Legacy capture cleanup incomplete, will retry on next startup: {error}");
+    }
+}
+
 #[cfg(test)]
 mod tests;

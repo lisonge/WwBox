@@ -60,6 +60,7 @@ impl Native {
             state.deferred_at = Some(chrono::Local::now().to_rfc3339());
         }
     }
+    #[cfg(test)]
     pub fn diagnostics(&self) -> Value {
         let state = self.state.lock().unwrap();
         json!({

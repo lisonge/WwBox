@@ -1,6 +1,5 @@
-import type { OlderCapture } from '#src/core/capture/quests.ts'
 import { useAccountsStore } from '#src/stores/accounts.ts'
-import { useCaptureStore } from '#src/stores/achievements/capture.ts'
+import { useCaptureStore } from '#src/stores/capture/index.ts'
 import { z } from 'zod'
 import {
   archiveLayoutSchema,
@@ -51,12 +50,6 @@ interface State extends ArchivePage {
   load(select?: string, options?: { signal?: AbortSignal; resetPosition?: boolean }): Promise<void>
   toggle(id: number): Promise<void>
   pending?: QuestArchive
-  captureOpen: boolean
-  setCaptureOpen(open: boolean): void
-  capturing: boolean
-  olderCapture?: OlderCapture
-  cancelOverwrite(): void
-  captureLocal(replace?: boolean): Promise<void>
   file?: QuestFile
   importShare(token: string): Promise<void>
   saveImport(data: QuestArchive, replace?: boolean): Promise<void>
@@ -82,28 +75,12 @@ export async function flushQuestEdits() {
   await progressSave
 }
 
-async function readLocalCapture() {
-  const { useDesktopStore } = await import('#src/stores/desktop.ts')
-  if (!(await useDesktopStore.getState().saveGameSettings())) return
-  const gamePath = useDesktopStore.getState().savedGamePath
-  if (!gamePath) {
-    wMessage.info(tr('desktop.gamePlaceholder'))
-    return
-  }
-  const { host } = await import('#src/platform/bridge.ts')
-  const capture = await host.questLocalRead({ gamePath })
-  if (capture.status === 'ready') return capture
-  wMessage.error(tr(`quests.capture.${capture.status}`))
-}
-
 export const useQuestStore = createArchiveStore<State>('quests', viewSchema, (set, get) => ({
   activeKey: defaultArchiveKey,
   ids: [],
   hiddenCompletedIds: [],
   completedAchievements: [],
   busy: false,
-  captureOpen: false,
-  capturing: false,
   revision: 0,
   view: { ...initialLayout, filters: defaults, collapsedGroups: [] },
   saveLayout: (patch) =>
@@ -220,33 +197,6 @@ export const useQuestStore = createArchiveStore<State>('quests', viewSchema, (se
     }
   },
   cancelImport: () => set({ pending: undefined }),
-  setCaptureOpen: (captureOpen) => set({ captureOpen, olderCapture: undefined }),
-  cancelOverwrite: () => set({ olderCapture: undefined }),
-  async captureLocal(replace = false) {
-    if (get().busy || get().capturing || useCaptureStore.getState().running) return
-    set({ busy: true, capturing: true })
-    try {
-      if (progressSave) await progressSave
-      const capture = replace ? get().olderCapture?.capture : await readLocalCapture()
-      if (!capture) return
-      const key = archiveKey(capture.uid)
-      const { older } = await writeQuestProgress(key, { capture, replace })
-      if (older) {
-        set({ olderCapture: older })
-        return
-      }
-      set({ olderCapture: undefined })
-      await get().load(key)
-      if (get().catalog) {
-        set({ captureOpen: false })
-        wMessage.success(tr('quests.capture.saved', { uid: capture.uid }))
-      }
-    } catch (error) {
-      wMessage.error(error instanceof Error ? error.message : tr('ui.storageSaveError'))
-    } finally {
-      set({ busy: false, capturing: false })
-    }
-  },
   async saveImport(data, replace = false) {
     if (useCaptureStore.getState().running) return
     set({ busy: true })

@@ -13,20 +13,22 @@ export const commands = {
 	frontendRecover: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("frontend_recover")),
 	stateGet: () => typedError<DesktopState_Serialize, HostError_Serialize>(__TAURI_INVOKE("state_get")),
 	settingsGet: () => typedError<DesktopSettings_Serialize, HostError_Serialize>(__TAURI_INVOKE("settings_get")),
-	settingsSave: (request: GameSettingsRequest) => typedError<DesktopSettings_Serialize, HostError_Serialize>(__TAURI_INVOKE("settings_save", { request })),
+	settingsSave: (request: GamePathRequest) => typedError<DesktopSettings_Serialize, HostError_Serialize>(__TAURI_INVOKE("settings_save", { request })),
 	preferencesSave: (request: PreferencesRequest) => typedError<DesktopSettings_Serialize, HostError_Serialize>(__TAURI_INVOKE("preferences_save", { request })),
 	themeSet: (request: ThemeRequest_Deserialize) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("theme_set", { request })),
 	zoomGet: () => typedError<number, HostError_Serialize>(__TAURI_INVOKE("zoom_get")),
 	zoomAdjust: (request: ZoomRequest) => typedError<number, HostError_Serialize>(__TAURI_INVOKE("zoom_adjust", { request })),
 	gameDetect: () => typedError<string | null, HostError_Serialize>(__TAURI_INVOKE("game_detect")),
+	/**  Every local installation with its channel, for one-click server switching. */
+	gameDetectAll: () => typedError<GameInstall[], HostError_Serialize>(__TAURI_INVOKE("game_detect_all")),
 	gameChoose: () => typedError<string | null, HostError_Serialize>(__TAURI_INVOKE("game_choose")),
-	gameQuality: (request: GameQualityRequest_Deserialize) => typedError<GameQuality_Serialize | null, HostError_Serialize>(__TAURI_INVOKE("game_quality", { request })),
-	sdkHasFiles: () => typedError<boolean, HostError_Serialize>(__TAURI_INVOKE("sdk_has_files")),
-	sdkCheck: (checkUpdates: boolean | null) => typedError<SdkStatus_Serialize, HostError_Serialize>(__TAURI_INVOKE("sdk_check", { checkUpdates })),
-	sdkPrepare: () => typedError<boolean, HostError_Serialize>(__TAURI_INVOKE("sdk_prepare")),
-	sdkDelete: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("sdk_delete")),
-	exportStart: () => typedError<CaptureResult | null, HostError_Serialize>(__TAURI_INVOKE("export_start")),
-	exportCancel: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("export_cancel")),
+	gameChannel: (request: GamePathRequest) => typedError<GameChannel, HostError_Serialize>(__TAURI_INVOKE("game_channel", { request })),
+	/**
+	 *  Direct network capture: reads the SDK credential from the game's own logs,
+	 *  logs in against the login server and pulls achievements, chest and explore
+	 *  progress over the game protocol without launching the game.
+	 */
+	achievementNetworkRead: (request: GamePathRequest) => typedError<NetworkCapture, HostError_Serialize>(__TAURI_INVOKE("achievement_network_read", { request })),
 	questLocalRead: (request: GamePathRequest) => typedError<LocalQuests, HostError_Serialize>(__TAURI_INVOKE("quest_local_read", { request })),
 	archivesRead: () => typedError<string, HostError_Serialize>(__TAURI_INVOKE("archives_read")),
 	questArchivesRead: () => typedError<string, HostError_Serialize>(__TAURI_INVOKE("quest_archives_read")),
@@ -35,9 +37,6 @@ export const commands = {
 	archiveWrite: (data: string) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("archive_write", { data })),
 	archiveDelete: (key: string) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("archive_delete", { key })),
 	folderOpen: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("folder_open")),
-	collectionOpenDiagnostics: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("collection_open_diagnostics")),
-	collectionCopyDiagnostics: () => typedError<null, HostError_Serialize>(__TAURI_INVOKE("collection_copy_diagnostics")),
-	collectionExportLogs: (request: GamePathRequest) => typedError<boolean, HostError_Serialize>(__TAURI_INVOKE("collection_export_logs", { request })),
 	updateCheck: () => typedError<UpdateCheck_Serialize, HostError_Serialize>(__TAURI_INVOKE("update_check")),
 	updateDefer: (request: VersionRequest) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("update_defer", { request })),
 	updateDownload: (request: UpdateDownloadRequest) => typedError<null, HostError_Serialize>(__TAURI_INVOKE("update_download", { request })),
@@ -56,83 +55,70 @@ export const events = {
 export const PROTOCOL_MAJOR = 3 as const;
 
 /* Types */
-export type CaptureProgram = "game" | "launcher" | "wegame";
-
-export type CaptureReceipt = {
-	uid: string,
-	achievements: boolean,
-	quests: boolean,
+export type AchievementProgress = {
+	id: number,
+	finishTime: number,
+	isReceive: boolean,
+	progress: number,
 };
 
-export type CaptureResult = "sd" | "hd" | "uhd" | "qualityRequired";
-
-export type CollectionDiagnostic = CollectionDiagnostic_Serialize | CollectionDiagnostic_Deserialize;
-
-export type CollectionDiagnostic_Deserialize = {
-	id: string,
-	code: string,
-	phase: string,
-	directory?: string | null,
-	detail: string,
-	field?: string | null,
-	attempts?: number | null,
-	nativeErrorCode?: number | null,
+export type AreaExplore = {
+	areaId: number,
+	percent: number,
+	items: ExploreItem[],
 };
 
-export type CollectionDiagnostic_Serialize = {
-	id: string,
-	code: string,
-	phase: string,
-	directory: string | null,
-	detail: string,
-	field: string | null,
-	attempts: number | null,
-	nativeErrorCode: number | null,
+export type ChestCount = {
+	targetType: number,
+	targetId: number,
+	statType: number,
+	current: number,
+	total: number,
 };
 
-export type CollectionStage = "wegamePreparing" | "wegameDownloading" | "wegameLinking" | "preparing" | "starting" | "login" | "reading" | "closing" | "stopping" | "gameExited" | "closeFailed" | "failed" | "ready" | "completed" | "cancelled" | "sdkReady";
+export type ChestSlot = {
+	field: number,
+	slotId: number,
+	markId: number,
+};
 
 export type DesktopSettings = DesktopSettings_Serialize | DesktopSettings_Deserialize;
 
 export type DesktopSettings_Deserialize = {
 	gamePath: string,
 	language: Language,
-	quality?: Quality | null,
 	theme?: Theme | null,
 };
 
 export type DesktopSettings_Serialize = {
 	gamePath: string,
 	language: Language,
-	quality?: Quality,
 	theme?: Theme,
 };
 
 export type DesktopState = DesktopState_Serialize | DesktopState_Deserialize;
 
 export type DesktopState_Deserialize = {
-	stage: CollectionStage,
 	busy: boolean,
-	error?: string | null,
 	history?: HistoryEntry_Deserialize[] | null,
-	captureResult?: CaptureReceipt | null,
-	sdkStatus?: SdkStatus_Deserialize | null,
-	collectionDiagnostic?: CollectionDiagnostic_Deserialize | null,
 };
 
 export type DesktopState_Serialize = {
-	stage: CollectionStage,
 	busy: boolean,
-	error: string | null,
 	history?: HistoryEntry_Serialize[],
-	captureResult?: CaptureReceipt,
-	sdkStatus?: SdkStatus_Serialize,
-	collectionDiagnostic?: CollectionDiagnostic_Serialize,
 };
 
 export type DownloadFailure = "integrityFailed" | "saveFailed" | "downloadFailed";
 
-export type ErrorCode = "busy" | "invalidGamePath" | "gameRunning" | "invalidSettings" | "tooLarge" | "invalidRequest" | "nativeInstallDisabled" | "internal";
+export type ErrorCode = "busy" | "invalidGamePath" | "invalidSettings" | "tooLarge" | "invalidRequest" | "nativeInstallDisabled" | "globalUnsupported" | "unknownGameChannel" | "gameRunning" | "invalidCredentials" | "networkFailed" | "internal";
+
+export type ExploreItem = {
+	id: number,
+	percent: number,
+	current: number,
+	total: number,
+	unlock: boolean,
+};
 
 export type FrontendFailure = "nativeUpgradeRequired" | "updateNotConfigured" | "checkFailed";
 
@@ -158,43 +144,14 @@ export type FrontendStatus_Serialize = {
 
 export type GameChannel = "official" | "wegame" | "bilibili" | "global" | "globalOfficial" | "globalSteam" | "globalEpic" | "unknown";
 
+/**  A discovered local game installation and its distribution channel. */
+export type GameInstall = {
+	path: string,
+	channel: GameChannel,
+};
+
 export type GamePathRequest = {
 	gamePath: string,
-};
-
-export type GameQuality = GameQuality_Serialize | GameQuality_Deserialize;
-
-export type GameQualityRequest = GameQualityRequest_Serialize | GameQualityRequest_Deserialize;
-
-export type GameQualityRequest_Deserialize = {
-	gamePath: string,
-	checkRunning?: boolean,
-};
-
-export type GameQualityRequest_Serialize = {
-	gamePath: string,
-	checkRunning: boolean,
-};
-
-export type GameQuality_Deserialize = {
-	channel: GameChannel,
-	selected?: ResourceTier | null,
-	localTiers: ResourceTier[],
-	wegame: boolean,
-	runningPrograms?: CaptureProgram[],
-};
-
-export type GameQuality_Serialize = {
-	channel: GameChannel,
-	selected: ResourceTier | null,
-	localTiers: ResourceTier[],
-	wegame: boolean,
-	runningPrograms?: CaptureProgram[],
-};
-
-export type GameSettingsRequest = {
-	gamePath: string,
-	quality: Quality,
 };
 
 export type HistoryEntry = HistoryEntry_Serialize | HistoryEntry_Deserialize;
@@ -243,37 +200,33 @@ export type Language = "auto" | "zh-CN" | "zh-TW" | "en" | "ja" | "ko" | "de" | 
 
 export type LocalQuests = { status: "unavailable" } | { status: "conflict" } | { status: "ready"; uid: string; capturedAt: string; finishedQuestIds: number[] };
 
+/**
+ *  Direct network capture result. Achievements merge into the account archive;
+ *  chest and explore data are stored for future pages without UI.
+ */
+export type NetworkCapture = {
+	uid: string,
+	userName: string,
+	capturedAt: string,
+	resourceFingerprint: string,
+	finishCount: number,
+	starCount: number,
+	groups: ServerGroupState[],
+	achievements: AchievementProgress[],
+	chestCounts: ChestCount[],
+	chestSlots: ChestSlot[],
+	explore: AreaExplore[],
+};
+
 export type PreferencesRequest = {
 	language: Language,
 	theme: Theme,
 };
 
-export type Quality = "auto" | "sd" | "hd" | "uhd";
-
-export type ResourceTier = "sd" | "hd" | "uhd";
-
-export type SdkPhase = "checking" | "failed" | "stopping" | "missing" | "outdated" | "ready" | "downloading" | "preparing" | "incompatible" | "notApplicable";
-
-export type SdkStatus = SdkStatus_Serialize | SdkStatus_Deserialize;
-
-export type SdkStatus_Deserialize = {
-	installedBytes?: number | null,
-	installedVersion?: string | null,
-	availableVersion?: string | null,
-	installed?: boolean | null,
-	status: SdkPhase,
-	received: number | null,
-	total: number | null,
-};
-
-export type SdkStatus_Serialize = {
-	installedBytes?: number | null,
-	installedVersion?: string,
-	availableVersion?: string,
-	installed?: boolean,
-	status: SdkPhase,
-	received: number | null,
-	total: number | null,
+export type ServerGroupState = {
+	id: number,
+	finishTime: number,
+	isReceive: boolean,
 };
 
 export type StateChanged = StateChanged_Serialize | StateChanged_Deserialize;

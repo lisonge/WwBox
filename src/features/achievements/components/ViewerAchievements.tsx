@@ -13,7 +13,7 @@ import { AchievementDetailDialog } from './AchievementDetailDialog.tsx'
 import type { ViewerCatalog } from './useViewerCatalog.ts'
 import { ArchiveNoMatches } from '#src/components/shared/ArchiveNoMatches.tsx'
 import { WButton } from '#src/components/ui/WButton.tsx'
-import { useCaptureStore } from '#src/stores/achievements/capture.ts'
+import { useCaptureStore } from '#src/stores/capture/index.ts'
 
 const emptyStateClass =
   'flex flex-col items-center justify-center px-5 py-[70px] text-center text-(--color-muted)'

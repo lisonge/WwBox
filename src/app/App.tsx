@@ -1,4 +1,3 @@
-import { WDialogHost } from '#src/components/ui/WDialogHost.tsx'
 import { lazy, useEffect, type ComponentType } from 'react'
 import {
   createBrowserRouter,
@@ -157,7 +156,6 @@ export function App() {
   return (
     <>
       <WMessage />
-      <WDialogHost />
       <RouterProvider router={router} />
     </>
   )

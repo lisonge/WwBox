@@ -3,7 +3,8 @@
     "progress": "任务进度",
     "description": "从本地游戏记录读取任务进度，筛选未完成任务，查看任务奖励",
     "capture": {
-      "hint": "从本地游戏记录读取任务进度，建议先登录游戏并进入游戏世界，再开始采集",
+      "localReadTitle": "无任何风险",
+      "localRead": "只读取本地游戏记录，不做任何修改",
       "olderTitle": "本地游戏记录较旧",
       "older": "本地游戏记录早于 UID {{uid}} 的已有存档",
       "time": "记录时间",
@@ -154,7 +155,7 @@
     "requestTimeout": "桌面请求超时",
     "openSource": "开放源代码",
     "desktopTitle": "呜呜工具箱",
-    "confirm": "确认",
+    "confirm": "确定",
     "system": "跟随系统"
   },
   "notFound": {
@@ -195,8 +196,6 @@
       "debugInstallDisabled": "Debug 版支持检查和下载更新，但不能安装正式版，请单独运行正式安装包"
     },
     "openWebsite": "打开成就网页",
-    "exportLogs": "导出日志",
-    "logsSaved": "日志已保存",
     "exportOptions": "导出选项",
     "history": "历史记录",
     "noHistory": "完成导出后，记录将显示在这里",
@@ -206,199 +205,24 @@
     "achievementPoints": "成就点数",
     "web": "导出到网页",
     "subtitle": "鸣潮 · 桌面助手",
-    "quality": {
-      "detected": "已检测到本地资源",
-      "choose": "无法识别资源档位，请选择已安装的档位",
-      "label": "资源档位",
-      "auto": "自动（{{tier}}）",
-      "unknown": "未识别",
-      "sd": "标清",
-      "hd": "高清",
-      "uhd": "超高清",
-      "unavailableTitle": "未检测到所选资源档位",
-      "unavailableBody": "未检测到所选档位的本地资源，游戏启动可能报错或要求下载额外资源，仍要切换吗？",
-      "continueSwitch": "仍然切换"
-    },
     "zoom": {
       "label": "界面缩放",
       "out": "缩小",
       "in": "放大",
       "reset": "重置"
     },
-    "capture": "采集游戏进度",
     "start": "开始采集",
-    "cancel": "停止采集",
-    "browser": "打开接收页面",
     "settings": "设置",
     "game": "游戏安装路径",
     "choose": "打开系统文件选择器",
     "detect": "自动检测游戏安装路径",
     "gamePlaceholder": "请选择 Wuthering Waves.exe",
     "notFound": "未检测到游戏，请手动选择 Wuthering Waves.exe",
-    "resend": "发送已有导出",
     "folder": "打开文件夹",
     "unavailable": "请在桌面客户端中打开此页面",
-    "captureStatus": {
-      "ready": {
-        "title": "采集环境已就绪",
-        "body": "鸣潮启动后，请登录并进入游戏，工具箱会自动采集进度"
-      },
-      "preparing": {
-        "title": "正在准备采集",
-        "body": "正在检查游戏安装路径和运行环境"
-      },
-      "starting": {
-        "title": "正在启动鸣潮",
-        "body": "游戏启动可能需要较长时间，请耐心等待，切勿手动启动游戏",
-        "elapsed": "已等待 {{seconds}} 秒"
-      },
-      "login": {
-        "title": "等待进入游戏",
-        "body": "请在已打开的鸣潮窗口中登录并进入游戏，数据同步后将自动开始采集"
-      },
-      "reading": {
-        "title": "正在采集游戏进度",
-        "body": "正在校验进度数据，请保持游戏运行"
-      },
-      "closing": {
-        "title": "正在退出鸣潮",
-        "body": "读取完毕，正在关闭本次启动的游戏"
-      },
-      "stopping": {
-        "title": "正在停止采集",
-        "body": "请稍候"
-      },
-      "wegamePreparing": {
-        "title": "正在准备采集环境",
-        "body": "成就采集使用独立客户端，共享本地游戏资源，仅下载缺少的文件"
-      },
-      "wegameDownloading": {
-        "title": "下载中",
-        "body": "下载完成后将自动配置所需组件，关闭此窗口不会中断下载"
-      },
-      "wegameLinking": {
-        "title": "正在准备采集环境",
-        "body": "正在配置所需组件，完成后即可开始采集"
-      }
-    },
-    "captureDiagnostics": {
-      "stage": "阶段：{{stage}}",
-      "code": "错误码：{{code}}",
-      "nativeCode": "系统错误码：{{code}}",
-      "copy": "复制诊断信息",
-      "open": "打开诊断目录",
-      "copied": "已复制诊断信息",
-      "phase": {
-        "preflight": "启动前检查",
-        "launch": "启动游戏",
-        "window": "等待游戏窗口",
-        "login": "等待登录和数据同步",
-        "heap": "获取托管堆快照",
-        "model": "定位并读取进度数据",
-        "validation": "校验进度数据",
-        "save": "保存游戏进度",
-        "close": "关闭游戏"
-      },
-      "reason": {
-        "unexpected": "无法完成本次采集",
-        "exporterBusy": "已有一个采集任务在运行",
-        "gameRunning": "请退出当前运行的鸣潮，再重新采集",
-        "gameMissing": "请选择有效的鸣潮游戏安装路径",
-        "runtimeMissing": "找不到游戏运行时 coreclr.dll",
-        "runtimeUnreadable": "无法读取游戏运行时 coreclr.dll",
-        "unsupportedRuntime": "当前游戏运行时与支持的版本不一致",
-        "heapFailed": "无法获取或解析托管堆快照",
-        "modelMissing": "在堆快照中找不到进度数据模型",
-        "modelAmbiguous": "在堆快照中找到多个进度数据模型",
-        "fieldMissing": "进度数据缺少必需字段 {{field}}",
-        "memoryRead": "无法读取游戏进程内存",
-        "invalidModel": "进度数据结构不符合预期",
-        "unstable": "尝试 {{attempts}} 次后仍无法取得稳定快照",
-        "resourcesChanged": "采集期间游戏资源发生变化，请重新采集",
-        "accountUnknown": "无法识别本次登录的 UID，请确认已登录后重新采集",
-        "accountChanged": "采集期间登录账号发生变化，请重新采集"
-      }
-    },
-    "captureNotice": {
-      "failed": {
-        "title": "采集已中断",
-        "body": "无法完成本次采集"
-      },
-      "gameExited": {
-        "title": "鸣潮已退出",
-        "body": "本次采集已中断，请点击「开始采集」重试。如果鸣潮已自动重启，请先退出游戏"
-      },
-      "closeFailed": {
-        "title": "鸣潮未退出",
-        "body": "请手动退出鸣潮后重新采集，原档案未更改"
-      }
-    },
-    "acknowledge": "知道了",
-    "windowTimeout": "等待游戏窗口超时，请退出鸣潮后重新开始采集",
-    "loginTimeout": "等待登录或数据同步超时，请退出鸣潮后重新采集",
-    "captured": "采集完成，已保存到历史记录",
     "completed": "操作完成",
-    "cancelled": "已停止采集，再次采集前请先退出鸣潮",
     "failed": "操作未完成，请重试",
     "loading": "正在连接客户端…",
-    "wegame": "WeGame",
-    "sdk": {
-      "channel": "游戏渠道",
-      "official": "国服",
-      "wegame": "国服（WeGame）",
-      "bilibili": "国服（哔哩哔哩）",
-      "global": "国际服",
-      "bilibiliMissing": "缺少哔哩哔哩登录组件，请检查游戏安装路径或修复游戏",
-      "unknown": "未识别",
-      "label": "采集环境",
-      "title": "需要准备采集环境",
-      "size": "需下载约 {{total}} MiB",
-      "checking": "检查中",
-      "checkFailed": "检查失败",
-      "missing": "未准备",
-      "outdated": "需要更新",
-      "downloading": "下载中",
-      "preparing": "准备中",
-      "ready": "已就绪",
-      "close": "关闭",
-      "retry": "重新检查",
-      "prepare": "下载并准备",
-      "cancelDownload": "取消下载",
-      "stopPreparing": "中断准备",
-      "incompatible": "请选择有效的鸣潮游戏安装路径",
-      "readyTitle": "采集环境已就绪",
-      "readyDescription": "点击「开始采集」启动游戏，进入游戏后会自动采集进度",
-      "compatibilityTitle": "暂无法准备采集环境",
-      "checkingTitle": "正在检查采集环境",
-      "checkFailedTitle": "无法检查采集环境",
-      "updateTitle": "需要更新采集环境",
-      "update": "更新",
-      "preparingTitle": "正在准备采集环境",
-      "downloadDescription": "下载完成后将自动配置所需组件，关闭此窗口不会中断下载",
-      "downloadResumeDescription": "准备完成后将自动开始采集，关闭此窗口不会中断下载",
-      "preparingDescription": "正在配置所需组件，完成后即可开始采集",
-      "prepareResumeDescription": "正在配置所需组件，准备完成后将自动开始采集",
-      "failed": "准备失败",
-      "cancelled": "已中断",
-      "stopping": "正在中断",
-      "failedTitle": "未能准备采集环境",
-      "stoppingTitle": "正在中断准备",
-      "failedDescription": "准备未完成，请重试",
-      "stoppingDescription": "正在停止当前任务，请稍候",
-      "retryPreparation": "重试",
-      "continuedDescription": "准备已完成，采集流程已继续，请在游戏中完成后续操作",
-      "usageHint": "成就采集使用独立客户端，共享本地游戏资源，仅下载缺少的文件",
-      "checkUpdates": "检查更新",
-      "download": "准备",
-      "delete": "删除",
-      "deleteConfirm": "删除采集环境和旧版登录组件缓存？游戏文件、登录配置和账号档案将保留",
-      "availableVersion": "可用资源版本 {{version}}",
-      "transferProgress": "{{received}} / {{total}} MiB",
-      "downloadStart": "下载并开始采集",
-      "updateStart": "更新并开始采集",
-      "prepareStart": "准备并开始采集",
-      "storage": "{{size}} GiB"
-    },
     "frontend": {
       "version": "界面版本 {{version}}",
       "check": "检查界面更新",
@@ -414,6 +238,20 @@
       "busy": "采集完成后即可刷新界面",
       "applyFailed": "无法应用界面更新，请重试",
       "recoverFailed": "无法恢复界面，请重试"
+    },
+    "install": {
+      "title": "选择游戏安装路径",
+      "current": "当前"
+    },
+    "channel": {
+      "official": "官服",
+      "wegame": "WeGame",
+      "bilibili": "B服",
+      "global": "国际服",
+      "globalOfficial": "国际服（官方）",
+      "globalSteam": "国际服（Steam）",
+      "globalEpic": "国际服（Epic）",
+      "unknown": "未识别"
     }
   },
   "ui": {
@@ -427,7 +265,7 @@
       "title": "呜呜工具箱介绍",
       "description": "采集《鸣潮》游戏进度，按账号管理档案",
       "step1": "下载并打开呜呜工具箱",
-      "step2": "采集成就时，先开始采集再登录游戏。采集任务时，先进入游戏世界再开始采集",
+      "step2": "登录并进入游戏世界后，到工具箱的成就或任务页面采集进度。采集成就前请先关闭游戏",
       "step3": "采集后可直接查看进度，或打开分享链接在网页上查看",
       "watchVideo": "观看介绍视频",
       "platform": "Windows x64",
@@ -553,8 +391,6 @@
     "webView2LinkCopied": "链接已复制",
     "webView2CopyFailed": "无法复制链接，请手动复制",
     "webView2OpenFailed": "无法打开浏览器，请复制下方链接并在浏览器中打开",
-    "zipFilter": "ZIP 压缩包 (*.zip)|*.zip",
-    "logsSaveFailed": "无法保存日志压缩包",
     "startup": "桌面界面启动失败。请确认已安装 Microsoft Edge WebView2 Runtime",
     "assetsMissing": "桌面界面资源缺失",
     "invalidSettings": "设置无效",
@@ -564,12 +400,13 @@
     "unknownCommand": "未知桌面命令",
     "chooseGame": "请选择 Wuthering Waves.exe",
     "tooLarge": "导出文件超过 32 MB",
-    "wegameVersionMismatch": "当前游戏程序与官方版本不一致，暂无法自动准备采集环境。请检查游戏更新或稍后重试",
-    "wegameGameRunning": "请退出当前运行的鸣潮，再重新采集",
     "alreadyRunning": "程序已在运行，不能多开，请使用已打开的窗口",
     "protocolMismatch": "界面与客户端协议不兼容",
-    "quitApplication": "退出应用",
-    "quitCapturePrompt": "采集仍在进行，退出应用将停止采集，确定退出吗？"
+    "unknownGameChannel": "无法识别游戏渠道，请检查游戏安装路径后重试",
+    "gameRunning": "游戏仍在运行，请先关闭游戏再采集成就",
+    "invalidCredentials": "凭证无效或已过期，请重新登录游戏，关闭游戏后再采集",
+    "networkFailed": "网络采集失败，请检查网络后重试",
+    "quitApplication": "退出应用"
   },
   "contentLanguages": {
     "zh-Hans": "简体中文",
@@ -592,7 +429,7 @@
     "title": "呜呜工具箱",
     "export": "成就导出",
     "settings": "设置",
-    "achievementsDescription": "从游戏进程采集数据，筛选未完成成就，追踪收集进度",
+    "achievementsDescription": "采集成就进度，筛选未完成成就，追踪收集进度",
     "downloadClient": "下载客户端",
     "qqGroup": "交流 QQ 群",
     "copyQqGroupNumber": "复制群号",
@@ -608,7 +445,6 @@
     "updates": "更新与诊断",
     "about": "关于",
     "description": "管理应用外观、游戏配置和更新",
-    "pathHelp": "选择游戏启动程序，修改路径和资源档位后保存配置",
     "save": "保存游戏配置",
     "saved": "配置已保存",
     "unsaved": "有未保存的游戏配置",
@@ -624,17 +460,22 @@
     "frontendVersion": "前端资源版本"
   },
   "capture": {
+    "accountRiskTitle": "账号风险提示",
+    "accountRisk": "本工具会模拟登录游戏，只读取进度，不会向游戏写入数据。作者多次实测无异常，但账号风险仍需自行承担",
     "title": "采集游戏进度",
     "howTo": "如何采集进度",
     "short": "采集进度",
-    "launcher": "库洛游戏启动器",
-    "gameClient": "鸣潮游戏进程",
-    "launchHint": "工具箱会自动启动鸣潮，采集前及采集过程中请勿自行启动游戏或打开任何启动器（包括 WeGame）",
-    "closePrograms": "请先退出{{programs}}，再开始采集",
-    "running": "正在采集，点击查看",
     "saved": "采集完成，档案已更新",
     "return": "返回成就",
-    "achievementsOnly": "仅更新了成就，任务进度保持不变",
-    "questsOnly": "仅更新了任务，成就进度保持不变"
+    "globalUnsupported": "暂不支持采集国际服成就",
+    "olderTitle": "采集记录早于已有存档",
+    "older": "本次采集的成就进度早于 UID {{uid}} 的已有存档",
+    "time": "记录时间",
+    "existing": "已有存档",
+    "incoming": "本次采集",
+    "retryHint": "如需更新进度，请用对应角色登录游戏，关闭游戏后再采集",
+    "warning": "覆盖可能导致部分成就进度回退",
+    "replace": "仍然覆盖",
+    "back": "返回采集"
   }
 }

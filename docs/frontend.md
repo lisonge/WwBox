@@ -20,8 +20,8 @@
 
 1. `src/app/` 组织页面和路由，`src/features/` 提供成就、任务、地图与设置组件。页面订阅 `src/stores/` 下的 Zustand Store。
 2. [账号 Store](../src/stores/accounts.ts)维护当前账号和跨页面索引。`src/core/accounts/` 统一处理 UID、进度模型与各类数据的更新时间。只有任务记录的 UID 不会自动生成成就档案。
-3. 桌面端从成就或任务页面发起采集。[成就采集状态](../src/stores/achievements/capture.ts)与[任务进度](../src/stores/quests/viewer.ts)分别管理对应页面的操作。
-4. `src/core/archives/` 处理档案读写和冲突判断。读取到更早的本地任务记录时，用户可确认覆盖或取消。
+3. 桌面端从成就或任务页面发起采集。[采集 Store](../src/stores/capture/index.ts)协调进行中的操作和待确认结果，成就与任务模块分别调用宿主、保存档案并刷新页面。`src/core/capture/` 负责结果校验和任务进度合并。
+4. `src/core/archives/` 处理档案读写和冲突判断。保存采集结果前先提交未完成的手动编辑。新采集结果与已有进度冲突时，用户可确认覆盖或取消。
 5. `src/core/catalog/` 加载并缓存图鉴。展示时将静态目录、翻译、[排除规则](../data/achievement-exclusions.README.md)和账号进度合并。成就档案保留图鉴中尚未出现的 ID，更新图鉴后可重新解析。
 
 ## 账号与持久化
@@ -32,6 +32,7 @@
 | ---------- | ---------------------------- | ----------------------------------------------------- |
 | 成就       | IndexedDB，v3 账号进度       | `accounts/<UID>.json`，v3                             |
 | 任务       | IndexedDB，前端可解析 v1、v2 | `quests/<UID>.json`，原生读写要求 v2                  |
+| 宝箱与探索 | 普通网页不发起网络采集       | 网络采集快照及历史索引保存在 IndexedDB 的 `extras` 中 |
 | 语言与主题 | localStorage                 | `settings.json`，宿主注入初始值                       |
 
 [任务模型](../src/core/accounts/quests.ts)支持把 v1 已完成 ID 转换为 v2 记录。v2 将采集结果与手动修改分开保存。[桌面宿主说明](desktop.md)列出了数据根目录及档案迁移行为。清除浏览器站点数据会移除该站点的本地档案。

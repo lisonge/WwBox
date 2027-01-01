@@ -1,5 +1,5 @@
-use crate::{capture::diagnostic, launcher};
 use std::path::Path;
+use wuwa_game_local::launcher;
 use wuwa_protocol::*;
 
 #[tauri::command]
@@ -8,6 +8,17 @@ pub async fn game_detect(window: tauri::WebviewWindow) -> Result<Option<String>,
     super::run_async(&window, async |host| {
         let saved = host.settings.lock().unwrap().desktop.game_path.clone();
         Ok(tauri::async_runtime::spawn_blocking(move || launcher::detect(&saved)).await?)
+    })
+    .await
+}
+
+/// Every local installation with its channel, for one-click server switching.
+#[tauri::command]
+#[specta::specta]
+pub async fn game_detect_all(window: tauri::WebviewWindow) -> Result<Vec<GameInstall>, HostError> {
+    super::run_async(&window, async |host| {
+        let saved = host.settings.lock().unwrap().desktop.game_path.clone();
+        Ok(tauri::async_runtime::spawn_blocking(move || launcher::detect_installs(&saved)).await?)
     })
     .await
 }
@@ -41,27 +52,11 @@ pub async fn game_choose(window: tauri::WebviewWindow) -> Result<Option<String>,
 
 #[tauri::command]
 #[specta::specta]
-pub async fn game_quality(
+pub async fn game_channel(
     window: tauri::WebviewWindow,
-    request: GameQualityRequest,
-) -> Result<Option<GameQuality>, HostError> {
-    super::run(&window, |host| {
-        let mut quality = launcher::quality(Path::new(&request.game_path));
-        if request.check_running
-            && let Some(game) = &mut quality
-        {
-            let running = launcher::running_programs()?;
-            game.running_programs = running.blockers(game.wegame);
-            if !game.running_programs.is_empty() {
-                diagnostic::record_blocked(
-                    &host.dir,
-                    &host.info(),
-                    &host.native,
-                    &running,
-                    &game.running_programs,
-                );
-            }
-        }
-        Ok(quality)
+    request: GamePathRequest,
+) -> Result<GameChannel, HostError> {
+    super::run(&window, |_| {
+        Ok(launcher::channel(Path::new(&request.game_path)))
     })
 }

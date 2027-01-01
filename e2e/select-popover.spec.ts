@@ -15,17 +15,15 @@ test.beforeEach(async ({ page }) => {
 })
 
 for (const { route, selector } of [
-  { route: '/achievement?mock=1', selector: '[data-testid="resource-quality"]' },
   { route: '/achievement', selector: '.w-language-switch' },
   { route: '/achievement', selector: '[data-testid="账号档案"]' },
-  { route: '/achievement/export?mock=1', selector: '[data-testid="resource-quality"]' },
   { route: '/achievement/export', selector: '.w-language-switch' },
   { route: '/settings', selector: '.w-language-switch' },
 ]) {
   test(`${selector} closes on repeated trigger clicks on ${route}`, async ({ page, isMobile }) => {
     await page.goto(route)
     const trigger = page.locator(selector)
-    if (/resource-quality|language/.test(selector)) await revealToolbarActions(page)
+    if (/language/.test(selector)) await revealToolbarActions(page)
     const popover = page.locator('.w-select-popover')
     await expect(trigger).toBeEnabled()
     const value = await trigger.getAttribute('data-value')
@@ -50,7 +48,7 @@ test('popover mounts only for entry, open and exit; supports keyboard and interr
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/achievement?mock=1')
   await expect(page.locator('.workspace')).toBeVisible()
-  const trigger = page.getByTestId('resource-quality')
+  const trigger = page.locator('.w-language-switch')
   await revealToolbarActions(page)
   await expect(trigger).toBeVisible()
   await expect(trigger).toBeEnabled()
@@ -63,8 +61,8 @@ test('popover mounts only for entry, open and exit; supports keyboard and interr
   await expect(popover).toHaveJSProperty('popover', 'manual')
   await expect(page.locator('.w-select-popover:popover-open')).toHaveCount(1)
   await expect(popover.locator('[data-keyboard-active]')).toHaveCount(1)
-  await popover.locator('[data-value="sd"]').hover()
-  await expect(popover.locator('[data-active]')).toHaveAttribute('data-value', 'sd')
+  await popover.locator('[data-value="zh-CN"]').hover()
+  await expect(popover.locator('[data-active]')).toHaveAttribute('data-value', 'zh-CN')
   await expect(popover.locator('[data-keyboard-active]')).toHaveCount(0)
   await trigger.press('ArrowUp')
   await expect(popover.locator('[data-keyboard-active]')).toHaveAttribute('data-value', 'auto')

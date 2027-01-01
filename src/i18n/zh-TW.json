@@ -3,7 +3,8 @@
     "progress": "任務進度",
     "description": "從本機遊戲紀錄讀取任務進度，篩選未完成任務並查看獎勵",
     "capture": {
-      "hint": "從本機遊戲紀錄讀取任務進度，建議先登入遊戲並進入遊戲世界，再開始採集",
+      "localReadTitle": "無任何風險",
+      "localRead": "只讀取本機遊戲紀錄，不做任何修改",
       "olderTitle": "本機遊戲紀錄較舊",
       "older": "本機遊戲紀錄早於 UID {{uid}} 的現有存檔",
       "time": "紀錄時間",
@@ -154,7 +155,7 @@
     "requestTimeout": "桌面請求逾時",
     "openSource": "開放原始碼",
     "desktopTitle": "嗚嗚工具箱",
-    "confirm": "確認",
+    "confirm": "確定",
     "system": "跟隨系統"
   },
   "notFound": {
@@ -195,8 +196,6 @@
       "debugInstallDisabled": "Debug 版支援檢查和下載更新，但無法安裝正式版，請另行執行正式安裝程式"
     },
     "openWebsite": "開啟成就網頁",
-    "exportLogs": "匯出日誌",
-    "logsSaved": "日誌已儲存",
     "exportOptions": "匯出選項",
     "history": "歷史紀錄",
     "noHistory": "完成匯出後，紀錄將顯示在這裡",
@@ -206,199 +205,24 @@
     "achievementPoints": "成就點數",
     "web": "匯出至網頁",
     "subtitle": "鳴潮 · 桌面助手",
-    "quality": {
-      "detected": "已偵測到本機資源",
-      "choose": "無法辨識資源畫質，請選擇已安裝的畫質",
-      "label": "資源畫質",
-      "auto": "自動（{{tier}}）",
-      "unknown": "未辨識",
-      "sd": "標準畫質",
-      "hd": "高畫質",
-      "uhd": "超高畫質",
-      "unavailableTitle": "未偵測到所選資源等級",
-      "unavailableBody": "未偵測到所選等級的本機資源，遊戲啟動可能出錯或要求下載額外資源，仍要切換嗎？",
-      "continueSwitch": "仍然切換"
-    },
     "zoom": {
       "label": "介面縮放",
       "out": "縮小",
       "in": "放大",
       "reset": "重設"
     },
-    "capture": "擷取遊戲進度",
     "start": "開始擷取",
-    "cancel": "停止擷取",
-    "browser": "開啟接收頁面",
     "settings": "設定",
     "game": "遊戲安裝路徑",
     "choose": "選擇遊戲執行檔",
     "detect": "自動偵測遊戲安裝路徑",
     "gamePlaceholder": "請選擇 Wuthering Waves.exe",
     "notFound": "未偵測到遊戲，請手動選擇 Wuthering Waves.exe",
-    "resend": "傳送現有匯出",
     "folder": "開啟資料夾",
     "unavailable": "請在桌面用戶端中開啟此頁面",
-    "captureStatus": {
-      "ready": {
-        "title": "採集環境已就緒",
-        "body": "鳴潮啟動後，請登入並進入遊戲，工具箱會自動擷取進度"
-      },
-      "preparing": {
-        "title": "正在準備擷取",
-        "body": "正在檢查遊戲安裝路徑和執行環境"
-      },
-      "starting": {
-        "title": "正在啟動鳴潮",
-        "body": "遊戲啟動可能需要較長時間，請耐心等候，切勿手動啟動遊戲",
-        "elapsed": "已等候 {{seconds}} 秒"
-      },
-      "login": {
-        "title": "等待進入遊戲",
-        "body": "請在已開啟的鳴潮視窗中登入並進入遊戲，資料同步後將自動開始擷取"
-      },
-      "reading": {
-        "title": "正在擷取遊戲進度",
-        "body": "正在驗證進度資料，請勿關閉遊戲"
-      },
-      "closing": {
-        "title": "正在退出鳴潮",
-        "body": "讀取完畢，正在關閉本次啟動的遊戲"
-      },
-      "stopping": {
-        "title": "正在停止擷取",
-        "body": "請稍候"
-      },
-      "wegamePreparing": {
-        "title": "正在準備採集環境",
-        "body": "成就採集使用獨立用戶端，共用本機遊戲資源，僅下載缺少的檔案"
-      },
-      "wegameDownloading": {
-        "title": "下載中",
-        "body": "下載完成後將自動設定所需元件，關閉此視窗不會中斷下載"
-      },
-      "wegameLinking": {
-        "title": "正在準備採集環境",
-        "body": "正在設定所需元件，完成後即可開始採集"
-      }
-    },
-    "captureDiagnostics": {
-      "stage": "階段：{{stage}}",
-      "code": "錯誤碼：{{code}}",
-      "nativeCode": "系統錯誤碼：{{code}}",
-      "copy": "複製診斷資訊",
-      "open": "開啟診斷目錄",
-      "copied": "已複製診斷資訊",
-      "phase": {
-        "preflight": "啟動前檢查",
-        "launch": "啟動遊戲",
-        "window": "等待遊戲視窗",
-        "login": "等待登入和資料同步",
-        "heap": "取得受控堆積快照",
-        "model": "定位並讀取進度資料",
-        "validation": "驗證進度資料",
-        "save": "儲存遊戲進度",
-        "close": "關閉遊戲"
-      },
-      "reason": {
-        "unexpected": "無法完成這次擷取",
-        "exporterBusy": "已有擷取工作正在執行",
-        "gameRunning": "請關閉正在執行的鳴潮，再重新擷取",
-        "gameMissing": "請選擇有效的鳴潮遊戲安裝路徑",
-        "runtimeMissing": "找不到遊戲執行階段 coreclr.dll",
-        "runtimeUnreadable": "無法讀取遊戲執行階段 coreclr.dll",
-        "unsupportedRuntime": "目前的遊戲執行階段與支援版本不相符",
-        "heapFailed": "無法取得或解析受控堆積快照",
-        "modelMissing": "在堆積快照中找不到進度資料模型",
-        "modelAmbiguous": "在堆積快照中找到多個進度資料模型",
-        "fieldMissing": "進度資料缺少必要欄位 {{field}}",
-        "memoryRead": "無法讀取遊戲程序的記憶體",
-        "invalidModel": "進度資料結構不符合預期",
-        "unstable": "嘗試 {{attempts}} 次後仍無法取得穩定快照",
-        "resourcesChanged": "擷取期間遊戲資源已變更，請重新擷取",
-        "accountUnknown": "無法識別本次登入的 UID，請確認已登入後重新擷取",
-        "accountChanged": "擷取期間登入帳號已變更，請重新擷取"
-      }
-    },
-    "captureNotice": {
-      "failed": {
-        "title": "擷取已中斷",
-        "body": "無法完成這次擷取"
-      },
-      "gameExited": {
-        "title": "鳴潮已退出",
-        "body": "本次擷取已中斷，請點選「開始擷取」重試。如果鳴潮已自動重新啟動，請先退出遊戲"
-      },
-      "closeFailed": {
-        "title": "鳴潮未退出",
-        "body": "請手動退出鳴潮後重新擷取，原檔案未變更"
-      }
-    },
-    "acknowledge": "知道了",
-    "windowTimeout": "等待遊戲視窗逾時，請退出鳴潮後重新開始擷取",
-    "loginTimeout": "等待登入或資料同步逾時，請關閉鳴潮後重新擷取",
-    "captured": "擷取完成，已儲存至歷史紀錄",
     "completed": "操作完成",
-    "cancelled": "已停止擷取，再次擷取前請先退出鳴潮",
     "failed": "操作未完成，請重試",
     "loading": "正在連線至用戶端…",
-    "wegame": "WeGame",
-    "sdk": {
-      "channel": "遊戲通路",
-      "official": "國服",
-      "wegame": "國服（WeGame）",
-      "bilibili": "國服（嗶哩嗶哩）",
-      "global": "國際服",
-      "bilibiliMissing": "缺少嗶哩嗶哩登入元件，請檢查遊戲安裝路徑或修復遊戲",
-      "unknown": "未識別",
-      "label": "採集環境",
-      "title": "需要準備採集環境",
-      "size": "需下載約 {{total}} MiB",
-      "checking": "檢查中",
-      "checkFailed": "檢查失敗",
-      "missing": "尚未準備",
-      "outdated": "需要更新",
-      "downloading": "下載中",
-      "preparing": "準備中",
-      "ready": "已就緒",
-      "close": "關閉",
-      "retry": "重新檢查",
-      "prepare": "下載並準備",
-      "cancelDownload": "取消下載",
-      "stopPreparing": "中斷準備",
-      "incompatible": "請選擇有效的鳴潮遊戲安裝路徑",
-      "readyTitle": "採集環境已就緒",
-      "readyDescription": "點選「開始擷取」啟動遊戲，進入遊戲後會自動擷取進度",
-      "compatibilityTitle": "暫時無法準備採集環境",
-      "checkingTitle": "正在檢查採集環境",
-      "checkFailedTitle": "無法檢查採集環境",
-      "updateTitle": "需要更新採集環境",
-      "update": "更新",
-      "preparingTitle": "正在準備採集環境",
-      "downloadDescription": "下載完成後將自動設定所需元件，關閉此視窗不會中斷下載",
-      "downloadResumeDescription": "準備完成後將自動開始採集，關閉此視窗不會中斷下載",
-      "preparingDescription": "正在設定所需元件，完成後即可開始採集",
-      "prepareResumeDescription": "正在設定所需元件，準備完成後將自動開始採集",
-      "failed": "準備失敗",
-      "cancelled": "已中斷",
-      "stopping": "正在中斷",
-      "failedTitle": "未能準備採集環境",
-      "stoppingTitle": "正在中斷準備",
-      "failedDescription": "準備未完成，請重試",
-      "stoppingDescription": "正在停止目前任務，請稍候",
-      "retryPreparation": "重試",
-      "continuedDescription": "準備已完成，採集流程已繼續，請在遊戲中完成後續操作",
-      "usageHint": "成就採集使用獨立用戶端，共用本機遊戲資源，僅下載缺少的檔案",
-      "checkUpdates": "檢查更新",
-      "download": "準備",
-      "delete": "刪除",
-      "deleteConfirm": "刪除採集環境和舊版登入元件快取？遊戲檔案、登入設定和帳號存檔將保留",
-      "availableVersion": "可用資源版本 {{version}}",
-      "transferProgress": "{{received}} / {{total}} MiB",
-      "downloadStart": "下載並開始採集",
-      "updateStart": "更新並開始採集",
-      "prepareStart": "準備並開始採集",
-      "storage": "{{size}} GiB"
-    },
     "frontend": {
       "version": "介面版本 {{version}}",
       "check": "檢查介面更新",
@@ -414,6 +238,20 @@
       "busy": "擷取完成後即可重新整理介面",
       "applyFailed": "無法套用介面更新，請重試",
       "recoverFailed": "無法還原介面，請重試"
+    },
+    "install": {
+      "title": "選擇遊戲安裝路徑",
+      "current": "目前使用"
+    },
+    "channel": {
+      "official": "官服",
+      "wegame": "WeGame",
+      "bilibili": "B服",
+      "global": "國際服",
+      "globalOfficial": "國際服（官方）",
+      "globalSteam": "國際服（Steam）",
+      "globalEpic": "國際服（Epic）",
+      "unknown": "未識別"
     }
   },
   "ui": {
@@ -427,7 +265,7 @@
       "title": "嗚嗚工具箱介紹",
       "description": "擷取《鳴潮》遊戲進度，依帳號管理檔案",
       "step1": "下載並開啟嗚嗚工具箱",
-      "step2": "採集成就時，先開始採集再登入遊戲。採集任務時，先進入遊戲世界再開始採集",
+      "step2": "登入並進入遊戲世界後，到工具箱的成就或任務頁面採集進度。採集成就前請先關閉遊戲",
       "step3": "擷取後可直接查看進度，或開啟分享連結在網頁上查看",
       "watchVideo": "觀看介紹影片",
       "platform": "Windows x64",
@@ -553,8 +391,6 @@
     "webView2LinkCopied": "已複製連結",
     "webView2CopyFailed": "無法複製連結，請手動複製",
     "webView2OpenFailed": "無法開啟瀏覽器，請複製下方連結並在瀏覽器中開啟",
-    "zipFilter": "ZIP 壓縮檔 (*.zip)|*.zip",
-    "logsSaveFailed": "無法儲存日誌壓縮檔",
     "startup": "桌面介面啟動失敗。請確認已安裝 Microsoft Edge WebView2 Runtime",
     "assetsMissing": "桌面介面資源缺失",
     "invalidSettings": "設定無效",
@@ -564,12 +400,13 @@
     "unknownCommand": "未知桌面命令",
     "chooseGame": "請選擇 Wuthering Waves.exe",
     "tooLarge": "匯出檔案超過 32 MB",
-    "wegameVersionMismatch": "目前遊戲程式與官方版本不一致，暫時無法自動準備擷取環境。請檢查遊戲更新或稍後重試",
-    "wegameGameRunning": "請關閉正在執行的鳴潮，再重新擷取",
     "alreadyRunning": "程式已在執行，無法重複開啟，請使用已開啟的視窗",
     "protocolMismatch": "介面與用戶端協定不相容",
-    "quitApplication": "退出應用程式",
-    "quitCapturePrompt": "擷取仍在進行，退出應用程式將停止擷取，確定退出嗎？"
+    "unknownGameChannel": "無法辨識遊戲渠道，請確認遊戲安裝路徑後再試",
+    "gameRunning": "遊戲仍在執行中，請先關閉遊戲再採集成就",
+    "invalidCredentials": "憑證無效或已過期，請重新登入遊戲，關閉遊戲後再採集",
+    "networkFailed": "網路採集失敗，請檢查網路後重試",
+    "quitApplication": "退出應用程式"
   },
   "contentLanguages": {
     "zh-Hans": "简体中文",
@@ -592,7 +429,7 @@
     "title": "嗚嗚工具箱",
     "export": "成就匯出",
     "settings": "設定",
-    "achievementsDescription": "從遊戲程序採集資料，篩選未完成成就，追蹤收集進度",
+    "achievementsDescription": "擷取成就進度，篩選未完成成就，追蹤收集進度",
     "downloadClient": "下載用戶端",
     "qqGroup": "交流 QQ 群",
     "copyQqGroupNumber": "複製群號",
@@ -608,7 +445,6 @@
     "updates": "更新與診斷",
     "about": "關於",
     "description": "管理應用程式外觀、遊戲設定和更新",
-    "pathHelp": "選擇遊戲啟動程式，修改路徑和資源等級後儲存設定",
     "save": "儲存遊戲設定",
     "saved": "設定已儲存",
     "unsaved": "有尚未儲存的遊戲設定",
@@ -624,17 +460,22 @@
     "frontendVersion": "前端資源版本"
   },
   "capture": {
+    "accountRiskTitle": "帳號風險提示",
+    "accountRisk": "本工具會模擬登入遊戲，只讀取進度，不會向遊戲寫入資料。作者多次實測無異常，但帳號風險仍需自行承擔",
     "title": "擷取遊戲進度",
     "howTo": "如何擷取進度",
     "short": "擷取進度",
-    "launcher": "庫洛遊戲啟動器",
-    "gameClient": "鳴潮遊戲程序",
-    "launchHint": "工具箱會自動啟動鳴潮，擷取前及擷取期間請勿自行啟動遊戲或開啟任何啟動器（包括 WeGame）",
-    "closePrograms": "請先關閉{{programs}}，再開始擷取",
-    "running": "正在擷取，點擊查看",
     "saved": "擷取完成，檔案已更新",
     "return": "返回成就",
-    "achievementsOnly": "僅更新了成就，任務進度保持不變",
-    "questsOnly": "僅更新了任務，成就進度保持不變"
+    "globalUnsupported": "暫不支援擷取國際服成就",
+    "olderTitle": "採集紀錄早於已有存檔",
+    "older": "本次採集的成就進度早於 UID {{uid}} 的已有存檔",
+    "time": "紀錄時間",
+    "existing": "現有存檔",
+    "incoming": "本次採集",
+    "retryHint": "如需更新進度，請以對應角色登入遊戲，關閉遊戲後再採集",
+    "warning": "覆蓋可能導致部分成就進度回退",
+    "replace": "仍要覆寫",
+    "back": "返回採集"
   }
 }

@@ -1,48 +1,49 @@
-# WwBox Windows 桌面宿主
+# Windows 桌面宿主
 
-客户端使用 Rust + Tauri，业务 UI 复用根目录 `src/`，启动进入工具箱首页。WPF 工程已移除；EXE 不包含 C# 或 dotnet-gcdump，也不需要 .NET Runtime。运行仍需要 Windows x64、WebView2 Runtime 和系统 ICU；发布版请求管理员权限。
+WwBox 在 Windows x64 上运行，使用 Rust、Tauri 和 WebView2，依赖系统 ICU。主窗口从 `/` 打开[共享前端](frontend.md)的工具箱首页。Debug 和 Release 共用 `src-tauri/app.manifest`，启动权限为 `asInvoker`，不主动请求管理员权限。
 
-## 构建与运行
+## 采集进度
 
-在仓库根目录运行 `mise exec -- pnpm build:desktop`，默认生成 `src-tauri/target/release/bundle/nsis/WwBox_<版本>_x64-setup.exe`，并保留原始 EXE。安装器在缺少 WebView2 时联网下载安装，版本过低时尝试调用 Edge Update 升级。桌面端启动时会再次检查，未检测到可用版本或版本过低时会提示下载微软官方 x64 安装程序。也可先运行 `pnpm build:ui`，再由独立环境运行 `pnpm build:native` 消费前端产物。构建、展示页部署及更新打包见 [开发指南](development.md) 和 [发布说明](releasing.md)。
+在设置或采集窗口选择游戏路径。宿主会尝试自动检测，也可以选择游戏程序或启动器。支持库洛启动器根目录的 `launcher.exe`、版本目录的 `launcher_main.exe` 或 `launcher.exe` 等入口。若存在多个安装位置，解析启动器时会优先检查当前选中的游戏目录。
 
-本地开发运行 `mise exec -- pnpm dev:desktop`，直接启动 Debug EXE，不使用 setup；仅构建可运行 `mise exec -- pnpm build:desktop:debug`。
+宿主先检查是否有采集正在进行，再校验游戏路径。采集成就时，宿主会重新识别安装渠道，国际服或未识别的渠道无法采集成就。渠道受支持时再检查游戏进程，请先关闭游戏，启动器可以保持运行。采集任务时无需关闭游戏，也不限制渠道。
 
-双击程序、选择游戏路径并开始采集，登录游戏后等待同步。程序采集成就和任务进度，关闭自己启动的游戏后分别保存采集到的档案。关闭失败时保留原有档案。程序通过 `-krpkg` 传入启动器记录的包体类型，支持 SD 精简包。没有记录时省略该参数。
+工具箱不会启动或关闭游戏，无需选择资源档位或下载独立客户端。
 
-库洛游戏启动器可选择根目录的 `launcher.exe` 或版本目录中的 `launcher_main.exe`、`launcher.exe`。自动档位优先采用已安装资源中启动器选中的档位。运行 `mise exec -- cargo test --manifest-path src-tauri/Cargo.toml installed_game_preflight -- --ignored --nocapture` 可只读检查本机游戏路径、运行时文件是否可读、自动档位和包体类型，无需启动游戏。
+| 入口 | 宿主命令                   | 数据来源与使用条件                                                                                     |
+| ---- | -------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 成就 | `achievement_network_read` | 使用最近一次游戏登录留下的本地日志凭证，通过网络读取成就、宝箱与探索进度。凭证失效时需要重新登录游戏。 |
+| 任务 | `quest_local_read`         | 读取本地任务记录并核对缓存。请先使用目标角色进入游戏世界。                                             |
 
-在任务页面可从[本地游戏记录](../crates/game-local/src/local_quests.rs)读取最近登录角色的任务进度，无需启动游戏。
+## 宿主与前端如何协作
 
-## WeGame
+- [主程序](../src-tauri/src/main.rs)创建窗口、注入初始设置和宿主信息，管理窗口状态并启动后台任务。WebView2 缺失或版本过低时会提示安装或升级。
+- [命令层](../src-tauri/src/commands.rs)向前端提供路径检测、渠道识别、采集、档案、设置和更新接口。`crates/game-local` 负责路径、启动器缓存、渠道和本地任务记录，`crates/game-client` 负责网络采集。两个库都独立于 Tauri。
+- [前端桥接](../src/platform/bridge.ts)按运行环境选择适配器。桌面端通过生成的绑定调用独立命令，接收 `state-changed`、`zoom-changed` 和 `update-download-changed` 事件。前端负责校验采集结果、合并手动进度并处理覆盖确认。
+- `host.hostInfo()` 返回宿主版本、协议主版本和能力表。当前主版本为 3。更新前会对照 `config/ui-release.json` 检查协议及所需能力，拒绝不兼容的前端。
 
-采集环境使用本机 WeGame 主程序和官服登录 SDK，两个渠道的主程序可以不同。采集时优先使用已校验的本地 SDK，缺失或损坏时联网获取官服清单。可在设置中主动检查更新。原始安装不被改写，Content 和 Saved/Resources 使用目录联接共享大型资源，Saved 和 SDK 登录数据独立保留。
+## 本地数据
 
-目前通过模拟安装目录覆盖了版本检查、资源共享、取消和 SDK 更新时保留登录数据；尚未在真实 WeGame 账号中完成登录采集验收。
+正式版使用 `%LOCALAPPDATA%/WwBoxData/`，Debug 使用 `%LOCALAPPDATA%/WwBoxData-dev/`。两者拥有独立的单实例标识，可以同时运行。Debug 支持通过 `WUWA_TAURI_DATA_DIR` 覆盖数据目录，窗口测试用它隔离测试数据。
 
-## 数据与更新
+| 相对路径              | 用途                                                                                   |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| `settings.json`       | 游戏路径、语言、主题和缩放                                                             |
+| `accounts/<UID>.json` | v3 成就档案，保留原始进度和图鉴尚未收录的 ID                                           |
+| `quests/<UID>.json`   | v2 任务档案，包含已完成任务和手动修改                                                  |
+| `TauriWebView2/`      | WebView2 数据，包括 IndexedDB 中的附加采集快照                                         |
+| `.window-state.json`  | 窗口位置、大小和最大化状态。正式版首次使用时会尝试复制原先共享的窗口状态，Debug 不导入 |
+| `frontend/`           | 正式版已验证的前端资源和版本选择状态                                                   |
+| `updates/`            | 更新下载缓存                                                                           |
 
-`host.hostInfo()` 返回宿主版本、协议主版本和能力表。当前主版本为 3。更新前会对照 `config/ui-release.json` 检查协议及所需能力，拒绝不兼容的前端。
+无 UID 的档案使用 `default.json`。首次读取原生成就档案时，[桌面档案适配器](../src/platform/tauri/archives.ts)会检查当前 WebView2 的 IndexedDB，迁入尚未保存或时间不早于原生档案的成就记录。完成后清空原成就记录并写入迁移标记。该过程不会读取外部浏览器的档案。
 
-正式版数据位于 `%LOCALAPPDATA%/WwBoxData/`，Debug 位于 `%LOCALAPPDATA%/WwBoxData-dev/`，两者独立。窗口位置、大小与最大化状态保存在各自目录的 `.window-state.json` 中；正式版首次使用时复制原先共享的窗口状态，Debug 不导入。两版使用不同的单实例标识，可同时运行。不再读取或迁移 `%USERPROFILE%` 下的旧数据。Debug 的 `WUWA_TAURI_DATA_DIR` 覆盖路径继续用于隔离测试，不触发迁移：
+## 旧版采集环境清理
 
-- `settings.json`：游戏路径、资源档位、语言、主题和缩放。
-- `accounts/<UID>.json`：成就档案。
-- `quests/<UID>.json`：任务档案。
-- `diagnostics/`：采集日志和原始诊断文件；最多保留 5 个会话、1 GiB，始终保留最新会话。
-- `TauriWebView2/`：WebView2 数据。
-- `WeGame/`：独立游戏环境与 SDK 下载缓存。
-- `frontend/`：已验证的前端版本和选择状态。
-- `updates/`：原生及前端更新下载缓存。
+启动后，宿主在后台检查当前数据目录下的 `CaptureEnvironment/game/` 和 `CaptureEnvironment/bilibili/`。确认旧版就绪标记，或识别到准备阶段写入的两份配套配置后，按目录和文件类型清理客户端副本、采集配置与资源清单。清理不读取客户端程序内容，也不使用设置或标记中记录的游戏路径。
 
-Release EXE 自带离线可用的页面。字体从库洛 CDN 加载，加载期间或失败时使用系统字体。前端资源和安装包分别通过 wwbox-ui、wwbox-setup npm 包分发，下载后校验整个 tgz 的 npm integrity，仅简体中文使用 npmmirror，其余语言使用 npm 官方源。GitHub Release 保留桌面安装包下载。版本和能力协商阻止不兼容前端被应用，资源更新不要求重新安装 EXE。正式版启动时比较内置与已下载的兼容 UI，选用较新版本，相同版本优先内置 UI。Release 支持在线更新，原生更新在应用内下载 setup 并交给安装器升级。Debug 从 EXE 同级的 `frontend/` 加载界面，不检查或下载这两类更新。发布配置见 [构建与发布](releasing.md)。
+[清理模块](../src-tauri/src/storage/legacy_capture.rs)不会进入目录联接目标，只移除已识别的联接入口。渠道配置冲突，或 `Client/Content` 下的 `Paks`、`SD`、`HD`、`UHD` 中存在实体资源目录时，会跳过整个渠道。存档、登录数据和未识别的文件会保留，因此清理后目录可能仍存在。文件占用导致清理中断时，下次启动会重试。
 
-在成就或任务页面复制分享链接，用浏览器打开即可导入完成状态。
+## 运行与更新
 
-## 数据校验与开发对照
-
-采集前检查 `coreclr.dll` 能否打开，采集时校验对象结构、UID、两次快照及采集前后资源指纹。游戏更新后可以直接尝试采集，运行时内存布局变化时可能需要重新适配。
-
-本地档案保存 v3 原始账号进度，包括未知新 ID；网页合并图鉴、文本、分类及排除规则。更新网页目录后可以重新解析已有档案，不必重新采集。
-
-验证命令见 [开发指南](development.md)，离线采集记录重放见 [采集库说明](../crates/rust-probe/README.md)。官方 SD 客户端此前已完成真实采集对照；更新流程有兼容性、前端回退、下载包完整性及 Debug 隔离测试，仍需在正式 Release 发布后完成真实网络升级验收。
+Debug 从 EXE 同级的 `frontend/` 读取界面，不检查或下载更新。Release 内置可离线打开的界面，支持独立更新前端资源和安装包。运行、构建和路径检测命令见[开发指南](development.md)，更新选择、回退及安装流程见[构建与发布](releasing.md)。

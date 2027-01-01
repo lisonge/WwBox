@@ -2,6 +2,7 @@ name: release-setup
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   actions: write
   contents: write
@@ -14,6 +15,10 @@ jobs:
     runs-on: windows-latest
     env:
       MISE_ENABLE_TOOLS: node,pnpm,rust
+      WUWA_CLIENT_RSA_N_HEX: ${{ secrets.WUWA_CLIENT_RSA_N_HEX }}
+      WUWA_CLIENT_RSA_D_HEX: ${{ secrets.WUWA_CLIENT_RSA_D_HEX }}
+      WUWA_FIXTURE_KEY_BLOB_HEX: ${{ secrets.WUWA_FIXTURE_KEY_BLOB_HEX }}
+      WUWA_FIXTURE_UNWRAPPED_KEY_HEX: ${{ secrets.WUWA_FIXTURE_UNWRAPPED_KEY_HEX }}
     defaults:
       run:
         shell: pwsh
@@ -30,6 +35,7 @@ jobs:
           workspaces: |
             src-tauri
             crates/route-planner
+            crates/game-client
           save-if: false
       - run: mise exec -- rustup target add wasm32-unknown-unknown
       - run: mise exec -- pnpm build:ui

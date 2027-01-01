@@ -15,19 +15,19 @@ wire_enum!(GameChannel {
     Global=>"global", GlobalOfficial=>"globalOfficial", GlobalSteam=>"globalSteam",
     GlobalEpic=>"globalEpic", Unknown=>"unknown"
 });
-wire_enum!(ResourceTier { Sd=>"sd", Hd=>"hd", Uhd=>"uhd" });
-wire_enum!(Quality { Auto=>"auto", Sd=>"sd", Hd=>"hd", Uhd=>"uhd" });
 wire_enum!(Language { Auto=>"auto", ZhCn=>"zh-CN", ZhTw=>"zh-TW", En=>"en", Ja=>"ja", Ko=>"ko", De=>"de", Es=>"es", Fr=>"fr", Pt=>"pt", Th=>"th" });
 wire_enum!(Theme { Auto=>"auto", Light=>"light", Dark=>"dark" });
 wire_enum!(ZoomDirection { In=>"in", Out=>"out", Reset=>"reset" });
-wire_enum!(CaptureResult { Sd=>"sd", Hd=>"hd", Uhd=>"uhd", QualityRequired=>"qualityRequired" });
-wire_enum!(CaptureProgram { Game=>"game", Launcher=>"launcher", WeGame=>"wegame" });
-wire_enum!(CollectionStage { WeGamePreparing=>"wegamePreparing", WeGameDownloading=>"wegameDownloading", WeGameLinking=>"wegameLinking", Preparing=>"preparing", Starting=>"starting", Login=>"login", Reading=>"reading", Closing=>"closing", Stopping=>"stopping", GameExited=>"gameExited", CloseFailed=>"closeFailed", Failed=>"failed", Ready=>"ready", Completed=>"completed", Cancelled=>"cancelled", SdkReady=>"sdkReady" });
-wire_enum!(SdkPhase { Checking=>"checking", Failed=>"failed", Stopping=>"stopping", Missing=>"missing", Outdated=>"outdated", Ready=>"ready", Downloading=>"downloading", Preparing=>"preparing", Incompatible=>"incompatible", NotApplicable=>"notApplicable" });
 wire_enum!(FrontendPhase { Idle=>"idle", Checking=>"checking", Downloading=>"downloading", Ready=>"ready", Current=>"current", Failed=>"failed" });
 wire_enum!(FrontendFailure { NativeUpgradeRequired=>"nativeUpgradeRequired", UpdateNotConfigured=>"updateNotConfigured", CheckFailed=>"checkFailed" });
 wire_enum!(DownloadFailure { IntegrityFailed=>"integrityFailed", SaveFailed=>"saveFailed", DownloadFailed=>"downloadFailed" });
-wire_enum!(ErrorCode { Busy=>"busy", InvalidGamePath=>"invalidGamePath", GameRunning=>"gameRunning", InvalidSettings=>"invalidSettings", TooLarge=>"tooLarge", InvalidRequest=>"invalidRequest", NativeInstallDisabled=>"nativeInstallDisabled", Internal=>"internal" });
+wire_enum!(ErrorCode {
+    Busy=>"busy", InvalidGamePath=>"invalidGamePath", InvalidSettings=>"invalidSettings",
+    TooLarge=>"tooLarge", InvalidRequest=>"invalidRequest", NativeInstallDisabled=>"nativeInstallDisabled",
+    GlobalUnsupported=>"globalUnsupported", UnknownGameChannel=>"unknownGameChannel",
+    GameRunning=>"gameRunning", InvalidCredentials=>"invalidCredentials",
+    NetworkFailed=>"networkFailed", Internal=>"internal"
+});
 
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -67,15 +67,7 @@ pub struct DesktopSettings {
     pub game_path: String,
     pub language: Language,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub quality: Option<Quality>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub theme: Option<Theme>,
-}
-#[derive(Clone, Debug, Serialize, Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct GameSettingsRequest {
-    pub game_path: String,
-    pub quality: Quality,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -105,13 +97,6 @@ pub struct GameInstall {
     pub path: String,
     pub channel: GameChannel,
 }
-#[derive(Clone, Debug, Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct GameQualityRequest {
-    pub game_path: String,
-    #[serde(default)]
-    pub check_running: bool,
-}
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 pub struct VersionRequest {
     pub version: String,
@@ -121,16 +106,6 @@ pub struct VersionRequest {
 pub struct UpdateDownloadRequest {
     pub version: String,
     pub attempt_id: String,
-}
-#[derive(Clone, Debug, Serialize, Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct GameQuality {
-    pub channel: GameChannel,
-    pub selected: Option<ResourceTier>,
-    pub local_tiers: Vec<ResourceTier>,
-    pub wegame: bool,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub running_programs: Vec<CaptureProgram>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -145,65 +120,10 @@ pub struct HistoryEntry {
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
-pub struct CollectionDiagnostic {
-    pub id: String,
-    pub code: String,
-    pub phase: String,
-    pub directory: Option<String>,
-    pub detail: String,
-    pub field: Option<String>,
-    pub attempts: Option<u32>,
-    pub native_error_code: Option<i32>,
-}
-#[derive(Clone, Debug, Serialize, Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct SdkStatus {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub installed_bytes: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub installed_version: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub available_version: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub installed: Option<bool>,
-    pub status: SdkPhase,
-    pub received: f64,
-    pub total: f64,
-}
-impl SdkStatus {
-    pub fn progress(status: SdkPhase, received: u64, total: u64) -> Self {
-        Self {
-            status,
-            received: received as f64,
-            total: total as f64,
-            installed: None,
-            installed_bytes: None,
-            installed_version: None,
-            available_version: None,
-        }
-    }
-}
-#[derive(Clone, Debug, Serialize, Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct CaptureReceipt {
-    pub uid: String,
-    pub achievements: bool,
-    pub quests: bool,
-}
-#[derive(Clone, Debug, Serialize, Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
 pub struct DesktopState {
-    pub stage: CollectionStage,
     pub busy: bool,
-    pub error: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub history: Option<Vec<HistoryEntry>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub capture_result: Option<CaptureReceipt>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub sdk_status: Option<SdkStatus>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub collection_diagnostic: Option<CollectionDiagnostic>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -279,6 +199,73 @@ pub enum UpdateDownload {
     },
 }
 
+// ---------------------------------------------------------------- network capture
+
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct AchievementProgress {
+    pub id: u32,
+    pub finish_time: u32,
+    pub is_receive: bool,
+    pub progress: u32,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ServerGroupState {
+    pub id: u32,
+    pub finish_time: u32,
+    pub is_receive: bool,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ChestCount {
+    pub target_type: u32,
+    pub target_id: u32,
+    pub stat_type: u32,
+    pub current: u32,
+    pub total: u32,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ChestSlot {
+    pub field: u32,
+    pub slot_id: u32,
+    pub mark_id: u32,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ExploreItem {
+    pub id: u32,
+    pub percent: u32,
+    pub current: u32,
+    pub total: u32,
+    pub unlock: bool,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct AreaExplore {
+    pub area_id: u32,
+    pub percent: u32,
+    pub items: Vec<ExploreItem>,
+}
+/// Direct network capture result. Achievements merge into the account archive;
+/// chest and explore data are stored for future pages without UI.
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct NetworkCapture {
+    pub uid: String,
+    pub user_name: String,
+    pub captured_at: String,
+    pub resource_fingerprint: String,
+    pub finish_count: u32,
+    pub star_count: u32,
+    pub groups: Vec<ServerGroupState>,
+    pub achievements: Vec<AchievementProgress>,
+    pub chest_counts: Vec<ChestCount>,
+    pub chest_slots: Vec<ChestSlot>,
+    pub explore: Vec<AreaExplore>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -293,7 +280,7 @@ mod tests {
             from_value::<PreferencesRequest>(json!({"language":"invalid","theme":"auto"})).is_err()
         );
         assert!(
-            from_value::<DesktopSettings>(json!({"gamePath":"x","language":"en","quality":"sd"}))
+            from_value::<DesktopSettings>(json!({"gamePath":"x","language":"en"}))
                 .is_ok()
         );
     }

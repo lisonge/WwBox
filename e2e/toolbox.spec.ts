@@ -40,7 +40,7 @@ test('home saves the Windows installer and reuses it until the dialog closes', a
     ),
   ).toBe(false)
   await expect(page.getByTestId('toolbox-home')).toContainText(
-    '从游戏进程采集数据，筛选未完成成就，追踪收集进度',
+    '采集成就进度，筛选未完成成就，追踪收集进度',
   )
 })
 

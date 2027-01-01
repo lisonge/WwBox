@@ -8,24 +8,13 @@ import type {
   UpdateDownload,
 } from './generated/bindings.ts'
 export type {
-  ResourceTier,
-  GameSettingsRequest,
-  SdkStatus,
   UpdateDownload,
   DesktopSettings_Serialize as DesktopSettings,
   DesktopState_Serialize as DesktopState,
   HistoryEntry_Serialize as HistoryEntry,
-  CollectionDiagnostic_Serialize as CollectionDiagnostic,
   FrontendStatus_Serialize as FrontendStatus,
+  NetworkCapture,
 } from './generated/bindings.ts'
-export type CollectionNotice = Extract<
-  import('./generated/bindings.ts').CollectionStage,
-  'gameExited' | 'closeFailed' | 'failed'
->
-export type CollectionStage = Exclude<
-  import('./generated/bindings.ts').CollectionStage,
-  CollectionNotice | 'ready' | 'completed' | 'cancelled' | 'sdkReady'
->
 export type UpdateCheck = import('./generated/bindings.ts').UpdateCheck_Serialize
 export type UpdateAvailability = Extract<UpdateCheck, { status: 'checked' }>
 

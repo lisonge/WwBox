@@ -14,7 +14,7 @@ Télécharger: [GitHub Release](https://github.com/lisonge/WwBox/releases/latest
 ## Fonctionnalités
 
 - Prend en charge les thèmes clair et sombre et 10 langues
-- [Progression des succès](https://ww.songe.li/achievement) · Récupérez votre progression dans la mémoire du processus du jeu, filtrez les succès inachevés et consultez le total d’astrites
+- [Progression des succès](https://ww.songe.li/achievement) · Récupérez votre progression en ligne, filtrez les succès inachevés et consultez le total d’astrites
 - [Progression des quêtes](https://ww.songe.li/quest) · Lisez votre progression dans les données locales du jeu, filtrez les quêtes inachevées et consultez les prérequis et récompenses
 - [Carte des Échos](https://ww.songe.li/map) · Filtrez les Échos par effet Sonate et par COST, générez un itinéraire et enregistrez-le en image
 - D’autres fonctionnalités sont en cours de développement

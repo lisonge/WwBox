@@ -8,7 +8,6 @@ import { WButton } from '#src/components/ui/WButton.tsx'
 import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
 import { OpenSourceLink } from '#src/components/shared/OpenSourceLink.tsx'
-import { useDesktopStore } from '#src/stores/desktop.ts'
 import { captureAvailable } from '#src/lib/environment.ts'
 import { appPath } from '#src/lib/app-path.ts'
 import release from '#src/lib/release.ts'
@@ -24,7 +23,6 @@ import { useFrontendUpdateStore } from '#src/stores/updates/frontend.ts'
 export default function SettingsPage() {
   const { t } = useTranslation()
   const { search, hash } = useLocation()
-  const { loaded, pending, state, exportLogs } = useDesktopStore()
   const frontend = useFrontendUpdateStore()
   const frontendChecking = useDelayedLoading(
     frontend.manualChecking || frontend.state?.status === 'checking',
@@ -64,7 +62,7 @@ export default function SettingsPage() {
         <AppearanceSettings />
         {captureAvailable && (
           <SettingsSection title={t('settings.game')} id="game">
-            <GameSettingsCard embedded />
+            <GameSettingsCard />
           </SettingsSection>
         )}
         {captureAvailable && (
@@ -96,18 +94,6 @@ export default function SettingsPage() {
                   />
                 </WTooltip>
               </div>
-            </SettingsRow>
-            <SettingsRow label={t('desktop.exportLogs')}>
-              <WTooltip text={t('desktop.exportLogs')}>
-                <WButton
-                  className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-md text-(--color-muted) enabled:hover:bg-(--color-surface-hover) enabled:hover:text-(--color-text)"
-                  data-testid="desktop-export-logs"
-                  disabled={!loaded || pending || state.busy}
-                  onClick={() => void exportLogs()}
-                >
-                  <WSvg name="file-export" size={16} />
-                </WButton>
-              </WTooltip>
             </SettingsRow>
           </SettingsSection>
         )}

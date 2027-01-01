@@ -1,4 +1,4 @@
-import { useCaptureStore } from '#src/stores/achievements/capture.ts'
+import { useCaptureStore } from '#src/stores/capture/index.ts'
 import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
 import { useArchiveList } from '#src/stores/accounts.ts'
 import { ArchiveToolbar } from '#src/components/shared/ArchiveToolbar.tsx'
@@ -67,7 +67,7 @@ export function ViewerHeader({
         actions={(inline) => <ArchiveActions inline={inline} busy={feedback} />}
       />
       <div className="topbar-actions ml-auto flex shrink-0">
-        <CaptureButton onOpenTool={onOpenTool} />
+        <CaptureButton onOpenTool={onOpenTool} busy={running && feedback} />
       </div>
     </div>
   )

@@ -1,23 +1,17 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-mod capture;
-mod capture_client;
 mod commands;
 #[cfg(debug_assertions)]
 mod debug_ui;
 mod events;
 mod host;
-mod launcher;
 mod locale;
 mod net;
-mod retention;
+mod operations;
 mod storage;
 mod updates;
 mod webview2;
 
-use std::{
-    borrow::Cow,
-    sync::{Arc, atomic::Ordering},
-};
+use std::{borrow::Cow, sync::Arc};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
 fn main() {
@@ -144,32 +138,9 @@ fn main() {
                 host.settings.lock().unwrap().zoom
                     .clamp(0.25, 5.0),
             )?;
-            let close_host = host.clone();
-            let close_window = window.clone();
-            window.on_window_event(move |event| {
-                if let tauri::WindowEvent::CloseRequested { api, .. } = event
-                    && close_host.is_busy()
-                {
-                    api.prevent_close();
-                    let confirm = close_host.text("native", "quitApplication");
-                    let answer = rfd::MessageDialog::new()
-                        .set_parent(&close_window)
-                        .set_title(close_host.text("common", "desktopTitle"))
-                        .set_description(close_host.text("native", "quitCapturePrompt"))
-                        .set_buttons(rfd::MessageButtons::OkCancelCustom(confirm.clone(), close_host.text("common", "cancel")))
-                        .show();
-                    if answer == rfd::MessageDialogResult::Custom(confirm) {
-                        if close_host.is_busy() {
-                            close_host.close_when_idle.store(true, Ordering::Relaxed);
-                            close_host.cancel();
-                        } else {
-                            let _ = close_window.close();
-                        }
-                    }
-                }
-            });
             #[cfg(debug_assertions)]
             debug_ui::watch_builds(window, host.clone());
+            tauri::async_runtime::spawn_blocking(move || storage::legacy_capture::cleanup(&data));
             let recovery = host.clone();
             tauri::async_runtime::spawn(async move {
                 tokio::time::sleep(std::time::Duration::from_secs(30)).await;

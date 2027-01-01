@@ -29,7 +29,7 @@ test('desktop settings override browser caches and preference writes exclude bus
             let error: string | undefined
             if (message.method === 'settings.get') result = settings
             if (message.method === 'state.get')
-              result = { stage: 'ready', busy: false, error: null }
+              result = { busy: false }
             if (message.method === 'preferences.save') {
               sessionStorage.setItem('preference-payload', JSON.stringify(message.params))
               if (sessionStorage.getItem('fail-preferences')) error = 'Save failed'

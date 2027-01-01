@@ -50,18 +50,16 @@ fn registry(language: &str) -> &'static str {
 }
 pub fn capabilities() -> BTreeMap<String, u32> {
     [
-        "achievement.capture",
-        "capture.environment",
-        "quest.capture",
-        "quest.local",
-        "achievement.archives",
-        "wegame",
-        "frontend.update",
-        "native.update",
-        "native.update.defer",
+        ("game.channel", 1),
+        ("achievement.network", 2),
+        ("quest.local", 1),
+        ("achievement.archives", 1),
+        ("frontend.update", 1),
+        ("native.update", 1),
+        ("native.update.defer", 1),
     ]
     .into_iter()
-    .map(|key| (key.to_owned(), 1))
+    .map(|(key, version)| (key.to_owned(), version))
     .collect()
 }
 fn empty_notes() -> UpdateNotes {
@@ -241,6 +239,19 @@ pub fn check_error(error: &anyhow::Error) -> wuwa_protocol::UpdateCheck {
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn current_ui_requires_supported_capture_commands() {
+        let mut value: serde_json::Value =
+            serde_json::from_str(include_str!("../../config/ui-release.json")).unwrap();
+        value["schemaVersion"] = json!(2);
+        value["version"] = json!("1.0.0");
+        let ui: Release = serde_json::from_value(value).unwrap();
+        assert!(compatible(&ui));
+        assert_eq!(ui.required_capabilities["game.channel"], 1);
+        assert_eq!(ui.required_capabilities["achievement.network"], 2);
+        assert_eq!(ui.required_capabilities["quest.local"], 1);
+    }
+
     #[test]
     fn readable_manifest_and_capability_negotiation() {
         let value = json!({"schemaVersion":2,"version":"1.1.0","notes":{"en":"Release notes","zh-CN":"更新说明"},"protocolMajor":PROTOCOL,"requiredCapabilities":{"achievement.archives":1}});

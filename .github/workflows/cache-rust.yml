@@ -10,8 +10,8 @@ on:
       - 'src-tauri/Cargo.*'
       - 'crates/route-planner/Cargo.*'
       - 'crates/protocol/Cargo.toml'
-      - 'crates/rust-probe/Cargo.toml'
       - 'crates/game-local/Cargo.*'
+      - 'crates/game-client/Cargo.*'
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,10 @@ jobs:
     runs-on: windows-latest
     env:
       MISE_ENABLE_TOOLS: node,pnpm,rust
+      WUWA_CLIENT_RSA_N_HEX: ${{ secrets.WUWA_CLIENT_RSA_N_HEX }}
+      WUWA_CLIENT_RSA_D_HEX: ${{ secrets.WUWA_CLIENT_RSA_D_HEX }}
+      WUWA_FIXTURE_KEY_BLOB_HEX: ${{ secrets.WUWA_FIXTURE_KEY_BLOB_HEX }}
+      WUWA_FIXTURE_UNWRAPPED_KEY_HEX: ${{ secrets.WUWA_FIXTURE_UNWRAPPED_KEY_HEX }}
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
@@ -31,6 +35,7 @@ jobs:
           workspaces: |
             src-tauri
             crates/route-planner
+            crates/game-client
           lookup-only: true
       - name: Compile release dependencies on cache miss
         if: steps.rust.outputs.cache-hit != 'true'

@@ -8,6 +8,10 @@ jobs:
     runs-on: windows-latest
     env:
       MISE_ENABLE_TOOLS: node,pnpm,rust
+      WUWA_CLIENT_RSA_N_HEX: ${{ secrets.WUWA_CLIENT_RSA_N_HEX }}
+      WUWA_CLIENT_RSA_D_HEX: ${{ secrets.WUWA_CLIENT_RSA_D_HEX }}
+      WUWA_FIXTURE_KEY_BLOB_HEX: ${{ secrets.WUWA_FIXTURE_KEY_BLOB_HEX }}
+      WUWA_FIXTURE_UNWRAPPED_KEY_HEX: ${{ secrets.WUWA_FIXTURE_UNWRAPPED_KEY_HEX }}
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
@@ -19,7 +23,7 @@ jobs:
             crates/route-planner
             crates/protocol
             crates/game-local
-            crates/rust-probe
+            crates/game-client
       - run: mise exec -- pnpm install --frozen-lockfile
       - run: mise exec -- pnpm exec node --test scripts/desktop/*.test.ts
       - run: mise exec -- rustup target add wasm32-unknown-unknown
@@ -29,4 +33,4 @@ jobs:
       - run: mise exec -- pnpm check:bindings
       - run: mise exec -- cargo test --locked --manifest-path crates/protocol/Cargo.toml
       - run: mise exec -- cargo test --locked --manifest-path crates/game-local/Cargo.toml
-      - run: mise exec -- cargo test --manifest-path crates/rust-probe/Cargo.toml
+      - run: mise exec -- cargo test --locked --manifest-path crates/game-client/Cargo.toml

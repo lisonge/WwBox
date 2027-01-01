@@ -1,13 +1,13 @@
 use crate::{
-    capture::Operations,
-    launcher, locale,
+    locale,
+    operations::Operations,
     storage::{self, Settings},
     updates,
 };
 use anyhow::Result;
 use std::{
     path::PathBuf,
-    sync::{Arc, Mutex, atomic::AtomicBool},
+    sync::{Arc, Mutex},
 };
 use wuwa_protocol::{DesktopSettings, HostInfo, Language};
 
@@ -18,7 +18,6 @@ pub struct Host {
     pub frontend: Arc<updates::Frontend>,
     pub native: updates::Native,
     pub operations: Mutex<Operations>,
-    pub close_when_idle: AtomicBool,
 }
 impl Host {
     pub fn info(&self) -> HostInfo {
@@ -35,7 +34,8 @@ impl Host {
     pub fn new(app: tauri::AppHandle) -> Result<Self> {
         let dir = storage::data_dir()?;
         let mut settings = storage::settings(&dir)?;
-        settings.desktop.game_path = launcher::normalize(settings.desktop.game_path);
+        settings.desktop.game_path =
+            wuwa_game_local::launcher::normalize(settings.desktop.game_path);
         let frontend = updates::Frontend::new(&dir)?;
         Ok(Self {
             app,
@@ -43,8 +43,7 @@ impl Host {
             settings: Mutex::new(settings),
             frontend,
             native: updates::Native::default(),
-            operations: Mutex::new(Operations::new()),
-            close_when_idle: AtomicBool::new(false),
+            operations: Mutex::new(Operations::default()),
         })
     }
     pub fn text(&self, group: &str, key: &str) -> String {

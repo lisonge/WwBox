@@ -35,7 +35,11 @@ async function openDesktop(page: Page) {
               if (message.method === 'update.check') return
             }
             const result =
-              message.method === 'state.get' ? { stage: 'ready', busy: false, error: null } : null
+              message.method === 'state.get'
+                ? { busy: false }
+                : message.method === 'game.detectAll'
+                  ? []
+                  : null
             queueMicrotask(() => listener({ data: { id: message.id, result } }))
           },
         },
@@ -280,9 +284,9 @@ test('manual checks share the startup request and distinguish update check failu
   expect(initial).toHaveLength(1)
   await emit(page, { id: initial[0].id, result: { ...available, release: null } })
   await expect(page.locator('.w-message[data-type="info"]')).toContainText('已是最新版本')
+  await expect(refresh).not.toHaveClass(/animate-spin/)
   await page.locator('.w-message-close').click()
   await expect(page.locator('.w-message')).toHaveCount(0)
-  await expect(refresh).not.toHaveClass(/animate-spin/)
   const failures: [UpdateCheck, string][] = [
     [{ status: 'manifestMissing' }, '未找到更新清单 manifest.json（HTTP 404）'],
     [{ status: 'networkError' }, '无法连接到更新服务器，请检查网络连接'],
@@ -312,7 +316,7 @@ for (const result of silentResults) {
     await expect.poll(async () => (await calls(page, 'check')).length).toBe(1)
     await emit(page, { id: (await calls(page, 'check'))[0].id, result })
     await openCapture(page)
-    await expect(page.getByTestId('开始采集')).toBeEnabled()
+    await expect(page.getByTestId('capture-start')).toBeEnabled()
     await revealToolbarActions(page)
     await expect(checkButton(page)).toBeEnabled()
     await expect(page.locator('.w-message')).toHaveCount(0)

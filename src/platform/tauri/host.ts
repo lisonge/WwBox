@@ -10,11 +10,15 @@ import { tr } from '#src/i18n/index.ts'
 const errorKeys = {
   busy: 'native.running',
   invalidGamePath: 'native.chooseGame',
-  gameRunning: 'native.wegameGameRunning',
   invalidSettings: 'native.invalidSettings',
   tooLarge: 'native.tooLarge',
   invalidRequest: 'native.unknownCommand',
   nativeInstallDisabled: 'desktop.update.debugInstallDisabled',
+  globalUnsupported: 'capture.globalUnsupported',
+  unknownGameChannel: 'native.unknownGameChannel',
+  gameRunning: 'native.gameRunning',
+  invalidCredentials: 'native.invalidCredentials',
+  networkFailed: 'native.networkFailed',
   internal: 'desktop.failed',
 } as const satisfies Record<ErrorCode, string>
 

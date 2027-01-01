@@ -4,7 +4,7 @@ import { useImageUrl } from '#src/lib/useImageUrl.ts'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { useViewerStore } from '#src/stores/achievements/viewer.ts'
-import { useCaptureStore } from '#src/stores/achievements/capture.ts'
+import { useCaptureStore } from '#src/stores/capture/index.ts'
 
 const astriteIcon = imageLinks['astrite.png']
 

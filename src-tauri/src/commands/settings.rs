@@ -1,4 +1,4 @@
-use crate::launcher;
+use wuwa_game_local::launcher;
 use wuwa_protocol::*;
 
 #[tauri::command]
@@ -13,14 +13,13 @@ pub async fn settings_get(window: tauri::WebviewWindow) -> Result<DesktopSetting
 #[specta::specta]
 pub async fn settings_save(
     window: tauri::WebviewWindow,
-    request: GameSettingsRequest,
+    request: GamePathRequest,
 ) -> Result<DesktopSettings, HostError> {
     super::run(&window, |host| {
         host.require_idle()?;
         let game_path = launcher::normalize(request.game_path);
         host.save_settings(|settings| {
             settings.game_path = game_path;
-            settings.quality = Some(request.quality);
         })
     })
 }

@@ -7,7 +7,7 @@ export async function openGameSettings(page: Page) {
 
 export async function revealToolbarActions(page: Page) {
   if (await page.getByTestId('capture-dialog').isVisible()) {
-    await page.getByTestId('close-capture').click()
+    await page.keyboard.press('Escape')
     await expect(page.getByTestId('capture-dialog')).toHaveCount(0)
   }
   if (new URL(page.url()).pathname !== '/settings')

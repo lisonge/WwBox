@@ -1,7 +1,8 @@
 import { lazy, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useExportToolStore } from '#src/stores/export-tool.ts'
-import { captureAvailable, useCaptureStore } from '#src/stores/achievements/capture.ts'
+import { captureAvailable } from '#src/lib/environment.ts'
+import { useCaptureStore } from '#src/stores/capture/index.ts'
 import { routeModules, viewerDownloadRequested } from './route-modules.ts'
 
 const Viewer = lazy(routeModules.achievements)
@@ -21,7 +22,7 @@ export default function ViewerRoute() {
       { pathname: location.pathname, search: search ? `?${search}` : '', hash: location.hash },
       { replace: true },
     )
-    if (captureAvailable) useCaptureStore.getState().setOpen(true)
+    if (captureAvailable) useCaptureStore.getState().show('achievements')
     else useExportToolStore.getState().confirmDownload()
   }, [downloadRequested, location, navigate])
 

@@ -1,11 +1,10 @@
 mod achievements;
-#[cfg(test)]
 pub mod legacy_capture;
 mod quests;
 mod settings;
 
 pub use achievements::{archives, delete_archive, history, write_archive};
-pub use quests::{delete_quest_archive, quest_archives, save_finished_quests, write_quest_archive};
+pub use quests::{delete_quest_archive, quest_archives, write_quest_archive};
 pub use settings::{Settings, saved_language, settings};
 
 use anyhow::{Context, Result, ensure};

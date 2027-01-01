@@ -1,4 +1,3 @@
-import { selectCapturedArchive } from '#src/features/achievements/lib/archives.ts'
 import { useAccountsStore } from '#src/stores/accounts.ts'
 import { tr } from '#src/i18n/index.ts'
 import { parseAccount } from '#src/core/accounts/achievements.ts'
@@ -25,7 +24,7 @@ import {
   equalViewerFilters,
   type ViewerFilters,
 } from '#src/features/achievements/lib/viewer-filters.ts'
-import { useCaptureStore } from './capture.ts'
+import { useCaptureStore } from '#src/stores/capture/index.ts'
 import { decodeV1, sharedArchive } from '#src/core/share/achievements.ts'
 import { parseShareToken } from '#src/core/share/link.ts'
 
@@ -63,7 +62,6 @@ interface ViewerStore extends ArchivePage {
     resetPosition?: boolean
     select?: string
   }): Promise<void>
-  acceptCapture(uid: string): Promise<void>
   saveShare(data: AchievementView, approvedTime?: string): Promise<void>
   importShare(token: string, signal: AbortSignal): Promise<void>
   confirmImport(accept: boolean): Promise<void>
@@ -160,11 +158,6 @@ export const useViewerStore = createArchiveStore<ViewerStore>(
           ? getCompletedIds(next)
           : undefined
       })
-    },
-    async acceptCapture(uid) {
-      if (completionSave) await completionSave
-      await selectCapturedArchive(uid)
-      await get().refreshArchives({ resetPosition: true })
     },
     async saveShare(data, approvedTime) {
       if (useCaptureStore.getState().running) return

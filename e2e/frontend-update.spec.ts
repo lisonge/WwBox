@@ -37,7 +37,7 @@ test('incompatible frontend updates stay silent while native updates still appea
     }),
   )
   await page.goto('/settings')
-  await expect(page.getByTestId('desktop-export-logs')).toBeEnabled()
+  await expect(page.locator('#game-path')).toBeEnabled()
   const result = await page.evaluate(async () => {
     const frontendPath = '/src/stores/updates/frontend.ts'
     const nativePath = '/src/stores/updates/desktop.ts'
@@ -71,7 +71,7 @@ test('incompatible frontend updates stay silent while native updates still appea
 test('frontend updates use refresh wording and wait for capture to finish', async ({ page }) => {
   await page.goto('/settings?showcase=1')
   await expect(page.getByTestId('settings-page')).toBeVisible()
-  await expect(page.getByTestId('desktop-export-logs')).toBeEnabled()
+  await expect(page.locator('#game-path')).toBeEnabled()
   await page.evaluate(async () => {
     const path = '/src/stores/updates/frontend.ts'
     const { useFrontendUpdateStore } = await import(path)
@@ -160,7 +160,7 @@ test('manual and background frontend checks share one in-flight status request',
     }),
   )
   await page.goto('/settings')
-  await expect(page.getByTestId('desktop-export-logs')).toBeEnabled()
+  await expect(page.locator('#game-path')).toBeEnabled()
   await page.evaluate(async () => {
     const path = '/src/stores/updates/frontend.ts'
     const { useFrontendUpdateStore } = await import(path)
