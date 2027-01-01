@@ -1,36 +1,32 @@
+import type { BusyState } from '#src/components/ui/useDelayedLoading.ts'
 import { useShallow } from 'zustand/react/shallow'
 import { ArchiveButtons } from '#src/components/shared/ArchiveToolbar.tsx'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useViewerStore } from '#src/stores/achievements/viewer.ts'
 import { ArchiveDeleteDialog } from './ArchiveDeleteDialog.tsx'
-import { useCaptureStore } from '#src/stores/achievements/capture.ts'
 import { useAchievementShare } from '#src/stores/achievements/share.ts'
 import { ShareLinkDialog } from '#src/components/shared/ShareLinkDialog.tsx'
 
-export function ArchiveActions({ inline }: { inline: boolean }) {
+export function ArchiveActions({ inline, busy }: { inline: boolean; busy: BusyState }) {
   const { t } = useTranslation()
-  const { data, activeKey, busy, receiving, deleteAccount } = useViewerStore(
+  const { data, activeKey, deleteAccount } = useViewerStore(
     useShallow((s) => ({
       data: s.data,
       activeKey: s.activeKey,
-      busy: s.busy,
-      receiving: s.receiving,
       deleteAccount: s.deleteAccount,
     })),
   )
   const [deleteTarget, setDeleteTarget] = useState<{ key: string; uid: string | null } | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const running = useCaptureStore((state) => state.running)
   const { open: share, url, close, copy } = useAchievementShare()
-  const disabled = busy || receiving || running
 
   return (
     <>
       {data && (
         <ArchiveButtons
           inline={inline}
-          disabled={disabled}
+          busy={busy}
           shareLabel={t('ui.shareAchievements')}
           deleteLabel={t('common.deleteArchive')}
           share={share}

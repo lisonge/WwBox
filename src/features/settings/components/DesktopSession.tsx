@@ -1,5 +1,5 @@
-import { useDesktopUpdateStore } from '#src/stores/desktop-update.ts'
-import { useFrontendUpdateStore } from '#src/stores/frontend-update.ts'
+import { useDesktopUpdateStore } from '#src/stores/updates/desktop.ts'
+import { useFrontendUpdateStore } from '#src/stores/updates/frontend.ts'
 import { useEffect } from 'react'
 import { useDesktopStore } from '#src/stores/desktop.ts'
 import { CaptureDialog } from '#src/features/achievements/components/CaptureDialog.tsx'

@@ -7,7 +7,7 @@ import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 import { selectTriggerClass } from '#src/components/ui/WSelect.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
 
-export function AchievementVersionFilter({
+export function VersionFilter({
   versions,
   versionCounts,
   onVersionsChange,

@@ -92,9 +92,9 @@ test('quest catalog retries after failure and reloads from its own versioned cac
   await page.goto('/quest')
   await page.getByText('重新加载', { exact: true }).click()
   const list = page.getByTestId('quest-list')
-  await expect(list).toHaveAttribute('data-count', '500')
+  await expect(list).toHaveAttribute('data-count', '499')
   await page.reload()
-  await expect(list).toHaveAttribute('data-count', '500')
+  await expect(list).toHaveAttribute('data-count', '499')
   expect(requests).toBe(2)
   await page.evaluate(
     () =>

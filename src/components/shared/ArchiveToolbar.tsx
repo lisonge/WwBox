@@ -1,3 +1,4 @@
+import type { BusyState } from '#src/components/ui/useDelayedLoading.ts'
 import { useSize } from 'ahooks'
 import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +15,7 @@ export function ArchiveToolbar({
   testId,
   archives,
   activeKey,
-  disabled,
+  busy,
   switchAccount,
   onOpenNavigation,
   actions,
@@ -22,7 +23,7 @@ export function ArchiveToolbar({
   testId: string
   archives: { key: string; uid: string | null; capturedAt?: string }[]
   activeKey: string
-  disabled: boolean
+  busy: BusyState
   switchAccount: (value: string) => void
   onOpenNavigation: () => void
   actions: (inline: boolean) => ReactNode
@@ -60,7 +61,7 @@ export function ArchiveToolbar({
           className="topbar-account w-auto max-w-[420px] narrow:flex-1 narrow:[--select-gap:4px] narrow:[--select-px:6px] narrow:[&_.archive-account-time]:hidden"
           data-testid={testId}
           value={activeKey}
-          disabled={disabled}
+          busy={busy}
           onValueChange={(value) => void switchAccount(value)}
         >
           <WOption value={defaultArchiveKey}>
@@ -97,7 +98,7 @@ function ActionButton({ text, ...props }: WIconButtonProps & { text: string }) {
 
 export function ArchiveButtons({
   inline,
-  disabled,
+  busy,
   shareLabel,
   deleteLabel,
   share,
@@ -105,7 +106,7 @@ export function ArchiveButtons({
   tests,
 }: {
   inline: boolean
-  disabled: boolean
+  busy: BusyState
   shareLabel: string
   deleteLabel: string
   share: () => void
@@ -120,7 +121,7 @@ export function ArchiveButtons({
         variant="ghost"
         className="text-(--color-muted) max-md:size-11"
         data-testid={tests[0]}
-        disabled={disabled}
+        busy={busy}
         onClick={() => {
           closeMenu?.()
           share()
@@ -131,9 +132,9 @@ export function ArchiveButtons({
       <ActionButton
         text={deleteLabel}
         variant="ghost"
-        className="text-(--color-muted) enabled:hover:text-(--color-danger) max-md:size-11"
+        className="text-(--color-muted) w-hover:text-(--color-danger) max-md:size-11"
         data-testid={tests[1]}
-        disabled={disabled}
+        busy={busy}
         onClick={() => {
           closeMenu?.()
           onDelete()
@@ -161,7 +162,7 @@ export function ArchiveButtons({
             text={t('common.archiveActions')}
             className="text-(--color-accent) narrow:size-8"
             data-testid="档案更多操作"
-            disabled={disabled}
+            busy={busy}
           >
             <WSvg name="ellipsis" size={20} />
           </ActionButton>

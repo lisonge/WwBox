@@ -14,7 +14,7 @@ import {
 import type { ViewerCatalog } from './useViewerCatalog.ts'
 import { WEllipsis } from '#src/components/ui/WEllipsis.tsx'
 import { WButton } from '#src/components/ui/WButton.tsx'
-import { ViewerNavigation } from './ViewerLayout.tsx'
+import { ViewerNavigation } from '#src/components/shared/ViewerLayout.tsx'
 import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { WMaskIcon } from '#src/components/ui/WMaskIcon.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'

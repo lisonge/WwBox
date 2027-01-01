@@ -1,4 +1,5 @@
-import { lazy, useEffect, useState, type ComponentType } from 'react'
+import { WDialogHost } from '#src/components/ui/WDialogHost.tsx'
+import { lazy, useEffect, type ComponentType } from 'react'
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -13,8 +14,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { AppLayout } from './AppLayout.tsx'
 import { WMessage } from '#src/components/ui/WMessage.tsx'
-import { WDialogHost } from '#src/components/ui/WDialogHost.tsx'
-import { useTimeout } from 'ahooks'
+import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import {
   routeModules,
@@ -66,10 +66,9 @@ function MapRoute() {
 function AchievementRoute() {
   const ready = useRouteLoaderData('achievement') !== undefined
   const download = viewerDownloadRequested(useLocation().search)
-  const [slow, setSlow] = useState(false)
   // The one-shot download navigation must run after initial routing has committed.
-  useTimeout(() => setSlow(true), ready || download ? undefined : 200)
-  return ready || slow ? <Page component={Viewer} title="ui.appTitle" /> : null
+  const loading = useDelayedLoading(!ready && !download)
+  return ready || loading === 'visible' ? <Page component={Viewer} title="ui.appTitle" /> : null
 }
 
 function RouteError() {
@@ -130,7 +129,7 @@ const router = createBrowserRouter(
         path="quest/s/:token"
         HydrateFallback={() => null}
         loader={async ({ params, request }) => {
-          const { useQuestStore } = await import('#src/stores/quests.ts')
+          const { useQuestStore } = await import('#src/stores/quests/viewer.ts')
           if (!request.signal.aborted) await useQuestStore.getState().importShare(params.token!)
           return replace('/quest')
         }}

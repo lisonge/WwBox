@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { useViewerStore } from '#src/stores/achievements/viewer.ts'
 
-import { AchievementVersionFilter } from './AchievementVersionFilter.tsx'
+import { VersionFilter } from '#src/components/shared/VersionFilter.tsx'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import { WCheckBox } from '#src/components/ui/WCheckBox.tsx'
 import { WInput } from '#src/components/ui/WInput.tsx'
@@ -40,7 +40,7 @@ export function AchievementFilters({
             </WButton>
           )}
         </div>
-        <AchievementVersionFilter
+        <VersionFilter
           versions={filters.versions}
           versionCounts={versionCounts}
           onVersionsChange={(versions) => update({ versions })}

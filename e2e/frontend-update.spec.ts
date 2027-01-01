@@ -39,8 +39,8 @@ test('incompatible frontend updates stay silent while native updates still appea
   await page.goto('/settings')
   await expect(page.getByTestId('desktop-export-logs')).toBeEnabled()
   const result = await page.evaluate(async () => {
-    const frontendPath = '/src/stores/frontend-update.ts'
-    const nativePath = '/src/stores/desktop-update.ts'
+    const frontendPath = '/src/stores/updates/frontend.ts'
+    const nativePath = '/src/stores/updates/desktop.ts'
     const messagePath = '/src/stores/message.ts'
     const { useFrontendUpdateStore } = await import(frontendPath)
     const { useDesktopUpdateStore } = await import(nativePath)
@@ -73,7 +73,7 @@ test('frontend updates use refresh wording and wait for capture to finish', asyn
   await expect(page.getByTestId('settings-page')).toBeVisible()
   await expect(page.getByTestId('desktop-export-logs')).toBeEnabled()
   await page.evaluate(async () => {
-    const path = '/src/stores/frontend-update.ts'
+    const path = '/src/stores/updates/frontend.ts'
     const { useFrontendUpdateStore } = await import(path)
     useFrontendUpdateStore.setState({
       open: true,
@@ -86,7 +86,7 @@ test('frontend updates use refresh wording and wait for capture to finish', asyn
   await expect(dialog).not.toContainText('→')
   await expect(dialog.getByText('刷新并更新', { exact: true })).toHaveCount(0)
   await page.evaluate(async () => {
-    const frontendPath = '/src/stores/frontend-update.ts'
+    const frontendPath = '/src/stores/updates/frontend.ts'
     const desktopPath = '/src/stores/desktop.ts'
     const { useFrontendUpdateStore } = await import(frontendPath)
     const { useDesktopStore } = await import(desktopPath)
@@ -162,7 +162,7 @@ test('manual and background frontend checks share one in-flight status request',
   await page.goto('/settings')
   await expect(page.getByTestId('desktop-export-logs')).toBeEnabled()
   await page.evaluate(async () => {
-    const path = '/src/stores/frontend-update.ts'
+    const path = '/src/stores/updates/frontend.ts'
     const { useFrontendUpdateStore } = await import(path)
     const store = useFrontendUpdateStore.getState()
     await Promise.all([store.check(), store.check(), store.check()])

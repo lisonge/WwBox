@@ -3,8 +3,8 @@ import { create } from 'zustand'
 import { host, subscribeUpdateDownload, type UpdateAvailability } from '#src/platform/bridge.ts'
 import { tr } from '#src/i18n/index.ts'
 import { isTauri } from '#src/lib/environment.ts'
-import { wMessage } from './message.ts'
-import { useFrontendUpdateStore } from './frontend-update.ts'
+import { wMessage } from '#src/stores/message.ts'
+import { useFrontendUpdateStore } from './frontend.ts'
 
 type AvailableUpdate = UpdateAvailability & { release: NonNullable<UpdateAvailability['release']> }
 type DownloadStatus = 'idle' | 'failed' | 'downloading' | 'cancelling' | 'ready' | 'restarting'

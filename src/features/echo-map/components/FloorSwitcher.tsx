@@ -1,3 +1,4 @@
+import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
 import { useShallow } from 'zustand/react/shallow'
 import { useRef, useState } from 'react'
 import { useInViewport } from 'ahooks'
@@ -27,6 +28,7 @@ export function FloorSwitcher({ groups }: { groups: string[] }) {
   const routeFloors = useExplorer(
     useShallow((s) => new Set(mapRouteGroups(s.plan, s).map((g) => g.levelId))),
   )
+  const loading = useDelayedLoading(floorRequest?.status === 'loading' && floorRequest.id)
   const selected = useRef<HTMLButtonElement>(null)
   const [, visibleRatio] = useInViewport(selected, { threshold: 0.5 })
   const [previewing, setPreviewing] = useState(false)
@@ -35,7 +37,8 @@ export function FloorSwitcher({ groups }: { groups: string[] }) {
   if (!displayed.length) return null
   function row(id: string | null, name: string, group = '', disabled = false) {
     const current = !floorList && id !== null && id === levelId
-    const status = floorRequest?.id === id ? floorRequest.status : undefined
+    const requestStatus = floorRequest?.id === id ? floorRequest.status : undefined
+    const status = requestStatus === 'loading' && loading !== 'visible' ? undefined : requestStatus
     const label = shortFloorName(group, name)
     const hint = [
       floorTooltipLabel(group, name),
@@ -56,11 +59,11 @@ export function FloorSwitcher({ groups }: { groups: string[] }) {
           ref={current ? selected : undefined}
           data-floor={id ?? 'base'}
           disabled={disabled}
-          data-status={status}
+          data-status={requestStatus}
           data-selected={id === levelId}
-          loading={status === 'loading'}
+          busy={requestStatus === 'loading' && loading}
           onClick={() => requestFloor(id)}
-          className="relative flex w-full items-center gap-1.5 overflow-hidden rounded-md px-2 text-sm hover:bg-(--color-surface-hover) data-[selected=true]:bg-(--color-selection) data-[selected=true]:text-(--color-accent)"
+          className="relative flex w-full items-center gap-1.5 overflow-hidden rounded-md px-2 text-sm w-hover:bg-(--color-surface-hover) data-[selected=true]:bg-(--color-selection) data-[selected=true]:text-(--color-accent)"
         >
           <span className="grid h-9 w-5 shrink-0 place-items-center transition-[height] duration-200 ease-out group-data-[expanded=true]/floors:h-8 motion-reduce:transition-none">
             <WSvg

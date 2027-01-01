@@ -13,6 +13,7 @@ const messageTarget = () =>
 export function WMessage() {
   const message = useMessageStore((state) => state.message)
   const ref = useRef<HTMLDivElement>(null)
+  const messageRef = useRef<HTMLDivElement>(null)
   const [target, setTarget] = useState(messageTarget)
   const modals = useRef(Array.from(document.querySelectorAll('dialog:modal')))
   useMutationObserver(
@@ -43,6 +44,10 @@ export function WMessage() {
   useLayoutEffect(() => {
     if (message && !ref.current?.matches(':popover-open')) ref.current?.showPopover()
   }, [message, target])
+  useLayoutEffect(() => {
+    // Changing the portal target recreates the node without starting a new message.
+    messageRef.current?.setAttribute('data-enter', '')
+  }, [message?.id])
   if (!message) return null
   return createPortal(
     <div
@@ -52,7 +57,8 @@ export function WMessage() {
     >
       <div
         key={message.id}
-        className="w-message flex items-center gap-2.5 rounded-[9px] border border-(--color-border) bg-(--color-surface) px-3.5 py-3 text-[13px] leading-[1.6] shadow-[0_6px_24px] shadow-(color:--color-shadow)/18 data-[type=error]:border-[color-mix(in_srgb,var(--color-danger)_45%,var(--color-border))] data-[type=error]:text-(--color-danger) animate-[w-message-enter_180ms_ease-out_both] data-[closing=true]:animate-[w-message-leave_180ms_ease-in_both] w-transition-colors"
+        ref={messageRef}
+        className="w-message flex items-center gap-2.5 rounded-[9px] border border-(--color-border) bg-(--color-surface) px-3.5 py-3 text-[13px] leading-[1.6] shadow-[0_6px_24px] shadow-(color:--color-shadow)/18 data-[type=error]:border-[color-mix(in_srgb,var(--color-danger)_45%,var(--color-border))] data-[type=error]:text-(--color-danger) data-enter:data-[closing=false]:animate-[w-message-enter_180ms_ease-out_both] data-[closing=true]:animate-[w-message-leave_180ms_ease-in_both] w-transition-colors"
         data-type={message.type}
         data-closing={message.closing}
       >

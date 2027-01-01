@@ -24,7 +24,7 @@ const progress = {
     page: routeModules.quests,
     catalog: async () => (await import('#src/core/catalog/quests.ts')).loadQuestCatalog(),
     load: async (signal: AbortSignal) => {
-      const { useQuestStore } = await import('#src/stores/quests.ts')
+      const { useQuestStore } = await import('#src/stores/quests/viewer.ts')
       if (!signal.aborted) await useQuestStore.getState().load(undefined, { signal })
     },
   },

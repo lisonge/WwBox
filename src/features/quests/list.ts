@@ -1,5 +1,5 @@
 import type { Quest, QuestCatalog } from '#root/build/quest-catalog.ts'
-import type { QuestFilters } from '#src/stores/quests.ts'
+import type { QuestFilters } from '#src/stores/quests/viewer.ts'
 import { achievementReward, plainText } from '#src/core/accounts/achievement-view.ts'
 import { tr } from '#src/i18n/index.ts'
 import { orderQuests } from './chains.ts'

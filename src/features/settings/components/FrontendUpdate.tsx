@@ -1,6 +1,7 @@
+import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
 import { useTranslation } from 'react-i18next'
-import { useFrontendUpdateStore } from '#src/stores/frontend-update.ts'
-import { useDesktopUpdateStore } from '#src/stores/desktop-update.ts'
+import { useFrontendUpdateStore } from '#src/stores/updates/frontend.ts'
+import { useDesktopUpdateStore } from '#src/stores/updates/desktop.ts'
 import { useDesktopStore } from '#src/stores/desktop.ts'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import { WDialog } from '#src/components/ui/WDialog.tsx'
@@ -10,6 +11,7 @@ export function FrontendUpdate() {
   const { state, open, hide, apply } = useFrontendUpdateStore()
   const nativeAvailable = useDesktopUpdateStore((s) => !!s.offer)
   const busy = useDesktopStore((s) => s.state.busy || s.pending)
+  const blocked = useDelayedLoading(open && busy)
   return (
     <WDialog
       open={
@@ -28,7 +30,7 @@ export function FrontendUpdate() {
             ? 'desktop.frontend.downloaded'
             : 'desktop.frontend.downloading',
         )}
-        {state?.status === 'ready' && busy && (
+        {state?.status === 'ready' && blocked === 'visible' && (
           <div className="mt-2">{t('desktop.frontend.busy')}</div>
         )}
       </div>
@@ -39,7 +41,7 @@ export function FrontendUpdate() {
         {state?.status === 'ready' && (
           <WButton
             className="rounded-md bg-(--color-accent) px-3 py-2 text-(--color-on-accent)"
-            disabled={busy}
+            busy={blocked}
             onClick={() => void apply()}
           >
             {t('desktop.frontend.apply')}

@@ -1,13 +1,13 @@
+import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import { WDialog } from '#src/components/ui/WDialog.tsx'
-import { WSvg } from '#src/components/ui/WSvg.tsx'
 import { GamePathInput } from '#src/features/settings/components/GamePathInput.tsx'
 import { formatDate } from '#src/i18n/index.ts'
 import { useDesktopStore } from '#src/stores/desktop.ts'
-import { useQuestStore } from '#src/stores/quests.ts'
+import { useQuestStore } from '#src/stores/quests/viewer.ts'
 
 export default function QuestCaptureDialog() {
   const { t } = useTranslation()
@@ -25,13 +25,14 @@ export default function QuestCaptureDialog() {
     if (open && loaded) void detectPath('auto')
   }, [open, loaded, detectPath])
 
+  const feedback = useDelayedLoading(capturing)
   return (
     <>
       <WDialog
         heading={t('quests.capture.title')}
         open={open}
         onOpenChange={setOpen}
-        closeDisabled={capturing}
+        closeBusy={feedback}
         className="w-[520px]"
         data-testid="quest-capture-dialog"
       >
@@ -43,15 +44,11 @@ export default function QuestCaptureDialog() {
           <WButton
             className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-(--color-accent) px-4 text-sm font-medium text-(--color-on-accent) enabled:hover:bg-(--color-accent-hover)"
             data-testid="quest-capture-start"
-            disabled={disabled}
-            loading={capturing}
+            disabled={!loaded || pending || state.busy || sdkPreparing}
+            icon="play"
+            loading={feedback}
             onClick={() => void captureLocal()}
           >
-            <WSvg
-              name={capturing ? 'loader-circle' : 'play'}
-              size={16}
-              className={capturing ? 'animate-spin' : ''}
-            />
             {t('desktop.start')}
           </WButton>
         </div>
@@ -68,12 +65,13 @@ function OlderCaptureDialog() {
   const cancelOverwrite = useQuestStore((s) => s.cancelOverwrite)
   const captureLocal = useQuestStore((s) => s.captureLocal)
 
+  const feedback = useDelayedLoading(capturing)
   return (
     <WDialog
       heading={t('quests.capture.olderTitle')}
       open={!!older}
       onOpenChange={cancelOverwrite}
-      closeDisabled={capturing}
+      closeBusy={feedback}
       className="w-[520px]"
       data-testid="quest-older-dialog"
     >
@@ -102,7 +100,7 @@ function OlderCaptureDialog() {
             <WButton
               className="rounded-md border border-(--color-danger)/50 bg-(--color-danger)/10 px-3 py-2 text-(--color-danger) enabled:hover:bg-(--color-danger)/20"
               data-testid="quest-capture-overwrite"
-              loading={capturing}
+              loading={feedback}
               onClick={() => void captureLocal(true)}
             >
               {t('quests.capture.replace')}

@@ -118,7 +118,7 @@ export function AchievementCard({
       data-muted={completed || exclusiveAlternative}
     >
       <WButton
-        className="achievement-row absolute inset-0 isolate rounded-lg focus-visible:outline-offset-[-3px] disabled:opacity-100"
+        className="achievement-row absolute inset-0 isolate rounded-lg focus-visible:outline-offset-[-3px] data-disabled:opacity-100"
         data-testid={`成就卡片 ${item.id}`}
         data-completed={completed}
         data-exclusive-alternative={exclusiveAlternative || undefined}

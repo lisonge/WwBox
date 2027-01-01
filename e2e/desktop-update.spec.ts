@@ -88,7 +88,7 @@ test('UI and store respect the host restriction on launching installers', async 
   })
   await expect(dialog(page).getByTestId('desktop-update-action')).toBeDisabled()
   await page.evaluate(async () => {
-    const path = '/src/stores/desktop-update.ts'
+    const path = '/src/stores/updates/desktop.ts'
     const { useDesktopUpdateStore } = await import(path)
     await useDesktopUpdateStore.getState().restart()
   })
@@ -274,12 +274,15 @@ test('manual checks share the startup request and distinguish update check failu
   const check = checkButton(page)
   await check.click()
   await expect(check).toBeDisabled()
+  const refresh = check.locator('[data-icon="refresh-cw"]')
+  await expect(refresh).toHaveClass(/animate-spin/)
   const initial = await calls(page, 'check')
   expect(initial).toHaveLength(1)
   await emit(page, { id: initial[0].id, result: { ...available, release: null } })
   await expect(page.locator('.w-message[data-type="info"]')).toContainText('已是最新版本')
   await page.locator('.w-message-close').click()
   await expect(page.locator('.w-message')).toHaveCount(0)
+  await expect(refresh).not.toHaveClass(/animate-spin/)
   const failures: [UpdateCheck, string][] = [
     [{ status: 'manifestMissing' }, '未找到更新清单 manifest.json（HTTP 404）'],
     [{ status: 'networkError' }, '无法连接到更新服务器，请检查网络连接'],

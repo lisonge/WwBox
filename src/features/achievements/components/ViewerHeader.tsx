@@ -1,3 +1,5 @@
+import { useCaptureStore } from '#src/stores/achievements/capture.ts'
+import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
 import { useArchiveList } from '#src/stores/accounts.ts'
 import { ArchiveToolbar } from '#src/components/shared/ArchiveToolbar.tsx'
 import { useMemo } from 'react'
@@ -31,6 +33,8 @@ export function ViewerHeader({
       switchAccount,
     })),
   )
+  const running = useCaptureStore((s) => !!s.running)
+  const feedback = useDelayedLoading(busy || receiving || running)
   const { data, mainItems, exclusiveById } = catalog
   const language = usePreferencesStore((state) => contentLanguageCodes[state.language])
   const exclusiveGroups = useMemo(() => [...new Set(exclusiveById.values())], [exclusiveById])
@@ -58,13 +62,13 @@ export function ViewerHeader({
         testId="账号档案"
         archives={archives}
         activeKey={activeKey}
-        disabled={busy || receiving}
+        busy={(busy || receiving) && feedback}
         switchAccount={switchAccount}
         onOpenNavigation={onOpenNavigation}
-        actions={(inline) => <ArchiveActions inline={inline} />}
+        actions={(inline) => <ArchiveActions inline={inline} busy={feedback} />}
       />
       <div className="topbar-actions ml-auto flex shrink-0">
-        <CaptureButton onOpenTool={onOpenTool} />
+        <CaptureButton onOpenTool={onOpenTool} busy={running && feedback} />
       </div>
     </div>
   )

@@ -1,9 +1,9 @@
 import { HomeButterflies } from '#src/components/shared/HomeButterflies.tsx'
 import { captureAvailable } from '#src/lib/environment.ts'
 import { appPath } from '#src/lib/app-path.ts'
-import { useTimeout } from 'ahooks'
+import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
 import { preloadPage } from './route-modules.ts'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense } from 'react'
 import { Link, Outlet, useLocation, useNavigation, useMatches } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { WTooltip } from '#src/components/ui/WTooltip.tsx'
@@ -29,9 +29,8 @@ const navigation = [
 ] as const
 
 function PendingNavigation() {
-  const [slow, setSlow] = useState(false)
-  useTimeout(() => setSlow(true), 200)
-  return slow ? (
+  const loading = useDelayedLoading(true)
+  return loading === 'visible' ? (
     <span
       className="absolute -top-1 -right-1 rounded-full bg-(--color-surface) text-(--color-accent)"
       data-testid="progress-pending"

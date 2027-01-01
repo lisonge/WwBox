@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { useDesktopUpdateStore } from '#src/stores/desktop-update.ts'
-import { useFrontendUpdateStore } from '#src/stores/frontend-update.ts'
+import { useDesktopUpdateStore } from '#src/stores/updates/desktop.ts'
+import { useFrontendUpdateStore } from '#src/stores/updates/frontend.ts'
 import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 
 export default function UpdateBadge() {

@@ -1,4 +1,4 @@
-import { captureAvailable } from '#src/stores/achievements/capture.ts'
+import { captureAvailable } from '#src/lib/environment.ts'
 import { WThemeSwitch } from '#src/components/ui/WThemeSwitch.tsx'
 import { useTranslation } from 'react-i18next'
 import { WLanguageSwitch } from '#src/components/ui/WLanguageSwitch.tsx'

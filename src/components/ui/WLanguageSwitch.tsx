@@ -1,3 +1,4 @@
+import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
 import { useTranslation } from 'react-i18next'
 import { usePreferencesStore } from '#src/stores/preferences.ts'
 import { WSelect } from './WSelect.tsx'
@@ -9,12 +10,13 @@ export function WLanguageSwitch() {
   const language = usePreferencesStore((state) => state.languagePreference)
   const ready = usePreferencesStore((state) => state.ready)
   const setLanguage = usePreferencesStore((state) => state.setLanguage)
+  const busy = useDelayedLoading(!ready)
   return (
     <WSelect
       className="w-language-switch w-60 max-sm:w-full shrink-0"
       data-testid={t('common.language')}
       value={language}
-      disabled={!ready}
+      busy={busy}
       onValueChange={(value) => setLanguage(value as LanguagePreference)}
       placement="bottom-end"
       matchPopoverWidth

@@ -1,3 +1,4 @@
+import type { BusyState } from '#src/components/ui/useDelayedLoading.ts'
 import { useControllableValue, useLatest } from 'ahooks'
 import {
   cloneElement,
@@ -26,7 +27,8 @@ export type WPopoverTriggerElement = ReactElement<
   DOMAttributes<TriggerTarget> & {
     ref?: Ref<TriggerTarget>
     disabled?: boolean
-    loading?: boolean
+    loading?: BusyState
+    busy?: BusyState
     'data-expanded'?: boolean
   }
 >
@@ -100,7 +102,8 @@ function usePopoverTrigger(props: TriggeredProps) {
     trigger: 'onOpenChange',
   })
   const original = children.props
-  const disabled = content == null || (interactive && (original.disabled || original.loading))
+  const disabled =
+    content == null || (interactive && !!(original.disabled || original.loading || original.busy))
   const hover = trigger.includes('hover')
   const click = trigger.includes('click')
   const focus = trigger.includes('focus')

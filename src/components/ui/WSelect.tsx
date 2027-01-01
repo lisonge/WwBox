@@ -1,3 +1,4 @@
+import type { BusyState } from './useDelayedLoading.ts'
 import { WOption, type WOptionProps } from './WOption.tsx'
 import { WSelectContext } from './WSelect.context.ts'
 import { WSvg } from './WSvg.tsx'
@@ -17,10 +18,11 @@ import { WPopover, type WPopoverPlacement } from './WPopover.tsx'
 import { WScrollArea } from './WScrollArea.tsx'
 
 export const selectTriggerClass =
-  'group/select inline-flex h-9 min-w-0 items-center [justify-content:var(--select-justify,space-between)] gap-[var(--select-gap,8px)] rounded-md border border-(--color-border) bg-(--color-surface) px-[var(--select-px,12px)] py-0 text-start text-[14px] leading-5 text-(--color-text) enabled:hover:border-(--color-border-strong) enabled:hover:bg-(--color-surface-hover) data-[expanded=true]:border-(--color-border-strong) data-[expanded=true]:bg-(--color-surface-hover) enabled:focus:border-(--color-focus) focus:outline-none forced-colors:focus:[outline:2px_solid_Highlight] forced-colors:focus:outline-offset-1'
+  'group/select inline-flex h-9 min-w-0 items-center [justify-content:var(--select-justify,space-between)] gap-[var(--select-gap,8px)] rounded-md border border-(--color-border) bg-(--color-surface) px-[var(--select-px,12px)] py-0 text-start text-[14px] leading-5 text-(--color-text) w-hover:border-(--color-border-strong) w-hover:bg-(--color-surface-hover) data-[expanded=true]:border-(--color-border-strong) data-[expanded=true]:bg-(--color-surface-hover) enabled:focus:border-(--color-focus) focus:outline-none forced-colors:focus:[outline:2px_solid_Highlight] forced-colors:focus:outline-offset-1'
 
 type OptionProps = WOptionProps
 export type WSelectProps = Omit<ComponentProps<'button'>, 'value' | 'onChange' | 'children'> & {
+  busy?: BusyState
   triggerContent?: ReactNode
   placement?: WPopoverPlacement
   offset?: number
@@ -48,6 +50,7 @@ export function WSelect({
   matchPopoverWidth = false,
   children,
   disabled,
+  busy,
   className = '',
   name,
   ref: forwardedRef,
@@ -71,7 +74,7 @@ export function WSelect({
     .map((option, index) => (!option.disabled ? index : -1))
     .filter((index) => index >= 0)
   function show(last = false) {
-    if (disabled || !enabled.length) return
+    if (disabled || busy || !enabled.length) return
     setActive(
       selected >= 0 && !options[selected].disabled ? selected : last ? enabled.at(-1)! : enabled[0],
     )
@@ -79,7 +82,7 @@ export function WSelect({
   }
   function choose(index: number) {
     const option = options[index]
-    if (!option || option.disabled) return
+    if (disabled || busy || !option || option.disabled) return
     onValueChange(option.value)
     setOpen(false)
     anchorRef.current?.focus({ preventScroll: true })
@@ -131,6 +134,7 @@ export function WSelect({
           blurOnPointerClick={false}
           className={`w-select ${selectTriggerClass} ${className}`}
           disabled={disabled}
+          busy={busy}
           data-value={value}
           onClick={(event) => {
             onClick?.(event)
@@ -138,7 +142,7 @@ export function WSelect({
           }}
           onKeyDown={(event) => {
             onKeyDown?.(event)
-            if (event.defaultPrevented || disabled) return
+            if (event.defaultPrevented || disabled || busy) return
             if (event.key === 'Tab') {
               setOpen(false)
               return
@@ -200,7 +204,7 @@ export function WSelect({
           )}
         </WButton>
       </WPopover>
-      {name && <input type="hidden" name={name} value={value} disabled={disabled} />}
+      {name && <input type="hidden" name={name} value={value} disabled={disabled || !!busy} />}
     </>
   )
 }

@@ -1,23 +1,24 @@
+import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
 import { useTranslation } from 'react-i18next'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import { WDialog } from '#src/components/ui/WDialog.tsx'
 import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
-import { WSvg } from '#src/components/ui/WSvg.tsx'
 import { useDesktopStore } from '#src/stores/desktop.ts'
-import { useDesktopUpdateStore } from '#src/stores/desktop-update.ts'
-import { useFrontendUpdateStore } from '#src/stores/frontend-update.ts'
+import { useDesktopUpdateStore } from '#src/stores/updates/desktop.ts'
+import { useFrontendUpdateStore } from '#src/stores/updates/frontend.ts'
 import { captureAvailable } from '#src/lib/environment.ts'
 import release from '#src/lib/release.ts'
 import { updateNotesForLanguage } from '#src/lib/update-notes.ts'
 
 const buttonClass =
-  'rounded-md border border-(--color-border) px-3 py-2 enabled:hover:bg-(--color-surface-hover)'
+  'rounded-md border border-(--color-border) px-3 py-2 w-hover:bg-(--color-surface-hover)'
 const megabytes = (bytes: number) => (bytes / 1_000_000).toFixed(1)
 
 export function DesktopUpdate() {
   const { t } = useTranslation()
   const { offer, manualChecking, check, reveal } = useDesktopUpdateStore()
+  const checking = useDelayedLoading(manualChecking)
   const frontend = useFrontendUpdateStore()
   const frontendAvailable =
     frontend.state?.status === 'ready' || frontend.state?.status === 'downloading'
@@ -26,14 +27,15 @@ export function DesktopUpdate() {
   return (
     <WTooltip text={t(available ? 'desktop.update.available' : 'desktop.update.check')}>
       <WButton
-        className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-md text-(--color-muted) enabled:hover:bg-(--color-surface-hover) enabled:hover:text-(--color-text)"
+        className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-md text-(--color-muted) w-hover:bg-(--color-surface-hover) w-hover:text-(--color-text)"
         data-testid="desktop-check-update"
-        loading={manualChecking}
+        loading={checking}
+        icon="refresh-cw"
+        loadingIcon="refresh-cw"
         onClick={() =>
           offer ? reveal() : frontendAvailable ? frontend.reveal() : void check(true)
         }
       >
-        <WSvg name="refresh-cw" size={16} className={manualChecking ? 'animate-spin' : ''} />
         {available && (
           <span
             className="absolute top-1 right-1 size-1.5 rounded-full bg-(--color-accent)"
@@ -50,6 +52,9 @@ export function DesktopUpdateDialog() {
   const { offer, open, status, received, total, hide, defer, dismiss, download, restart } =
     useDesktopUpdateStore()
   const busy = useDesktopStore(({ state, pending }) => state.busy || pending)
+  const blocked = useDelayedLoading(open && busy)
+  const cancelling = useDelayedLoading(status === 'cancelling')
+  const restarting = useDelayedLoading(status === 'restarting')
   const latest = offer?.release
   const progress =
     total !== null && total > 0 ? Math.min(100, Math.floor((received / total) * 100)) : 0
@@ -116,7 +121,7 @@ export function DesktopUpdateDialog() {
                       ? t(
                           !installAllowed
                             ? 'desktop.update.debugInstallDisabled'
-                            : busy
+                            : blocked === 'visible'
                               ? 'desktop.update.busy'
                               : 'desktop.update.downloaded',
                         )
@@ -136,7 +141,7 @@ export function DesktopUpdateDialog() {
           {downloading ? (
             <WButton
               className={buttonClass}
-              loading={status === 'cancelling'}
+              loading={cancelling}
               data-testid="desktop-update-cancel"
               onClick={() => void dismiss()}
             >
@@ -148,10 +153,11 @@ export function DesktopUpdateDialog() {
                 {t('desktop.update.later')}
               </WButton>
               <WButton
-                className="rounded-md bg-(--color-accent) px-3 py-2 text-(--color-on-accent) enabled:hover:bg-(--color-accent-hover)"
+                className="rounded-md bg-(--color-accent) px-3 py-2 text-(--color-on-accent) w-hover:bg-(--color-accent-hover)"
                 data-testid="desktop-update-action"
-                disabled={ready && (busy || !installAllowed)}
-                loading={status === 'restarting'}
+                disabled={ready && !installAllowed}
+                busy={ready && blocked}
+                loading={restarting}
                 onClick={() => void (ready ? restart() : download())}
               >
                 {t(

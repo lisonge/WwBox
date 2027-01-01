@@ -1,3 +1,4 @@
+import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
 import { useMemo, useState } from 'react'
 import { useKeyPress } from 'ahooks'
 import { useTranslation } from 'react-i18next'
@@ -6,9 +7,9 @@ import { QuestHeader } from '#src/features/quests/QuestHeader.tsx'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import { contentLanguageCodes } from '#src/i18n/resources.ts'
 import { usePreferencesStore } from '#src/stores/preferences.ts'
-import { useQuestStore } from '#src/stores/quests.ts'
+import { useQuestStore } from '#src/stores/quests/viewer.ts'
 import { QuestRows } from '#src/features/quests/QuestRows.tsx'
-import { ViewerLayout } from '#src/features/achievements/components/ViewerLayout.tsx'
+import { ViewerLayout } from '#src/components/shared/ViewerLayout.tsx'
 import { QuestSidebar, QuestToolbar } from '#src/features/quests/QuestFilters.tsx'
 import { filterQuests } from '#src/features/quests/list.ts'
 
@@ -29,6 +30,7 @@ export default function QuestsPage() {
         filters: s.view.filters,
       })),
     )
+  const retry = useDelayedLoading(!catalog && busy)
   const list = useMemo(
     () =>
       catalog &&
@@ -58,7 +60,7 @@ export default function QuestsPage() {
           </ViewerLayout>
         </>
       ) : (
-        <WButton className="m-auto" disabled={busy} onClick={() => void load()}>
+        <WButton className="m-auto" loading={retry} onClick={() => void load()}>
           {t('common.retry')}
         </WButton>
       )}

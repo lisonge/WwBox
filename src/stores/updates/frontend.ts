@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { host, type FrontendStatus } from '#src/platform/bridge.ts'
 import { isTauri } from '#src/lib/environment.ts'
 import { tr } from '#src/i18n/index.ts'
-import { wMessage } from './message.ts'
+import { wMessage } from '#src/stores/message.ts'
 
 interface FrontendUpdateStore {
   state: FrontendStatus | null

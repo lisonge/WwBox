@@ -1,3 +1,4 @@
+import { useDelayedLoading } from './useDelayedLoading.ts'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { WButton } from './WButton.tsx'
@@ -38,10 +39,11 @@ export function WConfirmDialog({
   onConfirm,
   onAfterClose,
 }: WConfirmDialogProps) {
+  const feedback = useDelayedLoading(open && !!loading)
   return createPortal(
     <WDialog
       heading={heading}
-      closable={!loading}
+      closeBusy={feedback}
       className="w-confirm-dialog w-[440px] text-[14px]"
       open={open}
       onOpenChange={onOpenChange}
@@ -53,8 +55,8 @@ export function WConfirmDialog({
         {children}
         <div className="w-confirm-dialog-actions mt-5 flex flex-wrap justify-end gap-2">
           <WButton
-            className="w-confirm-dialog-button rounded-md border border-(--color-border) bg-(--color-surface) px-3 py-[7px] text-(--color-text) enabled:hover:bg-(--color-surface-hover)"
-            disabled={loading}
+            className="w-confirm-dialog-button rounded-md border border-(--color-border) bg-(--color-surface) px-3 py-[7px] text-(--color-text) w-hover:bg-(--color-surface-hover)"
+            busy={feedback}
             data-testid={cancelTestId}
             onClick={() => onOpenChange(false)}
           >
@@ -63,10 +65,10 @@ export function WConfirmDialog({
           {confirmLabel && (
             <WButton
               disabled={confirmDisabled}
-              className="w-confirm-dialog-button rounded-md border border-transparent bg-(--color-accent) px-3 py-[7px] text-(--color-on-accent) enabled:hover:bg-(--color-accent-hover) data-[tone=danger]:border-[color-mix(in_srgb,var(--color-danger)_50%,var(--color-border))] data-[tone=danger]:bg-[color-mix(in_srgb,var(--color-danger)_10%,var(--color-surface))] data-[tone=danger]:text-(--color-danger) data-[tone=danger]:enabled:hover:bg-[color-mix(in_srgb,var(--color-danger)_18%,var(--color-surface))]"
+              className="w-confirm-dialog-button rounded-md border border-transparent bg-(--color-accent) px-3 py-[7px] text-(--color-on-accent) w-hover:bg-(--color-accent-hover) data-[tone=danger]:border-[color-mix(in_srgb,var(--color-danger)_50%,var(--color-border))] data-[tone=danger]:bg-[color-mix(in_srgb,var(--color-danger)_10%,var(--color-surface))] data-[tone=danger]:text-(--color-danger) data-[tone=danger]:w-hover:bg-[color-mix(in_srgb,var(--color-danger)_18%,var(--color-surface))]"
               data-confirm
               data-tone={confirmTone}
-              loading={loading}
+              loading={feedback}
               data-testid={confirmTestId}
               onClick={onConfirm}
             >

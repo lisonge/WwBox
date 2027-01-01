@@ -1,6 +1,6 @@
 import type { OlderCapture } from '#src/core/capture/quests.ts'
 import { useAccountsStore } from '#src/stores/accounts.ts'
-import { useCaptureStore } from './achievements/capture.ts'
+import { useCaptureStore } from '#src/stores/achievements/capture.ts'
 import { z } from 'zod'
 import {
   archiveLayoutSchema,
@@ -83,7 +83,7 @@ export async function flushQuestEdits() {
 }
 
 async function readLocalCapture() {
-  const { useDesktopStore } = await import('./desktop.ts')
+  const { useDesktopStore } = await import('#src/stores/desktop.ts')
   if (!(await useDesktopStore.getState().saveGameSettings())) return
   const gamePath = useDesktopStore.getState().savedGamePath
   if (!gamePath) {

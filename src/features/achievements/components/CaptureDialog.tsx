@@ -1,3 +1,4 @@
+import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 import { useTranslation } from 'react-i18next'
 import { WDialog } from '#src/components/ui/WDialog.tsx'
@@ -8,12 +9,13 @@ import { GameSettingsCard } from '#src/features/settings/components/GameSettings
 export function CaptureDialog() {
   const { t } = useTranslation()
   const { open, running, setOpen } = useCaptureStore()
+  const feedback = useDelayedLoading(running)
   return (
     <>
       <WDialog
         heading={t('capture.title')}
         closeTestId="close-capture"
-        closeDisabled={running}
+        closeBusy={feedback}
         open={open}
         onOpenChange={setOpen}
         className="w-[600px] overflow-hidden"

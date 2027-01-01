@@ -1,3 +1,4 @@
+import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
 import { GameSettingsCard } from '#src/features/settings/components/GameSettingsCard.tsx'
 import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
@@ -8,7 +9,7 @@ import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
 import { OpenSourceLink } from '#src/components/shared/OpenSourceLink.tsx'
 import { useDesktopStore } from '#src/stores/desktop.ts'
-import { captureAvailable } from '#src/stores/achievements/capture.ts'
+import { captureAvailable } from '#src/lib/environment.ts'
 import { appPath } from '#src/lib/app-path.ts'
 import release from '#src/lib/release.ts'
 import { AppearanceSettings } from '#src/features/settings/components/AppearanceSettings.tsx'
@@ -18,14 +19,16 @@ import {
   settingsButtonClass,
 } from '#src/features/settings/components/SettingsSection.tsx'
 import { DesktopUpdate } from '#src/features/settings/components/DesktopUpdate.tsx'
-import { useFrontendUpdateStore } from '#src/stores/frontend-update.ts'
+import { useFrontendUpdateStore } from '#src/stores/updates/frontend.ts'
 
 export default function SettingsPage() {
   const { t } = useTranslation()
   const { search, hash } = useLocation()
   const { loaded, pending, state, exportLogs } = useDesktopStore()
   const frontend = useFrontendUpdateStore()
-  const frontendChecking = frontend.manualChecking || frontend.state?.status === 'checking'
+  const frontendChecking = useDelayedLoading(
+    frontend.manualChecking || frontend.state?.status === 'checking',
+  )
   const settingsScrollRef = useRef<HTMLDivElement>(null)
   const fromExport = ['/achievement', '/achievement/export'].includes(
     new URLSearchParams(search).get('returnTo') ?? '',
@@ -84,17 +87,13 @@ export default function SettingsPage() {
                 </span>
                 <WTooltip text={t('desktop.frontend.check')}>
                   <WButton
-                    className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-md text-(--color-muted) enabled:hover:bg-(--color-surface-hover) enabled:hover:text-(--color-text)"
+                    className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-md text-(--color-muted) w-hover:bg-(--color-surface-hover) w-hover:text-(--color-text)"
                     data-testid="frontend-check-update"
                     loading={frontendChecking}
+                    icon="refresh-cw"
+                    loadingIcon="refresh-cw"
                     onClick={() => void frontend.checkManual()}
-                  >
-                    <WSvg
-                      name="refresh-cw"
-                      size={16}
-                      className={frontendChecking ? 'animate-spin' : ''}
-                    />
-                  </WButton>
+                  />
                 </WTooltip>
               </div>
             </SettingsRow>

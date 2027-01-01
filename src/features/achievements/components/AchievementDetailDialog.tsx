@@ -1,3 +1,4 @@
+import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
 import imageLinks from '#src/data/image-links.json' with { type: 'json' }
 import { useImageUrl } from '#src/lib/useImageUrl.ts'
 import { useTranslation } from 'react-i18next'
@@ -36,7 +37,7 @@ function AchievementDetail({
 }) {
   const { t: tr } = useTranslation()
   const imageUrl = useImageUrl()
-  const capturing = useCaptureStore((state) => state.running)
+  const capturing = useCaptureStore((state) => !!state.running)
   const { busy, receiving, pendingImport, setAchievementCompleted } = useViewerStore(
     useShallow(({ busy, receiving, pendingImport, setAchievementCompleted }) => ({
       busy,
@@ -45,6 +46,7 @@ function AchievementDetail({
       setAchievementCompleted,
     })),
   )
+  const feedback = useDelayedLoading(busy || receiving || capturing)
   const completed = isFinished(item)
   const showManualProgress =
     data.uid === null && item.currentProgress === null && item.maxProgress === null
@@ -104,7 +106,8 @@ function AchievementDetail({
             className="ms-auto whitespace-nowrap text-(--color-text)"
             data-testid="编辑成就完成状态"
             checked={completed}
-            disabled={busy || receiving || !!pendingImport || capturing}
+            disabled={!!pendingImport}
+            busy={feedback}
             onCheckedChange={(checked) => void setAchievementCompleted(item.id, checked)}
           >
             {tr('ui.finished')}

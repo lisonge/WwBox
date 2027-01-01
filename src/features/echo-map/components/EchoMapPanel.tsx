@@ -1,8 +1,9 @@
+import { useDelayedLoading } from '#src/components/ui/useDelayedLoading.ts'
 import { useShallow } from 'zustand/react/shallow'
 import { useDeferredValue, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { WLoading } from '#src/components/ui/WLoading.tsx'
-import { useEventListener, useTimeout } from 'ahooks'
+import { useEventListener } from 'ahooks'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import { WDialog } from '#src/components/ui/WDialog.tsx'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
@@ -14,11 +15,10 @@ import { EchoFilters } from './EchoFilters.tsx'
 import { primary, Tool } from './controls.tsx'
 
 function PanelLoading() {
-  const [slow, setSlow] = useState(false)
-  useTimeout(() => setSlow(true), 200)
+  const loading = useDelayedLoading(true)
   return (
     <div className="m-auto" data-testid="map-data-loading">
-      {slow && <WLoading />}
+      {loading === 'visible' && <WLoading />}
     </div>
   )
 }

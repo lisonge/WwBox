@@ -279,7 +279,7 @@ export const useDesktopStore = create<DesktopStore>()(
                 if (receipt?.achievements !== false)
                   await useViewerStore.getState().acceptCapture(uid)
                 if (receipt) {
-                  const { useQuestStore } = await import('./quests.ts')
+                  const { useQuestStore } = await import('./quests/viewer.ts')
                   await useQuestStore.getState().load('uid:' + uid)
                   if (!receipt.achievements) await useViewerStore.getState().refreshArchives()
                 }

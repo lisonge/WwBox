@@ -3,14 +3,14 @@ import { useShallow } from 'zustand/react/shallow'
 import { WButton } from '#src/components/ui/WButton.tsx'
 import { QuestIcon } from './QuestIcon.tsx'
 import { WInput } from '#src/components/ui/WInput.tsx'
-import { ViewerNavigation } from '#src/features/achievements/components/ViewerLayout.tsx'
-import { AchievementVersionFilter } from '#src/features/achievements/components/AchievementVersionFilter.tsx'
+import { ViewerNavigation } from '#src/components/shared/ViewerLayout.tsx'
+import { VersionFilter } from '#src/components/shared/VersionFilter.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
 import { WTooltip } from '#src/components/ui/WTooltip.tsx'
 import { WEllipsis } from '#src/components/ui/WEllipsis.tsx'
 import { WCheckBox } from '#src/components/ui/WCheckBox.tsx'
 import { SidebarOverview } from '#src/components/shared/SidebarOverview.tsx'
-import { useQuestStore } from '#src/stores/quests.ts'
+import { useQuestStore } from '#src/stores/quests/viewer.ts'
 import type { QuestList } from './list.ts'
 import imageLinks from '#src/data/image-links.json' with { type: 'json' }
 import { useImageUrl } from '#src/lib/useImageUrl.ts'
@@ -99,7 +99,7 @@ export function QuestToolbar({ list }: { list: QuestList }) {
             </WButton>
           )}
         </div>
-        <AchievementVersionFilter
+        <VersionFilter
           versions={filters.versions}
           versionCounts={list.versionCounts}
           onVersionsChange={(versions) => update({ versions })}

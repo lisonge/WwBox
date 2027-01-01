@@ -1,3 +1,4 @@
+import { useDelayedLoading, type BusyState } from '#src/components/ui/useDelayedLoading.ts'
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArchiveNoMatches } from '#src/components/shared/ArchiveNoMatches.tsx'
@@ -8,7 +9,7 @@ import { WPopover } from '#src/components/ui/WPopover.tsx'
 import { WSvg } from '#src/components/ui/WSvg.tsx'
 import { WScrollArea } from '#src/components/ui/WScrollArea.tsx'
 import { useArchiveVirtualizer } from '#src/lib/useArchiveVirtualizer.ts'
-import { useQuestStore } from '#src/stores/quests.ts'
+import { useQuestStore } from '#src/stores/quests/viewer.ts'
 import { guideSearch } from '#src/lib/guide-search.ts'
 import { plainText } from '#src/core/accounts/achievement-view.ts'
 import { Gem } from './QuestFilters.tsx'
@@ -197,13 +198,13 @@ function QuestRow({
   q,
   depth,
   inSeries,
+  busy,
   list,
   catalog,
   language,
   wide,
-}: Props & { wide: boolean; q: Quest; depth: number; inSeries?: boolean }) {
+}: Props & { busy: BusyState; wide: boolean; q: Quest; depth: number; inSeries?: boolean }) {
   const { t } = useTranslation()
-  const busy = useQuestStore((s) => s.busy)
   const toggle = useQuestStore((s) => s.toggle)
   const done = list.done.has(q.id)
   const name = list.byId.get(q.id)!
@@ -240,7 +241,7 @@ function QuestRow({
         )}
         <span className="relative flex items-center self-stretch">
           {line && <VerticalLine up={line.up} down={line.down} />}
-          <WCheckBox checked={done} disabled={busy} onCheckedChange={() => void toggle(q.id)} />
+          <WCheckBox checked={done} busy={busy} onCheckedChange={() => void toggle(q.id)} />
         </span>
       </div>
       <div className={`min-w-0 ${contentClass}`}>
@@ -287,6 +288,7 @@ type Row = { depth: number } & (
 
 export function QuestRows(props: Props) {
   const { t } = useTranslation()
+  const busy = useDelayedLoading(useQuestStore((s) => s.busy))
   const viewport = useRef<HTMLDivElement>(null)
   const filters = useQuestStore((s) => s.view.filters)
   const grouped = !filters.kind
@@ -391,13 +393,21 @@ export function QuestRows(props: Props) {
                       </div>
                       <div className="bg-(--color-surface)">
                         {row.chain.members.map((q) => (
-                          <QuestRow key={q.id} q={q} depth={row.depth} wide={wide} {...props} />
+                          <QuestRow
+                            busy={busy}
+                            key={q.id}
+                            q={q}
+                            depth={row.depth}
+                            wide={wide}
+                            {...props}
+                          />
                         ))}
                       </div>
                     </div>
                   </div>
                 ) : 'quest' in row ? (
                   <QuestRow
+                    busy={busy}
                     q={row.quest}
                     depth={row.depth}
                     inSeries={row.inSeries}

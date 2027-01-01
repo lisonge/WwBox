@@ -1,3 +1,4 @@
+import type { BusyState } from './useDelayedLoading.ts'
 import { useTranslation } from 'react-i18next'
 import { WIconButton } from './WIconButton.tsx'
 import { WTooltip } from './WTooltip.tsx'
@@ -16,7 +17,7 @@ export type WDialogProps = Omit<ComponentPropsWithoutRef<'dialog'>, 'open'> & {
   heading?: ReactNode
   headerExtra?: ReactNode
   closable?: boolean
-  closeDisabled?: boolean
+  closeBusy?: BusyState
   closeTestId?: string
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -29,7 +30,7 @@ export function WDialog({
   heading,
   headerExtra,
   closable = true,
-  closeDisabled = false,
+  closeBusy,
   closeTestId,
   onOpenChange,
   closeOnBackdrop = false,
@@ -41,6 +42,7 @@ export function WDialog({
   ...props
 }: WDialogProps) {
   const { t } = useTranslation()
+  const closeDisabled = !!closeBusy
   const ref = useRef<HTMLDialogElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const { present, content } = useOverlayPresence(
@@ -59,7 +61,7 @@ export function WDialog({
                 variant="ghost"
                 className="text-(--color-muted)"
                 data-testid={closeTestId}
-                disabled={closeDisabled}
+                busy={closeBusy}
                 onClick={() => onOpenChange(false)}
               >
                 <WSvg name="x" size={20} />
